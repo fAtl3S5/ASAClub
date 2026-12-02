@@ -2,11 +2,13 @@
 
 Веб-версия интерактивного прототипа ASA Club: 23 основных экрана, маршрут показа с 61 проверкой и административный интерфейс.
 
-- Приложение: https://asa-club-production.up.railway.app
+- Приложение: https://asa-club.up.railway.app
+- Прежний адрес также работает: https://asa-club-production.up.railway.app
+- Скачать автономный HTML: https://asa-club.up.railway.app/download/ASA-Club.html
 - Railway: https://railway.com/project/b7cccc26-3ff8-4c6c-919b-d59c11ba04ad
 - Окружение: `production`, сервис: `asa-club`, репозиторий: `fAtl3S5/ASAClub`, ветка: `main`.
 
-Статус подключения: приложение опубликовано и проверено. Автодеплой пока не активирован: установка Railway GitHub App приостановлена в настройках GitHub. API возвращает `no one in the project has access to it` при создании deployment trigger. После разрешённого владельцем восстановления доступа к `fAtl3S5/ASAClub` подключите ветку командой ниже и проверьте деплой нового коммита.
+Статус подключения: приложение опубликовано. Railway GitHub App активен с доступом только к `fAtl3S5/ASAClub`; для production подключён deployment trigger ветки `main`. Оба публичных адреса обслуживают один сервис по HTTPS. Ссылки открываются в обычном браузере без GitHub, Railway или Codex.
 
 ## Запуск
 
