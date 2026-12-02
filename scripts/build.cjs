@@ -7,11 +7,13 @@ const modules=['testing-data.js','testing.js','enhancements.js','admin.js','inte
 const core=read('app.js').replace(/render\(\);\s*$/,'').replace("localStorage.setItem('asa-club-demo-v1',JSON.stringify(s))","localStorage.setItem(typeof qaRunning!=='undefined'&&qaRunning?'asa-presentation-state-v2':'asa-club-demo-v1',JSON.stringify(s))");
 const common=core+'\n'+modules.map(read).join('\n');
 function build(preview){
- const styles=preview?['style.css','studio.css','phone-frame.css','technical.css']:['style.css','studio.css','technical.css','product.css'];
+ const styles=preview?['style.css','studio.css','phone-frame.css','technical.css']:['style.css','studio.css','technical.css','product.css','telegram.css'];
  const css=styles.map(read).join('\n').replaceAll('HERO_IMAGE','');
- const runtime=preview?common+'\n'+read('phone-preview.js')+'\ninstallStudio();enhanceState();render();':common.replaceAll('asa-club-demo-v1','asa-club-app-v1').replaceAll('asa-club-config-v3','asa-club-app-config-v1')+'\n'+read('product.js');
+ const productRuntime=(common.replaceAll('asa-club-demo-v1','asa-club-app-v1').replaceAll('asa-club-config-v3','asa-club-app-config-v1')+'\n'+read('product.js')+'\n'+read('telegram-app.js')).replaceAll("'asa-club-app-v1'",'asaTelegram.storageKey');
+ const runtime=preview?common+'\n'+read('phone-preview.js')+'\ninstallStudio();enhanceState();render();':'(async()=>{\n'+read('telegram-bootstrap.js')+'\n'+productRuntime+'\n})();';
  const js=imageLoader+runtime;new Function(js);
- const html=read(preview?'index.template.html':'product.template.html').replace('/* STYLES */',()=>css).replace('/* APP_SCRIPT */',()=>js);
+ let html=read(preview?'index.template.html':'product.template.html').replace('/* STYLES */',()=>css).replace('/* APP_SCRIPT */',()=>js);
+ if(!preview)html=html.replace('</head>','<script src="https://telegram.org/js/telegram-web-app.js?65"></script></head>');
  if(html.includes('/* APP_SCRIPT */')||html.includes('/* STYLES */'))throw Error('Unresolved template');
  const target=path.join(out,preview?'preview.html':'index.html');fs.writeFileSync(target,html);console.log('Built '+target+' ('+Math.round(Buffer.byteLength(html)/1024)+' KB)');
 }

@@ -3,8 +3,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
 const { gzipSync } = require('node:zlib');
+const { createTelegramHandler } = require('./telegram.cjs');
 
-function createServer({ dist = path.join(__dirname, 'dist') } = {}) {
+function createServer({ dist = path.join(__dirname, 'dist'), telegram } = {}) {
+  const handleTelegram = createTelegramHandler(telegram);
   // Serve an explicit allowlist, never arbitrary filesystem paths.
   const html = fs.readFileSync(path.join(dist, 'index.html'));
   const compressed = gzipSync(html);
@@ -19,6 +21,10 @@ function createServer({ dist = path.join(__dirname, 'dist') } = {}) {
     let pathname;
     try { pathname = new URL(req.url, 'http://localhost').pathname; }
     catch { res.writeHead(400); res.end('Bad request'); return; }
+    if (pathname.startsWith('/api/telegram/')) {
+      handleTelegram(req, res, pathname).catch(() => { if (!res.headersSent) res.writeHead(500); res.end(); });
+      return;
+    }
     if (!['GET', 'HEAD'].includes(req.method)) {
       res.writeHead(405, { Allow: 'GET, HEAD' }); res.end('Method not allowed'); return;
     }
