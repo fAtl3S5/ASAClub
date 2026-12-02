@@ -3,7 +3,9 @@ dist/
 .env
 .env.*
 !.env.example
-.railway/
+.railway/*
+!.railway/railway.ts
+!.railway/README.md
 *.log
 .DS_Store
 Thumbs.db
