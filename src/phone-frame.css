@@ -1,0 +1,46 @@
+/* Keep the iPhone silhouette independent of the desktop window height. */
+.device,
+.runner-mode .device {
+  width: 410px;
+  max-width: 100%;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  aspect-ratio: 410 / 872;
+  flex: 0 0 auto;
+  zoom: var(--device-scale, 1);
+  border: 6px solid #161d28;
+  border-radius: 50px;
+  box-shadow: 0 0 0 1px #9ca3ad, 0 28px 58px -24px #15203945, 0 2px 5px #11182733;
+}
+.device .app-scroll { min-height: 0; }
+.stage-title,
+.stage-bottom,
+#runner-strip,
+.runner-mode #runner-strip,
+.runner-mode .stage-bottom { width: 410px; max-width: 100%; }
+.stage-title > span:last-child { font-size: 9px; }
+.phone-size-controls { display: flex; gap: 3px; padding: 3px; border: 1px solid #dbe1e9; border-radius: 8px; background: #f8fafc; }
+.phone-size-controls button { padding: 6px 9px; border-radius: 5px; font-size: 10px; letter-spacing: 0; color: #7c899b; }
+.phone-size-controls button.selected { background: #e0ebfb; color: #176ac2; }
+.stage-bottom { gap: 10px; }
+.stage-bottom > span { display: none; }
+@media (max-width: 650px) {
+  .studio { height: auto; }
+  .stage,
+  .runner-mode .stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 18px 16px 24px;
+    background: radial-gradient(ellipse at center, #f9fafc 0, #edf0f4 75%);
+  }
+  .device .statusbar { display: flex; }
+  .device .app-head { padding-top: 8px; min-height: 62px; }
+  .stage-bottom, .runner-mode .stage-bottom { display: flex; }
+  .runner-mode #runner-strip {
+    margin-bottom: 14px;
+    border: 1px solid #dae5f2;
+    border-radius: 12px;
+  }
+}

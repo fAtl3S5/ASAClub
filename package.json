@@ -1,0 +1,14 @@
+{
+  "name": "asa-club",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ASA Club web application and interactive prototype",
+  "engines": { "node": "24.x" },
+  "scripts": {
+    "build": "node scripts/build.cjs",
+    "start": "node server.cjs",
+    "dev": "npm run build && npm start",
+    "test": "node --test test/*.test.cjs",
+    "check": "npm run build && npm test"
+  }
+}
