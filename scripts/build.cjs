@@ -1,9 +1,18 @@
-const fs=require('fs');const path=require('path');
-const root=path.resolve(__dirname,'../src');const out=path.resolve(__dirname,'../dist/index.html');fs.mkdirSync(path.dirname(out),{recursive:true});
-const image='data:image/png;base64,'+fs.readFileSync(path.join(root,'hockey.png')).toString('base64');
-const css=['style.css','studio.css','phone-frame.css','technical.css'].map(f=>fs.readFileSync(path.join(root,f),'utf8')).join('\n').replaceAll('HERO_IMAGE','');
-const imageLoader=`const heroBytes=Uint8Array.from(atob('${image.split(',')[1]}'),c=>c.charCodeAt(0));const heroObjectUrl=URL.createObjectURL(new Blob([heroBytes],{type:'image/png'}));document.documentElement.style.setProperty('--hero','url('+heroObjectUrl+')');\n`;
-const core=fs.readFileSync(path.join(root,'app.js'),'utf8').replace(/render\(\);\s*$/,'').replace("localStorage.setItem('asa-club-demo-v1',JSON.stringify(s))","localStorage.setItem(typeof qaRunning!=='undefined'&&qaRunning?'asa-presentation-state-v2':'asa-club-demo-v1',JSON.stringify(s))");
-const js=imageLoader+core+'\n'+['testing-data.js','testing.js','enhancements.js','admin.js','integration.js','refinements.js','technical.js','operations.js','demo-completion.js','phone-preview.js'].map(f=>fs.readFileSync(path.join(root,f),'utf8')).join('\n')+'\ninstallStudio();enhanceState();render();';
-const html=fs.readFileSync(path.join(root,'index.template.html'),'utf8').replace('/* STYLES */',()=>css).replace('/* APP_SCRIPT */',()=>js);
-new Function(js);if(html.includes('/* APP_SCRIPT */')||html.includes('/* STYLES */'))throw Error('Unresolved template');fs.writeFileSync(out,html);console.log('Built '+out+' ('+Math.round(Buffer.byteLength(html)/1024)+' KB)');
+const fs=require('node:fs');const path=require('node:path');
+const root=path.resolve(__dirname,'../src'),out=path.resolve(__dirname,'../dist');fs.mkdirSync(out,{recursive:true});
+const read=file=>fs.readFileSync(path.join(root,file),'utf8');
+const image=fs.readFileSync(path.join(root,'hockey.png')).toString('base64');
+const imageLoader=`const heroBytes=Uint8Array.from(atob('${image}'),c=>c.charCodeAt(0));const heroObjectUrl=URL.createObjectURL(new Blob([heroBytes],{type:'image/png'}));document.documentElement.style.setProperty('--hero','url('+heroObjectUrl+')');\n`;
+const modules=['testing-data.js','testing.js','enhancements.js','admin.js','integration.js','refinements.js','technical.js','operations.js','demo-completion.js'];
+const core=read('app.js').replace(/render\(\);\s*$/,'').replace("localStorage.setItem('asa-club-demo-v1',JSON.stringify(s))","localStorage.setItem(typeof qaRunning!=='undefined'&&qaRunning?'asa-presentation-state-v2':'asa-club-demo-v1',JSON.stringify(s))");
+const common=core+'\n'+modules.map(read).join('\n');
+function build(preview){
+ const styles=preview?['style.css','studio.css','phone-frame.css','technical.css']:['style.css','studio.css','technical.css','product.css'];
+ const css=styles.map(read).join('\n').replaceAll('HERO_IMAGE','');
+ const runtime=preview?common+'\n'+read('phone-preview.js')+'\ninstallStudio();enhanceState();render();':common.replaceAll('asa-club-demo-v1','asa-club-app-v1').replaceAll('asa-club-config-v3','asa-club-app-config-v1')+'\n'+read('product.js');
+ const js=imageLoader+runtime;new Function(js);
+ const html=read(preview?'index.template.html':'product.template.html').replace('/* STYLES */',()=>css).replace('/* APP_SCRIPT */',()=>js);
+ if(html.includes('/* APP_SCRIPT */')||html.includes('/* STYLES */'))throw Error('Unresolved template');
+ const target=path.join(out,preview?'preview.html':'index.html');fs.writeFileSync(target,html);console.log('Built '+target+' ('+Math.round(Buffer.byteLength(html)/1024)+' KB)');
+}
+build(false);build(true);

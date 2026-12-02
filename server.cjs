@@ -9,6 +9,9 @@ function createServer({ dist = path.join(__dirname, 'dist') } = {}) {
   const html = fs.readFileSync(path.join(dist, 'index.html'));
   const compressed = gzipSync(html);
   const hash = createHash('sha256').update(html).digest('hex').slice(0, 16);
+  const preview = fs.readFileSync(path.join(dist, 'preview.html'));
+  const previewCompressed = gzipSync(preview);
+  const previewHash = createHash('sha256').update(preview).digest('hex').slice(0, 16);
   const health = Buffer.from(JSON.stringify({ status: 'ok', app: 'asa-club', build: hash }));
   return http.createServer((req, res) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -24,19 +27,20 @@ function createServer({ dist = path.join(__dirname, 'dist') } = {}) {
       res.end(req.method === 'HEAD' ? undefined : health); return;
     }
     if (pathname === '/favicon.ico') { res.writeHead(204); res.end(); return; }
-    if (pathname !== '/' && pathname !== '/index.html' && pathname !== '/download/ASA-Club.html') {
+    if (!['/', '/index.html', '/preview', '/preview/', '/download/ASA-Club.html'].includes(pathname)) {
       res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end('Not found'); return;
     }
     const download = pathname.startsWith('/download/');
+    const isPreview = pathname === '/preview' || pathname === '/preview/';
     const gzip = !download && /(?:^|,)\s*gzip(?:\s*;\s*q=(?!0(?:\.0*)?\s*(?:,|$))[\d.]+)?\s*(?:,|$)/i.test(req.headers['accept-encoding'] || '');
-    const etag = '"' + hash + (gzip ? '-gz' : '') + '"';
+    const etag = '"' + (isPreview ? previewHash : hash) + (gzip ? '-gz' : '') + '"';
     res.setHeader('Cache-Control', 'no-cache');
     res.setHeader('Vary', 'Accept-Encoding');
     res.setHeader('ETag', etag);
     if (req.headers['if-none-match'] === etag && !download) { res.writeHead(304); res.end(); return; }
     if (download) res.setHeader('Content-Disposition', 'attachment; filename="ASA-Club.html"');
     if (gzip) res.setHeader('Content-Encoding', 'gzip');
-    const body = gzip ? compressed : html;
+    const body = isPreview ? (gzip ? previewCompressed : preview) : (gzip ? compressed : html);
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': body.length });
     res.end(req.method === 'HEAD' ? undefined : body);
   });

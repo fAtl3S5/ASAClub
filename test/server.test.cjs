@@ -13,11 +13,22 @@ test('serves app and standalone download', async () => {
   assert.equal(res.status, 200);
   const html = await res.text();
   assert.match(html, /ASA CLUB/);
-  assert.match(html, /Маршрут тестирования/);
-  assert.match(html, /Все технические кнопки/);
+  assert.match(html, /<body class="product">/);
+  assert.doesNotMatch(html.split('<script>')[0], /class="device"|class="navigator"|class="studio-head"/);
   const download = await fetch(base + '/download/ASA-Club.html');
   assert.match(download.headers.get('content-disposition'), /attachment/);
   assert.equal(await download.text(), html);
+});
+test('keeps the presentation separate from the application', async () => {
+  const app = await fetch(base);
+  const preview = await fetch(base + '/preview');
+  assert.equal(preview.status, 200);
+  assert.match(await preview.text(), /class="device"/);
+  assert.notEqual(preview.headers.get('etag'), app.headers.get('etag'));
+  const slash = await fetch(base + '/preview/');
+  assert.equal(slash.status, 200);
+  await slash.text();
+  await app.text();
 });
 test('healthcheck returns current build', async () => {
   const res = await fetch(base + '/health');
