@@ -5,6 +5,7 @@ Telegram Mini App и адаптивное веб-приложение ASA Club. 
 - Приложение: https://asa-club.up.railway.app
 - Бот и запуск Mini App: https://t.me/ASAClub_app?start=club
 - Настройка Telegram: [docs/telegram-mini-app.md](docs/telegram-mini-app.md).
+- Палитра, логотип и шрифты Pro/Lite: [docs/brand-system.md](docs/brand-system.md). Светлая и тёмная темы переключаются в шапке или в личных данных; шрифты встроены в HTML.
 - Прежний адрес также работает: https://asa-club-production.up.railway.app
 - Скачать автономный HTML: https://asa-club.up.railway.app/download/ASA-Club.html
 - Прежний стенд с рамкой телефона, картой экранов, 61 проверкой и демо-админкой: https://asa-club.up.railway.app/preview

@@ -7,13 +7,11 @@ if (asaTelegram.active) {
   const loading = document.createElement('div');
   loading.className = 'telegram-loading';
   loading.setAttribute('role', 'status');
-  loading.innerHTML = '<b class="logo">ASA</b><h1>Твой Club в Telegram</h1><p>Подключаем личный профиль…</p>';
+  loading.innerHTML = asaBrandMark() + '<h1>Твой Club в Telegram</h1><p>Подключаем личный профиль…</p>';
   document.body.append(loading);
   telegramWebApp.ready();
   telegramWebApp.expand();
-  telegramWebApp.setHeaderColor?.('#f3f5f8');
-  telegramWebApp.setBackgroundColor?.('#f3f5f8');
-  if (telegramWebApp.isVersionAtLeast?.('7.10')) telegramWebApp.setBottomBarColor('#ffffff');
+  applyASATheme();
   const updateTelegramViewport = () => {
     const root = document.documentElement.style;
     root.setProperty('--asa-tg-height', (telegramWebApp.viewportStableHeight || innerHeight) + 'px');
@@ -36,7 +34,7 @@ if (asaTelegram.active) {
     asaTelegram.storageKey = 'asa-club-telegram-v1:' + user.id;
     loading.remove();
   } catch (error) {
-    loading.innerHTML = '<b class="logo">ASA</b><h1>Пока не удалось войти</h1><p>' + (error.message === 'not_configured' ? 'Подключение бота ещё настраивается. Твои данные не изменены.' : 'Проверь интернет. Если ошибка повторится, закрой мини-приложение и открой его заново из бота.') + '</p><button class="primary">Повторить</button>';
+    loading.innerHTML = asaBrandMark() + '<h1>Пока не удалось войти</h1><p>' + (error.message === 'not_configured' ? 'Подключение бота ещё настраивается. Твои данные не изменены.' : 'Проверь интернет. Если ошибка повторится, закрой мини-приложение и открой его заново из бота.') + '</p><button class="primary">Повторить</button>';
     loading.querySelector('button').addEventListener('click', () => location.reload());
     return;
   }
