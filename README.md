@@ -2,6 +2,10 @@
 
 Веб-версия интерактивного прототипа ASA Club: 23 основных экрана, маршрут показа с 61 проверкой и административный интерфейс.
 
+- Приложение: https://asa-club-production.up.railway.app
+- Railway: https://railway.com/project/b7cccc26-3ff8-4c6c-919b-d59c11ba04ad
+- Окружение: `production`, сервис: `asa-club`, репозиторий: `fAtl3S5/ASAClub`, ветка: `main`.
+
 ## Запуск
 
 Требуется Node.js 24 LTS.
