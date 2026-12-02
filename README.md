@@ -6,6 +6,8 @@
 - Railway: https://railway.com/project/b7cccc26-3ff8-4c6c-919b-d59c11ba04ad
 - Окружение: `production`, сервис: `asa-club`, репозиторий: `fAtl3S5/ASAClub`, ветка: `main`.
 
+Статус подключения: приложение опубликовано и проверено. Автодеплой пока не активирован: установка Railway GitHub App приостановлена в настройках GitHub. API возвращает `no one in the project has access to it` при создании deployment trigger. После разрешённого владельцем восстановления доступа к `fAtl3S5/ASAClub` подключите ветку командой ниже и проверьте деплой нового коммита.
+
 ## Запуск
 
 Требуется Node.js 24 LTS.
@@ -41,7 +43,8 @@ npm start
 railway link --project YOUR_PROJECT_ID --environment production
 railway config plan
 railway config apply --yes
-railway domain --service asa-club
+railway service source connect --repo fAtl3S5/ASAClub --branch main --service asa-club
+railway domain --service asa-club --port 3000
 ```
 
 Перед apply проверьте план: он должен добавлять только сервис `asa-club`, без удаления ресурсов. Если выбран проект с другими приложениями, сначала адаптируйте конфигурацию для совместного проекта; текущий файл предназначен для отдельного проекта Club.
