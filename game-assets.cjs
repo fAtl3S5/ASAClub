@@ -2,9 +2,11 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {createHash} = require('node:crypto');
 const {gzipSync} = require('node:zlib');
+// Public attribution documents are part of the original game distribution.
 const types = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.ico':'image/x-icon','.woff2':'font/woff2','.woff':'font/woff','.mp3':'audio/mpeg','.wav':'audio/wav','.ogg':'audio/ogg','.mp4':'video/mp4','.webm':'video/webm','.glb':'model/gltf-binary','.gltf':'model/gltf+json','.bin':'application/octet-stream'};
 const route = /^\/game(?:\/(?:home|form|functions|health|asa-ai|coach|program|chess|profile|shop|legends|books|films|materials|crystals|companion|reviews|recovery|strength|mobility|habits|nutrition|food|routine|constructor|bodyfat|cardgame|locker|house|battlepass|friends|cosmetics|career|club-base|play|manager|cases|battles|team|leaderboard|admin|stats)(?:\/[a-zA-Z0-9_-]+)*)?\/?$/;
 function createGameAssets(root) {
+  types['.txt']='text/plain; charset=utf-8';
   const files = new Map();
   function index(dir) {
     if (!fs.existsSync(dir)) return;

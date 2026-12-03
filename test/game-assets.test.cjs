@@ -6,6 +6,7 @@ test('Game assets serve deep links and original artwork without exposing source 
   fs.mkdirSync(path.join(dir,'hockey'));
   fs.writeFileSync(path.join(dir,'index.html'),'<h1>Game</h1>');
   fs.writeFileSync(path.join(dir,'hockey','puck.svg'),'<svg/>');
+  fs.writeFileSync(path.join(dir,'NOTICE.txt'),'Third-party attribution');
   fs.writeFileSync(path.join(dir,'secret.cjs'),'private');
   fs.writeFileSync(path.join(dir,'.private.json'),'private');
   const handler=createGameAssets(dir),server=http.createServer((req,res)=>{if(!handler(req,res,new URL(req.url,'http://localhost').pathname)){res.writeHead(404);res.end()}});
@@ -16,4 +17,5 @@ test('Game assets serve deep links and original artwork without exposing source 
   for(const url of ['/hockey/puck.svg','/game/hockey/puck.svg']) {const r=await fetch(base+url);assert.equal(r.status,200);assert.equal(r.headers.get('content-type'),'image/svg+xml');await r.text()}
   for(const url of ['/game/secret.cjs','/game/.private.json','/game/src/App.tsx','/game/missing','/game/../server.cjs']) assert.equal((await fetch(base+url)).status,404,url);
   const head=await fetch(base+'/game/',{method:'HEAD'});assert.equal(await head.text(),'');
+  const notice=await fetch(base+'/NOTICE.txt');assert.equal(notice.status,200);assert.match(notice.headers.get('content-type'),/text\/plain/);assert.match(await notice.text(),/attribution/);
 });
