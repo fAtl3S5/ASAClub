@@ -21,8 +21,11 @@
   if (!host) return;
   const inert = () => {};
   const zero = {top:0, bottom:0, left:0, right:0};
-  window.Telegram = {WebApp: new Proxy(host, {
-    get(target, key) {
+  // Telegram exposes some controls as non-configurable, read-only properties.
+  // Proxy an empty facade so our local BackButton does not violate those descriptors.
+  window.Telegram = {WebApp: new Proxy({}, {
+    get(_facade, key) {
+      const target = host;
       if (key === 'BackButton') return back;
       if (key === 'viewportHeight' || key === 'viewportStableHeight') return innerHeight;
       if (key === 'safeAreaInset' || key === 'contentSafeAreaInset') return zero;
