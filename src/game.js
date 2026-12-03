@@ -11,6 +11,7 @@ function sizeClubGame() {
   const nav = $('#bottom-nav'), navHeight = getComputedStyle(nav).display === 'none' ? 0 : nav.getBoundingClientRect().height;
   const viewport = window.visualViewport;
   const bottom = viewport ? viewport.height + viewport.offsetTop : innerHeight;
+  document.documentElement.style.setProperty('--club-game-viewport',bottom+'px');
   document.documentElement.style.setProperty('--club-game-height', Math.max(220,bottom-holder.getBoundingClientRect().top-navHeight)+'px');
 }
 window.asaGameBack = () => {
