@@ -1,0 +1,82 @@
+.mobility-page .mobility-tests {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 0;
+}
+
+.mobility-page .mobility-test {
+  min-width: 0;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--state-line);
+}
+
+.mobility-page .mobility-test h3 {
+  margin: 0 0 8px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.mobility-page .mobility-scores {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.mobility-page .mobility-scores .state-field {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+}
+
+.mobility-page .mobility-scores select {
+  min-height: 44px;
+  padding: 8px;
+  font-size: 14px;
+}
+
+.mobility-page .mobility-video { margin-top: 6px; }
+.mobility-page .mobility-video-actions { display: flex; align-items: center; gap: 6px; min-height: 44px; }
+.mobility-page .mobility-video .health-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: auto;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 12px;
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: left;
+}
+.mobility-page .mobility-video-actions svg { flex-shrink: 0; }
+.mobility-page .mobility-video-actions a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 44px;
+  height: 44px;
+  color: var(--state-accent);
+}
+.mobility-page .mobility-video-status { color: var(--state-muted); font-size: 12px; line-height: 1.5; }
+.mobility-page .mobility-video video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  max-height: 300px;
+  margin-top: 6px;
+  border-radius: 6px;
+  object-fit: contain;
+  background: #0a0a0b;
+}
+.mobility-page .mobility-video p { margin: 6px 0 0; overflow-wrap: anywhere; }
+.mobility-page .state-section-heading > span { flex-shrink: 0; }
+.mobility-page .health-actions .state-primary { width: 100%; }
+
+@media (min-width: 680px) {
+  .mobility-page .mobility-tests { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; }
+}

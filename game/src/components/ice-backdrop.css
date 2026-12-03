@@ -1,0 +1,4 @@
+.app.has-ice-backdrop { isolation: isolate; }
+.ice-backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: #070708; }
+.ice-backdrop-canvas { display: block; width: 100%; height: 100%; opacity: .18; }
+.ice-backdrop::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg,#02050ac4,#03070b8c 45%,#02050ac9); }

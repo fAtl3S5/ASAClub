@@ -1,0 +1,828 @@
+/* ==== Atlant Strength Academy, brand book vol. 2 ====
+   The last layer over every screen. Black with film grain and the construction lines of the logo sheets, white, and the
+   academy's royal blue; wide heavy capitals (Unbounded) for titles; the mascot plate's cut corner as the one signature
+   shape, used on page titles. Gold stays only where it means money or a prize.
+   Rules are prefixed with html[data-brand] (set in main.tsx) so they win over area styles loaded later by lazy pages. */
+@import './brand-fonts.css';
+
+:root[data-brand] {
+  --a-ink: #0b0b0c; --a-ink-2: #141416; --a-ink-3: #1c1d20; --a-line: rgba(255, 255, 255, 0.12);
+  --a-paper: #f4f4f2; --a-mute: #9a9ca3;
+  --a-blue: #2a5cc6; --a-blue-deep: #12378f; --a-blue-lit: #6f95ec;
+  --a-display: 'Russo One', 'Unbounded', system-ui, sans-serif;
+  --a-body: 'Golos Text', system-ui, sans-serif;
+  /* film grain and the faint grid of the brand sheets; static, so it costs nothing per frame */
+  --a-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.11'/%3E%3C/svg%3E");
+  --a-backdrop:
+    var(--a-grain),
+    linear-gradient(to top right, transparent calc(50% - 0.5px), rgba(255, 255, 255, 0.035) 50%, transparent calc(50% + 0.5px)),
+    linear-gradient(to top left, transparent calc(50% - 0.5px), rgba(255, 255, 255, 0.035) 50%, transparent calc(50% + 0.5px)),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.022) 0 1px, transparent 1px 64px),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.022) 0 1px, transparent 1px 64px),
+    radial-gradient(120% 60% at 50% -10%, #1a1b1f 0%, transparent 60%),
+    var(--a-ink);
+  --a-cut: polygon(0 0, 100% 0, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+  color-scheme: dark;
+}
+
+/* ---- the ground ---- */
+html[data-brand] body, html[data-brand] .app { background-color: var(--a-ink); }
+html[data-brand] .asa-hut::before { background: var(--a-backdrop); background-attachment: scroll; }
+html[data-brand] .ice-backdrop { background: var(--a-ink); }
+html[data-brand] .ice-backdrop::after { background: var(--a-grain), linear-gradient(180deg, rgba(11, 11, 12, 0.55), rgba(11, 11, 12, 0.2) 45%, rgba(11, 11, 12, 0.6)); }
+html[data-brand] .asa-hut, html[data-brand] .hk-root.hut {
+  --hut-blue: var(--a-blue); --hut-blue-2: #3a6ad6; --hut-blue-deep: var(--a-blue-deep); --hut-select: var(--a-blue-lit);
+  --hut-tile: rgba(24, 25, 28, 0.88); --hut-tile-2: rgba(42, 92, 198, 0.2); --hut-deep: rgba(11, 11, 12, 0.86);
+  --hut-edge: rgba(255, 255, 255, 0.1); --hut-text: var(--a-paper); --hut-sub: #c3c4c8; --hut-mute: var(--a-mute);
+  --hut-blue-grad: linear-gradient(180deg, #3a6ad6 0%, #2a5cc6 55%, #12378f 100%);
+}
+
+/* ---- type: wide heavy capitals for titles, Golos for reading, Oswald stays for scores and numbers ---- */
+html[data-brand] :is(.asa-hut, .hk-root.hut) :is(h1, h2, h3) { font-family: var(--a-display) !important; letter-spacing: 0 !important; text-transform: uppercase; }
+html[data-brand] :is(.asa-hut, .hk-root.hut) h1 { font-weight: 800 !important; font-size: clamp(18px, 5.4vw, 22px) !important; line-height: 1.08 !important; }
+html[data-brand] :is(.asa-hut, .hk-root.hut) h2 { font-weight: 800 !important; font-size: 14px !important; line-height: 1.2 !important; }
+html[data-brand] :is(.asa-hut, .hk-root.hut) h3 { font-weight: 600 !important; font-size: 12.5px !important; line-height: 1.25 !important; }
+/* small group labels stay small */
+html[data-brand] .asa-hut h2.hr-group-title { font-weight: 600 !important; font-size: 10.5px !important; color: var(--a-mute); }
+/* names and big headlines inside cards */
+html[data-brand] .asa-hut h2.ht-name { font-size: 18px !important; }
+
+/* ---- the signature: a page title is a blue plate with the logo's cut corner ---- */
+html[data-brand] .asa-hut h1.ah-title,
+html[data-brand] .asa-hut .hm-greeting h1,
+html[data-brand] .asa-hut.hut-ai h1 {
+  display: inline-block; width: auto; max-width: 100%; padding: 9px 14px 8px; color: #fff !important; background: var(--a-blue);
+  clip-path: var(--a-cut); -webkit-text-fill-color: #fff;
+}
+html[data-brand] .asa-hut h1.ah-title :is(span, em, b) { color: #fff !important; -webkit-text-fill-color: #fff; }
+
+/* ---- buttons: solid blue for the main action, paper white for a prize or a purchase ---- */
+html[data-brand] .asa-hut .ah-btn.primary, html[data-brand] .hk-root.hut .hk-btn.primary {
+  color: #fff; background: var(--a-blue); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.25);
+}
+html[data-brand] .asa-hut .ah-btn.primary:active:not(:disabled), html[data-brand] .hk-root.hut .hk-btn.primary:active:not(:disabled) { background: var(--a-blue-deep); }
+html[data-brand] .asa-hut .ah-btn.gold { color: var(--a-ink); background: var(--a-paper); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.18); }
+html[data-brand] .asa-hut .ah-btn.gold:active:not(:disabled) { background: #d9d9d6; }
+html[data-brand] :is(.asa-hut .ah-btn, .hk-root.hut .hk-btn) { font-family: 'Golos Text', system-ui, sans-serif; font-weight: 700; letter-spacing: 0.02em; }
+
+/* ---- header: the mascot plate and the wordmark ---- */
+html[data-brand] .sport-brand { gap: 10px; }
+html[data-brand] .sport-brand-mark { width: 38px; height: 38px; border-radius: 0; object-fit: contain; filter: none; }
+html[data-brand] .sport-brand-word { display: inline-flex; gap: 5px; font: 800 15px/1 var(--a-display) !important; letter-spacing: 0 !important; color: #fff; }
+html[data-brand] .sport-brand-word .sport-brand-game { color: var(--a-blue-lit) !important; -webkit-text-fill-color: var(--a-blue-lit); }
+
+/* ---- bottom bar: black, the active tab white, the play key a blue plate ---- */
+html[data-brand] .app.asa-classic .bottom-nav { background: rgba(11, 11, 12, 0.96); box-shadow: inset 0 1px 0 var(--a-line); }
+html[data-brand] .app.asa-classic .nav-tab.active { color: #fff; }
+html[data-brand] .app.asa-classic .play-btn-circle,
+html[data-brand] .app.asa-classic .nav-tab-play.active .play-btn-circle { border-radius: 14px; background: var(--a-blue); box-shadow: 0 0 0 4px var(--a-ink), inset 0 -3px 0 rgba(0, 0, 0, 0.25); }
+
+/* ---- focus ---- */
+html[data-brand] :is(.asa-hut, .hk-root.hut) :focus-visible { outline: 2px solid var(--a-paper); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) { html[data-brand] .asa-hut .ah-rise { animation: none; } }
+
+/* ---- Home: one colour for the tiles; gold only on coins ---- */
+html[data-brand] .app .asa-hut.hut-home .hm-name { color: #fff; -webkit-text-fill-color: #fff; }
+html[data-brand] .app .asa-hut.hut-home .hm-wallet .hm-stat.tone-xp,
+html[data-brand] .app .asa-hut.hut-home .hm-wallet .hm-stat.tone-streak { --tone: var(--a-paper); }
+html[data-brand] .app .asa-hut.hut-home .hm-wallet .hm-stat { background: var(--hm-tile); box-shadow: inset 0 2px 0 var(--a-blue), var(--hm-edge); }
+html[data-brand] .app .asa-hut.hut-home .hm-wallet .hm-stat.tone-coin { box-shadow: inset 0 2px 0 var(--hut-gold), var(--hm-edge); }
+html[data-brand] .app .asa-hut.hut-home .hm-secondary a,
+html[data-brand] .app .asa-hut.hut-home .hm-secondary .hm-leaderboard-button { --tone: var(--a-blue); }
+html[data-brand] .app .asa-hut.hut-home .hm-series-strip i.on { background: var(--a-paper); }
+html[data-brand] .app .asa-hut.hut-home .hm-title::before { background: var(--a-blue); }
+
+/* ---- one accent for every category: the brand blue (inline per-group colours are overridden here) ---- */
+html[data-brand] .asa-hut.hf :is(.fc-category, .fc-tool-link, .fc-group, .fn-emblem, .fn-tool-top) { --fn-accent: var(--a-blue-lit) !important; }
+html[data-brand] .asa-hut.hf .fc-category { background: var(--hut-tile); }
+html[data-brand] .hut-play .hp-tile:not(.hp-gold) { --tone: var(--a-blue-lit); }
+html[data-brand] .app.asa-classic .ins-nav-indicator { --nav-acc: var(--a-paper) !important; }
+html[data-brand] .app.asa-classic .ins-nav-indicator::after { display: none; }
+/* a kicker sits on its own line above the title plate */
+html[data-brand] .asa-hut .ah-kicker { display: block; margin-bottom: 6px; }
+
+/* ---- hockey manager: the same black ground; no coloured aurora or sweeping beams, the mascot in the corner ---- */
+html[data-brand] .hut-page { background: var(--a-ink); }
+html[data-brand] .hut-page::before { background: var(--a-backdrop) !important; }
+html[data-brand] :is(.hut-aurora, .hut-beam, .hut-horizon, .hut-stage-fx i) { display: none; }
+html[data-brand] .hut-logo { display: grid; place-items: center; padding: 0 !important; width: 34px; height: 34px; background: none !important; box-shadow: none !important; clip-path: none !important; transform: none !important; }
+html[data-brand] .hut-logo img { display: block; width: 34px; height: 34px; }
+
+/* ---- titles next to header buttons: smaller, whole words only ---- */
+html[data-brand] :is(.asa-hut, .hk-root.hut) h1 { hyphens: manual !important; -webkit-hyphens: manual !important; overflow-wrap: normal; }
+html[data-brand] :is(.asa-hut, .hk-root.hut, .app) .ins-subpage-title h1 { font: 800 13px/1.15 var(--a-display) !important; letter-spacing: 0 !important; text-transform: uppercase; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+html[data-brand] .asa-hut .ah-head h1 { font-size: clamp(16px, 4.8vw, 20px) !important; }
+
+/* ---- buttons: compact. 40px tall, 13px type, tight padding; a full-width button stays full width but slim ---- */
+html[data-brand] .app :is(
+  .ah-btn, .hk-btn, .btn, .sport-solid-button, .hm-button, .player-primary, .state-primary, .ip-primary,
+  .ps-action, .ps-retry, .award-pin-action, .wheel-spin-button, .health-outline
+):not(.hk-pcard):not([role='tab']) {
+  min-height: 40px !important; height: auto; padding: 0 14px !important; gap: 6px;
+  font-size: 13px !important; line-height: 1.1 !important; letter-spacing: 0.02em !important;
+}
+html[data-brand] .app :is(.ah-btn, .hk-btn, .btn, .sport-solid-button, .player-primary, .state-primary) small { font-size: 11px !important; }
+html[data-brand] .app :is(.ah-btn, .hk-btn, .btn, .sport-solid-button) > svg { width: 16px; height: 16px; }
+/* small inline buttons inside rows and cards go one step smaller */
+html[data-brand] .app :is(.hk-market-row, .hk-building, .hk-cosmetic, .hk-upgrade-act, .chess-row, .chess-athletes, .pvp-athletes, .hr-resume) :is(.hk-btn, .ah-btn, .btn) {
+  min-height: 34px !important; padding: 0 12px !important; font-size: 12px !important;
+}
+
+/* ---- packs and card backs carry the collegiate ASA monogram ---- */
+html[data-brand] .po-pack-brand { display: grid; place-items: center; color: var(--a-paper); background: none !important; -webkit-text-fill-color: currentColor !important; }
+html[data-brand] .po-pack-brand svg { display: block; width: auto; height: 0.92em; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.35)); }
+html[data-brand] :is(.po-pack.premium, .po-pack.perk) .po-pack-brand { color: #f6d27a; }
+html[data-brand] .po-card-back > span { display: grid; place-items: center; color: var(--a-paper); }
+html[data-brand] .po-card-back > span svg { display: block; width: 58%; height: auto; opacity: 0.92; }
+
+/* Functions: plain line emblems, no tinted boxes; the category colours become one blue */
+html[data-brand] .asa-hut.hf .fn-emblem { background: none !important; box-shadow: inset 0 0 0 1px var(--a-line) !important; color: var(--a-paper) !important; }
+html[data-brand] .asa-hut.hf .fc-category, html[data-brand] .asa-hut.hf .fc-tool-link { background: #111113 !important; }
+html[data-brand] .asa-hut.hf .fc-category::before, html[data-brand] .asa-hut.hf .fc-tool-link::before { background: var(--a-blue-lit) !important; }
+/* Rewards: case and reward cards in graphite; the rarity colour stays only as a thin edge */
+html[data-brand] .asa-hut.hr-page .hr-reward, html[data-brand] .asa-hut.hr-page .hr-case {
+  background: #111113 !important; box-shadow: inset 0 0 0 1px var(--a-line) !important;
+}
+html[data-brand] .asa-hut.hr-page .hr-reward-copy b { font-family: var(--a-display); font-weight: 800; font-size: 13px; text-transform: uppercase; letter-spacing: 0; color: #fff; }
+html[data-brand] .asa-hut.hr-page .hr-reward-cta { background: var(--a-blue) !important; color: #fff !important; box-shadow: none !important; }
+/* the routine call-to-action stays a comfortable tap target */
+html[data-brand] .app .asa-hut.hut-home a.ins-primary { min-height: 46px !important; }
+
+
+
+/* ==== Handoff redesign ("ASA GAME v4"): cobalt on near-black, Oswald headings, Onest text, one coherent motion language.
+   Tokens come straight from the handoff README. Games (.hk-root and the play hubs) keep their own look. ==== */
+:root[data-brand] {
+  --r-bg: #07080e; --r-page: #030409; --r-card: #0e1220; --r-card2: #141a2e;
+  --r-cobalt: #123998; --r-cobalt-1: #1a47b8; --r-cobalt-2: #2457d6; --r-accent: #7f9cff; --r-line-blue: #5b82ff; --r-pop: #a9c1ff;
+  --r-text: #f4f6fb; --r-mute: rgba(244, 246, 251, 0.55); --r-edge: rgba(255, 255, 255, 0.09); --r-edge-2: rgba(255, 255, 255, 0.16);
+  --r-gold: #d9b25f; --r-gold-1: #e8c77f; --r-gold-2: #f1d48f; --r-ok: #7fd6a0;
+  --r-ease: cubic-bezier(0.2, 0.9, 0.2, 1);
+  --a-display: 'Oswald', 'Onest', system-ui, sans-serif;
+  --a-body: 'Onest', system-ui, sans-serif;
+  --a-ink: #07080e; --a-blue: #123998; --a-blue-lit: #7f9cff;
+  --a-soft: rgba(244, 246, 251, 0.55);
+}
+html[data-brand] body { background: var(--r-bg) !important; font-family: var(--a-body); -webkit-font-smoothing: antialiased; color: var(--r-text); }
+html[data-brand] .app, html[data-brand] .app.asa-classic { background: var(--r-bg) !important; font-family: var(--a-body); }
+html[data-brand] .ice-backdrop { background: radial-gradient(120% 40% at 50% -6%, rgba(18, 57, 152, 0.42) 0%, transparent 70%), var(--r-bg) !important; }
+html[data-brand] .asa-hut::before { background: none !important; }
+
+/* ---- display type: Oswald 600 uppercase, as in the prototype's .bb ---- */
+html[data-brand] .asa-hut:not(.hk-root) :is(h1, h2, .ah-title, .hm-title, .ins-rank-name, .sport-title) {
+  font: 600 20px/1.1 var(--a-display) !important; text-transform: uppercase !important; letter-spacing: 0.01em !important;
+  background: none !important; -webkit-text-fill-color: currentColor !important; color: var(--r-text) !important; text-shadow: none !important;
+}
+
+/* ---- header: 60px glass bar, logo, gold coin chip, gems chip ---- */
+html[data-brand] .sport-header {
+  height: 60px !important; min-height: 60px; padding: 0 16px !important; gap: 9px !important; align-items: center;
+  background: rgba(7, 8, 14, 0.7) !important; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important; box-shadow: none !important;
+}
+html[data-brand] .sport-brand-mark { width: 38px; height: 38px; border-radius: 10px; object-fit: cover; }
+html[data-brand] .sport-brand-word { font: 600 18px/1 var(--a-display) !important; text-transform: uppercase; letter-spacing: 0.01em !important; color: var(--r-text) !important; gap: 5px; }
+html[data-brand] .sport-brand-word .sport-brand-game { color: var(--r-accent) !important; -webkit-text-fill-color: var(--r-accent) !important; }
+html[data-brand] .ins-header-actions { gap: 8px !important; }
+html[data-brand] .ins-header-balance {
+  height: 36px !important; min-height: 36px; padding: 0 9px !important; gap: 5px !important; border-radius: 10px !important;
+  background: rgba(217, 178, 95, 0.1) !important; border: 1px solid rgba(217, 178, 95, 0.45) !important; box-shadow: none !important;
+  font: 600 17px/1 var(--a-display) !important; color: var(--r-gold-1) !important; letter-spacing: 0.01em;
+}
+html[data-brand] .ins-header-balance * { font: inherit; color: inherit; -webkit-text-fill-color: currentColor; }
+html[data-brand] .ins-header-balance.ins-gems { background: transparent !important; border-color: rgba(255, 255, 255, 0.18) !important; color: var(--r-mute) !important; }
+html[data-brand] .ins-avatar-button { width: 34px; height: 34px; border-radius: 8px !important; }
+
+/* ---- bottom navigation: 90px glass, sliding indicator, big centre key with pulse ring and gold dot ---- */
+html[data-brand] .bottom-nav {
+  height: 90px !important; --nav-h: 90px; background: rgba(7, 8, 14, 0.88) !important; -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+  border-top: 1px solid rgba(255, 255, 255, 0.1) !important; box-shadow: none !important; align-items: flex-start !important; padding-top: 0;
+}
+html[data-brand] .bottom-nav .nav-tab { height: 70px; color: var(--r-mute) !important; font: 700 10.5px/1 var(--a-body) !important; gap: 4px !important; text-transform: none; }
+html[data-brand] .bottom-nav .nav-tab.active { color: #fff !important; }
+html[data-brand] .bottom-nav .nav-tab::before { display: none !important; }
+html[data-brand] .bottom-nav .nav-tab > span:last-child { font: 700 10.5px/1 var(--a-body) !important; letter-spacing: 0 !important; text-transform: none !important; }
+html[data-brand] .bottom-nav .ins-nav-indicator {
+  position: absolute; top: -1px; width: 28px !important; height: 3px !important; border-radius: 0 0 3px 3px !important; background: var(--r-accent) !important; box-shadow: none !important;
+  left: calc((100% / 5) * (var(--active-tab, 0) + 0.5) - 14px) !important; transform: none !important; transition: left 0.4s cubic-bezier(0.3, 1.3, 0.5, 1) !important;
+}
+html[data-brand] .bottom-nav .nav-tab-play { justify-content: flex-end; padding-bottom: 6px; }
+html[data-brand] .bottom-nav .nav-tab-play .play-btn-circle {
+  position: absolute !important; top: -26px; left: 50%; margin-left: -32px; width: 64px !important; height: 64px !important; border-radius: 22px !important;
+  background: linear-gradient(160deg, var(--r-cobalt-2), var(--r-cobalt)) !important; border: 3px solid var(--r-bg) !important;
+  box-shadow: 0 10px 24px rgba(18, 57, 152, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important; display: grid; place-items: center;
+  transition: transform 0.3s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+html[data-brand] .bottom-nav .nav-tab-play .play-btn-circle::before { content: ''; position: absolute; inset: -3px; border-radius: 22px; border: 1.5px solid rgba(127, 156, 255, 0.7); pointer-events: none; }
+html[data-brand] .bottom-nav .nav-tab-play.active .play-btn-circle { transform: scale(1.08); }
+html[data-brand] .bottom-nav .ins-case-dot { background: var(--r-gold) !important; border: 3px solid var(--r-bg); width: 14px; height: 14px; right: -3px; top: -3px; }
+
+/* ---- Home ---- */
+html[data-brand] .app .asa-hut.hut-home .hm-top { gap: 12px !important; }
+html[data-brand] .app .asa-hut.hut-home .hm-greeting h1 { font-size: 39px !important; line-height: 1 !important; margin: 0 2px 2px; }
+html[data-brand] .app .asa-hut.hut-home .hm-greeting h1 .hm-name { color: inherit !important; -webkit-text-fill-color: currentColor !important; background: none !important; }
+
+/* rank hero: cobalt card, logo portrait fading in from the right, gold shield, striped progress, sweep and sparkles */
+html[data-brand] .app .asa-hut.hut-home .profile-appearance--home { display: grid; gap: 12px; }
+html[data-brand] .app .asa-hut.hut-home .hm-athlete {
+  position: relative; overflow: hidden; min-height: 238px; padding: 20px !important; border-radius: 26px !important; border: 0 !important;
+  background: var(--r-cobalt) !important; box-shadow: 0 22px 44px rgba(18, 57, 152, 0.32) !important; color: #fff;
+  display: grid !important; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto 1fr auto auto auto; column-gap: 14px; row-gap: 0;
+}
+html[data-brand] .app .asa-hut.hut-home .hm-athlete::before {
+  content: ''; position: absolute; top: 0; right: 0; bottom: 0; width: 42%; background: url('/brand/asa-atlant.jpg') 70% center / auto 112% no-repeat; filter: brightness(0.82);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.5) 45%, #000 85%); mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.5) 45%, #000 85%); opacity: 0.8; pointer-events: none;
+}
+html[data-brand] .app .asa-hut.hut-home .hm-athlete::after {
+  content: ''; position: absolute; top: 0; left: 0; width: 70px; height: 100%; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+}
+html[data-brand] .app .asa-hut.hut-home .hm-athlete > * { position: relative; z-index: 1; }
+html[data-brand] .app .asa-hut.hut-home .hm-rank { grid-row: 1 / span 2; grid-column: 1; width: 88px; height: 88px; align-self: center; padding: 0; background: none !important; border: 0 !important; box-shadow: none !important; display: grid; place-items: center; }
+html[data-brand] .app .asa-hut.hut-home .hm-rank svg { width: 88px; height: 88px; filter: drop-shadow(0 6px 12px rgba(4, 14, 56, 0.55)); }
+html[data-brand] .app .asa-hut.hut-home .ins-rank-body { display: contents !important; }
+html[data-brand] .app .asa-hut.hut-home .ins-rank-caption { grid-column: 2; grid-row: 1; align-self: start; margin-top: 2px; font: 700 11px/1 var(--a-body) !important; letter-spacing: 0.18em !important; text-transform: uppercase; color: rgba(255, 255, 255, 0.7) !important; }
+html[data-brand] .app .asa-hut.hut-home .ins-rank-name { grid-column: 2; grid-row: 2; align-self: start; padding-top: 6px; font-size: 30px !important; line-height: 1 !important; margin: 0 0 4px; }
+html[data-brand] .app .asa-hut.hut-home .hm-rank-progress-label { grid-column: 1 / -1; grid-row: 3; align-self: end; display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 8px; font: 600 13px/1.2 var(--a-body); color: rgba(255, 255, 255, 0.8); }
+html[data-brand] .app .asa-hut.hut-home .hm-rank-progress-label b { font-weight: 800; color: #fff; }
+html[data-brand] .app .asa-hut.hut-home .hm-xp-track { grid-column: 1 / -1; grid-row: 4; height: 8px !important; border-radius: 4px !important; background: rgba(0, 0, 0, 0.32) !important; overflow: hidden; box-shadow: none !important; border: 0 !important; display: block; }
+html[data-brand] .app .asa-hut.hut-home .hm-xp-track i {
+  display: block; height: 100%; border-radius: 4px !important; background-color: #fff !important; box-shadow: none !important;
+  background-image: repeating-linear-gradient(115deg, rgba(18, 57, 152, 0.28) 0 8px, transparent 8px 16px) !important; background-size: 32px 100% !important;
+}
+html[data-brand] .app .asa-hut.hut-home .ins-rank-foot { grid-column: 1 / -1; grid-row: 5; display: flex; justify-content: space-between; align-items: baseline; margin-top: 14px; gap: 8px; white-space: nowrap; }
+html[data-brand] .app .asa-hut.hut-home .ins-xp-total { font: 600 34px/1 var(--a-display) !important; text-transform: uppercase; color: #fff !important; -webkit-text-fill-color: #fff !important; background: none !important; }
+html[data-brand] .app .asa-hut.hut-home .ins-xp-total * { font: inherit; color: inherit; -webkit-text-fill-color: currentColor; }
+html[data-brand] .app .asa-hut.hut-home .hm-next { font: 600 13px/1 var(--a-body); color: rgba(255, 255, 255, 0.75) !important; }
+html[data-brand] .app .asa-hut.hut-home .hm-next b { color: inherit; font-weight: 600; }
+
+/* companion card */
+html[data-brand] .app .asa-hut.hut-home .appearance-pet--live {
+  position: relative; display: flex !important; align-items: center; gap: 12px; padding: 16px !important; border-radius: 26px !important;
+  background: var(--r-card) !important; border: 1px solid var(--r-edge) !important; box-shadow: none !important;
+}
+html[data-brand] .app .asa-hut.hut-home .appearance-pet-actor { flex: none; width: 80px; height: 80px; }
+html[data-brand] .app .asa-hut.hut-home .appearance-pet-meta { flex: 1; min-width: 0; display: grid; gap: 0; }
+html[data-brand] .app .asa-hut.hut-home .appearance-pet-overline { font: 700 10px/1.2 var(--a-body) !important; letter-spacing: 0.12em; color: var(--r-mute) !important; white-space: nowrap; }
+html[data-brand] .app .asa-hut.hut-home .appearance-pet-name { font: 600 29px/1.05 var(--a-display) !important; text-transform: uppercase; color: var(--r-text) !important; -webkit-text-fill-color: currentColor !important; }
+html[data-brand] .app .asa-hut.hut-home .appearance-pet-status { font: 500 13px/1.3 var(--a-body) !important; color: rgba(244, 246, 251, 0.75) !important; margin-bottom: 8px; }
+html[data-brand] .app .asa-hut.hut-home .appearance-pet-progress { display: block; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+html[data-brand] .app .asa-hut.hut-home .appearance-pet-progress i { display: block; height: 100%; border-radius: 2px; background: var(--r-gold) !important; box-shadow: none; transition: width 0.7s var(--r-ease); }
+html[data-brand] .app .asa-hut.hut-home .appearance-pet-meta a { margin-top: 10px; font: 800 10px/1 var(--a-body) !important; letter-spacing: 0.08em; text-transform: uppercase; color: var(--r-accent) !important; -webkit-text-fill-color: currentColor !important; white-space: nowrap; }
+html[data-brand] .app .asa-hut.hut-home .appearance-pet-meta a::after { content: ' ›'; }
+html[data-brand] .app .asa-hut.hut-home .appearance-pet-feed {
+  flex: none; width: 68px; height: 68px; min-height: 68px; border-radius: 18px !important; border: 0 !important; background: var(--r-text) !important; color: #07080e !important;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font: 800 10px/1 var(--a-body) !important; letter-spacing: 0.08em; text-transform: uppercase; box-shadow: none !important;
+}
+html[data-brand] .app .asa-hut.hut-home .appearance-pet-feed * { color: inherit !important; -webkit-text-fill-color: currentColor !important; }
+html[data-brand] .app .asa-hut.hut-home .appearance-pet-feed:disabled { opacity: 0.55; }
+
+/* Опыт / Монеты / Дни серии: three tiles with a coloured top line */
+html[data-brand] .app .asa-hut.hut-home .hm-wallet { display: grid !important; grid-template-columns: repeat(3, 1fr); gap: 10px !important; }
+html[data-brand] .app .asa-hut.hut-home .hm-stat {
+  display: block !important; text-align: left; padding: 14px 12px !important; border-radius: 20px !important; background: var(--r-card) !important;
+  border: 1px solid var(--r-edge) !important; border-top: 2px solid var(--r-line-blue) !important; box-shadow: none !important; min-width: 0;
+}
+html[data-brand] .app .asa-hut.hut-home .hm-stat.tone-coin { border-top-color: var(--r-gold) !important; }
+html[data-brand] .app .asa-hut.hut-home .hm-stat.tone-streak { border-top-color: var(--r-text) !important; }
+html[data-brand] .app .asa-hut.hut-home .hm-stat-art { display: block; width: 20px; height: 20px; }
+html[data-brand] .app .asa-hut.hut-home .hm-stat-art svg { width: 20px !important; height: 20px !important; }
+html[data-brand] .app .asa-hut.hut-home .hm-stat strong, html[data-brand] .app .asa-hut.hut-home .hm-stat > span:not(.hm-stat-art):not(.hm-stat-label) { display: block; margin-top: 6px; font: 600 27px/1 var(--a-display) !important; letter-spacing: 0.01em; color: #fff !important; -webkit-text-fill-color: #fff !important; background: none !important; }
+html[data-brand] .app .asa-hut.hut-home .hm-stat.tone-coin strong, html[data-brand] .app .asa-hut.hut-home .hm-stat.tone-coin > span:not(.hm-stat-art):not(.hm-stat-label) { color: var(--r-gold-1) !important; -webkit-text-fill-color: var(--r-gold-1) !important; }
+html[data-brand] .app .asa-hut.hut-home .hm-stat-label { display: block; margin-top: 2px; font: 600 11.5px/1.2 var(--a-body) !important; color: var(--r-mute) !important; text-transform: none; letter-spacing: 0; }
+
+/* routine call-to-action */
+html[data-brand] .app .asa-hut.hut-home a.hm-button.ins-primary {
+  position: relative; overflow: hidden; display: grid !important; grid-template-columns: 48px minmax(0, 1fr) 40px; align-items: center; gap: 14px; padding: 18px 18px 30px !important; border-radius: 26px !important; border: 0 !important;
+  background: linear-gradient(120deg, var(--r-cobalt-1), var(--r-cobalt)) !important; box-shadow: none !important; color: #fff !important; min-height: 0 !important; height: auto !important;
+}
+html[data-brand] .app .asa-hut.hut-home a.hm-button.ins-primary > svg:first-child, html[data-brand] .app .asa-hut.hut-home a.hm-button.ins-primary > span:first-child { width: 48px; height: 48px; border-radius: 14px; background: rgba(255, 255, 255, 0.14); padding: 9px; }
+html[data-brand] .app .asa-hut.hut-home .hm-cta-copy b { display: block; font: 600 25px/1 var(--a-display) !important; text-transform: uppercase; color: #fff !important; -webkit-text-fill-color: #fff !important; }
+html[data-brand] .app .asa-hut.hut-home .hm-cta-copy small { display: block; margin-top: 2px; font: 600 13px/1.2 var(--a-body) !important; color: rgba(255, 255, 255, 0.8) !important; }
+html[data-brand] .app .asa-hut.hut-home a.hm-button.ins-primary > svg:last-of-type { width: 40px; height: 40px; padding: 9px; border-radius: 50%; background: rgba(255, 255, 255, 0.16); }
+html[data-brand] .app .asa-hut.hut-home .classic-routine-progress { position: absolute; left: 18px; right: 18px; bottom: 18px; height: 5px; border-radius: 3px; background: rgba(0, 0, 0, 0.3); overflow: hidden; display: block; }
+html[data-brand] .app .asa-hut.hut-home .classic-routine-progress i { display: block; height: 100%; background: #fff !important; border-radius: 3px; transition: width 0.6s var(--r-ease); box-shadow: none; }
+
+html[data-brand] .app .asa-hut.hut-home .hm-next-action { margin: 0 !important; padding: 13px 16px; border-radius: 18px; border: 1px solid var(--r-edge); background: rgba(255, 255, 255, 0.03); font: 600 13px/1.3 var(--a-body); color: rgba(244, 246, 251, 0.8); }
+html[data-brand] .app .asa-hut.hut-home .hm-secondary { display: grid !important; grid-template-columns: 1fr 1fr; gap: 10px !important; }
+html[data-brand] .app .asa-hut.hut-home .hm-secondary a { display: flex !important; align-items: center; gap: 12px; padding: 14px !important; border-radius: 20px !important; background: var(--r-card) !important; border: 1px solid var(--r-edge) !important; box-shadow: none !important; min-width: 0; }
+html[data-brand] .app .asa-hut.hut-home .hm-secondary a svg { width: 26px !important; height: 26px !important; flex: none; }
+html[data-brand] .app .asa-hut.hut-home .hm-secondary a b { display: block; font: 800 14px/1.2 var(--a-body) !important; color: var(--r-text) !important; -webkit-text-fill-color: currentColor !important; text-transform: none; letter-spacing: 0; }
+html[data-brand] .app .asa-hut.hut-home .hm-secondary a small { display: block; font: 600 11.5px/1.2 var(--a-body) !important; color: rgba(244, 246, 251, 0.5) !important; text-transform: none; letter-spacing: 0; }
+
+/* other cards on every non-game screen: same surface language */
+html[data-brand] .asa-hut:not(.hk-root) :is(.fs-card, .hm-series-details, .fc-category, .hr-list > *, .ah-tile, .store-tabs, .player-tabs) { background: var(--r-card) !important; border: 1px solid var(--r-edge) !important; border-radius: 20px !important; box-shadow: none !important; }
+
+/* ---- motion ---- */
+@keyframes r-fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes r-sweep { 0% { transform: translateX(-160%) skewX(-16deg); } 60%, 100% { transform: translateX(520%) skewX(-16deg); } }
+@keyframes r-stripe { to { background-position: 32px 0; } }
+@keyframes r-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+@keyframes r-ring { 0% { transform: scale(0.8); opacity: 0.5; } 100% { transform: scale(1.9); opacity: 0; } }
+@keyframes r-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-brand] .app .asa-hut.hut-home.hm--intro .hm-greeting { animation: r-fadeUp 0.6s var(--r-ease) both; }
+  html[data-brand] .app .asa-hut.hut-home.hm--intro .hm-athlete { animation: r-fadeUp 0.6s 0.06s var(--r-ease) both; }
+  html[data-brand] .app .asa-hut.hut-home.hm--intro .appearance-pet--live { animation: r-fadeUp 0.6s 0.14s var(--r-ease) both; }
+  html[data-brand] .app .asa-hut.hut-home.hm--intro .hm-wallet { animation: r-fadeUp 0.6s 0.22s var(--r-ease) both; }
+  html[data-brand] .app .asa-hut.hut-home.hm--intro a.hm-button.ins-primary { animation: r-fadeUp 0.6s 0.3s var(--r-ease) both; }
+  html[data-brand] .app .asa-hut.hut-home.hm--intro .hm-next-action { animation: r-fadeUp 0.6s 0.36s var(--r-ease) both; }
+  html[data-brand] .app .asa-hut.hut-home.hm--intro .hm-secondary { animation: r-fadeUp 0.6s 0.42s var(--r-ease) both; }
+  html[data-brand] .app .asa-hut.hut-home .hm-athlete::after { animation: r-sweep 7s ease-in-out infinite; }
+  html[data-brand] .bottom-nav .nav-tab-play .play-btn-circle::before { animation: r-ring 2.6s ease-out infinite; }
+  html[data-brand] .bottom-nav .nav-tab-play .play-btn-circle { animation: r-bob 3.2s ease-in-out infinite; }
+  html[data-brand] .bottom-nav .nav-tab.active .nav-icon { animation: r-fadeUp 0.45s var(--r-ease) both; }
+  html[data-brand] .app .asa-hut.hut-home a.hm-button.ins-primary:active, html[data-brand] .app .asa-hut.hut-home .hm-secondary a:active { transform: scale(0.97); }
+  html[data-brand] .app .asa-hut.hut-home .appearance-pet-feed:active { transform: scale(0.93); }
+}
+
+/* narrow phones: the two shortcut tiles keep whole words */
+@media (max-width: 359px) {
+  html[data-brand] .app .asa-hut.hut-home .hm-secondary a { padding: 12px 10px !important; gap: 8px; }
+  html[data-brand] .app .asa-hut.hut-home .hm-secondary a svg { width: 22px !important; height: 22px !important; }
+  html[data-brand] .app .asa-hut.hut-home .hm-secondary a b { font-size: 12px !important; letter-spacing: 0 !important; }
+  html[data-brand] .app .asa-hut.hut-home .appearance-pet-name { font-size: 26px !important; }
+}
+
+/* ---- Home fine-tuning ---- */
+html[data-brand] .app .asa-hut.hut-home .hm-greeting h1 { font-size: clamp(28px, 9.4vw, 39px) !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html[data-brand] .app .asa-hut.hut-home .hm-rank::before, html[data-brand] .app .asa-hut.hut-home .hm-rank::after { display: none !important; }
+html[data-brand] .app .asa-hut.hut-home .hm-athlete :is(.hm-rank-progress-label, .ins-rank-foot, .ins-rank-name, .ins-rank-caption) { text-shadow: 0 1px 10px rgba(18, 57, 152, 0.95), 0 0 2px rgba(18, 57, 152, 0.8); }
+html[data-brand] .app .asa-hut.hut-home .appearance-pet--live { min-height: 112px; }
+html[data-brand] .app .asa-hut.hut-home .appearance-pet-actor { display: grid; place-items: center; margin: 0 !important; transform: none !important; }
+html[data-brand] .app .asa-hut.hut-home .appearance-pet-meta { margin: 0 !important; padding: 0 !important; align-self: center; }
+html[data-brand] .app .asa-hut.hut-home .appearance-pet-overline { margin: 0 0 3px; }
+html[data-brand] .app .asa-hut.hut-home .appearance-pet-feed-icon { background: none !important; box-shadow: none !important; border: 0 !important; width: auto; height: auto; color: #07080e !important; display: grid; place-items: center; }
+html[data-brand] .app .asa-hut.hut-home .appearance-pet-feed-icon::before, html[data-brand] .app .asa-hut.hut-home .appearance-pet-feed-icon::after { display: none !important; }
+html[data-brand] .app .asa-hut.hut-home .appearance-pet-feed-icon svg { width: 26px; height: 26px; stroke: #07080e; }
+html[data-brand] .app .asa-hut.hut-home .hm-stat { text-align: left !important; justify-items: start !important; align-items: start !important; }
+html[data-brand] .app .asa-hut.hut-home .hm-stat > * { margin-left: 0; margin-right: 0; text-align: left; justify-self: start; }
+html[data-brand] .app .asa-hut.hut-home .appearance-pet--live { height: auto !important; max-height: none !important; min-height: 0 !important; }
+html[data-brand] .app .asa-hut.hut-home .hm-athlete .hm-next { flex: none; min-width: 0; }
+html[data-brand] .app .asa-hut.hut-home .hm-athlete :is(.hm-rank-progress-label b, .hm-next) { padding: 2px 7px; border-radius: 8px; background: rgba(10, 36, 110, 0.78); text-shadow: none; }
+html[data-brand] .app .asa-hut.hut-home .hm-athlete .hm-next b { font-weight: 800; color: #fff; }
+
+/* ---- shared surfaces on other screens ---- */
+html[data-brand] .asa-hut:not(.hk-root) h1:not(.hm-greeting h1) { font-size: 28px !important; }
+html[data-brand] .asa-hut:not(.hk-root) :is(.ah-head, .player-section-title, .fc-head) h2, html[data-brand] .asa-hut:not(.hk-root) :is(h2) { font-size: 18px !important; }
+html[data-brand] .app .asa-hut:not(.hk-root) :is(.player-facts > div, .fc-search, .player-card:not(.hm-athlete), .player-stat, .player-stats > *, .fc-tool-link) { background: var(--r-card) !important; border: 1px solid var(--r-edge) !important; border-radius: 16px !important; box-shadow: none !important; }
+html[data-brand] .app .asa-hut:not(.hk-root) .player-facts dt { font: 700 10px/1.2 var(--a-body) !important; letter-spacing: 0.12em; color: var(--r-mute) !important; }
+html[data-brand] .app .asa-hut:not(.hk-root) .player-facts dd { font: 700 15px/1.3 var(--a-body) !important; color: var(--r-text) !important; }
+html[data-brand] .app .asa-hut:not(.hk-root) :is(.player-tabs, .store-tabs, .ah-seg) { border-radius: 16px !important; background: var(--r-card) !important; }
+html[data-brand] .app .asa-hut:not(.hk-root) .ins-subpage-title h1, html[data-brand] .app .ins-subpage-title h1 { font: 600 17px/1.1 var(--a-display) !important; text-transform: uppercase; letter-spacing: 0.01em !important; }
+
+/* ---- progress bars: still. No stripes, no sweep, no width tweening ---- */
+html[data-brand] .app :is(.hm-xp-track i, .classic-routine-progress i, .appearance-pet-progress i, .hm-rank-progress i, [class*='progress'] > i) { animation: none !important; transition: none !important; }
+html[data-brand] .app .asa-hut.hut-home .hm-xp-track i { background-image: none !important; }
+
+/* ---- the Play key sits on the bar, rising only a little ---- */
+html[data-brand] .bottom-nav .nav-tab-play .play-btn-circle { top: -16px !important; margin: 0 0 0 -32px !important; width: 60px !important; height: 60px !important; margin-left: -30px !important; }
+html[data-brand] .bottom-nav .nav-tab-play { padding-bottom: 5px; }
+
+/* ---- currency art ---- */
+@keyframes ri-glint { 0%, 70%, 100% { opacity: 0; transform: scale(.4); } 82% { opacity: 1; transform: scale(1.15); } }
+@media (prefers-reduced-motion: no-preference) {
+  svg[data-rich] .ri-glint { animation: ri-glint 3.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  svg[data-rich='gem'] .ri-glint { animation-delay: 1.4s; }
+}
+svg[data-rich] { filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.45)); }
+
+/* ---- "Моя форма": a closed card until it is tapped ---- */
+html[data-brand] .app .asa-hut.hut-home .hm-form-toggle { all: unset; box-sizing: border-box; display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px; padding: 16px; border-radius: 20px; background: var(--r-card); border: 1px solid var(--r-edge); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+html[data-brand] .app .asa-hut.hut-home .hm-form-toggle:focus-visible { outline: 2px solid var(--r-accent); outline-offset: 2px; }
+html[data-brand] .app .asa-hut.hut-home .hm-form-toggle .hm-title { margin: 0; }
+html[data-brand] .app .asa-hut.hut-home .hm-form-hint { display: inline-flex; align-items: center; gap: 4px; font: 700 12px/1 var(--a-body); color: var(--r-accent); }
+html[data-brand] .app .asa-hut.hut-home .hm-form-hint svg { transition: transform 0.25s var(--r-ease); transform: rotate(90deg); }
+html[data-brand] .app .asa-hut.hut-home .hm-form-toggle[aria-expanded='true'] .hm-form-hint svg { transform: rotate(-90deg); }
+html[data-brand] .app .asa-hut.hut-home .hm-form-panel { display: grid; gap: 10px; margin-top: 10px; }
+@media (prefers-reduced-motion: no-preference) { html[data-brand] .app .asa-hut.hut-home .hm-form-panel { animation: r-fadeUp 0.35s var(--r-ease) both; } }
+
+/* ---- rank badges: every rank has its own motion (glint, halo, wings, flame, blink, bolt, facets) ---- */
+@keyframes rb-shine { 0%, 55% { transform: translateX(0) skewX(-18deg); } 100% { transform: translateX(190px) skewX(-18deg); } }
+@keyframes rb-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .78; } }
+@keyframes rb-twinkle { 0%, 100% { opacity: 0; transform: scale(.3); } 50% { opacity: 1; transform: scale(1); } }
+@keyframes rb-halo { 0%, 100% { opacity: .45; transform: scale(.94); } 50% { opacity: .95; transform: scale(1.04); } }
+@keyframes rb-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2.2px); } }
+@keyframes rb-flap-l { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-7deg); } }
+@keyframes rb-flap-r { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(7deg); } }
+@keyframes rb-sway { 0%, 100% { transform: rotate(-1.4deg); } 50% { transform: rotate(1.4deg); } }
+@keyframes rb-wave { 0%, 100% { opacity: 1; transform: translateY(0); } 40% { opacity: .4; transform: translateY(2.5px); } }
+@keyframes rb-wobble { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+@keyframes rb-pop { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.14); } }
+@keyframes rb-swing { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+@keyframes rb-blink { 0%, 90%, 100% { transform: scaleY(1); } 94% { transform: scaleY(.08); } }
+@keyframes rb-look { 0%, 100% { transform: translateX(-3px); } 50% { transform: translateX(3px); } }
+@keyframes rb-flicker { 0%, 100% { transform: scale(1, 1) skewX(0); } 25% { transform: scale(.95, 1.06) skewX(2deg); } 55% { transform: scale(1.03, .96) skewX(-2deg); } 80% { transform: scale(.97, 1.05) skewX(1deg); } }
+@keyframes rb-zap { 0%, 80%, 100% { opacity: 1; transform: scale(1); filter: none; } 84% { opacity: .35; } 88% { opacity: 1; transform: scale(1.12); } 92% { opacity: .6; } 96% { opacity: 1; transform: scale(1.06); } }
+@keyframes rb-spin-hue { to { filter: hue-rotate(360deg); } }
+@keyframes rb-facet { 0%, 100% { opacity: .2; } 50% { opacity: .75; } }
+.rank-badge { overflow: visible; }
+.rank-badge .rb-shine { transform: translateX(0) skewX(-18deg); }
+.rank-badge .rb-spark > path { transform-box: fill-box; transform-origin: center; opacity: 0; }
+.rank-badge :is(.rb-all, .rb-halo, .rb-wing, .rb-laurel, .rb-emblem, .rb-chev path, .rb-sticks, .rb-stars > g, .rb-crown, .rb-gems, .rb-medal, .rb-eye, .rb-lid, .rb-iris, .rb-pupil, .rb-flame, .rb-bolt, .rb-diamond, .rb-pips path) { transform-box: fill-box; transform-origin: center; }
+.rank-badge .rb-wing-l { transform-origin: 100% 55%; }
+.rank-badge .rb-wing-r { transform-origin: 0% 55%; }
+.rank-badge .rb-laurel { transform-origin: 50% 100%; }
+.rank-badge .rb-medal { transform-origin: 50% 8%; }
+.rank-badge .rb-flame { transform-origin: 50% 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  .rank-badge:not(.is-locked) :is(.rb-shine, .rb-halo, .rb-wing, .rb-laurel, .rb-emblem, .rb-chev path, .rb-sticks, .rb-stars > g, .rb-crown, .rb-gems, .rb-medal, .rb-eye, .rb-lid, .rb-iris, .rb-pupil, .rb-flame, .rb-bolt, .rb-diamond, .rb-facet, .rb-pips path, .rb-spark > path) { animation-delay: var(--rb-d, 0s); }
+  .rank-badge:not(.is-locked) .rb-shine { animation: rb-shine 4.2s ease-in-out infinite; }
+  .rank-badge:not(.is-locked) .rb-emblem { animation: rb-pulse 3.2s ease-in-out infinite; }
+  .rank-badge:not(.is-locked) .rb-halo { animation: rb-halo 3.4s ease-in-out infinite; }
+  .rank-badge:not(.is-locked)[data-tier='elite'] .rb-all { animation: rb-float 3.6s ease-in-out infinite; animation-delay: var(--rb-d, 0s); }
+  .rank-badge:not(.is-locked) .rb-wing-l { animation: rb-flap-l 2.8s ease-in-out infinite; }
+  .rank-badge:not(.is-locked) .rb-wing-r { animation: rb-flap-r 2.8s ease-in-out infinite; }
+  .rank-badge:not(.is-locked) .rb-laurel { animation: rb-sway 4.4s ease-in-out infinite; }
+  .rank-badge:not(.is-locked) .rb-chev path { animation: rb-wave 2.4s ease-in-out infinite; }
+  .rank-badge:not(.is-locked) .rb-chev path:nth-child(2) { animation-delay: calc(var(--rb-d, 0s) + .2s); }
+  .rank-badge:not(.is-locked) .rb-chev path:nth-child(3) { animation-delay: calc(var(--rb-d, 0s) + .4s); }
+  .rank-badge:not(.is-locked) .rb-sticks { animation: rb-wobble 2.6s ease-in-out infinite; }
+  .rank-badge:not(.is-locked) .rb-stars > g { animation: rb-pop 2.4s ease-in-out infinite; }
+  .rank-badge:not(.is-locked) .rb-stars > g:nth-child(2) { animation-delay: calc(var(--rb-d, 0s) + .3s); }
+  .rank-badge:not(.is-locked) .rb-stars > g:nth-child(3) { animation-delay: calc(var(--rb-d, 0s) + .6s); }
+  .rank-badge:not(.is-locked) .rb-crown { animation: rb-float 3s ease-in-out infinite; }
+  .rank-badge:not(.is-locked) .rb-gems { animation: rb-pulse 1.8s ease-in-out infinite; }
+  .rank-badge:not(.is-locked) .rb-medal { animation: rb-swing 3.2s ease-in-out infinite; }
+  .rank-badge:not(.is-locked) .rb-lid { animation: rb-blink 5s infinite; }
+  .rank-badge:not(.is-locked) :is(.rb-iris, .rb-pupil) { animation: rb-look 4s ease-in-out infinite; }
+  .rank-badge:not(.is-locked) .rb-flame { animation: rb-flicker 1.4s ease-in-out infinite; }
+  .rank-badge:not(.is-locked) .rb-bolt { animation: rb-zap 3.6s infinite; }
+  .rank-badge:not(.is-locked)[data-mark='diamond'] .rb-all > path:nth-of-type(2) { animation: rb-spin-hue 7s linear infinite; }
+  .rank-badge:not(.is-locked) .rb-facet { animation: rb-facet 2.2s ease-in-out infinite; }
+  .rank-badge:not(.is-locked) .rb-pips path { animation: rb-pulse 2.4s ease-in-out infinite; }
+  .rank-badge:not(.is-locked) .rb-pips path:nth-of-type(2) { animation-delay: calc(var(--rb-d, 0s) + .25s); }
+  .rank-badge:not(.is-locked) .rb-pips path:nth-of-type(3) { animation-delay: calc(var(--rb-d, 0s) + .5s); }
+  .rank-badge:not(.is-locked) .rb-pips path:nth-of-type(4) { animation-delay: calc(var(--rb-d, 0s) + .75s); }
+  .rank-badge:not(.is-locked) .rb-pips path:nth-of-type(5) { animation-delay: calc(var(--rb-d, 0s) + 1s); }
+  .rank-badge:not(.is-locked) .rb-spark > path { animation: rb-twinkle 2.6s ease-in-out infinite; }
+  .rank-badge:not(.is-locked) .rb-spark > path:nth-child(2) { animation-delay: calc(var(--rb-d, 0s) + 1.3s); }
+  .rank-badge:not(.is-locked) .rb-spark > path:nth-child(3) { animation-delay: calc(var(--rb-d, 0s) + .6s); }
+}
+.rank-badge.is-locked .rb-shine { display: none; }
+.rank-badge.is-locked { filter: grayscale(.85) brightness(.7); }
+
+/* ==== Routine and Rating (handoff screens 3 and 8) ==== */
+html[data-brand] .insignia-page { --ip-r: 20px; }
+html[data-brand] .app .insignia-page :is(.ip-section, .routine-guide, .ip-flat, .ip-ranking-section, .ip-feed-section, .ip-row, .lb-row, .ip-routine-tools) {
+  background: var(--r-card) !important; border: 1px solid var(--r-edge) !important; border-radius: 20px !important; box-shadow: none !important; clip-path: none !important;
+}
+html[data-brand] .app .insignia-page .ip-section-heading h2, html[data-brand] .app .insignia-page h2 { font: 600 20px/1.1 var(--a-display) !important; text-transform: uppercase; letter-spacing: 0.01em; color: var(--r-text) !important; }
+html[data-brand] .app .insignia-page :is(.routine-guide span, .ip-rank-label, .ip-checkin-heading) { font: 700 10px/1.2 var(--a-body) !important; letter-spacing: 0.14em; text-transform: uppercase; color: var(--r-mute) !important; }
+html[data-brand] .app .insignia-page .routine-guide b { font: 600 20px/1 var(--a-display) !important; color: #fff !important; }
+html[data-brand] .app .insignia-page .routine-guide progress { height: 5px; border-radius: 3px; accent-color: #fff; }
+
+/* summary: a cobalt card with a white ring */
+html[data-brand] .app .insignia-page .ip-routine-progress {
+  display: grid; grid-template-columns: 86px minmax(0, 1fr); gap: 16px; align-items: center; padding: 18px !important; border: 0 !important; border-radius: 26px !important;
+  background: linear-gradient(120deg, var(--r-cobalt-1), var(--r-cobalt)) !important; box-shadow: 0 22px 44px rgba(18, 57, 152, 0.28) !important; clip-path: none !important;
+}
+html[data-brand] .app .insignia-page .ip-progress-ring { width: 86px; height: 86px; position: relative; }
+html[data-brand] .app .insignia-page .ip-progress-ring svg { width: 86px; height: 86px; transform: rotate(-90deg); }
+html[data-brand] .app .insignia-page .ip-progress-ring circle { fill: none; stroke-width: 6; stroke-linecap: round; }
+html[data-brand] .app .insignia-page .ip-progress-ring circle:first-child { stroke: rgba(0, 0, 0, 0.3); }
+html[data-brand] .app .insignia-page .ip-progress-ring circle:last-child { stroke: #fff; transition: none !important; animation: none !important; }
+html[data-brand] .app .insignia-page .ip-progress-ring b { position: absolute; inset: 0; display: grid; place-items: center; font: 600 24px/1 var(--a-display) !important; color: #fff !important; }
+html[data-brand] .app .insignia-page .ip-routine-progress b:not(.ip-progress-ring b) { font: 700 15px/1.3 var(--a-body) !important; color: #fff !important; }
+html[data-brand] .app .insignia-page .ip-routine-progress small { color: rgba(255, 255, 255, 0.78) !important; font: 600 12px/1.35 var(--a-body) !important; display: block; }
+
+/* tabs: cobalt when active */
+html[data-brand] .app .insignia-page :is(.routine-tabs, .ip-tabs) { display: grid; gap: 8px; padding: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; }
+html[data-brand] .app .insignia-page .ip-tabs { grid-template-columns: repeat(3, 1fr); }
+html[data-brand] .app .insignia-page .routine-tabs { grid-auto-flow: column; grid-auto-columns: 1fr; }
+html[data-brand] .app .insignia-page :is(.routine-tabs, .ip-tabs) > button {
+  min-height: 46px; border-radius: 14px !important; background: var(--r-card) !important; border: 1px solid var(--r-edge) !important; color: var(--r-mute) !important; font: 700 13px/1.1 var(--a-body) !important; text-transform: none; letter-spacing: 0; box-shadow: none !important;
+}
+html[data-brand] .app .insignia-page :is(.routine-tabs, .ip-tabs) > button:is([aria-pressed='true'], [aria-selected='true'], .is-active, [aria-current='true']) { background: var(--r-cobalt) !important; border-color: var(--r-line-blue) !important; color: #fff !important; }
+html[data-brand] .app .insignia-page :is(.routine-tabs, .ip-tabs) > button::after, html[data-brand] .app .insignia-page :is(.routine-tabs, .ip-tabs) > button::before { display: none !important; }
+
+/* tasks: rows with a round check that fills white */
+html[data-brand] .app .insignia-page .ip-task { border-radius: 16px !important; background: var(--r-card2) !important; border: 1px solid var(--r-edge) !important; box-shadow: none !important; padding: 12px 14px; }
+html[data-brand] .app .insignia-page .ip-task-check { width: 30px !important; height: 30px !important; flex: 0 0 30px !important; border-radius: 50% !important; border: 2px solid rgba(255, 255, 255, 0.28) !important; background: transparent !important; box-shadow: none !important; }
+html[data-brand] .app .insignia-page .ip-task[data-complete='true'] .ip-task-check { background: #f4f6fb !important; border-color: #f4f6fb !important; box-shadow: none !important; }
+html[data-brand] .app .insignia-page .ip-task[data-complete='true'] .ip-task-check::after { border-color: rgba(127, 156, 255, 0.55) !important; }
+html[data-brand] .app .insignia-page .ip-task[data-complete='true'] .ip-task-check svg { color: #07080e !important; filter: none !important; }
+html[data-brand] .app .insignia-page .ip-task-line { font: 600 14px/1.3 var(--a-body) !important; color: var(--r-text); }
+
+/* rating: my position and the podium */
+html[data-brand] .app .insignia-page .ip-my-position { background: linear-gradient(120deg, var(--r-cobalt-1), var(--r-cobalt)) !important; border: 0 !important; border-radius: 26px !important; color: #fff; }
+html[data-brand] .app .insignia-page .ip-podium { display: grid; grid-template-columns: repeat(3, 1fr); align-items: end; gap: 8px; padding: 6px 0 0; }
+html[data-brand] .app .insignia-page .ip-podium-place { display: grid; justify-items: center; gap: 4px; min-width: 0; text-align: center; }
+html[data-brand] .app .insignia-page .ip-podium-step { display: grid; place-items: center; width: 100%; border-radius: 14px 14px 0 0 !important; background: linear-gradient(180deg, #1a47b8, #123998) !important; border: 1px solid var(--r-line-blue) !important; border-bottom: 0 !important; font: 600 28px/1 var(--a-display) !important; color: #fff !important; box-shadow: none !important; transform-origin: bottom; }
+html[data-brand] .app .insignia-page .ip-podium-place[data-place='1'] .ip-podium-step { background: linear-gradient(180deg, #f1d48f, #b88a2e) !important; border-color: var(--r-gold-2) !important; color: #3a2800 !important; }
+html[data-brand] .app .insignia-page .ip-podium-place[data-place='1'] .ip-podium-step { min-height: 96px; }
+html[data-brand] .app .insignia-page .ip-podium-place[data-place='2'] .ip-podium-step { min-height: 72px; }
+html[data-brand] .app .insignia-page .ip-podium-place[data-place='3'] .ip-podium-step { min-height: 56px; }
+html[data-brand] .app .insignia-page .lb-rank { font: 600 18px/1 var(--a-display) !important; color: var(--r-accent) !important; }
+html[data-brand] .app .insignia-page .lb-avatar { border-radius: 12px !important; background: var(--r-cobalt) !important; color: #fff !important; }
+@keyframes r-rise { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-brand] .app .insignia-page .ip-podium-place[data-place='1'] .ip-podium-step { animation: r-rise 0.6s 0.15s var(--r-ease) both; }
+  html[data-brand] .app .insignia-page .ip-podium-place[data-place='2'] .ip-podium-step { animation: r-rise 0.6s 0.3s var(--r-ease) both; }
+  html[data-brand] .app .insignia-page .ip-podium-place[data-place='3'] .ip-podium-step { animation: r-rise 0.6s 0.45s var(--r-ease) both; }
+  html[data-brand] .app .insignia-page .lb-row { animation: r-fadeUp 0.5s var(--r-ease) both; }
+}
+html[data-brand] .app .insignia-page .ip-flat.ip-my-position.ip-my-position { background: linear-gradient(120deg, var(--r-cobalt-1), var(--r-cobalt)) !important; border: 0 !important; border-radius: 26px !important; clip-path: none !important; box-shadow: 0 22px 44px rgba(18, 57, 152, 0.28) !important; }
+html[data-brand] .app .insignia-page .ip-my-position * { color: #fff; }
+html[data-brand] .app .insignia-page .ip-rank-label { font: 600 11px/1.2 var(--a-body) !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--r-mute) !important; white-space: nowrap; }
+
+/* ==== Icon tiles for Shop and Functions: a glossy cobalt tile with a white glyph; money and prizes get a gold one ==== */
+html[data-brand] .app .asa-hut:not(.hk-root) :is(.fn-emblem, .hr-row-icon, .fc-category-art, .fc-shortcut > svg:first-child, .fc-tool-link > svg:first-child) {
+  display: grid !important; place-items: center; width: 46px !important; height: 46px !important; flex: none; padding: 9px !important; border-radius: 14px !important; border: 0 !important; color: #fff !important;
+  background: linear-gradient(160deg, var(--r-cobalt-2), var(--r-cobalt)) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38), inset 0 -2px 0 rgba(0, 0, 0, 0.18), 0 6px 14px rgba(18, 57, 152, 0.38) !important;
+}
+html[data-brand] .app .asa-hut:not(.hk-root) :is(.fc-category-art, .fn-emblem, .hr-row-icon) svg { width: 100% !important; height: 100% !important; }
+html[data-brand] .app .asa-hut:not(.hk-root) :is(.fn-emblem, .hr-row-icon, .fc-category-art, .fc-shortcut > svg:first-child, .fc-tool-link > svg:first-child) :is(path, circle, rect, line, polyline, polygon, ellipse)[stroke] { stroke: #fff !important; }
+html[data-brand] .app .asa-hut:not(.hk-root) .hr-row-icon:has(svg[data-icon='coin'], svg[data-icon='trophy'], svg[data-icon='crown'], svg[data-icon='chest'], svg[data-icon='gift']) { background: linear-gradient(160deg, #f1d48f, #b88a2e) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 6px 14px rgba(184, 138, 46, 0.35) !important; }
+html[data-brand] .app .asa-hut:not(.hk-root) .fc-shortcut > svg:first-child { width: 46px !important; height: 46px !important; }
+html[data-brand] .app .asa-hut:not(.hk-root) .fc-category { display: grid; gap: 10px; align-content: start; padding: 14px !important; }
+html[data-brand] .app .asa-hut:not(.hk-root) .fc-category h3 { font: 800 14px/1.2 var(--a-body) !important; text-transform: none !important; letter-spacing: 0 !important; color: var(--r-text) !important; }
+html[data-brand] .app .asa-hut:not(.hk-root) .fc-shortcut b { font: 800 13px/1.2 var(--a-body) !important; text-transform: none !important; letter-spacing: 0 !important; }
+html[data-brand] .app .asa-hut:not(.hk-root) .fc-shortcut small { font: 600 11px/1.2 var(--a-body) !important; text-transform: none !important; letter-spacing: 0 !important; color: var(--r-mute) !important; }
+html[data-brand] .app .asa-hut:not(.hk-root) :is(.hr-row-copy b, .hr-svc-copy b) { font: 800 14px/1.25 var(--a-body) !important; text-transform: none !important; letter-spacing: 0 !important; }
+html[data-brand] .app .asa-hut:not(.hk-root) .store-tabs button svg { filter: drop-shadow(0 0 6px rgba(127, 156, 255, 0.5)); }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-brand] .app .asa-hut:not(.hk-root) :is(.fc-category, .fc-shortcut, .hr-link-row, .hr-row):active :is(.fc-category-art, svg) { transform: scale(0.92); transition: transform 0.15s; }
+}
+
+/* ==== Опыт / Монеты / Дни серии v2: lit glass tiles, accent glow, living icons, numbers that always fit ==== */
+html[data-brand] .app .asa-hut.hut-home .hm-stat {
+  --st: var(--r-line-blue); --st-glow: rgba(91, 130, 255, 0.34);
+  position: relative; overflow: hidden; container-type: inline-size; isolation: isolate;
+  padding: 12px 12px 12px !important; border-radius: 22px !important; border: 1px solid rgba(255, 255, 255, 0.1) !important; border-top-width: 1px !important;
+  background: radial-gradient(120% 90% at 0% 0%, var(--st-glow), transparent 62%), linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0) 38%), var(--r-card) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 10px 22px rgba(0, 0, 0, 0.35) !important;
+  display: grid !important; grid-template-rows: auto auto auto; row-gap: 2px; align-content: start;
+}
+html[data-brand] .app .asa-hut.hut-home .hm-stat.tone-xp { --st: #7f9cff; --st-glow: rgba(91, 130, 255, 0.4); }
+html[data-brand] .app .asa-hut.hut-home .hm-stat.tone-coin { --st: #e8c77f; --st-glow: rgba(217, 178, 95, 0.34); }
+html[data-brand] .app .asa-hut.hut-home .hm-stat.tone-streak { --st: #ff8a5c; --st-glow: rgba(255, 107, 74, 0.34); }
+html[data-brand] .app .asa-hut.hut-home .hm-stat::before { content: ''; position: absolute; left: 12px; right: 12px; top: 0; height: 2px; border-radius: 0 0 2px 2px; background: linear-gradient(90deg, transparent, var(--st), transparent); opacity: 0.9; z-index: 1; }
+html[data-brand] .app .asa-hut.hut-home .hm-stat::after { content: ''; position: absolute; top: 0; left: 0; width: 46%; height: 100%; z-index: 0; pointer-events: none; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.09), transparent); transform: translateX(-160%) skewX(-16deg); }
+html[data-brand] .app .asa-hut.hut-home .hm-stat > * { position: relative; z-index: 1; }
+html[data-brand] .app .asa-hut.hut-home .hm-stat-art { display: grid !important; place-items: center; width: 34px !important; height: 34px !important; margin-bottom: 4px; border-radius: 11px; background: color-mix(in srgb, var(--st) 18%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--st) 45%, transparent), 0 0 16px var(--st-glow); }
+html[data-brand] .app .asa-hut.hut-home .hm-stat-art svg { width: 22px !important; height: 22px !important; }
+html[data-brand] .app .asa-hut.hut-home .hm-stat.tone-coin .hm-stat-art { background: none; box-shadow: 0 0 18px var(--st-glow); border-radius: 50%; }
+html[data-brand] .app .asa-hut.hut-home .hm-stat.tone-coin .hm-stat-art svg { width: 32px !important; height: 32px !important; }
+html[data-brand] .app .asa-hut.hut-home .hm-stat strong, html[data-brand] .app .asa-hut.hut-home .hm-stat > span:not(.hm-stat-art):not(.hm-stat-label) { margin-top: 2px; font-size: clamp(20px, 22cqw, 27px) !important; white-space: nowrap; max-width: 100%; letter-spacing: 0 !important; font-variant-numeric: tabular-nums; text-shadow: 0 0 18px var(--st-glow); }
+html[data-brand] .app .asa-hut.hut-home .hm-stat strong small { font-size: 0.5em; }
+html[data-brand] .app .asa-hut.hut-home .hm-stat-label { margin-top: 0; font: 700 11px/1.2 var(--a-body) !important; letter-spacing: 0.02em; color: var(--r-mute) !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+@keyframes st-sheen { 0%, 62% { transform: translateX(-160%) skewX(-16deg); } 100% { transform: translateX(380%) skewX(-16deg); } }
+@keyframes st-pulse { 0%, 100% { transform: scale(1); filter: drop-shadow(0 0 0 transparent); } 50% { transform: scale(1.1); filter: drop-shadow(0 0 6px var(--st)); } }
+@keyframes st-bob { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-2px) rotate(3deg); } }
+@keyframes st-flicker { 0%, 100% { transform: scale(1, 1) rotate(0); } 25% { transform: scale(0.94, 1.08) rotate(-3deg); } 60% { transform: scale(1.06, 0.95) rotate(3deg); } }
+@keyframes st-edge { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-brand] .app .asa-hut.hut-home .hm-stat::after { animation: st-sheen 7s ease-in-out infinite; }
+  html[data-brand] .app .asa-hut.hut-home .hm-stat.tone-coin::after { animation-delay: 1.2s; }
+  html[data-brand] .app .asa-hut.hut-home .hm-stat.tone-streak::after { animation-delay: 2.4s; }
+  html[data-brand] .app .asa-hut.hut-home .hm-stat::before { animation: st-edge 3.2s ease-in-out infinite; }
+  html[data-brand] .app .asa-hut.hut-home .hm-stat.tone-xp .hm-stat-art svg { animation: st-pulse 2.6s ease-in-out infinite; }
+  html[data-brand] .app .asa-hut.hut-home .hm-stat.tone-coin .hm-stat-art svg { animation: st-bob 3.2s ease-in-out infinite; }
+  html[data-brand] .app .asa-hut.hut-home .hm-stat.tone-streak .hm-stat-art svg { animation: st-flicker 1.4s ease-in-out infinite; transform-origin: 50% 90%; }
+  html[data-brand] .app .asa-hut.hut-home .hm-stat:active { transform: scale(0.96); transition: transform 0.12s; }
+  html[data-brand] .app .asa-hut.hut-home .hm-stat .is-changing { animation: st-pulse 0.45s ease-out; transform-origin: left center; }
+}
+@media (max-width: 359px) {
+  html[data-brand] .app .asa-hut.hut-home .appearance-pet--live { gap: 8px; padding: 12px !important; }
+  html[data-brand] .app .asa-hut.hut-home .appearance-pet-actor { width: 64px; height: 64px; }
+  html[data-brand] .app .asa-hut.hut-home .appearance-pet-feed { width: 58px; height: 58px; min-height: 58px; font-size: 10px !important; letter-spacing: 0.02em; }
+}
+html[data-brand] .app .asa-hut.hut-home .appearance-pet-overline { display: inline-flex; align-items: center; gap: 6px; }
+html[data-brand] .app .asa-hut.hut-home .appearance-pet-overline .ape { flex: none; }
+
+/* Shop catalogue: the redrawn companions need the full stage (older shop CSS pinned it to 104px and cropped them). */
+.app .asa-hut.hr-page.hr-shop .pc-pet-tile .pc-tile-stage { height: 168px; margin: 0 -8px; padding: 8px 8px 6px; overflow: hidden; display: grid; place-items: center; }
+.app .asa-hut.hr-page.hr-shop .pc-pet-tile .pc-tile-stage > .pc-art { width: 100%; height: 100%; }
+.app .asa-hut.hr-page.hr-shop .pc-pet-tile .pc-tile-stage > .pc-art svg { width: 100%; height: 100%; }
+@media (max-width: 350px) { .app .asa-hut.hr-page.hr-shop .pc-pet-tile .pc-tile-stage { height: 140px; } }
+
+html[data-brand] .app .asa-hut.hut-home .hm-athlete :is(.hm-rank-progress-label b, .hm-next) { background: rgba(8, 28, 92, 0.92) !important; border-radius: 999px; padding: 3px 9px; }
+html[data-brand] .app .asa-hut.hut-home .hm-athlete .ins-rank-name { font-size: clamp(24px, 7.6vw, 30px) !important; }
+
+/* ==== v3: readable rank card, calmer feed button, richer stat icons ==== */
+/* Atlant sits further right and softer; the text never competes with the face */
+html[data-brand] .app .asa-hut.hut-home .hm-athlete::before {
+  width: 40%; background-position: 72% center; background-size: auto 108%; opacity: 0.62; filter: brightness(0.78) saturate(0.9);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.5) 40%, #000 90%); mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.5) 40%, #000 90%);
+  transform-origin: 78% 62%;
+}
+html[data-brand] .app .asa-hut.hut-home .hm-atlant-fx { position: absolute !important; inset: 0; z-index: 0 !important; pointer-events: none; overflow: hidden; border-radius: inherit; }
+html[data-brand] .app .asa-hut.hut-home .hm-atlant-fx::before { content: ''; position: absolute; right: -8%; top: 8%; width: 62%; height: 84%; border-radius: 50%; background: radial-gradient(closest-side, rgba(127, 156, 255, 0.55), rgba(127, 156, 255, 0) 72%); }
+html[data-brand] .app .asa-hut.hut-home .hm-atlant-fx i { position: absolute; bottom: -6px; width: 4px; height: 4px; border-radius: 50%; background: #cfe0ff; opacity: 0; box-shadow: 0 0 8px 2px rgba(160, 190, 255, 0.7); }
+html[data-brand] .app .asa-hut.hut-home .hm-atlant-fx i:nth-child(1) { right: 22%; }
+html[data-brand] .app .asa-hut.hut-home .hm-atlant-fx i:nth-child(2) { right: 12%; width: 3px; height: 3px; }
+html[data-brand] .app .asa-hut.hut-home .hm-atlant-fx i:nth-child(3) { right: 32%; width: 3px; height: 3px; }
+html[data-brand] .app .asa-hut.hut-home .hm-athlete .ins-rank-name { text-shadow: 0 0 16px rgba(8, 28, 92, 0.95), 0 2px 3px rgba(8, 28, 92, 0.9), 0 0 2px rgba(8, 28, 92, 1) !important; }
+html[data-brand] .app .asa-hut.hut-home .hm-athlete .ins-rank-caption { text-shadow: 0 0 10px rgba(8, 28, 92, 1), 0 1px 2px rgba(8, 28, 92, 0.9) !important; color: rgba(255, 255, 255, 0.85) !important; }
+/* the % and "ещё N XP" are solid chips: always legible, never melting into the picture */
+html[data-brand] .app .asa-hut.hut-home .hm-athlete :is(.hm-rank-progress-label b, .hm-next) {
+  background: #081c5c !important; border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 999px; padding: 4px 10px; color: #fff !important; text-shadow: none !important;
+  font: 700 13px/1 var(--a-body) !important; box-shadow: 0 4px 12px rgba(4, 14, 56, 0.5); position: relative; z-index: 2;
+}
+html[data-brand] .app .asa-hut.hut-home .hm-athlete .hm-next b { font: 800 13px/1 var(--a-body) !important; }
+html[data-brand] .app .asa-hut.hut-home .hm-athlete .hm-rank-progress-label > span { text-shadow: 0 0 10px rgba(8, 28, 92, 1), 0 1px 2px rgba(8, 28, 92, 0.9); font-weight: 700; }
+@keyframes atl-breathe { 0%, 100% { transform: scale(1) translate(0, 0); } 50% { transform: scale(1.04) translate(-3px, -3px); } }
+@keyframes atl-glow { 0%, 100% { opacity: 0.55; transform: scale(0.95); } 50% { opacity: 1; transform: scale(1.06); } }
+@keyframes atl-rise { 0% { transform: translateY(0) scale(0.6); opacity: 0; } 15% { opacity: 0.95; } 100% { transform: translateY(-190px) scale(1.1); opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-brand] .app .asa-hut.hut-home .hm-athlete::before { animation: atl-breathe 7s ease-in-out infinite; }
+  html[data-brand] .app .asa-hut.hut-home .hm-atlant-fx::before { animation: atl-glow 4.6s ease-in-out infinite; }
+  html[data-brand] .app .asa-hut.hut-home .hm-atlant-fx i { animation: atl-rise 5.4s ease-in infinite; }
+  html[data-brand] .app .asa-hut.hut-home .hm-atlant-fx i:nth-child(2) { animation-delay: 1.8s; animation-duration: 6.2s; }
+  html[data-brand] .app .asa-hut.hut-home .hm-atlant-fx i:nth-child(3) { animation-delay: 3.4s; animation-duration: 4.8s; }
+}
+
+/* feed: a compact glass key instead of a big white tile */
+html[data-brand] .app .asa-hut.hut-home .appearance-pet-feed {
+  width: 54px; height: 54px; min-height: 54px; border-radius: 16px !important; gap: 2px;
+  background: linear-gradient(180deg, rgba(127, 156, 255, 0.28), rgba(18, 57, 152, 0.5)) !important; color: #fff !important;
+  border: 1px solid rgba(127, 156, 255, 0.5) !important; font-size: 10px !important; letter-spacing: 0.04em; box-shadow: 0 6px 16px rgba(18, 57, 152, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+}
+html[data-brand] .app .asa-hut.hut-home .appearance-pet-feed-icon { color: #fff !important; }
+html[data-brand] .app .asa-hut.hut-home .appearance-pet-feed-icon svg { width: 20px; height: 20px; stroke: #fff; }
+@media (max-width: 359px) { html[data-brand] .app .asa-hut.hut-home .appearance-pet-feed { width: 50px; height: 50px; min-height: 50px; } }
+
+/* Опыт / Монеты / Серия: bigger drawn icons with a living glow, no plates */
+html[data-brand] .app .asa-hut.hut-home .hm-stat-art { position: relative; width: 44px !important; height: 44px !important; margin-bottom: 2px; background: none !important; box-shadow: none !important; border-radius: 0 !important; overflow: visible; }
+html[data-brand] .app .asa-hut.hut-home .hm-stat-art::before { content: ''; position: absolute; inset: -4px; border-radius: 50%; background: radial-gradient(closest-side, var(--st-glow), transparent 75%); z-index: -1; }
+html[data-brand] .app .asa-hut.hut-home .hm-stat-art svg, html[data-brand] .app .asa-hut.hut-home .hm-stat.tone-coin .hm-stat-art svg { width: 40px !important; height: 40px !important; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.45)); }
+@keyframes st-flip { 0%, 66%, 100% { transform: scaleX(1); } 74% { transform: scaleX(0.08); } 82% { transform: scaleX(1); } }
+@keyframes st-glowpulse { 0%, 100% { opacity: 0.6; transform: scale(0.92); } 50% { opacity: 1; transform: scale(1.1); } }
+@keyframes st-star { 0%, 100% { transform: scale(1) rotate(0); } 50% { transform: scale(1.18) rotate(45deg); } }
+@keyframes st-ember { 0%, 100% { transform: scale(1) translateY(0); } 50% { transform: scale(0.94, 1.1) translateY(-1px); } }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-brand] .app .asa-hut.hut-home .hm-stat-art::before { animation: st-glowpulse 3.2s ease-in-out infinite; }
+  html[data-brand] .app .asa-hut.hut-home .hm-stat.tone-xp .hm-stat-art svg { animation: st-bob 3.4s ease-in-out infinite; }
+  html[data-brand] .app .asa-hut.hut-home .hm-stat.tone-xp .ri-star { transform-box: fill-box; transform-origin: center; animation: st-star 2.8s ease-in-out infinite; }
+  html[data-brand] .app .asa-hut.hut-home .hm-stat.tone-coin .hm-stat-art svg { animation: st-flip 5.2s ease-in-out infinite; transform-origin: center; }
+  html[data-brand] .app .asa-hut.hut-home .hm-stat.tone-streak .hm-stat-art svg { animation: none; }
+  html[data-brand] .app .asa-hut.hut-home .hm-stat.tone-streak .ri-flame { transform-box: fill-box; transform-origin: 50% 100%; animation: st-flicker 1.3s ease-in-out infinite; }
+  html[data-brand] .app .asa-hut.hut-home .hm-stat.tone-streak .ri-flame-in { transform-box: fill-box; transform-origin: 50% 100%; animation: st-ember 0.9s ease-in-out infinite; }
+}
+
+/* ==== living Atlant: eyes that watch, blink, glare; heavy breathing; cold breath ==== */
+html[data-brand] .app .asa-hut.hut-home .hm-athlete::before { display: none !important; }
+html[data-brand] .app .asa-hut.hut-home .hm-athlete .hm-atlant {
+  position: absolute !important; z-index: 0 !important; top: -9%; right: -34px; height: 112%; width: auto; aspect-ratio: 1273 / 1280; pointer-events: none; opacity: 0.92; overflow: visible;
+  -webkit-mask-image: linear-gradient(90deg, transparent 20%, rgba(0, 0, 0, 0.55) 46%, #000 86%); mask-image: linear-gradient(90deg, transparent 20%, rgba(0, 0, 0, 0.55) 46%, #000 86%);
+}
+.atlant-face { --gx: 0; --gy: 0; }
+.atlant-face :is(.ah-body, .ah-lid, .ah-pupil, .ah-mist circle, .ah-glow, .ah-eyelid) { transform-box: fill-box; transform-origin: center; }
+.atlant-face .ah-body { transform-box: view-box; transform-origin: 640px 1280px; }
+.atlant-face .ah-pupil { transform: translate(calc(var(--gx) * 14px), calc(var(--gy) * 6px)); transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.3, 1); }
+.atlant-face .ah-mist { opacity: 0; }
+.atlant-face .ah-pupil { transform: translate(calc(var(--gx) * 10px), calc(var(--gy) * 5px - 3px)); }
+.atlant-face .ah-brows { transform-box: fill-box; transform-origin: center; }
+@keyframes ah-breathe { 0%, 100% { transform: scale(1) translateY(0); } 42% { transform: scale(1.05) translateY(-12px); } 58% { transform: scale(1.032) translateY(-9px); } 85% { transform: scale(0.998) translateY(1px); } }
+@keyframes ah-blink { 0%, 90%, 100% { transform: scaleY(1); } 92.5%, 94.5% { transform: scaleY(0.05); } 97% { transform: scaleY(1); } }
+@keyframes ah-glare { 0%, 100% { opacity: 0.7; } 50%, 62% { opacity: 1; } }
+@keyframes ah-scowl { 0%, 100% { transform: translateY(0) scaleY(1); opacity: .5; } 50%, 62% { transform: translateY(7px) scaleY(1.25); opacity: .85; } }
+@keyframes ah-lunge { 0%, 100% { transform: scale(1) translateY(0); } 42%, 62% { transform: scale(1.07) translateY(-14px); } 85% { transform: scale(1) translateY(2px); } }
+@keyframes ah-puff { 0%, 54% { opacity: 0; transform: translate(0, 0) scale(0.4); } 64% { opacity: 0.85; } 100% { opacity: 0; transform: translate(150px, -110px) scale(2.3); } }
+@media (prefers-reduced-motion: no-preference) {
+  .atlant-face .ah-body { animation: ah-breathe 5.6s ease-in-out infinite; }
+  .atlant-face .ah-glow { animation: ah-glare 5.6s ease-in-out infinite; }
+  .atlant-face .ah-brows { animation: ah-scowl 5.6s ease-in-out infinite; }
+  .atlant-face .ah-mist { opacity: 1; }
+  .atlant-face .ah-mist circle { animation: ah-puff 5.6s ease-out infinite; opacity: 0; }
+  .atlant-face .ah-mist circle:nth-child(2) { animation-delay: 0.25s; }
+  .atlant-face .ah-mist circle:nth-child(3) { animation-delay: 0.5s; }
+}
+
+html[data-brand] .app .asa-hut.hut-home .hm-athlete .hm-atlant {
+  -webkit-mask-image: linear-gradient(90deg, transparent 20%, rgba(0, 0, 0, 0.55) 46%, #000 86%), linear-gradient(180deg, transparent 12%, rgba(0, 0, 0, 0.22) 32%, #000 54%);
+  mask-image: linear-gradient(90deg, transparent 20%, rgba(0, 0, 0, 0.55) 46%, #000 86%), linear-gradient(180deg, transparent 12%, rgba(0, 0, 0, 0.22) 32%, #000 54%);
+  -webkit-mask-composite: source-in; mask-composite: intersect;
+}
+html[data-brand] .app .asa-hut.hut-home .hm-athlete .hm-rank-progress-label { justify-content: flex-start !important; gap: 10px; }
+html[data-brand] .app .asa-hut.hut-home .hm-athlete .ins-rank-name { text-shadow: 0 0 3px #0a2a85, 0 0 9px #0a2a85, 0 0 18px #0a2a85, 0 2px 0 #0a2a85 !important; }
+
+
+.rank-badge .rb-gem circle:nth-child(2) { transform-box: fill-box; transform-origin: center; }
+@keyframes rb-gem { 0%, 100% { opacity: .7; } 50% { opacity: 1; } }
+@keyframes rb-ring { to { transform: rotate(360deg); } }
+.rank-badge .rb-medallion g { transform-box: view-box; transform-origin: 50px 54px; }
+@media (prefers-reduced-motion: no-preference) {
+  .rank-badge:not(.is-locked) .rb-gem circle:nth-child(2) { animation: rb-gem 2.4s ease-in-out infinite; animation-delay: var(--rb-d, 0s); }
+  .rank-badge:not(.is-locked) .rb-medallion g { animation: rb-ring 24s linear infinite; }
+}
+.rank-badge.is-locked .rb-ribbon { filter: grayscale(1); }
+/* the name keeps to the left column so the titan's face stays clear */
+html[data-brand] .app .asa-hut.hut-home .hm-athlete .ins-rank-name { max-width: calc(100% - 92px); overflow-wrap: normal; hyphens: none; line-height: 0.98 !important; align-self: center !important; padding-top: 2px; }
+html[data-brand] .app .asa-hut.hut-home .hm-athlete .ins-rank-name { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; display: block !important; -webkit-line-clamp: unset !important; }
+@media (max-width: 360px) {
+  html[data-brand] .app .asa-hut.hut-home .hm-athlete .hm-atlant { height: 88%; top: 0; right: -14px; }
+  html[data-brand] .app .asa-hut.hut-home .hm-athlete .ins-rank-name { font-size: 24px !important; max-width: calc(100% - 84px); }
+  html[data-brand] .app .asa-hut.hut-home .hm-rank, html[data-brand] .app .asa-hut.hut-home .hm-rank svg { width: 74px; height: 74px; }
+}
+html[data-brand] .app .asa-hut.hut-home .hm-athlete .ins-rank-name { font-size: clamp(23px, 6.8vw, 27px) !important; max-width: calc(100% - 78px); }
+
+/* rank title: always two short lines on a dark halo so it never melts into the hair */
+html[data-brand] .app .asa-hut.hut-home .hm-athlete .ins-rank-name { max-width: 150px !important; color: #fff !important; -webkit-text-fill-color: #fff !important;
+  text-shadow: 0 0 4px #081c5c, 0 0 8px #081c5c, 0 0 14px #081c5c, 0 0 22px rgba(8, 28, 92, 0.95), 0 2px 0 #081c5c !important; -webkit-text-stroke: 0.6px rgba(8, 28, 92, 0.9); }
+@media (max-width: 360px) { html[data-brand] .app .asa-hut.hut-home .hm-athlete .ins-rank-name { max-width: 128px !important; } }
+@keyframes ah-snarl { 0%, 40%, 70%, 100% { transform: translateX(0); } 46% { transform: translateX(-1.5px); } 50% { transform: translateX(1.5px); } 54% { transform: translateX(-1px); } 58% { transform: translateX(1px); } }
+/* slow, sinister blink: the lid sinks over the eye, holds, then lifts; snarl shudder stays on the whole eye */
+.atlant-face .ah-eyelid { transform-origin: 50% 0%; transform-box: fill-box; }
+@keyframes ah-lid { 0%, 84% { opacity: 0; transform: scaleY(0); } 85% { opacity: 1; transform: scaleY(0.02); } 91% { opacity: 1; transform: scaleY(1.04); } 94.5% { opacity: 1; transform: scaleY(1.04); } 99% { opacity: 1; transform: scaleY(0.02); } 100% { opacity: 0; transform: scaleY(0); } }
+@media (prefers-reduced-motion: no-preference) {
+  .atlant-face .ah-eyelid { animation: ah-lid 7s ease-in-out infinite; }
+  .atlant-face .ah-eye-1 .ah-eyelid { animation-delay: 0.05s; }
+  .atlant-face .ah-eye { animation: ah-snarl 5.6s infinite; }
+}
+
+/* lightning behind the titan */
+.atlant-bolts { position: absolute !important; z-index: 0 !important; top: 0; right: 0; bottom: 0; width: 56%; height: 100%; pointer-events: none; mix-blend-mode: screen; overflow: hidden; }
+.atlant-bolts .ah-bolt { opacity: 0; }
+@keyframes ah-bolt-a { 0%, 100% { opacity: 0; } 1% { opacity: 1; } 3% { opacity: 0.25; } 5% { opacity: 1; } 9% { opacity: 0.7; } 20% { opacity: 0.22; } 32% { opacity: 0; } }
+@keyframes ah-flash { 0%, 100% { opacity: 0; } 1% { opacity: 0.6; } 3% { opacity: 0.12; } 5% { opacity: 0.5; } 14% { opacity: 0; } }
+html[data-brand] .app .asa-hut.hut-home .hm-atlant-fx::after { content: ''; position: absolute; inset: 0; background: radial-gradient(70% 90% at 80% 40%, rgba(190, 215, 255, 0.55), rgba(190, 215, 255, 0) 70%); opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .atlant-bolts .ah-bolt { opacity: 0; animation: ah-bolt-a 3.4s infinite; }
+  .atlant-bolts .ah-bolt-1 { animation-duration: 4.3s; animation-delay: 0.7s; }
+  .atlant-bolts .ah-bolt-2 { animation-duration: 5.1s; animation-delay: 1.9s; }
+  .atlant-bolts .ah-bolt-3 { animation-duration: 3.9s; animation-delay: 2.6s; }
+  .atlant-bolts .ah-bolt-4 { animation-duration: 4.7s; animation-delay: 1.2s; }
+  html[data-brand] .app .asa-hut.hut-home .hm-atlant-fx::after { animation: ah-flash 3.4s infinite; }
+}
+
+/* Лестница рангов: фирменный синий вместо серого, крупные значки с цветным свечением */
+html[data-brand] .app .asa-hut.hut-home .rank-sheet { border-radius: 22px 22px 0 0; border-top: 2px solid #6f95ff; color: #fff;
+  background: radial-gradient(120% 50% at 50% 0%, #2a5fe0 0%, rgba(42, 95, 224, 0) 62%), linear-gradient(180deg, #12399f 0%, #0b2a7d 45%, #071c5e 100%);
+  box-shadow: 0 -18px 60px rgba(4, 16, 64, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.25); }
+html[data-brand] .app .asa-hut.hut-home .rank-sheet::backdrop { background: rgba(3, 12, 46, 0.8); }
+html[data-brand] .app .asa-hut.hut-home .rs-head h2 { font: 700 24px/1 'Oswald', sans-serif; letter-spacing: 0.04em; text-shadow: 0 2px 14px rgba(111, 149, 255, 0.7); }
+html[data-brand] .app .asa-hut.hut-home .rs-close { width: 42px; height: 42px; border-radius: 12px; background: rgba(111, 149, 255, 0.2); box-shadow: inset 0 0 0 1px rgba(159, 192, 255, 0.5); }
+html[data-brand] .app .asa-hut.hut-home .rs-current { flex-shrink: 0; margin: 6px 16px 14px; padding: 14px; border-radius: 20px; gap: 12px;
+  background: linear-gradient(135deg, #3270f0 0%, #1d46b4 55%, #13348a 100%); box-shadow: 0 10px 30px rgba(4, 16, 64, 0.55), inset 0 0 0 1px rgba(170, 200, 255, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.3); }
+html[data-brand] .app .asa-hut.hut-home .rs-current-copy small { font: 600 12px/1 'Oswald', sans-serif; letter-spacing: 0.12em; color: #cfe0ff; }
+html[data-brand] .app .asa-hut.hut-home .rs-current-copy b { font: 700 26px/1.05 'Oswald', sans-serif; }
+html[data-brand] .app .asa-hut.hut-home .rs-track { height: 10px; border-radius: 99px; background: rgba(4, 14, 56, 0.6); }
+html[data-brand] .app .asa-hut.hut-home .rs-track i { border-radius: inherit; background: linear-gradient(90deg, #6f95ff, #8fe6ff); box-shadow: 0 0 12px rgba(143, 230, 255, 0.7); }
+html[data-brand] .app .asa-hut.hut-home .rs-next { font-size: 14px; color: #dbe7ff; }
+html[data-brand] .app .asa-hut.hut-home .rs-list { gap: 10px; }
+html[data-brand] .app .asa-hut.hut-home .rs-item { flex-shrink: 0; position: relative; padding: 10px 14px 10px 8px; border: 1px solid rgba(159, 192, 255, 0.26); border-radius: 18px; overflow: hidden;
+  background: linear-gradient(135deg, rgba(58, 112, 240, 0.34), rgba(19, 52, 138, 0.5)); }
+html[data-brand] .app .asa-hut.hut-home .rs-item.is-locked { background: linear-gradient(135deg, rgba(30, 70, 180, 0.28), rgba(8, 28, 94, 0.5)); border-color: rgba(159, 192, 255, 0.14); }
+html[data-brand] .app .asa-hut.hut-home .rs-item.is-current { margin: 0; padding: 10px 14px 10px 8px; border-radius: 18px; background: linear-gradient(135deg, #3a78ff, #1f4ec4); border-color: rgba(190, 215, 255, 0.9);
+  box-shadow: 0 0 0 1px rgba(143, 230, 255, 0.6), 0 8px 26px rgba(4, 16, 64, 0.6); }
+html[data-brand] .app .asa-hut.hut-home .rs-item-top b { font: 600 19px/1.1 'Oswald', sans-serif; letter-spacing: 0.01em; }
+html[data-brand] .app .asa-hut.hut-home .rs-item-top em { border-radius: 99px; padding: 3px 9px; background: #8fe6ff; color: #06194f; font: 700 11px/1 'Oswald', sans-serif; letter-spacing: 0.06em; }
+html[data-brand] .app .asa-hut.hut-home .rs-item-copy small { font: 600 13px/1.2 'Oswald', sans-serif; letter-spacing: 0.03em; color: #b4ccff; }
+html[data-brand] .app .asa-hut.hut-home .rs-item-copy p { font-size: 13px; line-height: 1.4; color: rgba(226, 236, 255, 0.82); }
+/* значок без плашки: стоит на цветном свечении своего металла */
+html[data-brand] .app .asa-hut.hut-home .rs-plate { position: relative; flex-shrink: 0; display: grid; place-items: center; width: 76px; height: 76px; margin: -4px 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+html[data-brand] .app .asa-hut.hut-home .rs-plate-lg { width: 108px; height: 106px; margin: -6px 0; }
+html[data-brand] .app .asa-hut.hut-home .rs-plate::before { content: ''; position: absolute; inset: 4%; border-radius: 50%; background: radial-gradient(circle, var(--rb-glow, #8fb0ff) 0%, transparent 68%); opacity: 0.45; filter: blur(5px); }
+html[data-brand] .app .asa-hut.hut-home .rs-plate .rank-badge { position: relative; filter: drop-shadow(0 4px 6px rgba(2, 10, 44, 0.65)); }
+html[data-brand] .app .asa-hut.hut-home .rs-item.is-locked .rs-plate::before { opacity: 0.18; }
+html[data-brand] .app .asa-hut.hut-home .rs-item.is-locked .rank-badge { opacity: 0.9; filter: saturate(0.7) brightness(0.85) drop-shadow(0 4px 6px rgba(2, 10, 44, 0.65)); }
+
+/* Главная: ранг — плоская печать со свечением и шкала-ступени вместо объёмного щита */
+html[data-brand] .app .asa-hut.hut-home .hm-rank .rank-badge { width: 84px; height: 91px; filter: drop-shadow(0 0 14px color-mix(in srgb, var(--rb-glow) 55%, transparent)) drop-shadow(0 6px 10px rgba(4, 14, 56, 0.6)); }
+html[data-brand] .app .asa-hut.hut-home .hm-rank { width: 92px; height: 96px; }
+html[data-brand] .app .asa-hut.hut-home .hm-xp-track { position: relative; height: 10px !important; border-radius: 2px !important; clip-path: polygon(0 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }
+html[data-brand] .app .asa-hut.hut-home .hm-xp-track::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(90deg, transparent 0, transparent calc(10% - 2px), rgba(8, 28, 92, 0.95) calc(10% - 2px), rgba(8, 28, 92, 0.95) 10%); }
+@keyframes rs-sweep { 0%, 62% { transform: translateX(0) skewX(-18deg); } 100% { transform: translateX(190px) skewX(-18deg); } }
+@keyframes rs-breathe { 0%, 100% { opacity: 0.28; } 50% { opacity: 0.55; } }
+@media (prefers-reduced-motion: no-preference) {
+  .rank-badge .rs-sweep { animation: rs-sweep 5.5s ease-in-out infinite; transform-box: view-box; }
+  .rank-badge .rs-glow { animation: rs-breathe 3.6s ease-in-out infinite; }
+}
+
+/* Печать ранга везде одинаковая: главная, лестница, профиль */
+html[data-brand] .app .asa-hut.hut-home .rs-plate .rank-badge { position: relative; filter: drop-shadow(0 0 12px color-mix(in srgb, var(--rb-glow) 50%, transparent)) drop-shadow(0 4px 8px rgba(2, 10, 44, 0.6)); }
+html[data-brand] .app .asa-hut.hut-home .rs-item.is-locked .rank-badge { opacity: 0.95; filter: saturate(0.9) brightness(0.95) drop-shadow(0 4px 8px rgba(2, 10, 44, 0.6)); }
+
+/* Главная: настоящий значок ранга, крупно, на цветном свечении своего металла */
+html[data-brand] .app .asa-hut.hut-home .hm-rank { position: relative; width: 104px; height: 108px; margin-left: -6px; }
+html[data-brand] .app .asa-hut.hut-home .hm-rank::before { content: ''; position: absolute; inset: -6% -10%; border-radius: 50%; background: radial-gradient(circle, rgba(143, 200, 255, 0.55) 0%, rgba(80, 130, 255, 0.22) 45%, transparent 70%); filter: blur(4px); }
+html[data-brand] .app .asa-hut.hut-home .hm-rank .rank-badge { position: relative; width: 112px; height: 110px; max-width: none; filter: drop-shadow(0 8px 12px rgba(2, 10, 44, 0.65)); }
+
+/* Лестница рангов: фон и плитки как на главной (тёмные), синий — только акцент */
+html[data-brand] .app .asa-hut.hut-home .rank-sheet { border-top: 2px solid var(--a-blue-lit); border-radius: 18px 18px 0 0;
+  background: radial-gradient(120% 34% at 50% 0%, rgba(42, 92, 198, 0.26) 0%, transparent 70%), repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.022) 0 1px, transparent 1px 64px), linear-gradient(180deg, #14161d 0%, #0d0e13 55%, #0a0b0f 100%);
+  box-shadow: 0 -18px 60px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.12); }
+html[data-brand] .app .asa-hut.hut-home .rank-sheet::backdrop { background: rgba(4, 5, 8, 0.82); }
+html[data-brand] .app .asa-hut.hut-home .rs-head h2 { text-shadow: none; }
+html[data-brand] .app .asa-hut.hut-home .rs-close { background: rgba(255, 255, 255, 0.06); box-shadow: inset 0 0 0 1px rgba(187, 196, 218, 0.22); }
+html[data-brand] .app .asa-hut.hut-home .rs-current { background: linear-gradient(180deg, rgba(37, 39, 43, 0.92), rgba(19, 20, 22, 0.96)); box-shadow: inset 0 2px 0 var(--a-blue), inset 0 0 0 1px rgba(187, 196, 218, 0.14), 0 10px 30px rgba(0, 0, 0, 0.5); }
+html[data-brand] .app .asa-hut.hut-home .rs-current::after { background: radial-gradient(70% 120% at 0% 0%, rgba(42, 92, 198, 0.3), transparent 60%); }
+html[data-brand] .app .asa-hut.hut-home .rs-current-copy small { color: var(--a-blue-lit); }
+html[data-brand] .app .asa-hut.hut-home .rs-track { background: rgba(255, 255, 255, 0.08); }
+html[data-brand] .app .asa-hut.hut-home .rs-track i { background: linear-gradient(90deg, #2a5cc6, #6f95ec); box-shadow: 0 0 10px rgba(111, 149, 236, 0.5); }
+html[data-brand] .app .asa-hut.hut-home .rs-next { color: rgba(226, 232, 248, 0.82); }
+html[data-brand] .app .asa-hut.hut-home .rs-item { background: linear-gradient(180deg, rgba(37, 39, 43, 0.9), rgba(19, 20, 22, 0.94)); border: 0; box-shadow: inset 0 0 0 1px rgba(187, 196, 218, 0.12); }
+html[data-brand] .app .asa-hut.hut-home .rs-item.is-locked { background: linear-gradient(180deg, rgba(27, 29, 33, 0.9), rgba(15, 16, 18, 0.94)); box-shadow: inset 0 0 0 1px rgba(187, 196, 218, 0.08); }
+html[data-brand] .app .asa-hut.hut-home .rs-item.is-current { background: linear-gradient(180deg, rgba(42, 92, 198, 0.3), rgba(19, 20, 22, 0.96)); box-shadow: inset 3px 0 0 var(--a-blue-lit), inset 0 0 0 1px rgba(111, 149, 236, 0.45), 0 8px 24px rgba(0, 0, 0, 0.5); }
+html[data-brand] .app .asa-hut.hut-home .rs-item-top em { background: var(--a-blue-lit); color: #06102c; }
+html[data-brand] .app .asa-hut.hut-home .rs-item-copy small { color: #9db4e6; }
+html[data-brand] .app .asa-hut.hut-home .rs-item-copy p { color: rgba(214, 221, 238, 0.74); }
+html[data-brand] .app .asa-hut.hut-home .rs-item-top svg { color: var(--a-blue-lit); }
+html[data-brand] .app .asa-hut.hut-home .rs-plate::before { opacity: 0.32; }
+html[data-brand] .app .asa-hut.hut-home .rs-plate .rank-badge { filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.6)); }
+html[data-brand] .app .asa-hut.hut-home .rs-item.is-locked .rank-badge { opacity: 0.9; filter: saturate(0.8) brightness(0.88) drop-shadow(0 4px 8px rgba(0, 0, 0, 0.6)); }

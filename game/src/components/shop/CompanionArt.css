@@ -1,0 +1,163 @@
+.companion-art svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 8px 10px rgb(0 8 30 / 50%)); }
+.companion-art svg :is(.ca-pet, .ca-head, .ca-torso, .ca-ear-l, .ca-ear-r, .ca-tail, .ca-wing-l, .ca-wing-r, .ca-arm-l, .ca-arm-r, .ca-glove-l, .ca-glove-r, .ca-puck, .ca-scan, .ca-beam, .ca-hover, .ca-prop, .ca-iris, .ca-waves, .ca-tongue, .ca-whiskers, .ca-bulb, .ca-stick, .ca-scarf, .ca-nose, .ca-mane, .ca-hoof-l, .ca-hoof-r, .ca-breath, .ca-hat, .ca-snowfall, .ca-horn-l, .ca-horn-r, .ca-steam, .ca-tusk-l, .ca-tusk-r, .ca-trunk, .ca-flame, .ca-body, .ca-tongue-a, .ca-tongue-b, .ca-mouth, .ca-sparks, .ca-coals, .ca-glow, .ca-smoke, .ca-fire, .ca-ring, .ca-orbglow, .ca-bolt) { transform-box: view-box; }
+.companion-art svg :is(.ca-eye, .ca-pupil) { transform-box: fill-box; transform-origin: center; }
+.companion-art :is(.ca-waves, .ca-steam, .ca-fire, .ca-smoke, .ca-bolt) { opacity: 0; }
+
+@keyframes ca-breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.02, .985); } }
+@keyframes ca-blink { 0%, 90%, 100% { transform: scaleY(1); } 93% { transform: scaleY(.1); } 96% { transform: scaleY(1); } }
+@keyframes ca-hop { 0%, 100% { transform: translateY(0) scale(1); } 28% { transform: translateY(-14px) scale(.98, 1.04); } 55% { transform: translateY(0) scale(1.05, .94); } 75% { transform: translateY(-5px); } }
+@keyframes ca-flip { 0% { transform: scaleX(1); } 50% { transform: scaleX(-1); } 100% { transform: scaleX(1); } }
+@keyframes ca-chew { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(3px) rotate(2deg); } }
+@keyframes ca-look { 0%, 100% { transform: translateX(0) rotate(0); } 35%, 65% { transform: translateX(4px) rotate(5deg); } }
+@keyframes ca-wave { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-40deg); } 50% { transform: rotate(8deg); } 75% { transform: rotate(-36deg); } }
+@keyframes ca-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+@keyframes ca-spin { to { transform: rotate(360deg); } }
+@keyframes ca-twitch { 0%, 88%, 100% { transform: rotate(0); } 92% { transform: rotate(-9deg); } 96% { transform: rotate(4deg); } }
+@keyframes ca-twitch-r { 0%, 70%, 100% { transform: rotate(0); } 74% { transform: rotate(9deg); } 78% { transform: rotate(-4deg); } }
+@keyframes ca-wag { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(11deg); } }
+@keyframes ca-sway { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(8deg); } }
+@keyframes ca-scanx { from { transform: translateX(0); } to { transform: translateX(42px); } }
+@keyframes ca-dribble { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(12px, -4px); } 50% { transform: translate(22px, 0); } 75% { transform: translate(10px, -3px); } }
+@keyframes ca-hoverbob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes ca-propflick { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(.55); } }
+@keyframes ca-beamfade { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+@keyframes ca-headtilt { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-7deg); } 70% { transform: rotate(7deg); } }
+@keyframes ca-snap { 0%, 80%, 100% { transform: scale(1); } 88% { transform: scale(1.18) translate(-3px, -3px); } }
+@keyframes ca-flyby { 0%, 55% { transform: translate(14px, -6px); opacity: 0; } 62% { opacity: 1; } 80% { transform: translate(-12px, 38px); opacity: 1; } 84%, 100% { transform: translate(-12px, 38px); opacity: 0; } }
+@keyframes ca-whisk { 0%, 90%, 100% { transform: scaleY(1); } 94% { transform: scaleY(1.25); } }
+@keyframes ca-pant { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.25); } }
+@keyframes ca-pounce { 0% { transform: translateY(0) scale(1, 1); } 25% { transform: translateY(5px) scale(1.07, .88); } 55% { transform: translateY(-18px) scale(.96, 1.08); } 80% { transform: translateY(0) scale(1.06, .92); } 100% { transform: translateY(0) scale(1, 1); } }
+@keyframes ca-flex-l { 0%, 100% { transform: rotate(0); } 30%, 75% { transform: rotate(78deg); } }
+@keyframes ca-flex-r { 0%, 100% { transform: rotate(0); } 30%, 75% { transform: rotate(-78deg); } }
+@keyframes ca-flex-body { 0%, 100% { transform: scale(1); } 30%, 75% { transform: scale(1.07, 1.04); } }
+@keyframes ca-howl-head { 0%, 100% { transform: rotate(0) translateY(0); } 25%, 80% { transform: rotate(-15deg) translate(-2px, -4px); } }
+@keyframes ca-wave-out { 0%, 20% { opacity: 0; transform: scale(.85); } 50% { opacity: 1; } 100% { opacity: 0; transform: scale(1.12); } }
+@keyframes ca-wingspread-l { 0%, 100% { transform: rotate(0); } 25%, 70% { transform: rotate(40deg); } }
+@keyframes ca-wingspread-r { 0%, 100% { transform: rotate(0); } 25%, 70% { transform: rotate(-40deg); } }
+@keyframes ca-save { 0% { transform: translate(0, 0) rotate(0); } 30% { transform: translate(8px, -6px) rotate(8deg); } 55% { transform: translate(8px, -6px) rotate(8deg); } 100% { transform: translate(0, 0) rotate(0); } }
+@keyframes ca-glove-catch { 0%, 100% { transform: scale(1); } 30%, 60% { transform: scale(1.45) translate(-4px, -12px); } }
+@keyframes ca-puck-in { 0% { transform: translate(24px, -8px); opacity: 0; } 25% { opacity: 1; } 45%, 70% { transform: translate(0, 38px); opacity: 1; } 100% { transform: translate(0, 38px); opacity: 0; } }
+@keyframes ca-sweep-beam { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-26deg); } 75% { transform: rotate(26deg); } }
+@keyframes ca-dilate { 0%, 100% { transform: scale(1); } 40%, 70% { transform: scale(1.7); } }
+
+@keyframes ca-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes ca-sniff { 0%, 82%, 100% { transform: scale(1); } 86% { transform: scale(1.18, 1.1); } 90% { transform: scale(.94); } 94% { transform: scale(1.12); } }
+@keyframes ca-mane { 0%, 100% { transform: skewX(-3deg) rotate(-1.5deg); } 50% { transform: skewX(4deg) rotate(2deg); } }
+@keyframes ca-puff { 0%, 60% { opacity: 0; transform: translate(0, 0) scale(.5); } 72% { opacity: .85; } 100% { opacity: 0; transform: translate(-6px, -14px) scale(1.4); } }
+@keyframes ca-paw { 0%, 70%, 100% { transform: translateY(0); } 76% { transform: translateY(-5px) rotate(-6deg); } 84% { transform: translateY(1px); } 92% { transform: translateY(-3px); } }
+@keyframes ca-rear { 0% { transform: rotate(0) translateY(0); } 35%, 60% { transform: rotate(-14deg) translateY(-6px); } 80% { transform: rotate(0) translateY(2px); } 100% { transform: rotate(0) translateY(0); } }
+@keyframes ca-snowdrift { 0% { transform: translateY(-6px); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(34px); opacity: 0; } }
+@keyframes ca-hatbob { 0%, 85%, 100% { transform: translateY(0) rotate(0); } 90% { transform: translateY(-3px) rotate(-5deg); } 95% { transform: translateY(0) rotate(3deg); } }
+@keyframes ca-scarfwave { 0%, 100% { transform: skewY(0) rotate(0); } 50% { transform: skewY(5deg) rotate(2deg); } }
+@keyframes ca-hattip { 0%, 100% { transform: translate(0, 0) rotate(0); } 25%, 60% { transform: translate(-12px, -10px) rotate(-28deg); } }
+@keyframes ca-twirl { 0% { transform: rotateY(0); } 100% { transform: rotateY(360deg); } }
+@keyframes ca-snort { 0%, 70%, 100% { transform: scale(1); } 80% { transform: scale(1.04, .96); } }
+@keyframes ca-lower { 0%, 100% { transform: rotate(0); } 25%, 55% { transform: rotate(8deg) translateY(4px); } }
+@keyframes ca-charge { 0% { transform: translate(0, 0); } 18% { transform: translate(-8px, 2px) scale(.98, 1.02); } 45% { transform: translate(14px, 0) scale(1.05, .96); } 70% { transform: translate(14px, 0); } 100% { transform: translate(0, 0); } }
+@keyframes ca-trunkswing { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(5deg); } }
+@keyframes ca-earflap { 0%, 100% { transform: rotate(0) scaleX(1); } 50% { transform: rotate(-9deg) scaleX(.92); } }
+@keyframes ca-earflap-r { 0%, 100% { transform: rotate(0) scaleX(1); } 50% { transform: rotate(9deg) scaleX(.92); } }
+@keyframes ca-trumpet { 0%, 100% { transform: rotate(0) scale(1); } 25%, 70% { transform: rotate(-30deg) translateY(-6px) scale(1.12); } }
+@keyframes ca-tuskshine { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1px); } }
+@keyframes ca-flicker { 0%, 100% { transform: scale(1, 1) skewX(0); } 20% { transform: scale(.97, 1.05) skewX(-2deg); } 45% { transform: scale(1.03, .97) skewX(2deg); } 70% { transform: scale(.98, 1.04) skewX(-1deg); } }
+@keyframes ca-flicker-t { 0%, 100% { transform: scaleY(1) rotate(0); } 30% { transform: scaleY(1.25) rotate(-6deg); } 60% { transform: scaleY(.8) rotate(4deg); } }
+@keyframes ca-sparkup { 0% { transform: translateY(8px) scale(.6); opacity: 0; } 25% { opacity: 1; } 100% { transform: translateY(-26px) scale(.2); opacity: 0; } }
+@keyframes ca-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes ca-glowpulse { 0%, 100% { opacity: .55; transform: scale(.94); } 50% { opacity: 1; transform: scale(1.08); } }
+@keyframes ca-flare { 0%, 100% { transform: scale(1); filter: brightness(1); } 30%, 60% { transform: scale(1.22, 1.3); filter: brightness(1.4); } }
+@keyframes ca-flap-l { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-14deg) scaleX(.93); } }
+@keyframes ca-flap-r { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(14deg) scaleX(.93); } }
+@keyframes ca-smokeup { 0%, 55% { opacity: 0; transform: translateY(0) scale(.6); } 70% { opacity: .75; } 100% { opacity: 0; transform: translateY(-16px) scale(1.5); } }
+@keyframes ca-firejet { 0%, 20% { opacity: 0; transform: scale(.2); } 40%, 75% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.1); } }
+@keyframes ca-orbpulse { 0%, 100% { opacity: .7; transform: scale(.95); } 50% { opacity: 1; transform: scale(1.1); } }
+@keyframes ca-bolt { 0%, 46%, 100% { opacity: 0; } 50%, 58% { opacity: 1; } 54% { opacity: .2; } 62% { opacity: 0; } }
+@keyframes ca-eyeglow { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.7); } }
+@keyframes ca-lift { 0%, 100% { transform: translateY(0); } 30%, 70% { transform: translateY(-9px); } }
+@keyframes ca-armslift { 0%, 100% { transform: translateY(0) rotate(0); } 30%, 70% { transform: translateY(-8px) rotate(var(--r, 0deg)); } }
+@keyframes ca-bark { 0%, 100% { transform: rotate(0); } 25%, 75% { transform: rotate(-10deg); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* shared life */
+  .companion-art .ca-pet { animation: ca-breathe 3.6s ease-in-out infinite; transform-origin: 60px 110px; }
+  .companion-art .ca-eye { animation: ca-blink 5.2s infinite; }
+  .companion-art .ca-bulb { animation: ca-pulse 1.8s ease-in-out infinite; }
+  .companion-art .ca-ear-l { transform-origin: 40px 30px; animation: ca-twitch 6.5s infinite; }
+  .companion-art .ca-ear-r { transform-origin: 80px 30px; animation: ca-twitch-r 7.5s infinite; }
+
+  /* each species keeps its own character while idle */
+  .companion-art[data-pet-key='hockey_robot'] .ca-scan { animation: ca-scanx 2.4s ease-in-out infinite alternate; }
+  .companion-art[data-pet-key='hockey_robot'] .ca-puck { animation: ca-dribble 2.2s ease-in-out infinite; }
+  .companion-art[data-pet-key='hockey_robot'] .ca-head { transform-origin: 60px 78px; animation: ca-headtilt 7s ease-in-out infinite; }
+  .companion-art[data-pet-key='hockey_robot'] .ca-stick { transform-origin: 24px 100px; animation: ca-sway 3.4s ease-in-out infinite; }
+  .companion-art[data-pet-key='polar_bear'] .ca-torso { transform-origin: 60px 110px; animation: ca-breathe 3.8s ease-in-out infinite; }
+  .companion-art[data-pet-key='polar_bear'] .ca-nose { transform-origin: 60px 56px; animation: ca-sniff 5.5s ease-in-out infinite; }
+  .companion-art[data-pet-key='polar_bear'] .ca-scarf { transform-origin: 60px 80px; animation: ca-scarfwave 3s ease-in-out infinite; }
+  .companion-art[data-pet-key='polar_bear'] .ca-head { transform-origin: 60px 76px; animation: ca-headtilt 9s ease-in-out infinite; }
+  .companion-art[data-pet-key='goalie_penguin'] .ca-glove-r { transform-origin: 96px 86px; animation: ca-snap 4.2s ease-in-out infinite; }
+  .companion-art[data-pet-key='goalie_penguin'] .ca-puck { animation: ca-flyby 4.2s ease-in infinite; }
+  .companion-art[data-pet-key='goalie_penguin'] .ca-wing-l { transform-origin: 30px 80px; animation: ca-sway 3.4s ease-in-out infinite; }
+  .companion-art[data-pet-key='goalie_penguin'] .ca-head { transform-origin: 60px 70px; animation: ca-headtilt 8s ease-in-out infinite; }
+  .companion-art[data-pet-key='white_wolf'] .ca-tail { transform-origin: 88px 104px; animation: ca-sway 2.8s ease-in-out infinite; }
+  .companion-art[data-pet-key='white_wolf'] .ca-whiskers { transform-origin: 60px 70px; animation: ca-whisk 5s infinite; }
+  .companion-art[data-pet-key='white_wolf'] .ca-head { transform-origin: 60px 76px; animation: ca-headtilt 8s ease-in-out infinite; }
+  .companion-art[data-pet-key='horse'] .ca-mane { transform-origin: 60px 20px; animation: ca-mane 3.2s ease-in-out infinite; }
+  .companion-art[data-pet-key='horse'] .ca-tail { transform-origin: 92px 100px; animation: ca-sway 2.4s ease-in-out infinite; }
+  .companion-art[data-pet-key='horse'] .ca-breath { transform-origin: 60px 70px; animation: ca-puff 6s ease-out infinite; }
+  .companion-art[data-pet-key='horse'] .ca-hoof-l { transform-origin: 44px 108px; animation: ca-paw 6s ease-in-out infinite; }
+  .companion-art[data-pet-key='snowman'] .ca-snowfall > * { animation: ca-snowdrift 3.4s linear infinite; }
+  .companion-art[data-pet-key='snowman'] .ca-hat { transform-origin: 60px 24px; animation: ca-hatbob 5s ease-in-out infinite; }
+  .companion-art[data-pet-key='snowman'] .ca-scarf { transform-origin: 60px 80px; animation: ca-scarfwave 2.6s ease-in-out infinite; }
+  .companion-art[data-pet-key='snowman'] .ca-arm-r { transform-origin: 90px 78px; animation: ca-wave 3.6s ease-in-out infinite; }
+  .companion-art[data-pet-key='bison'] .ca-head { transform-origin: 60px 76px; animation: ca-headtilt 7s ease-in-out infinite; }
+  .companion-art[data-pet-key='bison'] .ca-steam { transform-origin: 60px 60px; animation: ca-puff 4.6s ease-out infinite; }
+  .companion-art[data-pet-key='bison'] .ca-tail { transform-origin: 92px 100px; animation: ca-wag .9s ease-in-out infinite; }
+  .companion-art[data-pet-key='bison'] .ca-torso { transform-origin: 60px 110px; animation: ca-snort 4.6s ease-in-out infinite; }
+  .companion-art[data-pet-key='mammoth'] .ca-trunk { transform-origin: 60px 50px; animation: ca-trunkswing 3.4s ease-in-out infinite; }
+  .companion-art[data-pet-key='mammoth'] .ca-ear-l { transform-origin: 40px 36px; animation: ca-earflap 4.2s ease-in-out infinite; }
+  .companion-art[data-pet-key='mammoth'] .ca-ear-r { transform-origin: 80px 36px; animation: ca-earflap-r 4.2s ease-in-out infinite; }
+  .companion-art[data-pet-key='mammoth'] .ca-tail { transform-origin: 94px 100px; animation: ca-wag 2.4s ease-in-out infinite; }
+  .companion-art[data-pet-key='mammoth'] .ca-tusk-l, .companion-art[data-pet-key='mammoth'] .ca-tusk-r { animation: ca-tuskshine 3s ease-in-out infinite; }
+  .companion-art[data-pet-key='snow_leopard'] .ca-tail { transform-origin: 90px 104px; animation: ca-sway 3.2s ease-in-out infinite; }
+  .companion-art[data-pet-key='snow_leopard'] .ca-whiskers { transform-origin: 60px 66px; animation: ca-whisk 4.4s infinite; }
+  .companion-art[data-pet-key='snow_leopard'] .ca-pupil { transform-origin: center; animation: ca-dilate 6s ease-in-out infinite; }
+  .companion-art[data-pet-key='ember'] .ca-flame { animation: ca-float 2.8s ease-in-out infinite; }
+  .companion-art[data-pet-key='ember'] .ca-body { transform-origin: 60px 108px; animation: ca-flicker 1.3s ease-in-out infinite; }
+  .companion-art[data-pet-key='ember'] .ca-tongue-a, .companion-art[data-pet-key='ember'] .ca-tongue-b { transform-origin: 60px 60px; animation: ca-flicker-t .9s ease-in-out infinite; }
+  .companion-art[data-pet-key='ember'] .ca-sparks > * { animation: ca-sparkup 2.6s ease-out infinite; }
+  .companion-art[data-pet-key='ember'] .ca-glow { transform-origin: 60px 108px; animation: ca-glowpulse 2.2s ease-in-out infinite; }
+  .companion-art[data-pet-key='ember'] .ca-arm-l { transform-origin: 36px 70px; animation: ca-flicker-t 1.1s ease-in-out infinite; }
+  .companion-art[data-pet-key='ember'] .ca-arm-r { transform-origin: 84px 70px; animation: ca-flicker-t 1.3s ease-in-out infinite; }
+  .companion-art[data-pet-key='dragon'] .ca-wing-l { transform-origin: 42px 66px; animation: ca-flap-l 2.2s ease-in-out infinite; }
+  .companion-art[data-pet-key='dragon'] .ca-wing-r { transform-origin: 78px 66px; animation: ca-flap-r 2.2s ease-in-out infinite; }
+  .companion-art[data-pet-key='dragon'] .ca-tail { transform-origin: 88px 104px; animation: ca-sway 2.8s ease-in-out infinite; }
+  .companion-art[data-pet-key='dragon'] .ca-smoke { transform-origin: 60px 52px; animation: ca-smokeup 5s ease-out infinite; }
+  .companion-art[data-pet-key='dragon'] .ca-head { transform-origin: 60px 74px; animation: ca-headtilt 8s ease-in-out infinite; }
+  .companion-art[data-pet-key='atlant'] .ca-eye { transform-origin: center; animation: ca-eyeglow 2.8s ease-in-out infinite, ca-blink 6s infinite; }
+  .companion-art[data-pet-key='atlant'] .ca-ring { transform-origin: 60px 13px; animation: ca-spin 5s linear infinite; }
+  .companion-art[data-pet-key='atlant'] .ca-orbglow { transform-origin: 60px 13px; animation: ca-orbpulse 2.4s ease-in-out infinite; }
+  .companion-art[data-pet-key='atlant'] .ca-bolt { animation: ca-bolt 4.5s linear infinite; }
+  .companion-art[data-pet-key='atlant'] .ca-prop { animation: ca-lift 6s ease-in-out infinite; }
+
+  /* generic actions */
+  .companion-art[data-companion-state='look'] .ca-head { animation: ca-look 1.8s ease-in-out 1; }
+  .companion-art[data-companion-state='hop'] .ca-pet, .companion-art[data-companion-state='celebrate'] .ca-pet { animation: ca-hop 1.1s var(--r-ease, ease-out) 1; }
+  .companion-art[data-companion-state='turn'] .ca-pet { animation: ca-flip 1.4s ease-in-out 1; transform-origin: 60px 80px; }
+  .companion-art[data-companion-state='wave'] :is(.ca-arm-r, .ca-wing-r, .ca-glove-r) { transform-origin: 90px 72px; animation: ca-wave .8s ease-in-out 2; }
+  .companion-art[data-companion-state='celebrate'] :is(.ca-arm-l, .ca-wing-l, .ca-glove-l) { transform-origin: 30px 72px; animation: ca-wave .5s ease-in-out 3; }
+
+  /* the signature tricks live in CompanionTricks.css */
+}
+
+.companion-art .ca-aura * { transform-box: fill-box; transform-origin: center; }
+@keyframes ca-twinkle { 0%, 100% { opacity: 0; transform: scale(.3) rotate(0); } 50% { opacity: 1; transform: scale(1.2) rotate(45deg); } }
+@keyframes ca-fall { 0% { transform: translateY(-8px); opacity: 0; } 20% { opacity: .9; } 100% { transform: translateY(46px); opacity: 0; } }
+@keyframes ca-rise { 0% { transform: translateY(8px) scale(1); opacity: 0; } 25% { opacity: .95; } 100% { transform: translateY(-40px) scale(.4); opacity: 0; } }
+@keyframes ca-aurapulse { 0%, 100% { opacity: .8; transform: scale(.96); } 50% { opacity: 1; transform: scale(1.04); } }
+.companion-art .ca-aura-sparks > * { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .companion-art .ca-aura-sparks > * { animation: ca-twinkle 2.4s ease-in-out infinite; }
+  .companion-art .ca-aura-snow > * { animation: ca-fall 3.2s linear infinite; }
+  .companion-art .ca-aura-embers > * { animation: ca-rise 2.8s ease-out infinite; }
+  .companion-art .ca-aura-glow { transform-origin: 60px 64px; animation: ca-aurapulse 3s ease-in-out infinite; }
+}
+@media (prefers-reduced-motion: reduce) { .companion-art .ca-aura-sparks > * { opacity: .8; } }

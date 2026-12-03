@@ -10,6 +10,7 @@ if (asaTelegram.user) {
   };
   telegramWebApp.BackButton.onClick(() => {
     if ($('#modal-root').innerHTML) { closeModal(); return; }
+    if (current === '16' && window.asaGameBack?.()) return;
     handleAction('back', '', null);
   });
   const telegramModal = modal, telegramCloseModal = closeModal;

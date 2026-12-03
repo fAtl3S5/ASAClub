@@ -1,0 +1,26 @@
+/* Checkers in the night arena, in 2.5D: the same tilted navy-and-ice board as chess, with turned, ridged checkers
+   (pearl vs obsidian) standing on contact shadows. Cyan = your choices, gold = the last move, red = captures.
+   Geometry comes from components/board3d.ts. */
+.hg-checkers .hg-dot { display: inline-block; width: 10px; height: 10px; margin-right: 5px; vertical-align: -1px; border-radius: 50%; }
+.hg-checkers .hg-dot.white { background: radial-gradient(circle at 35% 30%, #fff, #e3e7f0 55%, #b6b9c0); box-shadow: 0 0 0 1px #f7f8fa; }
+.hg-checkers .hg-dot.black { background: radial-gradient(circle at 35% 30%, #686c78, #212226 55%, #0a0b0c); box-shadow: 0 0 0 1px #7e9ddf; }
+
+/* turn banner: the status line sits right above the board */
+.hg-checkers .checkers-status { min-height: 44px; margin: 0 0 4px; font: 600 14px/1.15 'Oswald', sans-serif; letter-spacing: 0.08em; text-transform: uppercase; transition: background 0.2s; }
+.hg-checkers .checkers-status::before { content: ''; flex: none; width: 10px; height: 10px; background: currentColor; transform: rotate(45deg); }
+.hg-checkers .checkers-status[data-turn='mine'] { color: #fff; background: linear-gradient(90deg, rgba(90, 136, 235, 0.36), rgba(47, 105, 229, 0.3) 60%, rgba(30, 32, 35, 0.85));
+  box-shadow: inset 4px 0 0 #5a88eb, inset 0 0 0 1px rgba(90, 136, 235, 0.5), 0 0 22px rgba(90, 136, 235, 0.18); }
+.hg-checkers .checkers-status[data-turn='mine']::before { color: #5a88eb; box-shadow: 0 0 10px #5a88eb; animation: ck-beat 1.4s ease-in-out infinite; }
+.hg-checkers .checkers-status[data-turn='capture'] { color: #fff; background: linear-gradient(90deg, rgba(255, 90, 110, 0.4), rgba(47, 105, 229, 0.25) 60%, rgba(30, 32, 35, 0.85));
+  box-shadow: inset 4px 0 0 #ff6b7d, inset 0 0 0 1px rgba(255, 107, 125, 0.5); }
+.hg-checkers .checkers-status[data-turn='capture']::before { color: #ff8a92; animation: ck-beat 0.9s ease-in-out infinite; }
+.hg-checkers .checkers-status[data-turn='theirs'] { color: var(--hut-sub); box-shadow: inset 4px 0 0 #8a8e99, inset 0 0 0 1px var(--hut-edge); }
+.hg-checkers .checkers-status[data-turn='theirs']::before { animation: ck-beat 1s ease-in-out infinite; }
+@keyframes ck-beat { 50% { transform: rotate(45deg) scale(0.6); opacity: 0.6; } }
+
+.hg-checkers .checkers-error { display: grid; gap: 8px; margin: 0 0 10px; }
+.hg-checkers .checkers-error .ah-btn { min-height: 44px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hg-checkers .checkers-status::before { animation: none !important; }
+}

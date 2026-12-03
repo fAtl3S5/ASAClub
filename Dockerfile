@@ -1,11 +1,15 @@
 FROM node:24-bookworm-slim AS build
 WORKDIR /app
+COPY game/package.json game/package-lock.json ./game/
+RUN npm ci --prefix game --ignore-scripts --no-audit --no-fund
 COPY package.json package-lock.json ./
 RUN npm ci --ignore-scripts --no-audit --no-fund
 COPY scripts ./scripts
 COPY src ./src
 COPY test ./test
-COPY server.cjs telegram.cjs ./
+COPY game ./game
+COPY server.cjs telegram.cjs game-bridge.cjs game-assets.cjs ./
+RUN npm run build --prefix game
 RUN npm run check
 
 FROM node:24-bookworm-slim AS runtime
@@ -14,6 +18,8 @@ WORKDIR /app
 COPY --from=build --chown=node:node /app/dist ./dist
 COPY --from=build --chown=node:node /app/server.cjs ./server.cjs
 COPY --from=build --chown=node:node /app/telegram.cjs ./telegram.cjs
+COPY --from=build --chown=node:node /app/game-bridge.cjs /app/game-assets.cjs ./
+COPY --from=build --chown=node:node /app/game/dist ./game/dist
 USER node
 EXPOSE 3000
 CMD ["node", "server.cjs"]

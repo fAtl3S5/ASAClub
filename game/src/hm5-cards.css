@@ -1,0 +1,295 @@
+/* Round 5, part «rink»: the player card, the ice map of the squad and the market of athletes.
+   Colours of the approved canvas: blue #2f69e5 on navy #14213d, light ice #e6f3fb, white tiles with dark ink. */
+
+/* ================= the player card =================
+   Always 3:4. The frame colour and a printed label tell the rarity. The photo lies on a light field with nothing
+   over it: no blur, no dimming, no glow, no sparkles. `:not(#x)` lifts these rules above the old card styles in
+   hockey.css / hockey-hut.css, which still serve the old chip (size-sm) and stay untouched. */
+.hk-pcard.hm5c:not(#x) {
+  --frame: #8a5a34; --frame-ink: #ffffff; --field: #e6f3fb;
+  position: relative; box-sizing: border-box; display: grid !important; grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto auto; gap: 6px;
+  aspect-ratio: 3 / 4 !important; min-width: 0; min-height: 0; padding: 8px; margin: 0;
+  border: 0 !important; border-radius: 14px !important; clip-path: none !important;
+  background: var(--frame) !important; background-size: auto !important;
+  box-shadow: 0 2px 8px rgba(5, 10, 24, 0.35); filter: none !important; opacity: 1 !important;
+  color: var(--frame-ink); text-align: left; font: inherit; overflow: hidden; will-change: auto;
+}
+.hk-pcard.hm5c:not(#x)::before, .hk-pcard.hm5c:not(#x)::after { content: none !important; display: none !important; }
+button.hk-pcard.hm5c:not(#x) { cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform 0.14s ease, box-shadow 0.14s ease; }
+button.hk-pcard.hm5c:not(#x):active { transform: scale(0.97); }
+button.hk-pcard.hm5c:not(#x):focus-visible { outline: 3px solid #ffffff; outline-offset: 2px; }
+.hk-pcard.hm5c.tier-bronze:not(#x) { --frame: #8a5a34; }
+.hk-pcard.hm5c.tier-silver:not(#x) { --frame: #56617a; }
+.hk-pcard.hm5c.tier-gold:not(#x) { --frame: #a8730a; }
+.hk-pcard.hm5c.tier-elite:not(#x) { --frame: #1d4fb8; }
+.hk-pcard.hm5c.icon:not(#x) { --frame: #14213d; box-shadow: inset 0 0 0 2px #e8b93c, 0 2px 8px rgba(5, 10, 24, 0.35); }
+
+.hm5c-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; min-width: 0; }
+.hm5c-ovr { font: 700 30px/0.9 'Oswald', sans-serif; color: #fff; letter-spacing: 0; }
+.hm5c-side { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.hm5c-pos { font: 600 14px/1 'Oswald', sans-serif; letter-spacing: 0.04em; color: #fff; }
+.hm5c-flag { font-size: 14px; line-height: 1; }
+.hm5c-club { display: block; width: 20px; height: 20px; object-fit: contain; padding: 2px; box-sizing: border-box; border-radius: 6px; background: #fff; }
+.hm5c-club.text { width: auto; height: auto; padding: 2px 4px; font: 700 9px/1 'Oswald', sans-serif; letter-spacing: 0.04em; color: #14213d; }
+.hm5c-photo { position: relative; display: block; min-height: 0; border-radius: 10px; background: var(--field); overflow: hidden; }
+.hm5c-photo img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0;
+  filter: none; opacity: 1; transition: opacity 0.2s ease; }
+.hm5c-photo.loading img { opacity: 0; }
+.hm5c-mono { position: absolute; inset: 0; display: grid; place-items: center; font: 700 34px/1 'Oswald', sans-serif; color: #14213d; opacity: 0.5; }
+.hm5c-perks { position: absolute; left: 4px; bottom: 4px; padding: 2px 6px; border-radius: 6px; background: #14213d; color: #fff; font-size: 10px; font-weight: 700; line-height: 1.3; }
+.hm5c-name { display: block; min-width: 0; font: 600 15px/1.1 'Oswald', sans-serif; letter-spacing: 0.01em; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hm5c-meta { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; min-width: 0; font-size: 11px; font-weight: 700; line-height: 1.2; color: #fff; }
+.hm5c-tier { flex: 0 0 auto; text-transform: uppercase; letter-spacing: 0.06em; font-size: 10px; opacity: 0.92; }
+.hm5c-foot { min-width: 0; font-size: 12px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* the small tile: lineup rows, the reserve, lot previews */
+.hk-pcard.hm5c.size-xs:not(#x) { grid-template-rows: auto minmax(0, 1fr) auto; gap: 3px; padding: 5px; border-radius: 10px !important; width: 100%; max-width: none; height: auto; }
+.size-xs .hm5c-ovr { font-size: 17px; }
+.size-xs .hm5c-pos { font-size: 10px; }
+.size-xs .hm5c-photo { border-radius: 7px; }
+.size-xs .hm5c-name { font-size: 11px; }
+.size-xs .hm5c-mono { font-size: 20px; }
+.size-xs .hm5c-perks { display: none; }
+
+/* the big card of the dialog and of a pack's best pull */
+.hk-pcard.hm5c.size-lg:not(#x) { gap: 8px; padding: 14px; border-radius: 20px !important; animation: none;
+  grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr) auto auto; }
+.size-lg > :is(.hm5c-head, .hm5c-photo, .hm5c-stats) { grid-column: 1 / -1; }
+.size-lg > .hm5c-meta { align-self: end; padding-bottom: 3px; }
+.hk-pcard.hm5c.size-lg.icon:not(#x) { box-shadow: inset 0 0 0 3px #e8b93c, 0 6px 18px rgba(5, 10, 24, 0.4); }
+.size-lg .hm5c-ovr { font-size: 50px; }
+.size-lg .hm5c-pos { font-size: 20px; }
+.size-lg .hm5c-flag { font-size: 20px; }
+.size-lg .hm5c-club { width: 30px; height: 30px; border-radius: 8px; }
+.size-lg .hm5c-club.text { font-size: 13px; padding: 3px 6px; }
+.size-lg .hm5c-photo { border-radius: 14px; }
+.size-lg .hm5c-name { font-size: 24px; }
+.size-lg .hm5c-tier { font-size: 12px; }
+.size-lg .hm5c-perks { font-size: 12px; left: 8px; bottom: 8px; }
+.hm5c-stats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+.hm5c-stats > span { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 5px 0 4px; border-radius: 8px; background: rgba(255, 255, 255, 0.14); }
+.hm5c-stats b { font: 700 17px/1 'Oswald', sans-serif; color: #fff; }
+/* the labels are three letters under a number */
+.hm5c-stats small { font: 500 10px/1 'Oswald', sans-serif; letter-spacing: 0.06em; color: #fff; opacity: 0.85; }
+/* the glare that used to sweep over the big card lay on the face: it is gone */
+.hut-tilt .hut-glare { display: none; }
+
+/* card grids of the catalogue and the collection: two fixed columns on a phone, so the photo is large and sharp */
+.hk-root.hut .hk-grid:not(#x) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.hk-root.hut .hk-grid:not(#x) > .hk-pcard.hm5c { width: 100%; max-width: none; height: auto; contain-intrinsic-size: auto 230px; }
+@media (min-width: 560px) { .hk-root.hut .hk-grid:not(#x) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 760px) { .hk-root.hut .hk-grid:not(#x) { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* ================= the squad on the ice ================= */
+.hm5-squad { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; color: #1d2430; }
+.hm5-rinkboard { display: flex; flex-direction: column; gap: 8px; }
+.hm5-lines { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.hm5-lines button { height: 48px; padding: 0 2px; border: 0; border-radius: 12px; background: #ffffff; color: #1d2430; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  font-weight: 800; font-size: 13px; line-height: 1; font-family: inherit; white-space: nowrap; transition: background 0.16s ease, color 0.16s ease; }
+.hm5-lines button small { font-size: 10px; font-weight: 700; opacity: 0.7; }
+.hm5-lines button small.full { opacity: 1; color: #1a7f45; }
+.hm5-lines button[aria-pressed='true'] { background: #2f69e5; color: #ffffff; }
+.hm5-lines button[aria-pressed='true'] small.full { color: #ffffff; }
+.hm5-units { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 8px; }
+.hm5-unit { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; min-width: 0; padding: 6px 4px 4px; border-radius: 12px; background: rgba(255, 255, 255, 0.1); }
+.hm5-unit > span { flex: 0 0 100%; padding: 0 6px; font-size: 11px; font-weight: 700; line-height: 1.2; color: #dbe4f7; }
+.hm5-unit button { flex: 1 1 0; min-width: 44px; height: 44px; padding: 0 6px; border: 0; border-radius: 10px; background: transparent; color: #ffffff; cursor: pointer;
+  font-weight: 800; font-size: 13px; line-height: 1; font-family: inherit; transition: background 0.16s ease; }
+.hm5-unit button[aria-pressed='true'] { background: #2f69e5; }
+.hm5-lines button:focus-visible, .hm5-unit button:focus-visible, .hm5-slot:focus-visible, .hm5-bench-chip:focus-visible,
+.hm5-hint button:focus-visible, .hm5-bench-all:focus-visible { outline: 3px solid #ffd45e; outline-offset: 2px; }
+
+/* our half of the rink from above: white boards, the centre red line and circle at the top, the blue line, the
+   face-off circles of our zone, the goal line with the crease and the net at the bottom */
+.hm5-rink { position: relative; height: 470px; border-radius: 60px; border: 5px solid #ffffff; background: #e6f3fb;
+  box-shadow: inset 0 0 0 2px #14213d; overflow: hidden; }
+.hm5-rink > span { position: absolute; pointer-events: none; }
+.hm5-rink-goal.top { left: 0; right: 0; top: 30px; height: 4px; background: #c2410c; }
+.hm5-rink-circle { left: 50%; top: -20px; width: 104px; height: 104px; margin-left: -52px; border-radius: 50%; border: 3px solid #2f69e5; box-sizing: border-box; }
+.hm5-rink-blue { left: 0; right: 0; top: 190px; height: 5px; background: #2f69e5; }
+.hm5-rink-dot { top: 296px; width: 76px; height: 76px; border-radius: 50%; border: 2px solid #c2410c; box-sizing: border-box; opacity: 0.55; }
+.hm5-rink-dot.l { left: 6%; } .hm5-rink-dot.r { right: 6%; }
+.hm5-rink-goal.bottom { left: 0; right: 0; bottom: 30px; height: 3px; background: #c2410c; }
+.hm5-rink-crease { left: 50%; bottom: 30px; width: 96px; height: 44px; margin-left: -48px; border-radius: 48px 48px 0 0; border: 3px solid #c2410c; border-bottom: 0; background: #bfdcf3; box-sizing: border-box; }
+.hm5-slot { position: absolute; box-sizing: border-box; width: 30%; height: 78px; padding: 0 5px; margin: 0; border-radius: 16px;
+  border: 3px solid transparent; background: #14213d; color: #ffffff; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-family: inherit;
+  box-shadow: 0 3px 8px rgba(20, 33, 61, 0.28);
+  transition: transform 0.18s cubic-bezier(.2, .8, .3, 1.2), background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease; }
+div.hm5-slot { cursor: default; }
+.hm5-slot-pos { font: 600 13px/1 'Oswald', sans-serif; letter-spacing: 0.06em; opacity: 0.85; }
+.hm5-slot-name { max-width: 100%; font-size: 13px; font-weight: 800; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hm5-slot-ovr { font: 700 16px/1 'Oswald', sans-serif; }
+.hm5-slot.empty { border: 3px dashed #14213d; background: #ffffff; color: #1d2430; box-shadow: none; }
+.hm5-slot.empty .hm5-slot-name { color: #4a5568; }
+.hm5-slot.empty .hm5-slot-ovr { font-weight: 800; font-size: 12px; line-height: 1; font-family: inherit; color: #1d4fb8; }
+.hm5-slot.on { border: 3px solid #14213d; background: #2f69e5; color: #ffffff; transform: scale(1.07); z-index: 2;
+  box-shadow: 0 0 0 4px rgba(47, 105, 229, 0.3), 0 8px 16px rgba(20, 33, 61, 0.3); }
+.hm5-slot.on .hm5-slot-name, .hm5-slot.on .hm5-slot-ovr { color: #ffffff; }
+.hm5-slot.landed { animation: hm5-land 0.5s cubic-bezier(.2, .9, .3, 1.3); }
+@keyframes hm5-land {
+  0% { transform: translateY(26px) scale(0.8); opacity: 0; box-shadow: 0 0 0 0 rgba(26, 156, 85, 0.7); }
+  60% { transform: translateY(0) scale(1.08); opacity: 1; }
+  100% { transform: none; box-shadow: 0 0 0 12px rgba(26, 156, 85, 0); }
+}
+
+.hm5-rink-facts { display: flex; align-items: center; gap: 14px; margin: 0; padding: 0 4px; color: #dbe4f7; }
+.hm5-rink-facts > div { display: flex; align-items: baseline; gap: 6px; }
+.hm5-rink-facts dt { font-size: 12px; font-weight: 700; }
+.hm5-rink-facts dd { margin: 0; font-size: 20px; color: #ffffff; }
+.hm5-rink-facts dd small { font-size: 12px; font-weight: 600; color: #dbe4f7; }
+.hm5-rink-note { margin: 0; padding: 0 4px; font-size: 12px; line-height: 1.4; color: #dbe4f7; }
+
+.hm5-hint { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: 16px; background: #ffffff; color: #1d2430;
+  animation: hm5-rise 0.22s ease both; }
+.hm5-hint.on { box-shadow: inset 0 0 0 2px #2f69e5; }
+.hm5-hint > b { font-size: 15px; line-height: 1.25; }
+.hm5-hint > span { font-size: 13px; line-height: 1.4; color: #4a5568; }
+.hm5-hint-who { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 700; }
+.hm5-hint-acts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.hm5-hint button { height: 44px; padding: 0 10px; border: 0; border-radius: 12px; background: #eef3fd; color: #1d2430; cursor: pointer; font-weight: 800; font-size: 13px; line-height: 1; font-family: inherit; }
+.hm5-hint button:disabled { opacity: 0.5; }
+.hm5-hint .hm5-hint-cancel { background: transparent; box-shadow: inset 0 0 0 1.5px #c9d3e6; }
+@keyframes hm5-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+.hm5-bench { display: flex; flex-direction: column; gap: 8px; }
+.hm5-bench h3 { margin: 0; font-size: 13px; font-weight: 800; color: #dbe4f7; }
+.hm5-bench-note { margin: 0; font-size: 13px; line-height: 1.4; color: #dbe4f7; }
+.hm5-bench-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.hm5-bench-chip { --tierc: #8a5a34; box-sizing: border-box; width: 100%; height: 66px; padding: 6px 8px 6px 11px; border: 2px solid transparent; border-radius: 14px;
+  background: #1c2a4a; color: #ffffff; cursor: pointer; text-align: left; font-family: inherit; position: relative; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: center; gap: 3px; -webkit-tap-highlight-color: transparent;
+  transition: transform 0.14s ease, background 0.18s ease, opacity 0.18s ease, border-color 0.18s ease; }
+.hm5-bench-chip::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--tierc); }
+.hm5-bench-chip.tier-silver { --tierc: #9aa5bd; } .hm5-bench-chip.tier-gold { --tierc: #e0a51e; } .hm5-bench-chip.tier-elite { --tierc: #4c7ee9; }
+.hm5-bench-chip:active:not(:disabled) { transform: scale(0.96); }
+.hm5-bench-top { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; font: 600 13px/1 'Oswald', sans-serif; letter-spacing: 0.04em; }
+.hm5-bench-top b:last-child { font-size: 17px; }
+.hm5-bench-name { font-size: 13px; font-weight: 800; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hm5-bench-where { font-size: 10px; font-weight: 700; line-height: 1.1; opacity: 0.75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hm5-bench-chip.fits { background: #eef3fd; border-color: #2f69e5; color: #1d2430; animation: hm5-rise 0.2s ease both; }
+.hm5-bench-chip.dim { opacity: 0.36; cursor: default; }
+.hm5-bench-all { height: 44px; border: 0; border-radius: 12px; background: rgba(255, 255, 255, 0.1); color: #ffffff; cursor: pointer; font-weight: 800; font-size: 13px; line-height: 1; font-family: inherit; }
+
+/* ================= the market ================= */
+.hm5-market { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; min-width: 0; }
+.hm5-market-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.hm5-market-coins { font-size: 13px; font-weight: 700; color: #dbe4f7; white-space: nowrap; }
+.hm5-market-coins b { font-size: 16px; color: #ffffff; }
+.hm5-market-lead { margin: 0; font-size: 13px; line-height: 1.45; color: #dbe4f7; }
+.hm5-market .hk-error, .hm5-market .hk-status { margin: 0; }
+.hm5-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.hm5-tabs button, .hm5-chips button { height: 44px; padding: 0 8px; border: 0; border-radius: 12px; background: #ffffff; color: #1d2430; cursor: pointer;
+  font-weight: 800; font-size: 13px; line-height: 1; font-family: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: background 0.16s ease, color 0.16s ease; }
+.hm5-tabs button { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.hm5-tabs button i { min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box; border-radius: 10px; background: #2f69e5; color: #fff; font: 700 12px/20px 'Oswald', sans-serif; font-style: normal; }
+.hm5-tabs button[aria-pressed='true'] { background: #2f69e5; color: #ffffff; }
+.hm5-tabs button[aria-pressed='true'] i { background: #ffffff; color: #1d4fb8; }
+.hm5-chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.hm5-chips::-webkit-scrollbar { display: none; }
+.hm5-chips button { flex: 1 0 auto; padding: 0 12px; background: rgba(255, 255, 255, 0.1); color: #ffffff; font-size: 12px; }
+.hm5-chips button[aria-pressed='true'] { background: #ffffff; color: #1d2430; }
+.hm5-chips.two, .hm5-chips.three { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible; }
+.hm5-chips.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.hm5-tabs button:focus-visible, .hm5-chips button:focus-visible, .hm5-lot-acts button:focus-visible, .hm5-more:focus-visible, .hm5-cta:focus-visible,
+.hm5-stepper button:focus-visible { outline: 3px solid #ffd45e; outline-offset: 2px; }
+.hm5-sub { margin: 6px 0 0; font-size: 15px; font-weight: 800; color: #ffffff; }
+.hm5-empty { margin: 0; padding: 14px; border-radius: 16px; background: rgba(255, 255, 255, 0.08); font-size: 13px; line-height: 1.45; color: #dbe4f7; }
+
+.hm5-lots { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 620px) { .hm5-lots { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* one lot: the card, then rows of fixed height, so every tile of the grid is the same size whatever its text */
+.hm5-lot { box-sizing: border-box; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 24px 16px 16px 16px 44px; gap: 5px;
+  padding: 10px; border-radius: 18px; background: #ffffff; color: #1d2430; animation: hm5-rise 0.24s ease both; }
+.hm5-lot.is-done { grid-template-rows: auto 24px 16px 16px; }
+.hm5-lot > .hk-pcard.hm5c { width: 100%; max-width: none; cursor: default; box-shadow: none; }
+.hm5-lot-state { align-self: center; justify-self: start; max-width: 100%; box-sizing: border-box; height: 24px; padding: 0 9px; border-radius: 12px; background: #14213d; color: #ffffff;
+  font-size: 11px; font-weight: 800; line-height: 24px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hm5-lot-state.plain { padding: 0; background: transparent; color: #4a5568; font-weight: 700; }
+.hm5-lot.is-lead .hm5-lot-state, .hm5-lot.is-won .hm5-lot-state, .hm5-lot.is-bought .hm5-lot-state, .hm5-lot.is-sold .hm5-lot-state { background: #17743f; }
+.hm5-lot.is-outbid .hm5-lot-state, .hm5-lot.is-lost .hm5-lot-state { background: #b3261e; }
+.hm5-lot.is-mine .hm5-lot-state { background: #1d4fb8; }
+.hm5-lot.is-ended .hm5-lot-state, .hm5-lot.is-have .hm5-lot-state, .hm5-lot.is-unsold .hm5-lot-state { background: #4a5568; }
+.hm5-lot.is-lead { box-shadow: inset 0 0 0 3px #1a9c55; }
+.hm5-lot.is-outbid { box-shadow: inset 0 0 0 3px #d2362d; }
+.hm5-lot.is-mine { box-shadow: inset 0 0 0 3px #2f69e5; }
+.hm5-lot-seller { min-width: 0; font-size: 12px; font-weight: 700; line-height: 16px; color: #4a5568; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hm5-lot-now { min-width: 0; font-size: 12px; font-weight: 800; line-height: 16px; color: #1d2430; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hm5-lot-left { min-width: 0; display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; line-height: 16px; color: #4a5568; white-space: nowrap; overflow: hidden; }
+.hm5-lot-acts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.hm5-lot-acts.one { grid-template-columns: minmax(0, 1fr); }
+.hm5-lot-acts button, .hm5-lot-none { box-sizing: border-box; height: 44px; min-width: 0; padding: 0 2px; border: 0; border-radius: 12px; font-family: inherit;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 12px; font-weight: 800; line-height: 1; white-space: nowrap; overflow: hidden; }
+.hm5-lot-acts button { cursor: pointer; transition: transform 0.12s ease, opacity 0.16s ease; }
+.hm5-lot-acts button:active:not(:disabled) { transform: scale(0.96); }
+.hm5-lot-acts button small { font: 700 13px/1 'Oswald', sans-serif; letter-spacing: 0.02em; }
+.hm5-lot-acts button.ghost { background: #e3ebfc; color: #1d2430; }
+.hm5-lot-acts button.solid { background: #2f69e5; color: #ffffff; }
+.hm5-lot-acts button:disabled { opacity: 0.45; cursor: default; }
+.hm5-lot.is-lead .hm5-lot-acts button.ghost:disabled { opacity: 1; background: #dff3e7; color: #125c32; }
+.hm5-lot-none { background: transparent; box-shadow: inset 0 0 0 1.5px #d5dbe7; color: #6b7386; font-weight: 700; }
+.hm5-more, .hm5-cta { height: 48px; border: 0; border-radius: 14px; cursor: pointer; font-weight: 800; font-size: 14px; line-height: 1; font-family: inherit; }
+.hm5-more { background: rgba(255, 255, 255, 0.1); color: #ffffff; }
+.hm5-cta { width: 100%; background: #2f69e5; color: #ffffff; transition: transform 0.12s ease, opacity 0.16s ease; }
+.hm5-cta:active:not(:disabled) { transform: scale(0.98); }
+.hm5-cta:disabled, .hm5-more:disabled { opacity: 0.45; cursor: default; }
+
+.hm5-sell { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 18px; background: #ffffff; color: #1d2430; }
+.hm5-sell-card { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 12px; align-items: start; }
+.hm5-sell-card > .hk-pcard.hm5c { width: 132px; box-shadow: none; cursor: default; }
+.hm5-sell-card > div { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.hm5-sell-card strong { font-size: 16px; line-height: 1.2; overflow-wrap: anywhere; }
+.hm5-sell-card > div > span, .hm5-sell label, .hm5-sell-note { font-size: 13px; line-height: 1.4; color: #4a5568; margin: 0; }
+.hm5-sell label { font-weight: 700; color: #1d2430; }
+.hm5-sell select, .hm5-sell input, .hm5-stepper input { box-sizing: border-box; width: 100%; height: 48px; padding: 0 12px; border: 0; border-radius: 12px; background: #eef1f6; color: #1d2430;
+  box-shadow: inset 0 0 0 1.5px #c9d3e6; font-weight: 700; font-size: 16px; line-height: 1; font-family: inherit; }
+.hm5-sell input[aria-invalid='true'] { box-shadow: inset 0 0 0 2px #d2362d; }
+.hm5-sell .hm5-chips button { background: #eef1f6; color: #1d2430; }
+.hm5-sell .hm5-chips button[aria-pressed='true'] { background: #14213d; color: #ffffff; }
+.hm5-sell-bad { margin: 0; font-size: 13px; font-weight: 700; color: #b3261e; }
+.hm5-sell-sum { margin: 0; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; font-size: 14px; font-weight: 700; }
+.hm5-sell-sum b { font-size: 20px; }
+.hm5-sell-sum span { font-size: 12px; color: #4a5568; }
+
+/* the bid and purchase windows (HutSheet keeps its dark frame; the content is ours) */
+.hm5-sheet .hm5-sheet-who { margin: 0; font-size: 14px; line-height: 1.45; color: #dbe4f7; }
+.hm5-sheet .hm5-sheet-who b { color: #ffffff; }
+.hm5-sheet-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0; }
+.hm5-sheet-facts > div { padding: 10px 8px; border-radius: 12px; background: rgba(255, 255, 255, 0.08); min-width: 0; }
+.hm5-sheet-facts dt { font-size: 11px; font-weight: 700; color: #dbe4f7; }
+.hm5-sheet-facts dd { margin: 4px 0 0; font-size: 17px; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hm5-stepper { display: grid; grid-template-columns: 52px minmax(0, 1fr) 52px; gap: 8px; }
+.hm5-stepper button { height: 52px; border: 0; border-radius: 12px; background: rgba(255, 255, 255, 0.12); color: #ffffff; cursor: pointer; font: 700 26px/1 'Oswald', sans-serif; }
+.hm5-stepper button:disabled { opacity: 0.4; }
+.hm5-stepper input { height: 52px; text-align: center; font: 700 24px/1 'Oswald', sans-serif; background: #ffffff; }
+.hm5-sheet-note { margin: 0; font-size: 13px; line-height: 1.45; color: #dbe4f7; }
+
+@media (max-width: 350px) {
+  .hm5-slot-name { font-size: 11px; }
+  .hm5-lines button { font-size: 11px; }
+  .hm5-bench-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hm5-slot, .hm5-slot.landed, .hm5-hint, .hm5-lot, .hm5-bench-chip, .hm5-bench-chip.fits, button.hk-pcard.hm5c:not(#x), .hm5-lot-acts button, .hm5-cta { animation: none !important; transition: none !important; }
+  .hm5-slot.on { transform: none; }
+  .hm5c-photo img { transition: none; }
+}
+
+/* a card narrower than a grid cell (the sale preview) keeps the same face in a smaller type */
+.hm5-sell-card .hm5c-ovr { font-size: 24px; } .hm5-sell-card .hm5c-pos { font-size: 12px; } .hm5-sell-card .hm5c-name { font-size: 13px; }
+.hm5-sell-card .hm5c-flag { display: none; }
+/* an empty place in the list view and in the reserve keeps the card's 3:4 shape */
+.hk-pcard.ghost.size-xs:not(#x) { aspect-ratio: 3 / 4; min-height: 0; height: auto; width: 100%; box-sizing: border-box; }
+/* a grid card shown narrow (a pack's summary row, a preview): the same face in a smaller type, nothing clipped */
+.hk-pcard.hm5c.size-md:not(#x) { container: hm5c / inline-size; }
+@container hm5c (max-width: 136px) {
+  .hm5c-ovr { font-size: 22px; }
+  .hm5c-pos { font-size: 11px; }
+  .hm5c-flag { display: none; }
+  .hm5c-club { width: 16px; height: 16px; border-radius: 5px; }
+  .hm5c-name { font-size: 12px; }
+  .hm5c-tier { font-size: 9px; }
+  .hm5c-foot { font-size: 10px; }
+}

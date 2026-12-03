@@ -1,0 +1,96 @@
+/* Durak in the night arena: a dark felt-ice table under one spotlight, crisp ivory faces, ASA-blue backs.
+   Cyan marks what you can play or the attack you are covering. */
+.asa-hut.hut-game.hg-durak { max-width: 640px; }
+.hg-durak .durak-content { padding: 0; }
+
+/* scoreboard: hands on the sides, the trump in the middle */
+.hg-durak .durak-stats { margin-bottom: 0; }
+.hg-durak .durak-trump { gap: 6px; min-width: 70px; }
+.hg-durak .durak-trump .durak-face { width: 34px; height: 46px; border-radius: 4px; transform: rotate(-6deg); box-shadow: 0 0 0 1.5px var(--hut-gold), 0 4px 10px rgba(0, 0, 0, 0.5); }
+.hg-durak .durak-trump .durak-corner { top: 3px; left: 4px; font-size: 11px; }
+.hg-durak .durak-trump .durak-corner-bottom { display: none; }
+.hg-durak .durak-trump .durak-suit { margin-top: 9px; font-size: 21px; }
+
+/* deck, opponent's fan, discard */
+.hg-durak .durak-deckline { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 66px; padding: 10px 10px;
+  margin-bottom: 10px; background: rgba(11, 12, 13, 0.6); box-shadow: inset 0 -1px 0 var(--hut-edge), inset 1px 0 0 var(--hut-edge), inset -1px 0 0 var(--hut-edge); }
+.hg-durak .durak-pile { display: grid; justify-items: center; gap: 3px; min-width: 52px; font: 600 10px/1 'Oswald', sans-serif; letter-spacing: 0.12em; text-transform: uppercase; color: var(--hut-mute); }
+.hg-durak .durak-pile b { font: 700 22px/1 'Oswald', sans-serif; color: #fff; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.hg-durak .durak-pile-art { display: none; }
+.hg-durak .durak-opponent { display: flex; justify-content: center; padding: 0; min-width: 0; }
+.hg-durak .durak-card-backs { display: flex; justify-content: center; height: 48px; padding-right: 12px; }
+.hg-durak .durak-card-backs span { flex: none; width: 32px; height: 46px; margin-right: -12px; border-radius: 4px;
+  transform: rotate(calc((var(--i, 0) - 3) * 4deg)) translateY(calc(var(--i, 0) * 0px)); transform-origin: 50% 120%;
+  background:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.09) 0 2px, transparent 2px 6px),
+    linear-gradient(160deg, #5282ea, #2f69e5 45%, #173a86);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.85), inset 0 0 0 4px #173a86, 0 3px 8px rgba(0, 0, 0, 0.5); }
+
+/* status ticker */
+.hg-durak .durak-status { min-height: 52px; }
+
+/* the table: felt-ice, centre-ice markings, one spotlight */
+.hg-durak .durak-table { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: center; justify-items: center; gap: 14px 10px;
+  min-height: 214px; padding: 18px 12px; overflow: hidden;
+  background:
+    radial-gradient(60% 55% at 50% 45%, rgba(126, 162, 239, 0.2), transparent 70%),
+    radial-gradient(circle at 50% 50%, transparent 0 62px, rgba(90, 136, 235, 0.22) 62px 64px, transparent 64px),
+    linear-gradient(90deg, transparent calc(50% - 1px), rgba(255, 90, 110, 0.28) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)),
+    repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 7px),
+    linear-gradient(180deg, #13295a, #1e1f23 55%, #17181a);
+  box-shadow: inset 0 0 0 1px rgba(187, 196, 218, 0.25), inset 0 0 0 6px #17181a, inset 0 0 0 7px rgba(90, 136, 235, 0.3), inset 0 20px 40px rgba(0, 0, 0, 0.35), 0 16px 34px rgba(0, 0, 0, 0.45); }
+.hg-durak .durak-empty { grid-column: 1 / -1; margin: 0; padding: 8px 14px; font: 600 13px/1 'Oswald', sans-serif; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(219, 224, 236, 0.6);
+  background: rgba(9, 9, 10, 0.45); }
+.hg-durak .durak-pair { width: 100%; max-width: 116px; min-width: 0; animation: hg-deal 0.3s cubic-bezier(.2, .8, .2, 1) both; }
+.hg-durak .durak-pair small { display: block; margin-bottom: 6px; font: 600 10px/1 'Oswald', sans-serif; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(219, 224, 236, 0.65); }
+.hg-durak .durak-pair-cards { position: relative; display: block; width: 100%; aspect-ratio: 1 / 1.38; }
+.hg-durak .durak-pair-cards > :is(.durak-card, .durak-card-slot) { position: absolute; top: 0; left: 0; width: 72%; height: auto; aspect-ratio: 2 / 3; }
+.hg-durak .durak-pair-cards > :is(.durak-card, .durak-card-slot):last-child { top: auto; left: auto; right: 0; bottom: 0; transform: rotate(8deg); }
+@keyframes hg-deal { from { opacity: 0; transform: translateY(-16px) scale(0.92); } to { opacity: 1; transform: none; } }
+
+/* cards */
+.hg-durak .durak-card { position: relative; display: block; width: 100%; min-width: 0; aspect-ratio: 2 / 3; padding: 0; border: 0; border-radius: 6px; overflow: hidden; background: #f7f8fb;
+  box-shadow: 0 0 0 1px rgba(24, 25, 27, 0.35), 0 4px 0 #9b9fa9, 0 8px 14px rgba(0, 0, 0, 0.45); transition: transform 0.16s ease, box-shadow 0.16s ease, opacity 0.16s; }
+.hg-durak .durak-face { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; color: #1b1c1f;
+  background: linear-gradient(160deg, #ffffff, #f3f4f8 55%, #e2e6ef); }
+.hg-durak .durak-face::before { content: ''; position: absolute; inset: 3px; border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(27, 28, 31, 0.1); pointer-events: none; }
+.hg-durak .durak-face.durak-red { color: #d1203f; }
+.hg-durak .durak-corner { position: absolute; top: 5px; left: 6px; font: 700 17px/1 'Oswald', sans-serif; }
+.hg-durak .durak-corner-bottom { top: auto; left: auto; bottom: 5px; right: 6px; transform: rotate(180deg); }
+.hg-durak .durak-suit { font-family: Georgia, 'Times New Roman', serif; font-size: 32px; line-height: 1; }
+.hg-durak .durak-legal { box-shadow: 0 0 0 2px var(--hut-select), 0 4px 0 #1e4599, 0 8px 18px rgba(90, 136, 235, 0.35); }
+.hg-durak .durak-hand .durak-card:disabled { opacity: 0.55; box-shadow: 0 0 0 1px rgba(24, 25, 27, 0.35), 0 3px 0 #696d79; }
+.hg-durak .durak-card[aria-pressed='true'] { z-index: 1; box-shadow: 0 0 0 3px var(--hut-select), 0 0 22px rgba(90, 136, 235, 0.55), 0 4px 0 #1e4599; }
+.hg-durak .durak-table .durak-card:disabled { opacity: 1; }
+.hg-durak .durak-covered { box-shadow: 0 0 0 1px rgba(24, 25, 27, 0.35), 0 6px 14px rgba(0, 0, 0, 0.55); }
+.hg-durak .durak-card-slot { display: grid; place-items: center; color: rgba(90, 136, 235, 0.55); border: 1.5px dashed rgba(90, 136, 235, 0.45); border-radius: 6px; background: rgba(12, 12, 14, 0.35); }
+
+/* actions + hand */
+.hg-durak .durak-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; padding: 10px 0; box-shadow: inset 0 -1px 0 var(--hut-edge); }
+.hg-durak .durak-actions > span { min-width: 0; font-size: 12px; line-height: 1.4; color: var(--hut-sub); }
+.hg-durak .durak-actions .durak-primary { flex: none; min-width: 130px; }
+.hg-durak .durak-hand-section { padding: 14px 0 4px; }
+.hg-durak .durak-hand-heading { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; }
+.hg-durak .durak-hand-heading h2 { margin: 0; font: 700 18px/1 'Oswald', sans-serif; letter-spacing: 0.05em; text-transform: uppercase; color: #fff; }
+.hg-durak .durak-hand-heading span { font-size: 13px; color: var(--hut-select); letter-spacing: 0.06em; text-transform: uppercase; }
+.hg-durak .durak-hand { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px 6px; padding: 4px 2px 6px; }
+.hg-durak .durak-hand .durak-card { max-width: 92px; }
+.hg-durak .durak-hand .durak-legal { transform: translateY(-5px); }
+.hg-durak .durak-hand .durak-legal:active { transform: translateY(-2px) scale(0.97); }
+@media (hover: hover) { .hg-durak .durak-hand .durak-legal:hover { transform: translateY(-9px); } }
+
+@media (max-width: 360px) {
+  .hg-durak .durak-corner { font-size: 13px; top: 3px; left: 4px; }
+  .hg-durak .durak-corner-bottom { left: auto; right: 4px; bottom: 3px; }
+  .hg-durak .durak-suit { font-size: 24px; }
+  .hg-durak .durak-table { min-height: 186px; gap: 12px 6px; padding: 14px 8px; }
+  .hg-durak .durak-card-backs span { width: 26px; height: 38px; margin-right: -13px; }
+  .hg-durak .durak-actions .durak-primary { min-width: 112px; padding: 0 10px; }
+}
+@media (min-width: 650px) {
+  .hg-durak .durak-table { min-height: 270px; }
+  .hg-durak .durak-hand { grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hg-durak :is(.durak-pair, .durak-card) { animation: none; transition: none; }
+}

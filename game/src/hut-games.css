@@ -1,0 +1,143 @@
+/* ==== Arena mini-games: chess, checkers, durak, air hockey, sea battle ====
+   Shared shell on top of asa-hut-theme.css: page frame, broadcast scoreboard, status ticker, result card, rules.
+   Board/table/rink styles live next to each game. Everything is tinted, square-cut and blur-free. */
+
+.asa-hut.hut-game {
+  --hg-home: #2f69e5; --hg-away: #ff5a6e; --hg-ink: #09090a;
+  width: 100%; max-width: 560px; margin: 0 auto; padding: 0 14px calc(var(--nav-h, 68px) + 28px);
+  overflow-x: clip; letter-spacing: normal; overflow-wrap: anywhere;
+}
+.asa-hut.hut-game.hg-wide { max-width: 980px; }
+.asa-hut.hut-game button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.asa-hut.hut-game button:disabled { cursor: default; }
+.asa-hut.hut-game a { color: inherit; }
+.asa-hut.hut-game :is(button, a, summary):focus-visible { outline: 2px solid var(--hut-select); outline-offset: 2px; }
+
+/* ---- head ---- */
+.hut-game .hg-head { position: relative; margin-bottom: 12px; }
+.hut-game .hg-head::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
+  background: linear-gradient(90deg, var(--hut-select), rgba(90, 136, 235, 0.16) 45%, transparent); }
+.hut-game .hg-head-copy { flex: 1; min-width: 0; }
+.hut-game .hg-head .ah-kicker { display: block; margin-bottom: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hut-game .hg-head .ah-title { font-size: 27px; line-height: 1; overflow-wrap: anywhere; }
+.hut-game .hg-head-actions { display: flex; align-items: center; gap: 6px; flex: none; }
+.hut-game .hg-icon { display: grid; place-items: center; width: 40px; height: 40px; flex: none; padding: 0; border: 0; border-radius: 0; color: #fff;
+  background: rgba(255, 255, 255, 0.06); box-shadow: inset 0 0 0 1px var(--hut-edge); transition: background 0.15s; }
+.hut-game .hg-icon:active:not(:disabled) { background: rgba(47, 105, 229, 0.45); }
+.hut-game .hg-icon:disabled { opacity: 0.4; }
+.hut-game .hg-bank { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0 10px; color: var(--hut-gold); white-space: nowrap;
+  font: 600 14px/1 'Oswald', sans-serif; letter-spacing: 0.04em; text-transform: uppercase;
+  background: rgba(243, 205, 120, 0.08); box-shadow: inset 0 0 0 1px rgba(243, 205, 120, 0.35); }
+
+/* ---- broadcast scoreboard: home | middle | away ---- */
+.hut-game .hg-score { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: stretch; margin: 0 0 10px;
+  background: linear-gradient(180deg, rgba(38, 40, 44, 0.95), rgba(15, 16, 18, 0.95));
+  box-shadow: inset 0 1px 0 rgba(187, 196, 218, 0.28), inset 0 0 0 1px var(--hut-edge), 0 10px 26px rgba(0, 0, 0, 0.35); }
+.hut-game .hg-side { position: relative; display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 58px; padding: 8px 12px; color: var(--hut-sub); }
+.hut-game .hg-side[data-side='home'] { box-shadow: inset 4px 0 0 var(--hg-home); }
+.hut-game .hg-side[data-side='away'] { flex-direction: row-reverse; text-align: right; box-shadow: inset -4px 0 0 var(--hg-away); }
+.hut-game .hg-side-copy { display: grid; gap: 4px; min-width: 0; flex: 1; }
+.hut-game .hg-side-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 14px/1.1 'Oswald', sans-serif; letter-spacing: 0.05em; text-transform: uppercase; color: #fff; }
+.hut-game .hg-side-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; line-height: 1.2; color: var(--hut-mute); }
+.hut-game .hg-side-val { flex: none; min-width: 1.2ch; font: 700 34px/1 'Oswald', sans-serif; font-variant-numeric: tabular-nums; color: #fff; text-align: center; }
+.hut-game .hg-side::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: 0; height: 3px; background: var(--hut-select);
+  transform: scaleX(0); transition: transform 0.25s ease; }
+.hut-game .hg-side[data-active='true']::after { transform: none; }
+.hut-game .hg-side[data-active='true'] .hg-side-sub { color: var(--hut-select); }
+.hut-game .hg-mid { display: grid; place-items: center; align-content: center; gap: 5px; min-width: 64px; padding: 6px 8px; background: rgba(9, 9, 10, 0.65);
+  box-shadow: inset 1px 0 0 var(--hut-edge), inset -1px 0 0 var(--hut-edge); }
+.hut-game .hg-mid b { font: 700 20px/1 'Oswald', sans-serif; color: #fff; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
+.hut-game .hg-mid small { font: 600 10px/1 'Oswald', sans-serif; letter-spacing: 0.12em; text-transform: uppercase; color: var(--hut-select); white-space: nowrap; }
+
+/* ---- status ticker ---- */
+.hut-game .hg-status { display: flex; align-items: center; gap: 10px; min-height: 46px; margin: 0 0 10px; padding: 10px 12px; font-size: 14px; line-height: 1.4; color: var(--hut-text);
+  background: var(--hut-tile); box-shadow: inset 3px 0 0 var(--hut-select), inset 0 0 0 1px var(--hut-edge); }
+.hut-game .hg-status > svg { flex: none; color: var(--hut-select); }
+.hut-game .hg-status[data-tone='win'] { box-shadow: inset 3px 0 0 var(--hut-gold), inset 0 0 0 1px rgba(243, 205, 120, 0.3); color: #ffe6ad; }
+.hut-game .hg-status[data-tone='win'] > svg { color: var(--hut-gold); }
+.hut-game .hg-status[data-tone='loss'] { box-shadow: inset 3px 0 0 #767b88, inset 0 0 0 1px var(--hut-edge); color: var(--hut-sub); }
+.hut-game .hg-status[data-tone='loss'] > svg { color: #989ba5; }
+
+/* ---- result card: one orchestrated reveal ---- */
+.hut-game .hg-result { position: relative; display: grid; justify-items: center; gap: 8px; margin: 12px 0; padding: 20px 16px 16px; overflow: hidden; text-align: center;
+  background: linear-gradient(180deg, rgba(47, 105, 229, 0.22), rgba(22, 23, 25, 0.95) 70%);
+  box-shadow: inset 0 2px 0 var(--hut-select), inset 0 0 0 1px var(--hut-edge), 0 16px 36px rgba(0, 0, 0, 0.45);
+  animation: hg-result-in 0.4s cubic-bezier(.2, .8, .2, 1) both; }
+.hut-game .hg-result::before { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(70% 60% at 50% 0%, rgba(90, 136, 235, 0.18), transparent 70%); }
+.hut-game .hg-result > * { position: relative; z-index: 1; }
+.hut-game .hg-result-kicker { font: 600 11px/1 'Oswald', sans-serif; letter-spacing: 0.16em; text-transform: uppercase; color: var(--hut-select);
+  animation: hg-fade 0.3s ease 0.1s both; }
+.hut-game .hg-result-title { margin: 0; font: 700 40px/1 'Oswald', sans-serif; letter-spacing: 0.03em; text-transform: uppercase; color: #fff;
+  animation: hg-stamp 0.45s cubic-bezier(.2, .9, .25, 1.2) 0.18s both; }
+.hut-game .hg-result-rule { display: block; width: 72px; height: 3px; margin-top: 4px; background: var(--hut-select); transform-origin: 50% 50%;
+  animation: hg-rule 0.4s ease 0.4s both; }
+.hut-game .hg-result-detail { margin: 0; max-width: 34ch; font-size: 13px; line-height: 1.45; color: var(--hut-sub); animation: hg-fade 0.35s ease 0.5s both; }
+.hut-game .hg-result-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; width: 100%; margin-top: 6px;
+  animation: hg-fade 0.35s ease 0.6s both; }
+.hut-game .hg-result[data-tone='win'] { background: linear-gradient(180deg, rgba(243, 205, 120, 0.22), rgba(25, 26, 29, 0.96) 72%);
+  box-shadow: inset 0 2px 0 var(--hut-gold), inset 0 0 0 1px rgba(243, 205, 120, 0.32), 0 16px 40px rgba(0, 0, 0, 0.45), 0 0 46px rgba(243, 205, 120, 0.12); }
+.hut-game .hg-result[data-tone='win']::before { background: radial-gradient(70% 70% at 50% 0%, rgba(243, 205, 120, 0.3), transparent 70%); }
+.hut-game .hg-result[data-tone='win'] .hg-result-kicker { color: var(--hut-gold); }
+.hut-game .hg-result[data-tone='win'] .hg-result-title { color: var(--hut-gold); background: var(--hut-gold-grad); -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; }
+.hut-game .hg-result[data-tone='win'] .hg-result-rule { background: var(--hut-gold); }
+.hut-game .hg-result[data-tone='loss'] { background: linear-gradient(180deg, rgba(132, 136, 148, 0.14), rgba(17, 17, 19, 0.96) 70%);
+  box-shadow: inset 0 2px 0 #767b88, inset 0 0 0 1px var(--hut-edge), 0 16px 36px rgba(0, 0, 0, 0.45); }
+.hut-game .hg-result[data-tone='loss']::before { display: none; }
+.hut-game .hg-result[data-tone='loss'] .hg-result-kicker { color: var(--hut-mute); }
+.hut-game .hg-result[data-tone='loss'] .hg-result-title { color: #ccd3e3; }
+.hut-game .hg-result[data-tone='loss'] .hg-result-rule { background: #767b88; }
+@keyframes hg-result-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes hg-fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes hg-stamp { from { opacity: 0; transform: scale(1.35); } to { opacity: 1; transform: none; } }
+@keyframes hg-rule { from { transform: scaleX(0); } to { transform: none; } }
+
+/* the same card laid over a board or rink */
+.hut-game .hg-overlay { position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; padding: 12px; background: rgba(7, 7, 8, 0.78); animation: hg-fade-only 0.25s ease both; }
+.hut-game .hg-overlay .hg-result { width: 100%; max-width: 340px; margin: 0; }
+@keyframes hg-fade-only { from { opacity: 0; } to { opacity: 1; } }
+
+/* a gold button waiting for its moment stays an outline */
+.hut-game .ah-btn.gold:disabled { color: var(--hut-gold); background: rgba(243, 205, 120, 0.06); box-shadow: inset 0 0 0 1px rgba(243, 205, 120, 0.35); opacity: 0.55; }
+
+/* ---- small print ---- */
+.hut-game .hg-note { margin: 12px 0; text-align: center; font: 500 11px/1.4 'Oswald', sans-serif; letter-spacing: 0.12em; text-transform: uppercase; color: var(--hut-mute); }
+.hut-game .hg-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 10px; padding: 10px 12px; font-size: 13px; color: #ffe6ad;
+  background: rgba(243, 205, 120, 0.08); box-shadow: inset 3px 0 0 var(--hut-gold), inset 0 0 0 1px rgba(243, 205, 120, 0.25); }
+.hut-game .hg-confirm > span { flex: 1 1 100%; }
+.hut-game .hg-confirm .ah-btn { flex: 1 1 120px; min-height: 42px; font-size: 13px; }
+.hut-game .hg-rules { margin-top: 18px; color: var(--hut-sub); font-size: 13px; line-height: 1.6; box-shadow: inset 0 1px 0 var(--hut-edge); }
+.hut-game .hg-rules summary { display: flex; align-items: center; gap: 8px; min-height: 48px; cursor: pointer; list-style: none; color: #fff;
+  font: 600 14px/1 'Oswald', sans-serif; letter-spacing: 0.06em; text-transform: uppercase; }
+.hut-game .hg-rules summary::-webkit-details-marker { display: none; }
+.hut-game .hg-rules summary::before { content: ''; width: 8px; height: 8px; border-right: 2px solid var(--hut-select); border-bottom: 2px solid var(--hut-select);
+  transform: rotate(-45deg); transition: transform 0.2s; }
+.hut-game .hg-rules[open] summary::before { transform: rotate(45deg); }
+.hut-game .hg-rules p { margin: 0 0 10px; }
+.hut-game .hg-rules a { color: var(--hut-select); text-decoration: underline; }
+
+/* ---- the board frame shared by chess, checkers and the radar ---- */
+.hut-game .hg-frame { position: relative; padding: 6px; background: linear-gradient(180deg, #313339, #141517);
+  box-shadow: inset 0 0 0 1px rgba(187, 196, 218, 0.28), 0 0 0 1px #070708, 0 18px 40px rgba(0, 0, 0, 0.55), 0 0 70px rgba(47, 105, 229, 0.2); }
+.hut-game .hg-frame::before, .hut-game .hg-frame::after { content: ''; position: absolute; z-index: 3; width: 16px; height: 16px; pointer-events: none;
+  border: 2px solid var(--hut-select); }
+.hut-game .hg-frame::before { top: -3px; left: -3px; border-right: 0; border-bottom: 0; }
+.hut-game .hg-frame::after { right: -3px; bottom: -3px; border-left: 0; border-top: 0; }
+
+@media (max-width: 400px) {
+  .hut-game .hg-side { gap: 7px; padding: 8px 9px; }
+  .hut-game .hg-side-name { font-size: 13px; letter-spacing: 0.02em; }
+  .hut-game .hg-side-val { font-size: 28px; }
+  .hut-game .hg-mid { min-width: 46px; padding: 6px 4px; }
+}
+@media (max-width: 360px) {
+  .asa-hut.hut-game { padding-inline: 10px; }
+  .hut-game .hg-side-name { font-size: 12px; }
+  .hut-game .hg-head .ah-title { font-size: 23px; }
+  .hut-game .hg-side-val { font-size: 26px; }
+  .hut-game .hg-result-title { font-size: 34px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hut-game :is(.hg-result, .hg-result *, .hg-overlay, .hg-side::after) { animation: none !important; transition: none !important; }
+}

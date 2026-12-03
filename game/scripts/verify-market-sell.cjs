@@ -1,0 +1,106 @@
+// Mobile sale flow; every API call is mocked locally, including listing requests.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+process.env.BASE_URL ||= 'http://127.0.0.1:5177';
+const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const { openHub, hOverflow, SQUAD_PLAYERS } = require('./verify-hockey.cjs');
+const out = process.env.SHOT_DIR || path.join(__dirname, '..', '.visual-check', 'market-sell'); fs.mkdirSync(out, { recursive: true });
+const players = SQUAD_PLAYERS.map((p, i) => ({ ...p, ovr: i === 0 ? 96 : p.ovr, full_name_ru: i === 0 ? 'Александр Александрович Овечкин' : null, market: { min: 100, max: 1000, hint: 350 } }));
+(async () => {
+  const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROME_PATH });
+  const report = [];
+  try {
+    for (const width of [320, 390]) {
+      const { context, page, errors } = await openHub(browser, { width, tab: 'market', catalog: players, coins: 10000 });
+      await page.setViewportSize({ width, height: width === 320 ? 568 : 844 });
+      const posts = [];
+      await page.route('**/api/hockey/market/history*', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ items: [] }) }));
+      await page.route('**/api/hockey/market', async route => {
+        if (route.request().method() !== 'POST') return route.fallback();
+        posts.push(route.request().postDataJSON());
+        await new Promise(resolve => setTimeout(resolve, 350));
+        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, id: 2 }) });
+      });
+      await page.reload();
+      await page.getByRole('button', { name: 'Продать свою', exact: true }).click();
+      const list = page.getByRole('list', { name: 'Карты для продажи' });
+      await list.getByRole('button').first().waitFor();
+      assert.equal(await list.getByRole('button').count(), players.length);
+      assert.equal(await hOverflow(page), 0);
+      await page.locator('.hk-sale-picker').scrollIntoViewIfNeeded();
+      await page.screenshot({ path: path.join(out, `list-${width}.png`), fullPage: false });
+      const heights = await list.getByRole('button').evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().height));
+      assert.ok(heights.every(h => h >= 44 && h <= 85), 'compact but touchable rows');
+      const filters = page.getByRole('group', { name: 'Позиция игрока для продажи' });
+      await filters.getByRole('button', { name: 'Защита', exact: true }).click();
+      assert.equal(await list.getByRole('button').count(), 6);
+      const search = page.getByRole('searchbox', { name: 'Найти игрока для продажи' });
+      await search.fill('несуществующий');
+      assert.equal(await list.getByRole('button').count(), 0);
+      await page.getByRole('button', { name: 'Сбросить фильтры' }).click();
+      await search.fill('ОВЕЧКИН');
+      assert.equal(await list.getByRole('button').count(), 1);
+      assert.equal(posts.length, 0, 'selection does not list a player');
+      await list.getByRole('button').first().click();
+      let dialog = page.getByRole('dialog', { name: 'Выставить карту' });
+      await dialog.waitFor();
+      assert.equal(await dialog.locator('.hk-sale-identity strong').innerText(), players[0].full_name_ru);
+      await page.waitForTimeout(250);
+      await page.screenshot({ path: path.join(out, `price-${width}.png`) });
+      await page.keyboard.press('Escape');
+      await dialog.waitFor({ state: 'detached' });
+      assert.equal(await page.locator('.hk-sale-option:focus').count(), 1, 'closing restores focus to the selected row');
+      assert.equal(posts.length, 0, 'closing does not publish');
+      await list.getByRole('button').first().click();
+      await dialog.waitFor();
+      const price = dialog.locator('#hm7-sell-price');
+      const submit = dialog.locator('.hk-sale-submit');
+      for (const bad of ['99', '1001', '100.5']) { await price.fill(bad); assert.equal(await submit.isDisabled(), true); }
+      await dialog.getByRole('button', { name: 'Установить рекомендуемую цену 350 монет' }).click();
+      assert.equal(await price.inputValue(), '350');
+      await price.fill('200');
+      assert.match(await dialog.locator('.hk-sale-sum').innerText(), /184/);
+      await dialog.getByRole('button', { name: 'Аукцион', exact: true }).click();
+      await dialog.getByRole('button', { name: '24 часов', exact: true }).click();
+      const buyout = dialog.locator('#hm7-sell-buyout');
+      await buyout.fill('199'); assert.equal(await submit.isDisabled(), true);
+      await buyout.fill('350'); assert.equal(await submit.isDisabled(), false);
+      await page.screenshot({ path: path.join(out, `auction-${width}.png`) });
+      await page.setViewportSize({ width, height: 360 });
+      await page.waitForTimeout(100);
+      const visibleField = async field => field.evaluate(input => {
+        const body = input.closest('.lk-dialog-body').getBoundingClientRect();
+        const bounds = input.getBoundingClientRect();
+        return document.activeElement === input && bounds.top >= body.top && bounds.bottom <= body.bottom;
+      });
+      assert.ok(await visibleField(buyout), 'focused buyout stays visible after keyboard opens');
+      await buyout.fill('360');
+      await price.fill('210');
+      assert.ok(await visibleField(price), 'price can be focused and edited above keyboard');
+      await price.fill('200');
+      await buyout.fill('350');
+      assert.ok(await visibleField(buyout), 'buyout can be focused and edited above keyboard');
+      const bounds = await submit.boundingBox();
+      assert.ok(bounds.y >= 0 && bounds.y + bounds.height <= 360, 'footer reachable above keyboard-sized viewport');
+      assert.equal(await hOverflow(page), 0);
+      await page.screenshot({ path: path.join(out, `keyboard-${width}.png`) });
+      await submit.evaluate(button => { button.click(); button.click(); });
+      await dialog.waitFor({ state: 'detached' });
+      assert.deepEqual(posts, [{ player_id: players[0].id, price: 200, kind: 'auction', hours: 24, buyout: 350 }], 'one sale with unchanged economics');
+      await page.setViewportSize({ width, height: width === 320 ? 568 : 844 });
+      await list.getByRole('button').first().click();
+      await dialog.getByRole('button', { name: 'Фикс. цена', exact: true }).click();
+      await price.fill('400');
+      assert.match(await dialog.locator('.hk-sale-sum').innerText(), /368/);
+      await submit.click();
+      await dialog.waitFor({ state: 'detached' });
+      assert.deepEqual(posts[1], { player_id: players[0].id, price: 400, kind: 'fixed', hours: 24 }, 'fixed listing has no buyout');
+      assert.deepEqual(errors, []);
+      report.push({ width, rows: heights.length, minRowHeight: Math.min(...heights), maxRowHeight: Math.max(...heights), posts, footer: bounds, overflow: await hOverflow(page) });
+      await context.close();
+    }
+    fs.writeFileSync(path.join(out, 'report.json'), JSON.stringify({ ok: true, report }, null, 2));
+    console.log(JSON.stringify({ ok: true, report }));
+  } finally { await browser.close(); }
+})().catch(error => { console.error(error); process.exitCode = 1; });

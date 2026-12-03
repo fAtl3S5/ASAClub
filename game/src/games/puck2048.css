@@ -1,0 +1,24 @@
+/* 2048 на шайбах: a 4×4 rink, pucks grow heavier (darker rubber, then gold) as they merge. */
+.hg-2048 { padding: 0 16px calc(var(--nav-h, 68px) + 20px); }
+.hg-2048 .p2-field { position: relative; padding: 10px; border-radius: 22px; background: #0c1222; box-shadow: inset 0 0 0 1px rgba(143, 180, 255, .35); touch-action: none; user-select: none; }
+.hg-2048 .p2-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-width: 360px; margin: 0 auto; }
+.hg-2048 .p2-cell { aspect-ratio: 1; display: grid; place-items: center; border-radius: 14px; background: rgba(143, 180, 255, .08); box-shadow: inset 0 0 0 1px rgba(143, 180, 255, .14); }
+.hg-2048 .p2-puck { display: grid; place-items: center; width: 84%; height: 84%; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #3a3f4c, #15181f 70%); box-shadow: inset 0 -5px 0 rgba(0, 0, 0, .55), 0 6px 14px rgba(0, 0, 0, .5); color: #e9edf7; font: 800 clamp(14px, 5vw, 22px)/1 'Oswald', sans-serif; letter-spacing: .02em; animation: p2-pop .18s cubic-bezier(.2, 1.4, .4, 1) both; }
+.hg-2048 .p2-cell[data-v='2'] .p2-puck { background: radial-gradient(circle at 35% 30%, #4b5162, #1c2029 70%); }
+.hg-2048 .p2-cell[data-v='4'] .p2-puck { background: radial-gradient(circle at 35% 30%, #3f5a97, #182445 70%); }
+.hg-2048 .p2-cell[data-v='8'] .p2-puck { background: radial-gradient(circle at 35% 30%, #2f6fd8, #13358a 70%); }
+.hg-2048 .p2-cell[data-v='16'] .p2-puck { background: radial-gradient(circle at 35% 30%, #4aa3ff, #1a5bbf 70%); }
+.hg-2048 .p2-cell[data-v='32'] .p2-puck { background: radial-gradient(circle at 35% 30%, #4fd1c5, #1d7f78 70%); }
+.hg-2048 .p2-cell[data-v='64'] .p2-puck { background: radial-gradient(circle at 35% 30%, #8ff0b6, #2c8a56 70%); color: #0b1a10; }
+.hg-2048 .p2-cell[data-v='128'] .p2-puck { background: radial-gradient(circle at 35% 30%, #ffb347, #b35c00 70%); color: #1a0f00; }
+.hg-2048 .p2-cell[data-v='256'] .p2-puck { background: radial-gradient(circle at 35% 30%, #ff8a80, #b3261e 70%); color: #fff; }
+.hg-2048 .p2-cell[data-v='512'] .p2-puck { background: radial-gradient(circle at 35% 30%, #d99bff, #6a1fb3 70%); color: #fff; }
+.hg-2048 .p2-cell[data-v='1024'] .p2-puck { background: radial-gradient(circle at 35% 30%, #f3c969, #a86f0c 70%); color: #1a1300; box-shadow: inset 0 -5px 0 rgba(0, 0, 0, .35), 0 0 18px rgba(243, 201, 105, .45); }
+.hg-2048 .p2-cell[data-v='2048'] .p2-puck, .hg-2048 .p2-cell[data-v='4096'] .p2-puck { background: radial-gradient(circle at 35% 30%, #fff1c2, #d9a520 70%); color: #1a1300; box-shadow: inset 0 -5px 0 rgba(0, 0, 0, .3), 0 0 26px rgba(243, 201, 105, .7); }
+.hg-2048 .p2-overlay { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; padding: 16px; border-radius: 22px; background: rgba(8, 12, 24, .82); backdrop-filter: blur(4px); }
+.hg-2048 .p2-pad { display: grid; justify-items: center; gap: 6px; margin: 12px auto 0; max-width: 220px; }
+.hg-2048 .p2-pad > div { display: flex; gap: 6px; }
+.hg-2048 .p2-pad .ah-btn { min-width: 56px; padding: 10px 0; font-size: 18px; }
+.hg-2048 .p2-note { margin-top: 10px; }
+@keyframes p2-pop { from { transform: scale(.6); } to { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .hg-2048 .p2-puck { animation: none; } }

@@ -1,0 +1,47 @@
+ASA training games: Durak and SeaBattle
+Third-party attributions and distributed licenses
+
+Durak rules:
+  e-champ-durak 1.4.3 and e-champ 2.11.0
+  Copyright (c) 2021 Maxim Khorin <maksimovichu@gmail.com>
+  Apache-2.0: durak-APACHE-2.0.txt
+  Source provenance and modification notices: durak-ATTRIBUTION.md
+  Upstream distributions did not contain a separate NOTICE file.
+  Original copyright comments are retained in the vendored source.
+
+SeaBattle rules:
+  battleships-engine 0.2.8, author George V.
+  Declared MIT: seabattle-battleships-engine-MIT.txt
+  Provenance and adapter notes: seabattle-ATTRIBUTION.md
+  Upstream supplies a license declaration but no standalone LICENSE;
+  the distributed file explains that distinction and includes MIT terms.
+
+Runtime dependencies used by these games and their shared React shell:
+  lodash 4.18.1 (MIT and bundled notices)
+    durak-seabattle-lodash-LICENSE.txt
+  react 18.3.1 (MIT)
+    durak-seabattle-react-LICENSE.txt
+  react-dom 18.3.1 (MIT)
+    durak-seabattle-react-dom-LICENSE.txt
+  scheduler 0.23.2 (MIT)
+    durak-seabattle-scheduler-LICENSE.txt
+  loose-envify 1.4.0 (MIT)
+    durak-seabattle-loose-envify-LICENSE.txt
+  js-tokens 4.0.0 (MIT)
+    durak-seabattle-js-tokens-LICENSE.txt
+  react-router-dom 6.30.6 (MIT)
+    durak-seabattle-react-router-dom-LICENSE.txt
+  react-router 6.30.6 (MIT)
+    durak-seabattle-react-router-LICENSE.txt
+  @remix-run/router 1.23.4 (MIT)
+    durak-seabattle-remix-run-router-LICENSE.txt
+  lucide-react 1.52.0 (ISC and MIT for Feather-derived icons)
+    durak-seabattle-lucide-react-LICENSE.txt
+
+These dependency license files are copied verbatim from the installed package
+versions above, including their copyright notices. This is the inventory for
+the two games and shared rendering dependencies, not a license inventory of
+every other feature in the application. Recheck versions when updating them.
+
+All files in this directory are copied by Vite's public-directory handling
+to dist/licenses and included by the existing Docker static frontend copy.

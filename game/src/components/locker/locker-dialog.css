@@ -1,0 +1,63 @@
+.lkb-page.lk7-dark.lkb-pro.lk-dialog-layer {
+  position: fixed; inset: auto; top: var(--lk-dialog-top, 0px); left: var(--lk-dialog-left, 0px);
+  width: var(--lk-dialog-width, 100vw); height: var(--lk-dialog-height, 100dvh); z-index: 1200;
+  display: grid; place-items: center; overflow: hidden; isolation: isolate;
+  padding: calc(12px + var(--lkb-safe-t)) max(12px, env(safe-area-inset-right, 0px)) calc(12px + var(--lkb-safe-b)) max(12px, env(safe-area-inset-left, 0px));
+  background: rgba(3, 9, 19, .78); color: #e8f0fc;
+}
+.lkb-page.lk-dialog-layer .lk-dialog-panel {
+  position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; width: min(100%, 680px);
+  max-height: 100%; margin: 0; padding: 0; overflow: hidden; border: 1px solid #7399d03d; border-radius: 22px;
+  background: linear-gradient(150deg, #172842, #101d32 70%); box-shadow: 0 28px 90px #0008, inset 0 1px #d4e8ff12;
+  outline: none; animation: lk-dialog-enter .18s ease-out both;
+}
+.lk-dialog-head { flex: none; display: flex; align-items: flex-start; gap: 14px; padding: 18px; border-bottom: 1px solid #8daadc26; }
+.lk-dialog-head > div { flex: 1; min-width: 0; }
+.lkb-page .lk-dialog-head h2 { margin: 0; color: #eff5ff; font: 600 23px/1.15 Oswald, system-ui, sans-serif; letter-spacing: .02em; }
+.lk-dialog-head p { margin: 6px 0 0; color: #a9bad2; font-size: 12px; line-height: 1.5; }
+.lk-dialog-close { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid #91b5f038;
+  border-radius: 13px; color: #dce9ff; background: #203452; cursor: pointer; }
+.lk-dialog-close:focus-visible { outline: 3px solid #8eb8ff; outline-offset: 2px; }
+.lk-dialog-close:active { background: #31527e; transform: scale(.96); }
+.lk-dialog-body { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-gutter: stable;
+  padding: 16px; scroll-padding: 16px; -webkit-overflow-scrolling: touch; }
+.lk-dialog-footer { flex: none; display: grid; gap: 10px; padding: 12px 16px 16px; border-top: 1px solid #8daadc26; background: #13233c; }
+.lk-dialog-footer > * { min-width: 0; }
+.lk-dialog-confirm-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.lk-item-card-window .lk-dialog-footer .lkb-btn small { flex-shrink: 0; }
+.lkb-page.lk-dialog-layer .lkb-sheet-body { display: grid; align-content: start; overflow: visible; gap: 12px; padding: 0; }
+.lkb-page.lk-dialog-layer .lkb-sheet-top { position: sticky; top: -16px; z-index: 1; margin: -16px -16px 14px; padding: 12px 16px;
+  background: #172842; border-bottom: 1px solid #8daadc26; }
+.lkb-page.lk-dialog-layer .lkb-btn { white-space: normal; line-height: 1.3; padding-top: 8px; padding-bottom: 8px; }
+.lkb-page.lk-dialog-layer .lkb-row { min-width: 0; }
+.lkb-page.lk-dialog-layer .lkb-row-copy strong, .lkb-page.lk-dialog-layer .lkb-row-copy small { overflow-wrap: anywhere; }
+.lkb-page.lk-dialog-layer .lkb-row.stack { flex-wrap: wrap; }
+.lkb-page.lk-dialog-layer .lkb-row.stack .lkb-row-act { width: 100%; justify-content: flex-end; }
+.lkb-page.lk-dialog-layer .lkb-tools { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.lkb-page.lk-dialog-layer .lkb-tool span { white-space: normal; overflow-wrap: anywhere; font-size: 11px; }
+.lkb-page.lk-dialog-layer .lkb-card-stats { flex-wrap: wrap; }
+.lk-dialog-layer .lk-detail-art { margin: 0 0 16px; max-height: 220px; }
+.lk-dialog-layer .lk-detail-rows { margin: 0; }
+.lk-dialog-layer .lk-detail-act { display: grid; gap: 8px; margin: 0; }
+.lk-dialog-layer .lk-detail-status { margin: 14px 0 0; }
+.lk-dialog-layer .lk-detail-act .lk-btn { width: 100%; min-height: 46px; }
+@keyframes lk-dialog-enter { from { opacity: 0; transform: translateY(8px) scale(.985); } to { opacity: 1; transform: none; } }
+@media (max-width: 380px) {
+  .lkb-page.lk7-dark.lkb-pro.lk-dialog-layer { padding-left: 8px; padding-right: 8px; }
+  .lk-dialog-head { padding: 14px; gap: 8px; }
+  .lkb-page .lk-dialog-head h2 { font-size: 21px; }
+  .lk-dialog-body { padding: 12px; scroll-padding: 12px; }
+  .lkb-page.lk-dialog-layer .lkb-sheet-top { top: -12px; margin: -12px -12px 12px; padding: 10px 12px; }
+  .lk-dialog-footer { padding: 10px 12px 12px; }
+  .lkb-page.lk-dialog-layer .lkb-row-main { flex-wrap: wrap; gap: 8px; }
+  .lkb-page.lk-dialog-layer .lkb-row-main .lkb-price { margin-left: 54px; }
+  .lkb-page.lk-dialog-layer .lkb-row-icon { width: 40px; height: 40px; }
+}
+@media (max-height: 600px) {
+  .lkb-page.lk7-dark.lkb-pro.lk-dialog-layer { padding-top: calc(8px + var(--lkb-safe-t)); padding-bottom: calc(8px + var(--lkb-safe-b)); }
+  .lk-dialog-head { padding-top: 10px; padding-bottom: 10px; }
+  .lk-dialog-head p { margin-top: 4px; }
+  .lk-dialog-footer { padding-top: 8px; padding-bottom: 10px; }
+  .lk-dialog-layer .lk-detail-art { max-height: 140px; }
+}
+@media (prefers-reduced-motion: reduce) { .lkb-page.lk-dialog-layer .lk-dialog-panel { animation: none; } }

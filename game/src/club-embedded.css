@@ -1,0 +1,17 @@
+/* Club owns the outer header and bottom bar. Game navigation stays inside Game. */
+.club-embedded { --tg-safe-top:0px; --tg-safe-bottom:0px; }
+html.club-embedded[data-brand] body .app.asa-classic .bottom-nav {
+  position:fixed!important; top:0!important; bottom:auto!important;
+  min-height:60px!important; height:60px!important; padding:4px 8px!important;
+  border-radius:0!important; border-top:0!important;
+  border-bottom:1px solid rgba(255,255,255,.1)!important;
+  background:#0b0b0c!important; backdrop-filter:blur(18px);
+}
+html.club-embedded[data-brand] body .app.asa-classic .bottom-nav .nav-tab { min-height:48px!important; height:48px!important; padding:0!important; justify-content:center!important; gap:3px!important; font-size:10px!important; }
+html.club-embedded[data-brand] body .app.asa-classic .bottom-nav .nav-icon,
+html.club-embedded[data-brand] body .app.asa-classic .bottom-nav .play-btn-circle { position:static!important; flex:0 0 24px!important; width:24px!important; height:24px!important; margin:0!important; transform:none!important; background:none!important; box-shadow:none!important; }
+html.club-embedded[data-brand] body .app.asa-classic .bottom-nav svg { width:22px!important; height:22px!important; }
+html.club-embedded[data-brand] body .app.asa-classic .bottom-nav .ins-nav-indicator { display:none!important; }
+.club-embedded .app:has(> .bottom-nav) { padding-top:64px!important; }
+.club-embedded .app:has(> .bottom-nav) > .main-content { padding-bottom:24px!important; }
+html.club-embedded[data-brand] body .app.asa-classic .bottom-nav .play-btn-circle::before { display:none!important; }

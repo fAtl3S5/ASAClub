@@ -1,0 +1,290 @@
+.athlete-state-page { --state-accent:#739aee; --state-line:#3d4047; --state-muted:#adafb7; padding-bottom:24px; }
+.athlete-state-page[data-kind=daily] { --state-accent:#88d9b6; }
+.athlete-state-page[data-kind=pain] { --state-accent:#f3a195; }
+.athlete-state-page:is([data-kind=body],[data-kind=bodyfat],[data-kind=strength],[data-kind=mobility]) { --state-accent:#f3cd78; }
+.athlete-state-page[data-kind=cognitive] { --state-accent:#cbd2e3; }
+.athlete-state-page :is(.state-tabs button,.state-primary,.health-outline) { transition:background .18s,border-color .18s,box-shadow .18s; }
+.athlete-state-page .state-primary:active:not(:disabled) { box-shadow:inset 0 2px 8px #071e4a66; }
+.athlete-state-page :is(input,select,textarea):focus { box-shadow:0 0 0 2px color-mix(in srgb,var(--state-accent) 15%,transparent); }
+.athlete-state-page .state-completion { animation:measurement-appear .25s ease-out; }
+@keyframes measurement-appear { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:translateY(0); } }
+.athlete-state-page [hidden] { display:none !important; }
+.athlete-state-page :is(h1,h2,h3,p) { overflow-wrap:anywhere; }
+.athlete-state-page .fn-tool-top { padding-bottom:14px; }
+.state-tabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin:0 14px 4px; padding:4px; gap:4px; background:#19191c; border:1px solid #3d4047; border-radius:8px; }
+.state-tabs button { min-width:0; display:flex; align-items:center; justify-content:center; gap:7px; min-height:44px; padding:8px 4px; background:transparent; border:0; border-radius:5px; color:#adb0b8; font:700 12px var(--font-body); cursor:pointer; }
+.state-tabs button[aria-pressed=true] { background:#173575; color:#f7f8fa; box-shadow:inset 0 -2px var(--state-accent); }
+.state-tabs svg { flex-shrink:0; }
+.athlete-state-page .sport-section { padding:16px 14px; border-top:0; }
+.state-section-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px; }
+.state-section-heading :is(h2,h3) { margin:0; font-size:16px; line-height:1.4; }
+.state-section-heading :is(span,time) { font-size:11px; color:var(--state-muted); }
+.state-section-heading svg { color:var(--state-accent); }
+.state-snapshot { padding:18px 14px 4px; }
+.state-snapshot-context { font-size:11px; line-height:1.5; color:var(--state-muted); margin:0 0 10px; }
+.state-snapshot dl { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); margin:0; gap:10px; padding:12px 0; border-block:1px solid #ffffff12; }
+.state-snapshot dl > div { min-width:0; }
+.state-snapshot dt { color:var(--state-muted); font-size:11px; margin-bottom:6px; }
+.state-snapshot dd { font:400 20px var(--font-num); margin:0; color:#f0f2f7; }
+.state-snapshot dd small { font:500 10px var(--font-body); color:var(--state-muted); margin-left:4px; }
+.athlete-state-page[data-kind=cardio] .state-snapshot dl,.athlete-state-page[data-kind=pain] .state-snapshot dl { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.athlete-state-page label { font-size:12px; color:#dcdde0; font-weight:600; }
+.athlete-state-page :is(input,select,textarea) { font-family:var(--font-body); }
+.athlete-state-page :is(input,select,textarea):not([type=range]) { width:100%; min-height:46px; padding:11px 12px; border:1px solid #35373e; border-radius:6px; background:#141517; color:#f1f3f7; font-size:16px; outline-offset:2px; color-scheme:dark; }
+.athlete-state-page :is(input,select,textarea):not([type=range]):focus { border-color:var(--state-accent); }
+.athlete-state-page :is(input,select,textarea):disabled { opacity:.6; }
+.athlete-state-page input[type=number] { font-variant-numeric:tabular-nums; }
+.athlete-state-page .state-field { min-width:0; display:flex; flex-direction:column; gap:4px; justify-content:space-between; }
+.state-field small { color:var(--state-muted); font-weight:400; font-size:11px; }
+.state-field-source { grid-column:1/-1; }
+.state-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 12px; align-items:stretch; }
+.state-fields > .state-scale,.state-fields > .health-note { grid-column:1/-1; }
+.state-field-day { margin-bottom:20px; max-width:240px; }
+.state-date-sleep { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; align-items:start; }
+.state-date-sleep .state-field-day { max-width:none; }
+.athlete-state-page .state-form-group { border:0; margin:0 0 12px; padding:0; min-width:0; }
+.state-form-group legend { padding:0 0 6px; font-size:12px; line-height:1.5; font-weight:800; color:#adb8d3; }
+.state-scale { padding:10px 0; border-bottom:1px solid #ffffff10; min-width:0; }
+.state-scale-heading { display:grid; grid-template-columns:minmax(0,1fr) 88px; align-items:center; gap:8px; margin-bottom:0; }
+.state-scale-heading > div { display:flex; align-items:center; gap:6px; min-width:0; }
+.athlete-state-page .state-scale-heading input { width:58px; min-height:40px; text-align:center; padding:8px 3px; font-size:17px; font-weight:800; appearance:textfield; }
+.state-scale-heading input::-webkit-inner-spin-button { appearance:none; }
+.state-scale-heading span { color:var(--state-muted); font-size:12px; white-space:nowrap; }
+.athlete-state-page .state-range { display:block; appearance:none; width:100%; height:32px; margin:0; padding:0; border:0; border-radius:0; background:transparent; cursor:pointer; touch-action:pan-y; accent-color:var(--state-accent); }
+.state-range::-webkit-slider-runnable-track { height:5px; border-radius:3px; background:linear-gradient(90deg,var(--state-accent) var(--scale-progress,0%),#33353a var(--scale-progress,0%)); }
+.state-range::-webkit-slider-thumb { appearance:none; width:22px; height:22px; margin-top:-8.5px; border-radius:50%; border:4px solid #1a1b1e; background:var(--state-accent); box-shadow:0 0 0 1px var(--state-accent); }
+.state-range::-moz-range-track { height:5px; border-radius:3px; background:#33353a; }
+.state-range::-moz-range-thumb { width:15px; height:15px; border-radius:50%; border:3px solid #1a1b1e; background:var(--state-accent); }
+.state-scale-ends { display:flex; justify-content:space-between; gap:12px; color:var(--state-muted); font-size:11px; line-height:1.4; }
+.state-scale-ends > span { min-width:0; overflow-wrap:anywhere; }
+.state-scale-ends > span:last-child { text-align:right; }
+.state-source-options { display:flex; flex-wrap:wrap; gap:6px; grid-column:1/-1; margin-top:-10px; }
+.state-source-options button { background:transparent; border:1px solid #3c3e44; color:#c4c6cc; padding:8px 12px; border-radius:6px; min-height:44px; font-size:11px; }
+.state-source-options button[aria-pressed=true] { border-color:var(--state-accent); color:var(--state-accent); background:#1a1b1e; }
+.athlete-state-page .health-note { display:flex; flex-direction:column; gap:8px; margin-top:18px; }
+.athlete-state-page .health-note textarea { resize:vertical; }
+.athlete-state-page .health-actions { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; margin-top:12px; }
+.athlete-state-page .state-primary { display:flex; align-items:center; justify-content:center; gap:9px; min-height:48px; width:100%; padding:12px 16px; border:1px solid #789dee; border-radius:7px; background:linear-gradient(115deg,#2157cb,#1545ab); color:#fff; font:800 14px var(--font-body); cursor:pointer; box-shadow:0 3px 14px #2f8af52b; }
+.athlete-state-page .state-primary:disabled { cursor:default; opacity:.5; box-shadow:none; }
+.athlete-state-page .health-outline { color:#dadfeb; background:#161719; border-color:#393b42; display:inline-flex; align-items:center; justify-content:center; gap:8px; }
+.athlete-state-page .health-guide { background:transparent; border:0; border-top:1px solid #28292e; border-radius:0; padding:16px 0 0; color:var(--state-muted); font-size:12px; line-height:1.7; }
+.athlete-state-page .health-guide summary { color:#c7c9ce; min-height:28px; font-weight:600; cursor:pointer; }
+.athlete-state-page .health-success { display:flex; align-items:center; gap:8px; color:#98e6c0; padding:12px; background:#12362b; border-radius:6px; font-size:12px; }
+.state-error { margin:14px; color:#ffb1a4; background:#2e1b20; border-left:2px solid #f49887; border-radius:4px; padding:12px; font-size:13px; line-height:1.5; }
+.state-error p { margin:0 0 8px; }
+.state-error button { color:#e8ebf3; border:1px solid #b6817850; background:transparent; border-radius:4px; min-height:40px; padding:8px 12px; }
+.state-history-toolbar { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:16px; align-items:center; }
+.athlete-state-page .state-history-toolbar h2 { font-size:16px; line-height:1.4; margin:0; }
+.state-history-toolbar label { display:flex; flex-direction:column; gap:8px; }
+.athlete-state-page .health-records { grid-template-columns:1fr; gap:10px; padding-top:8px; }
+.athlete-state-page .health-record { border:1px solid #34363c; border-radius:8px; background:#131416; padding:14px; }
+.athlete-state-page .health-record header { padding-bottom:10px; border-bottom:1px solid #ffffff0d; margin-bottom:10px; }
+.athlete-state-page .health-record header time { color:#e4e7f0; font-size:13px; font-weight:700; }
+.athlete-state-page .health-record header > div { display:flex; gap:6px; }
+.athlete-state-page .health-record header button { display:grid; place-items:center; background:transparent; border:1px solid #ffffff14; border-radius:5px; color:#adafb7; width:40px; height:40px; cursor:pointer; }
+.athlete-state-page .health-record dl { margin:0; }
+.athlete-state-page .health-record dl > div { display:flex; justify-content:space-between; gap:12px; padding:5px 0; }
+.athlete-state-page .health-record dt { font-size:12px; color:var(--state-muted); }
+.athlete-state-page .health-record dd { font-size:12px; font-weight:700; max-width:56%; margin:0; text-align:right; overflow-wrap:anywhere; }
+.athlete-state-page .health-record > p { margin-bottom:0; color:#cfd0d5; font-size:12px; white-space:pre-wrap; }
+.state-empty { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; min-height:200px; text-align:center; color:var(--state-muted); }
+.state-empty svg { color:var(--state-accent); }
+.state-empty h2 { font-size:16px; color:#e4e8f1; margin:0; }
+.state-empty p { font-size:12px; line-height:1.6; margin:0; max-width:280px; }
+.state-trend { margin:0; }
+.state-trend > label { display:flex; flex-direction:column; gap:8px; }
+.state-trend-reading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:22px 0 14px; }
+.state-trend-reading strong { font:400 30px var(--font-num); color:#f0f2f7; }
+.state-trend-reading small { font:500 12px var(--font-body); margin-left:8px; color:var(--state-muted); }
+.state-trend-reading time { font-size:12px; color:var(--state-muted); }
+.state-plot { display:grid; grid-template-columns:40px minmax(0,1fr); gap:6px; }
+.state-plot > svg { display:block; width:100%; min-width:0; height:180px; }
+.state-axis { display:flex; flex-direction:column; justify-content:space-between; padding:10px 0 6px; font-size:11px; color:var(--state-muted); text-align:right; }
+.state-chart-dates { display:flex; justify-content:space-between; gap:12px; padding-left:46px; color:var(--state-muted); font-size:11px; margin:6px 0 10px; }
+.state-chart-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin:20px 0; border-block:1px solid #ffffff14; padding:16px 0; gap:8px; }
+.state-chart-stats dt { font-size:11px; color:var(--state-muted); margin-bottom:7px; }
+.state-chart-stats dd { font:400 19px var(--font-num); color:#eef0f6; margin:0; }
+.state-values { border-top:1px solid #ffffff10; padding-top:14px; font-size:12px; color:var(--state-muted); }
+.state-values summary { cursor:pointer; min-height:32px; }
+.state-values ul { list-style:none; padding:0; margin:0; }
+.state-values li { display:flex; justify-content:space-between; gap:12px; padding:10px 0; border-bottom:1px solid #ffffff0b; }
+.state-values b { color:#e2e6f0; }
+.state-recovery-result { display:grid; grid-template-columns:128px minmax(0,1fr); gap:20px; align-items:center; padding:10px 0 24px; }
+.state-score { width:128px; aspect-ratio:1; display:grid; place-items:center; border-radius:50%; background:conic-gradient(var(--state-accent) var(--score-progress),#212226 0); padding:5px; }
+.state-score > div { width:100%; height:100%; border-radius:50%; background:#0c0c0e; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; }
+.state-score strong { font:400 32px var(--font-num); }
+.state-score small { font-size:11px; color:var(--state-muted); }
+.state-recovery-result h2 { font-size:17px; line-height:1.4; margin:0 0 8px; }
+.state-recovery-result p { font-size:12px; line-height:1.6; color:var(--state-muted); margin:0; }
+.state-result-values { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 20px; margin:0 0 22px; }
+.state-result-values > div { padding:14px 0; border-top:1px solid #ffffff15; }
+.state-result-values dt { color:var(--state-muted); font-size:11px; margin-bottom:6px; }
+.state-result-values dd { margin:0; font-weight:700; font-size:17px; }
+.state-result-flags { font-size:12px; line-height:1.6; padding:12px 14px; border-left:2px solid #e8b16b; background:#211e17; color:#e6d3ba; margin:0 0 20px; }
+.state-result-flags p { margin:5px 0; }
+.state-recovery-latest { margin:18px 14px 0; display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-block:1px solid #ffffff12; }
+.state-recovery-latest span { font-size:12px; color:var(--state-muted); }
+.state-recovery-latest strong { font:400 21px var(--font-num); color:var(--state-accent); }
+.state-recovery-latest small { font:500 11px var(--font-body); color:var(--state-muted); }
+.state-pain-figure { display:grid; grid-template-columns:minmax(130px,.75fr) minmax(0,1fr); gap:16px; align-items:center; margin:2px 0 20px; padding:14px 0; border-block:1px solid #ffffff12; }
+.state-pain-figure .pain-map { width:180px; max-width:100%; height:auto; margin:0 auto; }
+.state-pain-figure > div { display:flex; flex-direction:column; gap:18px; min-width:0; }
+.state-pain-figure .state-field { width:100%; }
+.state-pain-figure .pain-map > svg { display:block; width:100%; }
+.state-pain-figure .pain-map figcaption { color:var(--state-muted); font-size:11px; text-align:center; margin-top:8px; }
+.state-pain-figure .pain-map .pain-marker { fill:#7092db; fill-opacity:.5; stroke:#91abe4; }
+.state-pain-figure .pain-map .selected .pain-marker { fill:var(--state-accent); fill-opacity:1; stroke:#fff; stroke-width:2px; }
+.state-pain-figure .pain-map [role=button]:focus-visible .pain-marker { stroke:var(--state-accent); stroke-width:4px; }
+.state-pain-figure .pain-map .pain-hit { fill:transparent; stroke:none; }
+.state-pain-figure .pain-map [role=button] { outline:none; }
+@media(min-width:700px) { .athlete-state-page .sport-section { padding-inline:24px; } .athlete-state-page .health-records { grid-template-columns:repeat(2,minmax(0,1fr)); } .state-plot > svg { height:240px; } .state-pain-figure .pain-map { width:220px; } }
+@media(max-width:360px) { .state-tabs button { font-size:11px; gap:5px; } .state-snapshot dl { grid-template-columns:repeat(2,minmax(0,1fr)); } .state-snapshot dd { font-size:19px; } .state-recovery-result { grid-template-columns:104px minmax(0,1fr); gap:14px; } .state-score { width:104px; } .state-history-toolbar { grid-template-columns:1fr; } .state-pain-figure { grid-template-columns:120px minmax(0,1fr); gap:10px; } }
+@media(prefers-reduced-motion:reduce) { .athlete-state-page * { scroll-behavior:auto; animation:none !important; transition:none !important; } }
+
+/* Compact workspace overrides remain scoped to the four athlete-state tools. */
+.insignia .athlete-state-page { width:100%; max-width:720px; margin:0 auto; }
+.insignia .athlete-state-page .state-tool-top { padding:8px 14px 12px; }
+.insignia .athlete-state-page .fn-back { min-height:44px; margin:0 0 8px; font:700 12px var(--font-body); }
+.insignia .athlete-state-page .fn-measure-heading { gap:12px; }
+.insignia .athlete-state-page .fn-measure-heading h1 { font:400 20px/1.3 var(--font-num); letter-spacing:0; }
+.insignia .athlete-state-page .fn-measure-heading p { font:500 12px/1.5 var(--font-body); margin-top:5px; }
+.insignia .athlete-state-page .fn-emblem { width:44px; height:44px; flex:0 0 44px; background:#202125; border-color:#2d58b4; color:var(--state-accent); box-shadow:inset 0 1px #ffffff19,0 4px 16px #238bc51a; border-radius:8px; }
+.insignia .athlete-state-page .fn-emblem svg { width:24px; height:24px; color:var(--state-accent); }
+.insignia .athlete-state-page .fn-measure-heading { border-color:var(--state-line); }
+.insignia .athlete-state-page .fn-measure-heading::after { background:var(--state-accent); box-shadow:0 0 10px color-mix(in srgb,var(--state-accent) 35%,transparent); width:48px; }
+.insignia .athlete-state-page :is(button,input,select,textarea,label) { font-family:var(--font-body); letter-spacing:0; }
+.insignia .athlete-state-page :is(input,select,textarea):not([type=range]) { background:#191a1d; border-color:#44464e; font-weight:600; min-width:0; max-width:100%; box-sizing:border-box; line-height:22px; padding:10px; min-height:44px; }
+.insignia .athlete-state-page .state-scale-heading input { width:58px; padding:8px 3px; flex-shrink:0; }
+.insignia .athlete-state-page input[type=date] { width:100%; }
+.insignia .athlete-state-page :is(input,select,textarea):focus-visible { outline:2px solid var(--state-accent); outline-offset:2px; }
+.insignia .athlete-state-page :is(button,a,summary):focus-visible { outline:2px solid var(--state-accent); outline-offset:3px; }
+.insignia .athlete-state-page :is(h2,h3) { font-size:16px; line-height:1.4; letter-spacing:0; }
+.insignia .athlete-state-page :is(button,label) { font-weight:700; }
+.insignia .athlete-state-page label { font-size:12px; line-height:1.5; }
+.athlete-state-page:not([data-kind=daily]) .state-field-day { display:grid; grid-template-columns:minmax(0,1fr) 170px; align-items:center; max-width:none; gap:12px; margin-bottom:16px; }
+.insignia .athlete-state-page button:disabled { cursor:default; opacity:.5; }
+.insignia .athlete-state-page .state-tabs button { font-size:12px; }
+.state-snapshot { padding:0; margin:12px 14px 0; border-bottom:1px solid var(--state-line); }
+.state-snapshot summary { display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:44px; cursor:pointer; color:#b2bcd5; font:600 12px var(--font-body); }
+.state-snapshot summary::after { content:'+'; color:var(--state-accent); font-size:20px; }
+.state-snapshot[open] summary::after { content:'−'; }
+.state-snapshot summary time { margin-left:auto; font-size:11px; }
+.state-snapshot dl { border:0; }
+.state-date-sleep { margin-bottom:4px; }
+.athlete-state-page .state-range { min-height:32px; }
+.athlete-state-page .state-scale { padding:4px 0; }
+.state-date-sleep .state-field-day { margin-bottom:8px; }
+.state-vitals { margin-bottom:18px; }
+.state-source-group { padding-top:14px; border-top:1px solid var(--state-line); }
+.state-source-group legend { padding:0 8px 0 0; font-size:12px; color:var(--state-muted); }
+.state-source-group .state-fields { padding-top:10px; }
+.state-source-options { margin-top:0; }
+.state-source-options button { flex:1; padding:8px; font:700 11px var(--font-body); }
+.state-field-method,.state-field-context { font-size:11px; }
+.insignia .athlete-state-page :is(.state-field-method,.state-field-context) select { font-size:13px; padding-inline:6px; }
+.state-note-disclosure { border-bottom:1px solid var(--state-line); margin-top:6px; }
+.state-note-disclosure summary { min-height:44px; padding:12px 0; color:#b9c3da; font:600 12px var(--font-body); cursor:pointer; }
+.state-note-disclosure summary span { font-weight:400; color:var(--state-muted); margin-left:6px; }
+.state-note-disclosure .sr-only { position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.athlete-state-page .state-note-disclosure .health-note { margin:0 0 12px; }
+.state-history-toolbar > span { font-size:11px; color:var(--state-muted); }
+.state-series-label { display:block; font:700 12px var(--font-body); color:#c3cbde; margin-bottom:8px; }
+.state-series-menu { border:1px solid #44464e; border-radius:6px; background:#191a1d; }
+.state-series-menu summary { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 12px; min-height:48px; font:700 13px/1.5 var(--font-body); cursor:pointer; }
+.state-series-menu summary::-webkit-details-marker { display:none; }
+.state-series-menu span { min-width:0; overflow-wrap:anywhere; }
+.state-series-menu small { display:block; font-size:11px; font-weight:500; color:var(--state-muted); }
+.state-series-menu svg { flex-shrink:0; }
+.state-series-menu[open] summary { border-bottom:1px solid #44464e; }
+.state-series-menu[open] summary svg { transform:rotate(180deg); }
+.state-series-menu > div { max-height:260px; overflow:auto; }
+.state-series-menu .state-series-option { display:block; width:100%; min-height:44px; padding:10px 12px; text-align:left; border:0; border-bottom:1px solid #ffffff0a; background:transparent; color:#cad1e2; font:600 12px/1.5 var(--font-body); cursor:pointer; }
+.state-series-menu .state-series-option[aria-pressed=true] { color:#b0bbd4; background:#34363c; }
+.state-saved-heading { display:flex; align-items:center; gap:12px; padding:8px 0 20px; color:#8aebc0; }
+.state-saved-heading h2 { margin:0 0 3px; }
+.state-saved-heading time { font:500 12px var(--font-body); color:var(--state-muted); }
+.state-saved-note { white-space:pre-wrap; overflow-wrap:anywhere; color:#bdc6db; font:500 12px/1.6 var(--font-body); }
+.state-next-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:10px; }
+.state-next-actions .health-outline { min-width:0; min-height:44px; padding:8px; font-size:12px; }
+.athlete-state-page .state-return { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; min-height:44px; margin-top:10px; background:transparent; border:0; color:#b0bbd4; font:700 12px var(--font-body); cursor:pointer; text-decoration:none; }
+.state-result-details { margin:0 0 16px; border-block:1px solid var(--state-line); }
+.state-result-details summary { cursor:pointer; padding:14px 0; font:700 12px var(--font-body); color:#bdc6dc; }
+.state-result-details .state-result-values { margin-bottom:10px; }
+.athlete-state-page .state-result-values dd { font-size:15px; overflow-wrap:anywhere; }
+.state-pain-figure { margin-bottom:8px; padding:8px 0; }
+.state-pain-figure .pain-map { max-height:250px; width:164px; }
+.state-pain-figure .pain-map > svg { max-height:230px; }
+.insignia .athlete-state-page .state-pain-figure select { font-size:13px; padding-inline:8px; }
+@media(min-width:700px) { .insignia .athlete-state-page .sport-section { padding-inline:24px; } .state-tabs,.state-snapshot { margin-inline:24px; } .insignia .athlete-state-page .state-tool-top { padding-inline:24px; } }
+
+/* Nutrition shares the measurement workspace, with full-width descriptive fields. */
+.athlete-state-page[data-kind=meal],.athlete-state-page[data-kind=nutrition] { --state-accent:#80dbc2; }
+.athlete-state-page[data-kind=energy] { --state-accent:#f3cd78; }
+.nutrition-fields :is(.state-field-name,.state-field-method,.state-field-activity),.nutrition-form :is(.state-field-training_frequency,.state-field-pace) { grid-column:1/-1; }
+.insignia .athlete-state-page select { font-size:14px; padding-right:22px; }
+.athlete-state-page .health-results { margin:12px 0; padding:0; gap:0 14px; background:transparent; border:0; }
+.athlete-state-page .health-results > div { min-width:0; padding:10px 0; border-bottom:1px solid var(--state-line); }
+.athlete-state-page .health-results dd { font-size:17px; line-height:1.4; }
+.athlete-state-page .health-record .health-results > div { display:block; }
+.athlete-state-page .health-record .health-results dd { max-width:none; text-align:left; }
+.athlete-state-page .health-results .health-notice dd { font:500 12px/1.5 var(--font-body); color:var(--state-muted); }
+.nutrition-detail { margin:10px 0; border-block:1px solid var(--state-line); min-width:0; }
+.nutrition-detail > summary { min-height:44px; padding:12px 0; color:#ced4e4; font:700 12px/1.5 var(--font-body); cursor:pointer; overflow-wrap:anywhere; }
+.nutrition-detail > .state-fields { padding-bottom:8px; }
+.nutrition-toggles { display:grid; gap:2px; padding-bottom:8px; }
+.athlete-state-page .nutrition-toggles label { display:flex; flex-direction:row; align-items:center; gap:10px; min-height:44px; }
+.insignia .athlete-state-page .nutrition-toggles input[type=checkbox] { width:20px; height:20px; min-height:20px; padding:0; flex-shrink:0; accent-color:var(--state-accent); }
+.nutrition-preferences { display:grid; gap:10px; }
+.nutrition-metrics { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 16px; margin:0 0 12px; }
+.nutrition-metrics > div { min-width:0; padding:12px 0; border-bottom:1px solid var(--state-line); }
+.nutrition-metrics dt { font:600 11px/1.5 var(--font-body); color:var(--state-muted); }
+.nutrition-metrics dd { margin:4px 0 0; font:400 22px/1.4 var(--font-num); color:#d4f9ec; overflow-wrap:anywhere; }
+.nutrition-metrics small { margin-left:6px; font:500 11px var(--font-body); color:var(--state-muted); }
+.nutrition-meal { padding:10px 0; border-top:1px solid #ffffff10; font:500 12px/1.5 var(--font-body); }
+.nutrition-meal > div { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:4px 10px; }
+.insignia .nutrition-meal h3 { font:800 13px/1.5 var(--font-body); margin:0; }
+.nutrition-meal p { color:var(--state-muted); margin:4px 0; }
+.nutrition-meal dl { margin:0; }
+.nutrition-meal dl > div { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; padding:5px 0; }
+.nutrition-meal dd { margin:0; text-align:right; color:var(--state-muted); }
+.nutrition-detail ul { padding-left:18px; font:500 12px/1.6 var(--font-body); color:var(--state-muted); }
+.nutrition-detail li { margin-bottom:8px; overflow-wrap:anywhere; }
+.nutrition-history > details > summary { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 12px; }
+.nutrition-history > details > summary span { grid-row:2; font-weight:500; color:var(--state-muted); }
+.nutrition-history > details > summary strong { grid-column:2; grid-row:1/3; align-self:center; color:var(--state-accent); }
+.state-saved-heading p { margin:4px 0 0; color:var(--state-muted); font-size:12px; }
+.athlete-state-page .nutrition-fields :is(.state-field-source,.state-field-exercise,.state-field-category,.state-field-laboratory,.state-field-unit,.state-field-schedule,.state-field-text_result) { grid-column:1/-1; }
+.measure-score { border-block:1px solid var(--state-line); padding:16px 0; margin-bottom:16px; }
+.measure-score strong { color:var(--state-accent); font:400 32px/1.3 var(--font-num); }
+.measure-score strong small { font:600 12px var(--font-body); margin-left:8px; color:var(--state-muted); }
+.measure-score p { margin:6px 0; font:700 14px/1.5 var(--font-body); }
+.measure-score > small { color:var(--state-muted); }
+.mobility-tests { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; }
+.mobility-test { min-width:0; border-bottom:1px solid var(--state-line); padding-bottom:12px; }
+.mobility-video { margin-top:6px; }
+.mobility-video .health-outline { width:100%; font-size:12px; }
+.mobility-video video { display:block; width:100%; max-height:280px; border-radius:6px; }
+.mobility-video p { color:#ffa99a; font-size:12px; }
+.mobility-breakdown { margin:0 0 16px; }
+.mobility-breakdown > div { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; padding:10px 0; border-bottom:1px solid var(--state-line); }
+.mobility-breakdown dt { font-size:12px; color:var(--state-muted); }
+.mobility-breakdown dd { margin:0; display:flex; align-items:center; gap:8px; font-size:12px; }
+.mobility-breakdown progress { width:100%; min-width:0; height:6px; accent-color:var(--state-accent); }
+.mobility-breakdown b { white-space:nowrap; }
+.cognitive-page .cognitive-stage { min-height:280px; gap:16px; padding:16px 0; }
+.cognitive-page .cognitive-stage form { display:grid; width:100%; max-width:400px; gap:12px; }
+.cognitive-page .sport-solid-button { width:100%; min-height:46px; padding:12px; border-radius:6px; background:#2152bc; color:#fff; font:800 13px var(--font-body); margin:0; }
+.cognitive-page .health-tabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; margin-bottom:8px; }
+.cognitive-page .health-tabs button { min-width:0; font-size:10px; overflow-wrap:anywhere; padding:8px 4px; }
+.cognitive-page .health-tabs button[aria-pressed=true] { background:#3c3f46; color:#d3d9e8; border-color:#3d6bcf; }
+.cognitive-page .memory-grid { gap:8px; max-width:300px; }
+.cognitive-page .memory-grid button { transition:background .12s,border-color .12s; }
+.cognitive-page .reaction-target { min-height:260px; font-size:17px !important; }
+.cognitive-page .health-actions { width:100%; }
+.cognitive-page .health-guide { padding-top:10px; }
+@media(min-width:600px) { .mobility-tests { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:360px) {
+  .insignia .athlete-state-page .state-fields { column-gap:8px; }
+  .insignia .athlete-state-page .state-field span { font-size:11px; }
+  .insignia .athlete-state-page .state-scale-heading label { font-size:11px; }
+}

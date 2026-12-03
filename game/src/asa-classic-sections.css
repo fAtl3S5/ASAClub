@@ -1,0 +1,221 @@
+/* Extend the approved Home theme to directories, workspaces, purchases and chat.
+   Keep game boards and the AI transcript/composer sizing under their own layouts. */
+.asa-classic.insignia :is(.functions-page, .game-zone, .store-page, .insignia-ai) {
+  --section-muted: #acafb7;
+  --section-selected: #484a52;
+}
+.asa-classic.insignia :is(.fn-heading h1, .zone-heading h1, .store-heading h1) {
+  font: 900 24px/1.25 var(--font-body); margin: 0;
+}
+.asa-classic.insignia :is(.fn-heading, .zone-heading, .store-heading) { padding-block: 16px; }
+.asa-classic.insignia :is(.zone-tabs, .store-tabs, .manager-tabs, .state-tabs) {
+  gap: 4px; padding: 4px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface);
+}
+.asa-classic.insignia :is(.zone-tabs, .store-tabs, .manager-tabs, .state-tabs) button {
+  border: 1px solid transparent; border-radius: 10px; color: var(--section-muted, #acafb7);
+  background: transparent; min-height: 44px; font-weight: 800;
+}
+.asa-classic.insignia :is(.zone-tabs, .store-tabs, .manager-tabs, .state-tabs) button:is([aria-selected=true], [aria-pressed=true], [aria-current=page]) {
+  color: #fff; background: var(--section-selected, #484a52); border-color: #4571f080; box-shadow: none;
+}
+.asa-classic.insignia :is(.fn-category, .fn-tool-link, .zone-tile, .store-service, .ip-shop-media a) {
+  transition: border-color .18s, background .18s, transform .18s;
+}
+
+/* Functions: one compact row per category and the same visual hierarchy within. */
+.asa-classic.insignia .functions-page .fn-heading > span { color: var(--text2); font-size: 10px; }
+.asa-classic.insignia .fn-categories { gap: 10px; }
+.asa-classic.insignia .fn-category { border-color: var(--border); background: var(--surface); }
+.asa-classic.insignia .fn-category-symbol {
+  background: linear-gradient(145deg, color-mix(in srgb, var(--fn-accent) 24%, var(--surface2)), var(--surface2));
+  box-shadow: inset 0 1px #ffffff12; color: var(--fn-accent);
+}
+.asa-classic.insignia .fn-category-number { color: var(--text2); }
+.asa-classic.insignia .fn-category-open { color: var(--cyan); }
+.asa-classic.insignia .fn-category p { color: var(--section-muted); }
+.asa-classic.insignia .fn-back { color: var(--cyan); font-weight: 700; }
+.asa-classic.insignia .fn-group-heading { padding-bottom: 16px; border-color: var(--border); }
+.asa-classic.insignia .fn-group-heading > span:last-child { font-size: 11px; color: var(--text2); }
+.asa-classic.insignia .fn-tool-list { gap: 10px; }
+.asa-classic.insignia .fn-tool-link { padding: 12px; min-height: 80px; border-radius: 14px; }
+.asa-classic.insignia .fn-emblem {
+  background: color-mix(in srgb, var(--fn-accent) 14%, var(--surface2)); border-radius: 12px;
+}
+.asa-classic.insignia .fn-tool-copy small { color: var(--section-muted); line-height: 1.4; }
+.asa-classic.insignia .fn-measure-heading h1 { font: 900 20px/1.25 var(--font-body); }
+.asa-classic.insignia .fn-measure-heading p { color: var(--section-muted, #acafb7); font-size: 12px; line-height: 1.4; }
+.asa-classic.insignia .athlete-state-page { --state-line: var(--border); --state-muted: #acafb7; }
+.asa-classic.insignia .athlete-state-page .state-snapshot dl { border-color: var(--border); }
+.asa-classic.insignia .athlete-state-page :is(.state-snapshot dd, .state-chart-stats dd, .state-trend-reading strong, .state-score strong) { font-weight: 900; color: var(--cyan); }
+.asa-classic.insignia .athlete-state-page .state-form-group legend { color: #ccd3e3; }
+.asa-classic.insignia .athlete-state-page :is(.state-primary, .health-outline, .health-record header button, .state-source-options button) { border-radius: 12px; }
+.asa-classic.insignia .athlete-state-page .state-primary { background: var(--g-blue); box-shadow: 0 4px 14px #2e5be626; }
+.asa-classic.insignia .athlete-state-page :is(.state-source-options button, .health-outline) { background: var(--surface); border-color: var(--border); }
+.asa-classic.insignia .athlete-state-page .state-source-options button[aria-pressed=true] { background: #484a52; color: #fff; border-color: var(--blue2); }
+.asa-classic.insignia .athlete-state-page .health-record { padding: 12px; }
+.asa-classic.insignia .athlete-state-page .state-score > div { background: var(--bg); }
+.asa-classic.insignia .athlete-state-page .state-chart-stats { border-color: var(--border); }
+.asa-classic.insignia .athlete-state-page .health-success { border-radius: 12px; background: #0d3029; color: #8ce5b6; }
+
+/* Play: familiar blue lead action, restrained colored tiles and predictable tabs. */
+.asa-classic.insignia .game-zone .zone-heading { padding-top: 12px; }
+.asa-classic.insignia .game-zone .zone-eyebrow { display: none; }
+.asa-classic.insignia .game-zone .zone-tabs button { min-height: 54px; }
+.asa-classic.insignia .game-zone .zone-tabs button[aria-selected=true] svg { color: var(--cyan); }
+.asa-classic.insignia .game-zone .zone-section-title { margin: 18px 0 10px; }
+.asa-classic.insignia .game-zone .zone-section-title h2 { font-size: 14px; }
+.asa-classic.insignia .game-zone .zone-manager {
+  min-height: 154px; padding: 16px; border: 0; border-radius: 16px;
+  background: linear-gradient(120deg, #1b51c4, #1546ae); box-shadow: 0 5px 16px #0082d22b;
+}
+.asa-classic.insignia .game-zone .zone-manager-copy { gap: 6px; }
+.asa-classic.insignia .game-zone .zone-manager-copy > strong { font: 900 21px/1.2 var(--font-body); }
+.asa-classic.insignia .game-zone .zone-manager-copy > :is(small, span) { color: #ebeef4; }
+.asa-classic.insignia .game-zone .zone-manager-copy > b { color: #fff; font-size: 13px; }
+.asa-classic.insignia .game-zone .zone-manager-art { height: 110px; }
+.asa-classic.insignia .game-zone .zone-manager::after { background: #b6c0d8; height: 3px; }
+.asa-classic.insignia .game-zone .zone-tile {
+  padding: 12px; border: 1px solid var(--border); border-radius: 14px;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--zone-accent) 7%, var(--surface)), var(--surface) 70%);
+}
+.asa-classic.insignia .game-zone .zone-emblem { width: 46px; height: 46px; flex-basis: 46px; margin-bottom: 8px; }
+.asa-classic.insignia .game-zone .zone-emblem > svg { width: 42px; height: 42px; }
+.asa-classic.insignia .game-zone .zone-tile-copy strong { font: 800 14px/1.3 var(--font-body); }
+.asa-classic.insignia .game-zone .zone-tile-copy small { font-size: 11px; color: var(--section-muted); }
+.asa-classic.insignia .game-zone .zone-mode { font-size: 10px; }
+.asa-classic.insignia .game-zone .zone-tile-row { grid-template-columns: 46px minmax(0, 1fr) 18px; min-height: 86px; gap: 10px; }
+.asa-classic.insignia .game-zone .zone-tile-row .zone-emblem { margin: 0; }
+.asa-classic.insignia .game-zone .zone-ranking { border-radius: 12px; background: #ffb80012; color: var(--gold); }
+.asa-classic.insignia .game-zone .zone-collection { padding-block: 8px 18px; }
+.asa-classic.insignia .game-zone .zone-collection > span { font-weight: 700; }
+.asa-classic.insignia .manager-page :is(.manager-item, .manager-dialog) { background: var(--surface); border-color: var(--border); border-radius: 14px; }
+.asa-classic.insignia .manager-page .manager-tabs { margin-block: 14px; }
+.asa-classic.insignia .manager-page .manager-buy:not(:disabled) { background: var(--g-blue); color: #fff; border-radius: 12px; font-weight: 800; }
+.asa-classic.insignia .manager-page :is(.manager-filters input, .manager-filters select, .manager-dialog input) { background: var(--surface2); border-color: var(--border); border-radius: 10px; }
+.asa-classic.insignia .manager-page :is(.manager-summary strong, .manager-item h3) { font-weight: 900; }
+.asa-classic.insignia .cg-page .cg-tabs { margin-inline: 14px; gap: 4px; padding: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+.asa-classic.insignia .cg-page .cg-tabs button { min-height: 44px; padding: 9px 12px; border: 0; border-radius: 9px; font-weight: 700; }
+.asa-classic.insignia .cg-page .cg-tabs button[aria-current] { background: #484a52; color: #fff; }
+.asa-classic.insignia :is(.cg-page, .chess-page) .btn { border-radius: 12px; min-height: 44px; }
+.asa-classic.insignia .chess-page :is(.card, .chess-player) { border-radius: 14px; }
+.asa-classic.insignia .cases-page .case-product { border-radius: 14px; background: var(--surface); }
+.asa-classic.insignia .cases-page :is(.case-buy, .case-open) { border-radius: 10px; min-height: 44px; }
+.asa-classic.insignia .cases-page .case-buy:not(:disabled) { background: var(--g-blue); color: #fff; }
+
+/* Store: purchase controls stay distinct from browsing and selected states. */
+.asa-classic.insignia .store-page .store-wallet strong { color: var(--gold); font: 900 18px/1.2 var(--font-body); }
+.asa-classic.insignia .store-page .store-wallet > span { color: var(--text2); }
+.asa-classic.insignia .store-page .store-tabs { margin-bottom: 18px; }
+.asa-classic.insignia .store-page .store-tabs button { min-height: 56px; padding: 6px 2px; font-size: 10px; }
+.asa-classic.insignia :is(.store-page, .store-dialog) .store-icon { border: 1px solid var(--border); background: var(--surface2); border-radius: 11px; width: 44px; height: 44px; }
+.asa-classic.insignia .store-page .store-discount {
+  margin: 0 -16px; padding: 18px 16px; gap: 14px; border: 0;
+  background: linear-gradient(120deg, #1b51c4, #1546ae); color: #fff;
+}
+.asa-classic.insignia .store-page .store-discount .store-kicker { color: #dbe0ec; font-size: 10px; }
+.asa-classic.insignia .store-page .store-discount-heading > svg { color: #fff; margin-top: 7px; }
+.asa-classic.insignia .store-page .store-discount h2 { font-size: 18px; font-weight: 900; }
+.asa-classic.insignia .store-page .store-discount p { color: #ebeef4; font-size: 12px; }
+.asa-classic.insignia .store-page .store-discount-value strong { font: 900 30px/1.2 var(--font-body); color: #fff; }
+.asa-classic.insignia .store-page .store-discount select { min-height: 44px; border-radius: 10px; background: #16409c; color: #fff; border: 1px solid #ffffff59; }
+.asa-classic.insignia .store-page .store-discount .store-primary { color: #16409c; background: #fff; border-radius: 12px; font-family: var(--font-body); }
+.asa-classic.insignia .store-page .store-discount-value > span { color: #ebeef4; }
+.asa-classic.insignia .store-page .store-primary { font-family: var(--font-body); }
+.asa-classic.insignia .store-page .ip-shop-media { gap: 10px; margin-block: 16px 0; border: 0; }
+.asa-classic.insignia .store-page .ip-shop-media a { min-height: 64px; font-size: 14px; font-weight: 800; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); color: #fff; }
+.asa-classic.insignia .store-page .ip-shop-media a:first-child { background: #1a1b1e; border-color: #294747; }
+.asa-classic.insignia .store-page .ip-shop-media a:last-child { background: #2b261a; border-color: #51432a; }
+.asa-classic.insignia .store-page .store-section-heading { margin-bottom: 10px; }
+.asa-classic.insignia .store-page .store-section-heading h2,
+.asa-classic.insignia .store-page .ip-section-heading h2 { font-size: 14px; color: #fff; text-transform: none; }
+.asa-classic.insignia .store-page .store-services { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; border: 0; }
+.asa-classic.insignia .store-page .store-service { padding: 12px; gap: 10px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+.asa-classic.insignia .store-page .store-service h3 { font-size: 13px; font-weight: 800; line-height: 1.3; }
+.asa-classic.insignia .store-page .store-service p { color: var(--section-muted); line-height: 1.4; }
+.asa-classic.insignia .store-page .store-price { border-radius: 10px; font-size: 12px; font-weight: 800; }
+.asa-classic.insignia .store-page .store-price:disabled { background: var(--surface2); color: #adb0b8; }
+.asa-classic.insignia .store-page .ip-rows { display: grid; gap: 8px; border: 0; }
+.asa-classic.insignia .store-page .ip-row { padding: 12px; min-height: 68px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+.asa-classic.insignia .store-page .ip-row-copy b { font-size: 14px; }
+.asa-classic.insignia .store-page .store-product { background: var(--surface); border-radius: 14px; border-color: var(--border); }
+.asa-classic.insignia .store-page .store-product-copy { padding: 14px; }
+.asa-classic.insignia .store-page .store-product-label h3 { font-size: 17px; }
+.asa-classic.insignia .store-page .store-pack-preview { height: 196px; }
+.asa-classic.insignia .store-page .store-pack-corners { display: none; }
+.asa-classic.insignia .store-page :is(.pc-pet-tile, .pc-gear-tile, .charity-campaign) { border-radius: 14px; border-color: var(--border); background: var(--surface); }
+.asa-classic.insignia .store-page .charity-primary { background: var(--g-blue); color: #fff; border: 0; border-radius: 12px; }
+.asa-classic.insignia .store-dialog { background: var(--surface); color: #fff; border-color: #494c54; border-radius: 16px; }
+.asa-classic.insignia .store-dialog .store-dialog-inner { padding: 18px; }
+.asa-classic.insignia .store-dialog h2 { font-size: 19px; line-height: 1.3; }
+.asa-classic.insignia .store-dialog :is(.store-primary, .store-secondary) { border-radius: 12px; }
+.asa-classic.insignia .store-dialog .store-primary { background: var(--g-blue); color: #fff; border: 0; }
+.asa-classic.insignia .store-dialog .store-secondary { background: var(--surface2); color: #fff; border-color: var(--border); }
+.asa-classic.insignia .store-dialog :is(input, select) { border-radius: 10px; background: var(--surface2); border-color: var(--border); }
+
+/* ASA AI: compact chat surfaces; privacy consent and status remain visible. */
+.asa-classic.insignia .insignia-ai .asa-ai-header { padding-block: 12px; border-color: var(--border); }
+.asa-classic.insignia .insignia-ai .asa-ai-brand h1 { font: 900 22px/1.25 var(--font-body); }
+.asa-classic.insignia .insignia-ai .asa-ai-brand > div > span { color: var(--section-muted); }
+.asa-classic.insignia .insignia-ai .asa-ai-icon { border-radius: 11px; color: #c2cade; }
+.asa-classic.insignia .insignia-ai .asa-ai-actions { gap: 4px; }
+.asa-classic.insignia .insignia-ai .asa-ai-actions > button { background: var(--surface); border: 1px solid var(--border); }
+.asa-classic.insignia .insignia-ai .asa-ai-actions > button[aria-label="Новый чат"] { background: #484a52; color: var(--cyan); border-color: #4571f080; }
+.asa-classic.insignia .insignia-ai .asa-ai-meta { padding-block: 10px; border-color: var(--border); }
+.asa-classic.insignia .insignia-ai .asa-ai-budget { color: var(--cyan); font-weight: 700; }
+.asa-classic.insignia .insignia-ai .asa-ai-transcript { padding-block: 16px; scrollbar-gutter: auto; }
+.asa-classic.insignia .insignia-ai .asa-ai-empty { max-width: 680px; gap: 14px; padding: 4px 0; }
+.asa-classic.insignia .insignia-ai .asa-ai-welcome { display: flex; align-items: center; gap: 12px; padding: 4px 0 2px; }
+.asa-classic.insignia .insignia-ai .asa-ai-welcome h2 { font: 900 21px/1.25 var(--font-body); }
+.asa-classic.insignia .insignia-ai .asa-ai-prompts { display: grid; gap: 8px; }
+.asa-classic.insignia .insignia-ai .asa-ai-prompts button { padding: 12px; min-height: 54px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); font-size: 13px; font-weight: 700; }
+.asa-classic.insignia .insignia-ai .asa-ai-prompts button:hover { border-color: var(--blue2); background: var(--surface2); color: #fff; }
+.asa-classic.insignia .insignia-ai .ip-ai-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; border: 0; }
+.asa-classic.insignia .insignia-ai .ip-ai-tools .ip-row { padding: 10px; gap: 8px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); min-height: 64px; }
+.asa-classic.insignia .insignia-ai .ip-ai-tools .ip-row b { font-size: 12px; line-height: 1.3; }
+.asa-classic.insignia .insignia-ai .asa-ai-turn { margin-bottom: 20px; }
+.asa-classic.insignia .insignia-ai .asa-ai-user { background: #1b3670; border: 1px solid #2b54ac; border-radius: 14px 14px 4px 14px; margin-left: 30px; padding: 12px 14px; }
+.asa-classic.insignia .insignia-ai .asa-ai-user .asa-ai-speaker { color: #cad2e3; }
+.asa-classic.insignia .insignia-ai .asa-ai-reply p { line-height: 1.6; }
+.asa-classic.insignia .insignia-ai .asa-ai-reply-heading .asa-ai-speaker { font-weight: 900; }
+.asa-classic.insignia .insignia-ai .asa-ai-history { background: var(--surface); border-color: var(--border); }
+.asa-classic.insignia .insignia-ai .asa-ai-history li { margin-bottom: 6px; border: 0; border-radius: 10px; }
+.asa-classic.insignia .insignia-ai .asa-ai-history-item { padding: 10px; border-radius: 10px; }
+.asa-classic.insignia .insignia-ai .asa-ai-history-item[aria-current] { background: #484a52; color: #fff; }
+.asa-classic.insignia .insignia-ai .asa-ai-composer { border-color: var(--border); background: var(--bg); }
+.asa-classic.insignia .insignia-ai .asa-ai-input-row { border-radius: 16px; background: var(--surface); border-color: #494c54; }
+.asa-classic.insignia .insignia-ai .asa-ai-input-row:focus-within { border-color: var(--cyan); }
+.asa-classic.insignia .insignia-ai .asa-ai-input-row textarea:focus-visible { outline: none; }
+.asa-classic.insignia .insignia-ai .asa-ai-send { background: var(--g-blue); border-radius: 12px; color: #fff !important; }
+.asa-classic.insignia .insignia-ai .asa-ai-send:disabled { background: var(--surface2); color: var(--text2) !important; opacity: .75; }
+.asa-classic.insignia .insignia-ai .asa-ai-consent { color: #acafb7; line-height: 1.4; }
+.asa-classic.insignia .insignia-ai .asa-ai-menu nav { border-radius: 14px; border-color: var(--border); }
+.asa-classic.insignia .insignia-ai .asa-ai-menu a { border-radius: 10px; }
+
+@media (hover: hover) {
+  .asa-classic.insignia :is(.fn-category, .fn-tool-link, .store-service, .ip-shop-media a):hover { border-color: #4571f080; background-color: var(--surface2); }
+}
+@media (min-width: 700px) {
+  .asa-classic.insignia .store-page .store-services { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .asa-classic.insignia .store-page .store-discount { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; }
+  .asa-classic.insignia .game-zone .zone-tabs button { flex-direction: row; min-height: 46px; }
+}
+@media (max-width: 359px) {
+  .asa-classic.insignia .game-zone .zone-manager { padding: 14px 12px; }
+  .asa-classic.insignia .game-zone .zone-manager-copy > strong { font-size: 19px; }
+  .asa-classic.insignia .store-page .store-service { padding: 10px; gap: 8px; grid-template-columns: 26px minmax(0, 1fr) auto; }
+  .asa-classic.insignia .store-page .store-service > svg { width: 26px; height: 26px; }
+  .asa-classic.insignia .store-page .store-price { min-width: 60px; padding: 7px 6px; }
+  .asa-classic.insignia .insignia-ai .ip-ai-tools { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-height: 520px) {
+  .asa-classic.insignia .insignia-ai .asa-ai-header { padding-block: 4px; flex-wrap: nowrap; }
+  .asa-classic.insignia .insignia-ai .asa-ai-brand { gap: 6px; }
+  .asa-classic.insignia .insignia-ai .asa-ai-brand > :is(svg, img) { width: 30px; height: 30px; }
+  .asa-classic.insignia .insignia-ai .asa-ai-brand h1 { font-size: 18px; }
+  .asa-classic.insignia .insignia-ai .asa-ai-meta { padding-block: 4px; }
+  .asa-classic.insignia .insignia-ai .asa-ai-transcript { padding-block: 8px; }
+  .asa-classic.insignia .insignia-ai .asa-ai-composer { padding-block: 6px 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .asa-classic.insignia :is(.fn-category, .fn-tool-link, .zone-tile, .store-service, .ip-shop-media a) { transition: none; }
+}

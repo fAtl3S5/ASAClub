@@ -1,0 +1,86 @@
+/* ==== ASA arena theme: the hockey manager's look for every other screen ====
+   Put `asa-hut` on a page's root. It brings the night-arena backdrop, the ASA blue and cyan, Oswald headings and
+   square-cut tiles. Components are prefixed `ah-` and only apply inside `.asa-hut`.
+   Tiles are tinted, never blurred: a live backdrop blur re-renders every frame and makes phones stutter. */
+@import './hockey-fonts.css';
+
+.asa-hut {
+  --hut-blue: #2f69e5; --hut-blue-2: #4c7ee9; --hut-blue-deep: #173a86; --hut-select: #5a88eb; --hut-gold: #f3cd78;
+  --hut-violet: #9b7bff; --hut-green: #6fe0a8; --hut-red: #ff8a92;
+  --hut-tile: rgba(30, 32, 35, 0.82); --hut-tile-2: rgba(47, 105, 229, 0.24); --hut-deep: rgba(17, 18, 20, 0.82);
+  --hut-edge: rgba(187, 196, 218, 0.18); --hut-text: #f7f8fa; --hut-sub: #bfc8dd; --hut-mute: #8a8e99;
+  --hut-blue-grad: linear-gradient(180deg, #618dec 0%, #2f69e5 50%, #173a86 100%);
+  --hut-gold-grad: linear-gradient(180deg, #ffe7a8 0%, #f3cd78 45%, #b8862f 100%);
+  position: relative; isolation: isolate; min-height: 100vh; color: var(--hut-text);
+  font-family: 'Golos Text', system-ui, sans-serif;
+}
+.asa-hut::before {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(70% 45% at 50% -8%, rgba(47, 105, 229, 0.42), transparent 70%),
+    radial-gradient(40% 30% at 95% 30%, rgba(90, 136, 235, 0.12), transparent 70%),
+    radial-gradient(90% 60% at 50% 115%, rgba(20, 48, 110, 0.55), transparent 70%),
+    linear-gradient(180deg, #0e0f10 0%, #080809 55%, #040505 100%);
+}
+.asa-hut :focus-visible { outline: 2px solid var(--hut-select); outline-offset: 1px; }
+.asa-hut .ah-num, .asa-hut .hk-num { font-family: 'Oswald', sans-serif; font-variant-numeric: tabular-nums; }
+
+/* page head: back, title, a line under it */
+.asa-hut .ah-head { display: flex; align-items: center; gap: 12px; padding: 14px 0 12px; }
+.asa-hut .ah-back { flex: none; display: grid; place-items: center; width: 40px; height: 40px; color: #fff; text-decoration: none; border: 0; cursor: pointer;
+  background: rgba(255, 255, 255, 0.06); box-shadow: inset 0 0 0 1px var(--hut-edge); }
+.asa-hut .ah-back:active { background: rgba(47, 105, 229, 0.45); }
+.asa-hut .ah-title { margin: 0; font: 700 28px/1 'Oswald', sans-serif; letter-spacing: 0.03em; text-transform: uppercase; color: #fff; }
+.asa-hut .ah-sub { margin: 4px 0 0; font-size: 13px; color: var(--hut-sub); }
+.asa-hut .ah-h2 { margin: 18px 0 10px; font: 700 19px/1.1 'Oswald', sans-serif; letter-spacing: 0.04em; text-transform: uppercase; color: #fff; }
+.asa-hut .ah-kicker { font: 600 11px/1 'Oswald', sans-serif; letter-spacing: 0.1em; text-transform: uppercase; color: var(--hut-select); }
+
+/* tiles */
+.asa-hut .ah-tile { position: relative; padding: 14px; color: var(--hut-text); background: var(--hut-tile); box-shadow: inset 0 0 0 1px var(--hut-edge); }
+.asa-hut .ah-tile.lit { background: linear-gradient(180deg, rgba(47, 105, 229, 0.32), rgba(30, 32, 35, 0.9)); box-shadow: inset 0 2px 0 var(--hut-select), inset 0 0 0 1px var(--hut-edge); }
+.asa-hut .ah-tile.gold { background: linear-gradient(180deg, rgba(243, 205, 120, 0.2), rgba(30, 32, 35, 0.92)); box-shadow: inset 0 2px 0 var(--hut-gold), inset 0 0 0 1px rgba(243, 205, 120, 0.3); }
+.asa-hut a.ah-tile, .asa-hut button.ah-tile { display: block; width: 100%; text-align: left; text-decoration: none; border: 0; cursor: pointer; font: inherit;
+  transition: transform 0.15s ease, box-shadow 0.15s ease; }
+.asa-hut a.ah-tile:active, .asa-hut button.ah-tile:active { transform: scale(0.985); }
+.asa-hut .ah-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.asa-hut .ah-stack { display: grid; gap: 8px; }
+
+/* buttons */
+.asa-hut .ah-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 16px; border: 0; border-radius: 0;
+  color: #fff; text-decoration: none; cursor: pointer; background: rgba(255, 255, 255, 0.05); box-shadow: inset 0 0 0 1px rgba(200, 207, 225, 0.3);
+  font: 600 15px/1 'Oswald', sans-serif; letter-spacing: 0.05em; text-transform: uppercase; transition: background 0.15s, box-shadow 0.15s; }
+.asa-hut .ah-btn:disabled { opacity: 0.45; cursor: default; }
+.asa-hut .ah-btn.primary { background: rgba(47, 105, 229, 0.48); box-shadow: inset 0 0 0 1.5px #6d96ed; }
+.asa-hut .ah-btn.primary:active:not(:disabled) { background: rgba(47, 105, 229, 0.7); }
+.asa-hut .ah-btn.gold { color: #2a1b00; background: var(--hut-gold-grad); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 6px 18px rgba(243, 205, 120, 0.25); }
+.asa-hut .ah-btn.line { background: rgba(255, 255, 255, 0.03); box-shadow: inset 0 0 0 1px rgba(90, 136, 235, 0.45); }
+.asa-hut .ah-btn.wide { width: 100%; }
+.asa-hut .ah-btn small { font-family: 'Golos Text', system-ui, sans-serif; font-size: 12px; text-transform: none; letter-spacing: 0; opacity: 0.85; }
+
+/* segmented tabs: the same bar as the hockey modes */
+.asa-hut .ah-seg { display: flex; overflow-x: auto; scrollbar-width: none; margin: 0 0 12px; background: rgba(11, 12, 13, 0.55);
+  box-shadow: inset 0 1px 0 var(--hut-edge), inset 0 -1px 0 var(--hut-edge); }
+.asa-hut .ah-seg::-webkit-scrollbar { display: none; }
+.asa-hut .ah-seg > :is(a, button) { position: relative; flex: 1 0 auto; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px;
+  padding: 0 12px; border: 0; background: none; cursor: pointer; text-decoration: none; white-space: nowrap;
+  font: 600 14px/1 'Oswald', sans-serif; letter-spacing: 0.05em; text-transform: uppercase; color: var(--hut-mute); }
+.asa-hut .ah-seg > :is(a, button) + :is(a, button)::before { content: ''; position: absolute; left: 0; top: 32%; bottom: 32%; width: 1px; background: var(--hut-edge); }
+.asa-hut .ah-seg > :is([aria-current], [aria-selected='true'], [aria-pressed='true']) { color: #fff; }
+.asa-hut .ah-seg > :is([aria-current], [aria-selected='true'], [aria-pressed='true'])::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: 0;
+  height: 3px; background: var(--hut-select); }
+
+/* chips */
+.asa-hut .ah-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.asa-hut .ah-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border: 0; cursor: pointer; color: var(--hut-sub);
+  background: rgba(255, 255, 255, 0.05); box-shadow: inset 0 0 0 1px var(--hut-edge); font: 600 13px/1 'Oswald', sans-serif; letter-spacing: 0.04em; text-transform: uppercase; }
+.asa-hut .ah-chip[aria-pressed='true'] { color: #fff; background: rgba(47, 105, 229, 0.4); box-shadow: inset 0 0 0 1.5px #6d96ed; }
+
+/* a status line and an error line */
+.asa-hut .ah-note { margin: 0; font-size: 13px; line-height: 1.4; color: var(--hut-sub); }
+.asa-hut .ah-error { margin: 0; padding: 10px 12px; font-size: 14px; color: #ffd2d6; background: rgba(255, 90, 110, 0.12); box-shadow: inset 3px 0 0 #ff5a6e; }
+.asa-hut .ah-ok { margin: 0; padding: 10px 12px; font-size: 14px; color: #d6ffea; background: rgba(60, 200, 140, 0.12); box-shadow: inset 3px 0 0 #3cc88c; }
+
+/* the entrance: one rise when a page opens, nothing on every hover */
+@keyframes ah-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.asa-hut .ah-rise { animation: ah-rise 0.4s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: calc(var(--i, 0) * 50ms); }
+@media (prefers-reduced-motion: reduce) { .asa-hut .ah-rise { animation: none; } }

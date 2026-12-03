@@ -1,0 +1,135 @@
+/* Compatibility for test-only screens. Core styles come from production app.css. */
+:root {
+  --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --font-num: var(--font-body);
+  --ice: var(--cyan);
+  --panel: var(--surface);
+  --panel-2: var(--surface2);
+  --line: var(--border);
+  --line-strong: var(--blue2);
+  --tone-gold: var(--gold);
+  --tone-mint: var(--green);
+  --tone-coral: var(--red);
+  --tone-violet: var(--purple);
+  --r-l: 16px;
+  --r-m: 14px;
+  --r-s: 12px;
+  --safe-bottom: max(env(safe-area-inset-bottom), var(--tg-safe-bottom, 0px));
+}
+.app, .app :is(button, input, select, textarea), .store-dialog.store-dialog { font-family: var(--font-body); }
+.app .store-page .store-wallet strong, .app .store-page .store-discount-value strong { font-family: var(--font-body); font-weight: 800; }
+.home-page .home-greeting h1 { font-size: 22px; }
+.home-page .home-greeting { gap: 8px; }
+.home-page .arena-leaderboard { display: inline-flex; align-items: center; gap: 6px; color: var(--gold); font-size: 12px; }
+.home-page .arena-routine-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.home-page .arena-routine-date { display: block; color: var(--text2); font-size: 12px; margin-bottom: 6px; }
+.home-page .arena-routine-bottom { display: flex; flex-direction: column; gap: 12px; }
+.home-page .arena-routine-reward { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--gold); }
+.home-page .arena-avatar { width: 56px; height: 56px; flex: 0 0 56px; border-radius: 50%; border: 2px solid var(--cyan); }
+.home-page .arena-avatar .athlete-monogram { font-size: 20px; }
+.home-page .player-card-rank { gap: 8px; }
+.home-page .player-card-rank > span { min-width: 0; }
+.home-page .player-card-rank .rank-emblem { flex-shrink: 0; }
+.home-page .stat-tile strong { font-size: 22px; font-weight: 800; }
+.home-page .xp-track, .home-page .segment-progress i { background: var(--surface2); }
+.home-page .xp-track i { background: linear-gradient(90deg, var(--blue), var(--cyan)); }
+.home-page .segment-progress i.is-done { background: var(--cyan); }
+.home-page .routine-row.is-active { box-shadow: inset 3px 0 0 var(--cyan); }
+.home-page .routine-row.is-complete .sport-row-number { background: var(--green); }
+.home-page .metric-dials, .home-page .sport-tabs { background: var(--surface); border-color: var(--border); }
+.home-page .sport-tabs button[aria-pressed=true] { background: var(--surface2); color: var(--cyan); }
+.home-page .module-strength, .functions-page .module-strength { --mod: var(--gold); }
+.home-page .module-nutrition, .functions-page .module-nutrition { --mod: var(--green); }
+.home-page .module-recovery, .functions-page .module-recovery { --mod: var(--red); }
+.home-page .module-mobility, .functions-page .module-mobility { --mod: var(--cyan); }
+.sport-page .sport-solid-button:hover { background: var(--blue2); }
+.play-page, .app .manager-page { --play-cyan: var(--cyan); --play-gold: var(--gold); --play-mint: var(--green); }
+.play-page :is(.play-eyebrow, .play-empire small, .play-team-links small, .play-case-link small, .play-section-title > span, .play-game p, .play-game-arrow, .play-activity-link) { color: var(--text2); }
+.play-page :is(.play-rank, .play-empire, .play-team-links a) { border-color: var(--border); }
+.play-page :is(.play-empire, .play-back), .play-page .play-feature-copy .play-eyebrow { color: var(--cyan); }
+.play-page :is(.play-empire strong, .play-team-links strong, .play-case-link strong) { color: var(--text); }
+.play-page .play-feature::after { background: linear-gradient(90deg, var(--bg) 3%, #070b16f0 30%, #070b1600 78%); }
+.play-page .play-game { --game-color: var(--cyan); }
+.play-page .play-game.tone-gold { --game-color: var(--gold); background: var(--surface); }
+.play-page .play-game.tone-mint { --game-color: var(--green); background: var(--surface); }
+.play-page .play-game.tone-coral { --game-color: var(--red); background: var(--surface); }
+.play-page .play-game.tone-blue { --game-color: var(--blue2); }
+.play-page .play-team-links a { color: var(--green); }
+.play-page .play-case-link { color: var(--gold); }
+.app .store-page :is(.store-kicker, .store-wallet span, .store-service p, .store-discovery span, .store-muted, .store-history-row small), .store-dialog.store-dialog :is(p, .store-receipt span) { color: var(--text2); }
+.app .store-page :is(.store-wallet > svg, .store-service small, .store-history-row > span) { color: var(--gold); }
+.app .store-page .store-tabs { border-color: var(--border); }
+.app .store-page .store-tabs button { color: var(--text2); }
+.app .store-page .store-tabs button[aria-current] { background: var(--surface2); color: var(--cyan); border-bottom-color: var(--cyan); }
+.app .store-page .store-icon, .store-dialog.store-dialog .store-icon { color: var(--text); border-color: var(--border); }
+.app .store-page .store-primary, .store-dialog.store-dialog .store-primary { background: var(--blue); color: var(--text); border-color: var(--blue); }
+.app .store-page .store-secondary, .store-dialog.store-dialog .store-secondary { background: var(--surface2); color: var(--text); border-color: var(--border); }
+.app .store-page :is(.store-section-heading > svg, .store-service > svg, .store-text-link), .app .store-page .store-library-links a { color: var(--cyan); }
+.app .store-page .store-discovery button { background: var(--surface); color: var(--text); border-color: var(--border); }
+.app .store-page .store-discovery .store-discover-pet { background: var(--surface2); color: var(--text); }
+.app .store-page .store-discovery .store-discover-pet span { color: var(--text2); }
+.app .store-page .store-discover-style::after { background: linear-gradient(90deg, #070b16f5, #070b1622); }
+.app .store-page .store-good-link { background: var(--surface); color: var(--green); border-color: var(--border); }
+.app .store-page .store-good-link small { color: var(--text2); }
+.store-dialog.store-dialog { background: var(--surface); color: var(--text); border-color: var(--border); }
+.store-dialog.store-dialog .store-label input, .app .store-page .store-pet-form input { background: var(--surface2); color: var(--text); border-color: var(--border); }
+.app .store-page :is(.store-history-row, .store-success), .store-dialog.store-dialog .store-receipt { border-color: var(--border); }
+.app .store-page :is(.store-success, .store-promo) { color: var(--green); }
+.app .store-page .store-error, .store-dialog.store-dialog .store-error, .health-page .health-error, .asa-ai :is(.asa-ai-alert, .asa-ai-failure, .asa-ai-over-limit) { color: var(--red) !important; }
+.asa-ai .asa-ai-send { color: var(--text) !important; }
+.asa-ai .asa-ai-send:hover:not(:disabled) { background: var(--blue2); }
+.media-store.media-store, .media-confirm.media-confirm { --media-ice: var(--cyan); --media-line: var(--border); --media-muted: var(--text2); --media-gold: var(--gold); --media-mint: var(--green); color: var(--text); }
+.app .manager-page :is(.manager-item, .manager-dialog, .manager-monogram) { background: var(--surface); border-color: var(--border); color: var(--text); }
+.app .manager-page :is(.manager-filters input, .manager-filters select, .manager-dialog input) { background: var(--surface2); border-color: var(--border); color: var(--text); }
+.app .manager-page :is(.manager-summary strong, .manager-monogram, .manager-history strong) { color: var(--cyan); }
+.app .manager-page :is(.manager-summary span, .manager-summary strong small, .manager-scene figcaption, .manager-scene figcaption span, .manager-disclaimer, .manager-empty, .manager-item small, .manager-filters label, .manager-dialog label) { color: var(--text2); }
+.app .manager-page .manager-buy { background: var(--blue); color: var(--text); border-color: var(--blue); }
+.app .manager-page :is(.manager-summary, .manager-tabs, .manager-history) { border-color: var(--border); }
+.app .manager-page :is(.manager-error, .manager-modal-error, .manager-shortfall) { color: var(--red); }
+.charity-section .charity-status-active { color: var(--green); }
+.charity-section .charity-status-closed { color: var(--gold); }
+.main-content { padding-bottom: calc(var(--nav-h) + var(--safe-bottom)); }
+.bottom-nav { height: calc(var(--nav-h) + var(--safe-bottom)); padding-bottom: var(--safe-bottom); }
+.nav-tab-play { flex: 1.2; }
+.nav-tab-play .play-btn-circle {
+  width: 52px; height: 52px; flex: 0 0 52px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--blue), var(--cyan));
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 16px rgba(26,86,214,0.4); margin-top: -16px;
+  border: 3px solid var(--bg); transition: all .2s;
+}
+.nav-tab-play.active .play-btn-circle { background: linear-gradient(135deg, var(--cyan), #1649b6); }
+.nav-tab-play > span:last-child { font-size: 9px; font-weight: 800; margin-top: 2px; text-transform: uppercase; }
+.nav-tab-play.active > span:last-child { color: var(--cyan); }
+.sport-brand-word { font: 800 19px/1 var(--font-body); }
+.sport-header { border-color: var(--border); padding-inline: 14px; }
+.sport-icon-button { border-radius: 12px; }
+.sport-page .page-heading h1, .play-page .play-heading h1, .app .store-page .store-heading h1 { font-size: 22px; }
+.sport-page :is(.page-heading, .play-heading, .store-heading) { padding: 18px 14px 10px; }
+.sport-solid-button { background: var(--blue); border-radius: 13px; }
+.functions-page .module-directory { padding-inline: 14px; }
+.functions-page .game-module { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 16px; }
+.functions-page .game-module small { color: var(--text2); }
+.functions-page .sport-directory .sport-section { padding-inline: 14px; }
+.functions-page .feature-tiles { background: var(--surface); border-color: var(--border); border-radius: 16px; }
+.functions-page .feature-icon { background: transparent; border: 0; }
+.play-page .play-feature { border: 1px solid var(--border); border-radius: 16px; margin-inline: 14px; background: var(--surface); }
+.play-page .play-feature h2 { font-size: 22px; }
+.play-page .play-feature-action { background: var(--blue); color: #fff; border-radius: 13px; }
+.play-page .play-game { border-radius: 16px; background: var(--surface); border-color: var(--border); }
+.play-page .play-section { padding-inline: 14px; }
+.play-page .play-case-link { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; }
+.app .store-page .store-discount { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; margin: 8px 14px; color: var(--text); }
+.app .store-page .store-discount h2, .app .store-page .store-discount-value strong { color: var(--cyan); }
+.app .store-page .store-discount .store-kicker { color: var(--text2); }
+.app .store-page .store-discount select { background: var(--surface2); border-color: var(--border); color: var(--text); color-scheme: dark; }
+.app .store-page .store-discount .store-primary { background: var(--blue); color: #fff; border-radius: 13px; }
+.app .store-page .store-section { padding-inline: 14px; }
+.app .store-page .store-media { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 16px; }
+.app .store-page .store-media small { color: var(--text2); }
+.app .store-page .store-service, .app .store-page .store-product { background: var(--surface); border-color: var(--border); border-radius: 16px; }
+.app .store-page .store-price { background: var(--surface2); border-color: var(--border); color: var(--gold); }
+.asa-ai .asa-ai-input-row { background: var(--surface2); border-color: var(--border); }
+.asa-ai .asa-ai-send { background: var(--blue); }
+.classic-profile { overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { .play-btn-circle { transition: none; } }

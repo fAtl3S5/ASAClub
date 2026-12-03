@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Team diplomacy local test</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module">
+      import React from 'react';
+      import { createRoot } from 'react-dom/client';
+      import { BrowserRouter } from 'react-router-dom';
+      import Team from '../src/pages/Team.tsx';
+      import Navigation from '../src/components/Navigation.tsx';
+      import '../src/app.css';
+      import '../src/sport.css';
+      createRoot(document.getElementById('root')).render(
+        React.createElement(BrowserRouter, null,
+          React.createElement('div', { className: 'app' },
+            React.createElement('main', { className: 'main-content' }, React.createElement(Team)),
+            React.createElement(Navigation)))
+      );
+    </script>
+  </body>
+</html>

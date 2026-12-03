@@ -1,0 +1,246 @@
+/* Round 7, part "base": (1) the builders (the locker room and the house) in the manager's dark navy instead of white
+   glass; (2) the locker room's new controls: one more stall, a bigger hall, the topics of «Комната», the tiles of the
+   looks; (3) «База»: one row of topics under the town and one compact panel of the picked topic.
+   Loaded by pages/LockerRoom.tsx, pages/HouseRoom.tsx and components/HockeyArena.tsx. */
+
+/* ================================================================ 1. the builders, dark */
+.lkb-page.lk7-dark{
+  --lkb-ink: #f2f5fc; --lkb-mute: #a9b6d3; --lkb-blue: #2f69e5; --lkb-blue-soft: rgba(47, 105, 229, .24); --lkb-line: rgba(190, 205, 235, .16);
+  --lkb-card: #14213d; --lkb-glass: rgba(16, 27, 52, .88); --lkb-ok: #4fd3a0; --lkb-ok-soft: rgba(79, 211, 160, .16); --lkb-err: #ff7b6e; --lkb-err-soft: rgba(255, 123, 110, .16);
+  --lkb-gold: #ffd65a; --lkb-crystal: #7fd0ff; --lkb-shadow: 0 2px 4px rgba(0, 0, 0, .3), 0 14px 36px rgba(0, 0, 0, .45);
+  --lk7-tile: #1b2b4d; --lk7-tile2: #223560;
+  background: #0b1428;
+}
+.lkb-page.lk7-dark .lkb-scene, .lkb-page.lk7-dark.lkb-house .lkb-scene{ background: radial-gradient(120% 80% at 50% 34%, #24385f 0%, #0b1428 72%); }
+/* the scene paints its own backdrop from the room's style (a light wall colour): on the dark page it is the night hall */
+.lkb-page.lk7-dark .lkb-scene .lk-scene{ background: radial-gradient(110% 78% at 50% 36%, #2a4170 0%, #111d38 48%, #0b1428 78%) !important; }
+.lkb-page.lk7-dark .lkb-wallet div, .lkb-page.lk7-dark .lkb-icon-btn, .lkb-page.lk7-dark .lkb-tool, .lkb-page.lk7-dark .lkb-btn,
+.lkb-page.lk7-dark .lkb-chip, .lkb-page.lk7-dark .lkb-comfort-chip i, .lkb-page.lk7-dark .lkb-tabs button, .lkb-page.lk7-dark .lkb-seg button,
+.lkb-page.lk7-dark .lkb-sizes li, .lkb-page.lk7-dark .lkb-style, .lkb-page.lk7-dark .lkb-floor, .lkb-page.lk7-dark .lkb-house-rooms button,
+.lkb-page.lk7-dark .lkb-price.short{ background: var(--lk7-tile); color: var(--lkb-ink); }
+.lkb-page.lk7-dark .lkb-wallet dd{ color: var(--lkb-gold); }
+.lkb-page.lk7-dark .lkb-wallet .crystal dd{ color: var(--lkb-crystal); }
+.lkb-page.lk7-dark .lkb-comfort-chip i, .lkb-page.lk7-dark .lkb-chip, .lkb-page.lk7-dark .lkb-price.short{ color: var(--lkb-mute); }
+.lkb-page.lk7-dark .lkb-comfort-chip.on i, .lkb-page.lk7-dark .lkb-chip.ok, .lkb-page.lk7-dark .lkb-chip.energy{ background: var(--lkb-ok-soft); color: var(--lkb-ok); }
+.lkb-page.lk7-dark .lkb-chip.comfort{ background: rgba(255, 214, 90, .14); color: var(--lkb-gold); }
+.lkb-page.lk7-dark .lkb-comfort{ color: var(--lkb-gold); }
+.lkb-page.lk7-dark .lkb-owned{ color: #9cc0ff; }
+.lkb-page.lk7-dark .lkb-btn.primary{ background: linear-gradient(180deg, #3f78ee, #2f69e5); color: #fff; }
+.lkb-page.lk7-dark .lkb-btn.crystal{ background: linear-gradient(180deg, #5bb7ef, #2b8fcf); color: #fff; }
+.lkb-page.lk7-dark .lkb-btn.danger{ background: #d6453a; color: #fff; }
+.lkb-page.lk7-dark .lkb-btn.ghost{ background: transparent; box-shadow: inset 0 0 0 1px rgba(190, 205, 235, .3); color: var(--lkb-ink); }
+.lkb-page.lk7-dark .lkb-toast.ok, .lkb-page.lk7-dark .lkb-toast.err, .lkb-page.lk7-dark .lkb-tip, .lkb-page.lk7-dark .lkb-house-card,
+.lkb-page.lk7-dark .lkb-room-tabs, .lkb-page.lk7-dark .lkb-room-tabs button{ background: var(--lkb-card); color: var(--lkb-ink); }
+.lkb-page.lk7-dark .lkb-room-tabs button{ background: transparent; color: var(--lkb-mute); }
+.lkb-page.lk7-dark .lkb-room-tabs button[aria-current='page']{ background: var(--lkb-blue); color: #fff; }
+.lkb-page.lk7-dark .lkb-toast.ok{ box-shadow: var(--lkb-shadow), inset 0 0 0 1px rgba(79, 211, 160, .4); }
+.lkb-page.lk7-dark .lkb-toast.err{ color: var(--lkb-err); }
+.lkb-page.lk7-dark .lkb-grip{ background: rgba(190, 205, 235, .3); }
+.lkb-page.lk7-dark .lkb-sheet{ box-shadow: 0 -12px 40px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(190, 205, 235, .14); }
+.lkb-page.lk7-dark .lkb-tabs button{ color: var(--lkb-mute); }
+.lkb-page.lk7-dark .lkb-tabs button[aria-selected='true'], .lkb-page.lk7-dark .lkb-seg button[aria-checked='true']{ background: var(--lkb-blue); color: #fff; }
+.lkb-page.lk7-dark .lkb-row{ background: var(--lk7-tile); }
+.lkb-page.lk7-dark .lkb-row-icon{ background: var(--lk7-tile2); color: #9cc0ff; }
+.lkb-page.lk7-dark .lkb-ladder{ background: var(--lk7-tile); }
+.lkb-page.lk7-dark .lkb-ladder-bar, .lkb-page.lk7-dark .lkb-pips i{ background: #2c416d; }
+.lkb-page.lk7-dark .lkb-pips i.on{ background: var(--lkb-gold); }
+.lkb-page.lk7-dark .lkb-dot{ box-shadow: inset 0 0 0 2px #6b7ea8; }
+.lkb-page.lk7-dark .lkb-sizes li.done{ background: var(--lkb-ok-soft); }
+.lkb-page.lk7-dark .lkb-sizes li.on{ background: var(--lkb-blue); color: rgba(255, 255, 255, .9); }
+.lkb-page.lk7-dark .lkb-style.on, .lkb-page.lk7-dark .lkb-floor.on{ background: var(--lkb-blue-soft); box-shadow: inset 0 0 0 2px #5a8cf0; }
+.lkb-page.lk7-dark .lkb-swatch.club{ box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .3), inset 0 0 0 4px #14213d; }
+.lkb-page.lk7-dark .lkb-swatch[aria-checked='true']{ box-shadow: 0 0 0 2px #14213d, 0 0 0 4px #7ea6f7; }
+.lkb-page.lk7-dark .lkb-bar button[aria-pressed='true']{ color: #cfe0ff; }
+.lkb-page.lk7-dark .lkb-cam button:active{ color: #cfe0ff; }
+.lkb-page.lk7-dark .lkb-banner small{ color: var(--lkb-ok); }
+.lkb-page.lk7-dark .lkb-scene-fallback{ color: var(--lkb-mute); }
+
+/* ================================================================ 2. the locker room's new controls */
+/* one more stall, a bigger hall: two pills under the comfort chip */
+.lkb-page .lk7-quick{ position: absolute; z-index: 3; left: 12px; top: calc(128px + var(--lkb-safe-t)); display: grid; gap: 8px; }
+.lkb-page .lk7-quick button{ height: 48px; min-width: 132px; display: flex; align-items: center; gap: 8px; padding: 0 14px 0 8px; border: 0; border-radius: 16px; cursor: pointer;
+  background: var(--lkb-glass); color: var(--lkb-ink); box-shadow: var(--lkb-shadow), inset 0 0 0 1px var(--lkb-line); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  font: 800 13px/1.1 Manrope, system-ui, sans-serif; text-align: left; transition: transform .12s ease; }
+.lkb-page .lk7-quick button > svg{ flex: none; width: 32px; height: 32px; padding: 8px; border-radius: 11px; background: #2f69e5; color: #fff; }
+.lkb-page .lk7-quick button span{ display: grid; gap: 3px; }
+.lkb-page .lk7-quick button small{ font-size: 11px; font-weight: 800; color: var(--lkb-gold, #ffd65a); }
+.lkb-page .lk7-quick button:active{ transform: scale(.97); }
+.lkb-page .lk7-quick button:focus-visible, .lk-page .lk7-to-room:focus-visible{ outline: 3px solid rgba(126, 166, 247, .7); outline-offset: 2px; }
+
+/* «Комната»: its topics in one scrolling row, the lead line, the five halls */
+.lkb-page .lk7-topics button{ min-height: 44px; }
+.lkb-page .lk7-lead{ margin: 0; font-size: 13px; line-height: 1.45; color: var(--lkb-mute); }
+.lkb-page .lk7-need{ margin: 0; font-size: 12px; font-weight: 700; color: var(--lkb-err); text-align: center; }
+.lkb-page .lkb-sizes.lk7-sizes{ grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+.lkb-page .lk7-sizes li{ height: 84px; padding: 8px 2px; align-content: center; gap: 4px; min-width: 0; }
+.lkb-page .lk7-sizes li span{ max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 9.5px; font-weight: 800; letter-spacing: .02em; text-transform: uppercase; opacity: .85; }
+.lkb-page .lk7-sizes li b{ font-size: 16px; }
+.lkb-page .lk7-sizes li small{ display: inline-flex; align-items: center; gap: 3px; color: var(--lkb-gold, #c88a12); white-space: nowrap; }
+.lkb-page .lk7-sizes li.on small, .lkb-page .lk7-sizes li.done small{ color: inherit; }
+.lkb-page .lk7-crystal{ color: var(--lkb-crystal) !important; }
+.lkb-page .lk7-looks .lkb-floor{ height: 112px; align-content: start; }
+.lkb-page .lk7-looks .lkb-floor small{ display: inline-flex; align-items: center; gap: 3px; color: var(--lkb-gold, #c88a12); }
+.lkb-page .lk7-looks .lkb-floor.on small{ color: #9cc0ff; }
+.lkb-page .lkb-floors .lkb-floor small{ color: var(--lkb-gold, #c88a12); }
+
+/* the tiles' little pictures: wall finishes, ceilings, lights, the new floors */
+.lkb-page .lk7-art.own-wall{ background: linear-gradient(180deg, #e6dcc8 0 55%, #c08a52 55%); }
+.lkb-page .lk7-art.look_w_block{ background: linear-gradient(#cfc6b4 1px, transparent 1px) 0 0 / 22px 10px, linear-gradient(90deg, #cfc6b4 1px, #e9e2d2 1px) 0 0 / 22px 10px; }
+.lkb-page .lk7-art.look_w_brick{ background: linear-gradient(#d9d2c6 2px, transparent 2px) 0 0 / 24px 10px, linear-gradient(90deg, #d9d2c6 2px, #a8482f 2px) 0 0 / 24px 10px; }
+.lkb-page .lk7-art.look_w_panel{ background: repeating-linear-gradient(90deg, #a8703f 0 10px, #7d4f28 10px 12px); }
+.lkb-page .lk7-art.look_w_tiles{ background: linear-gradient(#c9d6de 1px, transparent 1px) 0 0 / 10px 10px, linear-gradient(90deg, #c9d6de 1px, #f4f8fa 1px) 0 0 / 10px 10px; }
+.lkb-page .lk7-art.look_w_matte{ background: linear-gradient(180deg, #2c3038, #23262d); }
+.lkb-page .lk7-art.look_w_club{ background: linear-gradient(180deg, #f1ede4 0 22%, var(--c2, #fdd835) 22% 28%, var(--c1, #1e88e5) 28% 66%, var(--c2, #fdd835) 66% 72%, #f1ede4 72%); }
+.lkb-page .lk7-art.look_w_pro{ background: repeating-linear-gradient(90deg, #232c40 0 22px, #141b2b 22px 24px); box-shadow: inset 0 -8px 0 #7a4f2c; }
+.lkb-page .lk7-art.own-ceiling{ background: linear-gradient(180deg, #33456e, #1b2b4d); }
+.lkb-page .lk7-art.look_c_beams{ background: repeating-linear-gradient(90deg, transparent 0 16px, #5b3a22 16px 24px), #33456e; }
+.lkb-page .lk7-art.look_c_truss{ background: repeating-linear-gradient(60deg, transparent 0 7px, #8a929c 7px 9px), repeating-linear-gradient(-60deg, transparent 0 7px, #8a929c 7px 9px), #26375c; }
+.lkb-page .lk7-art.look_c_led{ background: #1b2b4d; box-shadow: inset 0 0 0 3px #cfeaff, inset 0 0 14px rgba(207, 234, 255, .7); }
+.lkb-page .lk7-art.look_c_pennants{ background: conic-gradient(from 150deg at 50% 0, var(--c1, #1e88e5) 0 60deg, transparent 0) 0 6px / 16px 22px repeat-x, #33456e; }
+.lkb-page .lk7-art.own-light{ background: radial-gradient(circle at 50% 0, #fff2e0, #c9cfdb 80%); }
+.lkb-page .lk7-art.look_l_warm{ background: radial-gradient(circle at 50% 0, #ffe1a8, #c98a3c 85%); }
+.lkb-page .lk7-art.look_l_cold{ background: radial-gradient(circle at 50% 0, #ffffff, #8fc4ee 85%); }
+.lkb-page .lk7-art.look_l_arena{ background: radial-gradient(circle at 25% 0, #fff 0 12%, transparent 40%), radial-gradient(circle at 75% 0, #fff 0 12%, transparent 40%), #dfe6f0; }
+.lkb-page .lk7-art.look_l_night{ background: radial-gradient(circle at 50% 10%, #5a78c8, #0b1428 75%); }
+.lkb-page .lk7-art.look_l_club{ background: radial-gradient(circle at 50% 0, #fff, var(--c1, #1e88e5) 80%); }
+.lkb-page .lkb-floor-art.l7_floor_concrete{ background: linear-gradient(120deg, #9aa0a9, #7d848e 60%, #8f96a0); }
+.lkb-page .lkb-floor-art.l7_floor_checker{ background: conic-gradient(#2b2d31 25%, #f1efe9 0 50%, #2b2d31 0 75%, #f1efe9 0) 0 0 / 20px 20px; }
+.lkb-page .lkb-floor-art.l7_floor_dark_oak{ background: repeating-linear-gradient(90deg, #6a4a36 0 14px, #523828 14px 16px); }
+.lkb-page .lkb-floor-art.l7_floor_club{ background: radial-gradient(rgba(255, 255, 255, .35) 1px, transparent 1.5px) 0 0 / 6px 6px, var(--c1, #1e88e5); }
+
+/* the kit editor opened straight from the base: a way on into the room next to «Назад» */
+.lk-page .lk7-to-room{ position: absolute; z-index: 2; left: 10px; top: 10px; height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--lk-line); background: var(--lk-panel); color: var(--lk-text);
+  font: 800 12px/1 Manrope, system-ui, sans-serif; cursor: pointer; }
+.lk-page.lkb-kit .lk-back{ width: 44px; height: 44px; border-radius: 12px; cursor: pointer; }
+
+@media (prefers-reduced-motion: reduce){ .lkb-page .lk7-quick button{ transition: none; } }
+
+/* ================================================================ 3. «База»: one row of topics, one panel */
+.hb5-tabs.hb7-tabs{ display: flex; gap: 4px; }
+.hb5-tabs.hb7-tabs button{ flex: 1 1 auto; min-width: 0; height: 46px; padding: 0 7px; font-size: 11.5px; letter-spacing: 0; overflow: visible; }
+.hb5 .hb5-lead{ margin: 0 2px; font-size: 12.5px; }
+.hb5 .hb5-row{ height: 70px; }
+.hb5 .hb5-row.hb7-two{ height: 92px; }
+.hb7-next{ font-style: normal; font-size: 11.5px; font-weight: 700; line-height: 1.25; color: #9fe0b4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hb7-people{ gap: 10px; padding: 12px; }
+.hb7-people .hb5-homes button{ height: 104px; }
+.hb7-people .hb5-why{ font-size: 12.5px; line-height: 1.4; }
+.hb7-arena{ gap: 10px; padding: 12px; }
+.hb7-arena-head{ display: flex; align-items: center; gap: 12px; min-width: 0; }
+.hb7-arena .hb5-why{ font-size: 12.5px; }
+.hb7-gold{ color: #ffd65a !important; }
+.hb7-three{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.hb7-three .hb5-cta{ min-width: 0; padding: 0 4px; gap: 5px; font-size: 12px; }
+/* the ticket-price panel is mounted here by the integrator; empty, it takes no room */
+.hm7-ticket-slot:empty{ display: none; }
+
+/* «Раздевалка» and «Форма команды»: two big cards with drawn art */
+.hb7-bigs{ display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.hb5 .hb5-row.hb7-big{ position: relative; height: 150px; align-items: stretch; gap: 14px; padding: 12px; border-radius: 20px; overflow: hidden;
+  background: linear-gradient(135deg, #1d3566 0%, #14213d 62%); box-shadow: inset 0 0 0 1.5px rgba(109, 150, 237, .55), 0 10px 24px rgba(0, 0, 0, .28); }
+.hb5 .hb5-row.hb7-big.kit{ background: linear-gradient(135deg, #3a2f12 0%, #14213d 58%); box-shadow: inset 0 0 0 1.5px rgba(255, 214, 90, .5), 0 10px 24px rgba(0, 0, 0, .28); }
+.hb7-art{ flex: none; width: 118px; height: 100%; padding: 6px; border-radius: 14px; background: radial-gradient(circle at 50% 30%, rgba(255, 255, 255, .14), rgba(11, 20, 40, .55)); }
+.hb7-big-text{ flex: 1; min-width: 0; display: grid; align-content: start; gap: 5px; padding-bottom: 50px; }
+.hb7-big-text b{ font: 600 19px/1.1 Oswald, system-ui, sans-serif; letter-spacing: .03em; text-transform: uppercase; color: #fff; }
+.hb7-big-text span{ font-size: 12px; line-height: 1.35; color: #c6d2ea; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.hb7-big .hb5-cta{ position: absolute; right: 12px; bottom: 12px; left: 144px; height: 46px; gap: 4px; font-size: 14px; }
+.hb7-big.kit .hb5-cta{ color: #1a1404; background: linear-gradient(180deg, #ffe07a, #ffd65a); }
+
+/* build mode: the four actions of a picked object fit one row at 390 px (they ran into each other) */
+.hut-build-actions.four{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.hk-root.hut .hut-build-actions.four .hk-btn, .hk-root.hut .hut-build-actions.three .hk-btn{ min-width: 0; min-height: 56px; padding: 6px 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  font-size: 10.5px; letter-spacing: 0; line-height: 1.1; white-space: nowrap; }
+
+/* ================================================================ 4. the opened town's cards and tools, dark (they were white glass) */
+.hcity.hb7-dark{
+  --hc-glass: rgba(16, 27, 52, .86); --hc-solid: rgba(20, 33, 61, .97); --hc-ink: #f2f5fc; --hc-sub: #c6d2ea; --hc-mute: #a9b6d3; --hc-line: rgba(190, 205, 235, .16);
+  --hc-blue-ink: #9cc0ff; --hc-blue-soft: rgba(47, 105, 229, .24); --hc-chip: #1b2b4d; --hc-edge: rgba(190, 205, 235, .22);
+  --hc-shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 22px rgba(0, 0, 0, .4);
+}
+.hcity.hb7-dark .hcity-tool:active, .hcity.hb7-dark .hut-campus-stage > .hut-campus-spots button:active, .hcity.hb7-dark .hcity-btn:active:not(:disabled){ background: #223560; }
+.hcity.hb7-dark .hcity-tool.on:active, .hcity.hb7-dark .hut-campus-stage > .hut-campus-spots button[aria-pressed='true']:active{ background: #2f69e5; }
+.hcity.hb7-dark .hcity-btn.primary:active:not(:disabled){ background: linear-gradient(180deg, #3b74e8, #2559cc); }
+.hcity.hb7-dark .hcity-btn.primary svg, .hcity.hb7-dark .hcity-tool.on svg{ color: #fff; }
+.hcity.hb7-dark .hcity-progress{ background: #2c416d; }
+.hcity.hb7-dark .hcity-card-icon.site{ color: #ffd65a; background: rgba(255, 214, 90, .14); }
+.hcity.hb7-dark .hcity-badge.gold{ color: #ffd65a; background: rgba(255, 214, 90, .14); box-shadow: inset 0 0 0 1px rgba(255, 214, 90, .35); }
+.hcity.hb7-dark .hcity-gives .hut-give{ color: #7fe0a6; background: rgba(79, 211, 160, .14); }
+.hcity.hb7-dark .hcity-gives .hut-give:is(.regen, .income, .media){ color: #ffd65a; background: rgba(255, 214, 90, .14); }
+.hcity.hb7-dark .hcity-gives .hut-gives.plus .hut-give{ background: transparent; }
+.hcity.hb7-dark .hcity-veil{ background: #0b1428; }
+.hb5-danger, .hcity.hb7-dark .hcity-btn.hb5-danger{ color: #ffb4ab; }
+.hcity.hb7-dark .hcity-max{ color: #ffd65a; background: rgba(255, 214, 90, .14); box-shadow: inset 0 0 0 1px rgba(255, 214, 90, .3); }
+.hcity.hb7-dark :is(.hcity-need, .hcity-sub){ color: #ff9a8f; }
+.hcity.hb7-dark .hcity-ok{ color: #7fe0a6; }
+.hcity.hb7-dark .hut-campus-stage > .hut-campus-spots button{ background: rgba(20, 33, 61, .94); }
+.hcity.hb7-dark .hcity-edit-tool.danger:active:not(:disabled){ background: rgba(255, 123, 110, .16); }
+.hcity.hb7-dark .hcity-move-bar .hcity-btn.primary:disabled{ color: #ffb4ab; background: rgba(255, 123, 110, .16); box-shadow: inset 0 0 0 1px rgba(255, 123, 110, .35); }
+.lkb-page.lk7-dark .lkb-tip span{ color: var(--lkb-mute); }
+
+/* the residents' house tiles: the effect line ("+120 жителей · +2 ₳ с домашней игры") wraps inside its own tile */
+.hb7-people .hb5-homes > button { min-width: 0; overflow: hidden; height: auto; min-height: 104px; padding-top: 10px; padding-bottom: 10px; gap: 3px; }
+.hb7-people .hb5-homes > button > span { display: block; max-width: 100%; white-space: normal; overflow-wrap: anywhere; font-size: 11px; line-height: 1.25; text-align: center; }
+.hb7-people .hb5-homes > button > b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* The entry page contains the town preview, followed by its two direct entrances. */
+.hb9-destinations { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 14px 0 2px; }
+.hb9-destination { --entry-accent: #a5d9ec; box-sizing: border-box; min-width: 0; display: flex; flex-direction: column; gap: 11px;
+  padding: 14px; overflow: hidden; border: 1px solid #3c5870; border-radius: 19px; color: #f2f6fd; text-decoration: none;
+  background: linear-gradient(145deg, #20374c, #142137 65%); box-shadow: inset 0 1px 0 rgba(255,255,255,.09);
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: transform .16s ease, border-color .16s ease; }
+.hb9-destination.kit { --entry-accent: #e4c99e; border-color: #5a5142; background: linear-gradient(145deg, #35352e, #142137 65%); }
+.hb9-destination-art { display: flex; align-items: center; height: 68px; }
+.hb9-destination-art .hb7-art { width: 92px; height: 74px; padding: 0; border-radius: 0; background: none; }
+.hb9-destination.kit .hb7-art { width: 78px; height: 67px; }
+.hb9-destination-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.hb9-destination-copy small { color: var(--entry-accent); font: 800 9px/1.3 Manrope, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+.hb9-destination-copy strong { min-height: 2.24em; font: 600 22px/1.12 Oswald, system-ui, sans-serif; color: #f2f6fd; }
+.hb9-destination-copy > span { font: 500 11px/1.4 Manrope, system-ui, sans-serif; color: #c2cfe0; }
+.hb9-destination-enter { display: flex; align-items: center; justify-content: space-between; gap: 4px; min-height: 32px; margin-top: 2px; padding-top: 8px;
+  border-top: 1px solid rgba(199,219,241,.16); font: 800 11px/1.25 Manrope, system-ui, sans-serif; color: var(--entry-accent); }
+.hb9-destination:active { transform: scale(.98); }
+.hb9-destination:focus-visible, .hb9-city-locker:focus-visible { outline: 3px solid #9bd8ff; outline-offset: 3px; }
+.hb9-city-locker { position: absolute; z-index: 7; top: 76px; left: 10px; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px;
+  border: 1px solid #7599b1; border-radius: 13px; background: #1d354c; color: #edf8ff; text-decoration: none; box-shadow: 0 4px 12px rgba(0,0,0,.22);
+  font: 800 12px/1.2 Manrope, system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+.hb9-city-locker:active { background: #2e506d; }
+@media (hover: hover) and (pointer: fine) {
+  .hb9-destination:hover { transform: translateY(-2px); border-color: var(--entry-accent); }
+}
+@media (max-width: 359px) {
+  .hb9-destination { padding: 12px; }
+  .hb9-destination-copy strong { font-size: 20px; }
+  .hb9-destination-copy small { font-size: 8px; letter-spacing: .04em; }
+}
+@media (prefers-reduced-motion: reduce) { .hb9-destination { transition: none; } }
+/* Leave the city visible until the player chooses a building. */
+.hb9-city-hint { margin: 0; padding: 11px 14px; border: 1px solid rgba(154,189,217,.22); border-radius: 14px;
+  color: #e2ecf5; background: #122234ed; font-size: 12px; line-height: 1.45; text-align: center; pointer-events: none; }
+
+/* Town administration belongs to the full map, not to the base entry page. */
+.hb9-map-placeholder { min-height: 230px; display: grid; align-content: center; justify-items: center; gap: 12px; padding: 20px;
+  border: 1px solid #3c5870; border-radius: 20px; background: #142137; color: #c2cfe0; text-align: center; }
+.hb9-city-actions { position: absolute; z-index: 7; left: 10px; top: 76px; display: grid; justify-items: start; gap: 8px; max-width: calc(100% - 78px); }
+.hb9-city-actions .hb9-city-locker { position: static; }
+.hb9-city-menu { box-sizing: border-box; max-width: 100%; min-height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 12px;
+  border: 1px solid #7599b1; border-radius: 13px; background: #1d354c; color: #edf8ff; cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0,0,0,.22); font: 800 12px/1.2 Manrope, system-ui, sans-serif; touch-action: manipulation; }
+.hb9-city-menu svg { flex: none; }
+.hb9-city-menu:active { background: #2e506d; }
+.hb9-city-menu:focus-visible { outline: 3px solid #9bd8ff; outline-offset: 3px; }
+.hut-picker.hb9-city-management { max-height: calc(100dvh - max(env(safe-area-inset-top, 0px), var(--tg-safe-top, 0px)) - 12px); }
+.hb9-city-management .hb5 { display: grid; gap: 12px; min-width: 0; }
+.hb9-city-management .hb5-tabs.hb7-tabs { flex-wrap: wrap; }
+.hb9-city-management .hb5-tabs.hb7-tabs button { flex: 1 1 54px; }
+.hb9-city-management .hb5-row { height: auto; min-height: 78px; padding-top: 10px; padding-bottom: 10px; }
+.hb9-city-management .hb5-row-text span { display: block; }
+
+/* On a short visual viewport the bottom bar keeps every room action accessible. */
+.lkb-page.lkb-pro.lkb-short .lk7-quick,
+.lkb-page.lkb-pro.lkb-short .lkb-comfort-chip,
+.lkb-page.lkb-pro.lkb-short .lkb-room-caption,
+.lkb-page.lkb-pro.lkb-short .lkb-hint { display: none; }
+.lkb-page.lkb-pro.lkb-short:not(.building) .lkb-cam {
+  top: auto; bottom: calc(104px + var(--lkb-safe-b)); grid-template-columns: repeat(4, 44px); gap: 2px; padding: 3px;
+}
+.lkb-page.lkb-pro.lkb-short:not(.building) .lkb-cam button { width: 44px; height: 44px; min-height: 44px; }

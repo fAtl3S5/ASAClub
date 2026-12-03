@@ -1,0 +1,14 @@
+/* the window from the bottom of the screen (HutSheet): the same look as the picker sheets of the base */
+.hut-sheet { position: relative; outline: none; }
+.hut-sheet-body { display: grid; gap: 10px; min-width: 0; overscroll-behavior: contain; }
+.hut-sheet-close { display: grid; place-items: center; flex: 0 0 auto; width: 44px; height: 44px; padding: 0; border: 0; cursor: pointer;
+  color: #e6ebf8; background: rgba(255, 255, 255, 0.06); box-shadow: inset 0 0 0 1px rgba(150, 178, 235, 0.3); }
+.hut-sheet-close:focus-visible, .hut-sheet-option:focus-visible { outline: 2px solid #6d96ed; outline-offset: 2px; }
+.hut-sheet-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.hut-sheet-option { width: 100%; min-height: 48px; padding: 0 14px; border: 0; cursor: pointer; text-align: left; color: #e6ebf8;
+  background: rgba(255, 255, 255, 0.05); box-shadow: inset 0 0 0 1px rgba(150, 178, 235, 0.22);
+  font: 600 15px/1.2 Oswald, sans-serif; letter-spacing: 0.04em; text-transform: uppercase; }
+.hut-sheet-option[aria-pressed='true'] { background: rgba(47, 105, 229, 0.42); box-shadow: inset 0 0 0 1.5px #6d96ed; color: #fff; }
+@media (prefers-reduced-motion: reduce) {
+  .hut-sheet-overlay, .hut-sheet { animation: none !important; }
+}

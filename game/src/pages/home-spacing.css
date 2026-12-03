@@ -1,0 +1,2 @@
+/* Keep the two adjacent shortcuts together, including after expanding the streak. */
+html[data-brand] .app .asa-hut.hut-home.hm .hm-series-details + .hm-form-fold { padding-top: 10px; margin-top: 0; }

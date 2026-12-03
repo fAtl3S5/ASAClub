@@ -1,0 +1,9 @@
+/* Морской бой 2×2: the handoff screen between turns and the three-way mode switch. */
+.hg-seacoop .sc-handoff { display: grid; justify-items: center; gap: 8px; margin: 0 0 12px; padding: 22px 16px; border-radius: 18px; text-align: center; background: #0c1222; box-shadow: inset 0 0 0 1px rgba(143, 180, 255, .35); color: #c7d2ff; }
+.hg-seacoop .sc-handoff p { margin: 0; font: 600 13px/1.4 'Manrope', system-ui, sans-serif; }
+.hg-seacoop .sc-handoff h3 { margin: 0; font: 700 20px/1.2 'Oswald', sans-serif; color: #fff; text-transform: uppercase; letter-spacing: .04em; }
+.hg-seacoop .sc-handoff h3 b[data-team='0'] { color: #8fb4ff; }
+.hg-seacoop .sc-handoff h3 b[data-team='1'] { color: #ff8a80; }
+.hg-seacoop .sc-handoff small { font: 600 12px/1.3 'Manrope', system-ui, sans-serif; opacity: .8; }
+.hg-seacoop .sc-handoff .ah-btn { margin-top: 6px; }
+.hg-seabattle .pvp-mode > :is(a, button) { min-width: 0; padding: 0 8px; font-size: 13px; }

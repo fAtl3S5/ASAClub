@@ -1,0 +1,52 @@
+/* New shop sections: wish hearts, scenes, titles, celebrations, stickers, seasonal cards. Scoped under the shop page. */
+.app .asa-hut.hr-page .hr-wish { position: absolute; top: 8px; right: 8px; z-index: 2; display: grid; place-items: center; width: 30px; height: 30px; border: 0; border-radius: 50%; background: rgba(7, 12, 26, .65); color: rgba(244, 246, 251, .55); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color .15s, transform .15s; }
+.app .asa-hut.hr-page .hr-wish svg { fill: none; stroke: currentColor; stroke-width: 2; }
+.app .asa-hut.hr-page .hr-wish.is-on { color: #ff5a7a; }
+.app .asa-hut.hr-page .hr-wish.is-on svg { fill: currentColor; }
+.app .asa-hut.hr-page .hr-wish:active { transform: scale(.88); }
+.app .asa-hut.hr-page .hr-frame-card, .app .asa-hut.hr-page .hr-pack, .app .asa-hut.hr-page .hr-sticker-pack { position: relative; }
+.app .asa-hut.hr-page .store-owned.is-locked { color: rgba(244, 246, 251, .5); }
+.app .asa-hut.hr-page .hr-season-timer { display: flex; align-items: center; gap: 6px; color: #f1d48f; }
+.app .asa-hut.hr-page .hr-season-card { box-shadow: inset 0 0 0 1px rgba(241, 212, 143, .35); }
+.app .asa-hut.hr-page .hr-gear-demo { display: grid; place-items: center; background: linear-gradient(135deg, #2a1d12, #0f2470); }
+.app .asa-hut.hr-page .hr-gear-demo[data-visual='santa'] { background: linear-gradient(135deg, #8e1f33, #3b0d18); }
+.app .asa-hut.hr-page .hr-gear-demo[data-visual='beard'] { background: linear-gradient(135deg, #5b3f26, #1c130a); }
+.app .asa-hut.hr-page .hr-gear-demo[data-visual='cup'] { background: linear-gradient(135deg, #b8860b, #3a2a05); }
+.app .asa-hut.hr-page .hr-scene-demo { overflow: hidden; }
+.app .asa-hut.hr-page .hr-scene-demo .appearance-scene { position: absolute; inset: 0; }
+.app .asa-hut.hr-page .hr-scene-demo .appearance-scene svg { width: 100%; height: 100%; opacity: 1; display: block; }
+.app .asa-hut.hr-page .hr-cel-demo { position: relative; display: grid; place-items: center; width: 100%; border: 0; padding: 0; overflow: hidden; cursor: pointer; background: linear-gradient(135deg, #0c1222, #1b2a56); -webkit-tap-highlight-color: transparent; }
+.app .asa-hut.hr-page .hr-cel-demo[data-visual='siren'] { background: linear-gradient(135deg, #3b0d18, #0c1222); }
+.app .asa-hut.hr-page .hr-cel-demo .asa-celebration { position: absolute; }
+.app .asa-hut.hr-page .hr-titles { display: grid; gap: 8px; margin-top: 10px; }
+.app .asa-hut.hr-page .hr-title-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'title act' 'desc act'; align-items: center; column-gap: 10px; padding: 10px 12px; border-radius: 16px; background: linear-gradient(165deg, #131a30, #0a0e1c); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07); }
+.app .asa-hut.hr-page .hr-title-row.is-on { box-shadow: inset 0 0 0 1.5px #5a88eb; }
+.app .asa-hut.hr-page .hr-title-row .appearance-title { grid-area: title; justify-self: start; }
+.app .asa-hut.hr-page .hr-title-row small { grid-area: desc; margin-top: 4px; font-size: 11.5px; line-height: 1.3; color: rgba(244, 246, 251, .55); }
+.app .asa-hut.hr-page .hr-title-act { grid-area: act; }
+.app .asa-hut.hr-page .hr-title-act .ah-btn, .app .asa-hut.hr-page .hr-title-act .hr-price-btn { width: auto; min-width: 118px; padding-inline: 12px; }
+.app .asa-hut.hr-page .hr-stickers { display: grid; gap: 8px; margin-top: 10px; }
+.app .asa-hut.hr-page .hr-sticker-pack { display: grid; gap: 6px; padding: 12px; border-radius: 18px; background: linear-gradient(165deg, #131a30, #0a0e1c); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07); }
+.app .asa-hut.hr-page .hr-sticker-pack strong { font: 700 14px/1.2 var(--a-body, 'Manrope', system-ui, sans-serif); color: #fff; }
+.app .asa-hut.hr-page .hr-sticker-pack small { font-size: 11.5px; line-height: 1.3; color: rgba(244, 246, 251, .55); }
+.app .asa-hut.hr-page .hr-sticker-row { display: flex; gap: 8px; padding: 8px 10px; border-radius: 12px; background: rgba(255, 255, 255, .05); }
+/* the Витрина: wishes, booster, exchange */
+.app .asa-hut.hr-page .hr-wishes { display: grid; gap: 8px; }
+.app .asa-hut.hr-page .hr-wish-row { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 16px; background: linear-gradient(165deg, #131a30, #0a0e1c); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07); text-decoration: none; color: inherit; }
+.app .asa-hut.hr-page .hr-wish-row .hr-row-icon { width: 38px; height: 38px; }
+.app .asa-hut.hr-page .hr-wish-copy { display: grid; gap: 4px; min-width: 0; }
+.app .asa-hut.hr-page .hr-wish-copy b { font: 700 13.5px/1.2 var(--a-body, 'Manrope', system-ui, sans-serif); color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app .asa-hut.hr-page .hr-wish-copy small { font-size: 11px; color: rgba(244, 246, 251, .55); }
+.app .asa-hut.hr-page .hr-wish-bar { position: relative; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .1); overflow: hidden; }
+.app .asa-hut.hr-page .hr-wish-bar i { position: absolute; inset: 0 auto 0 0; border-radius: 2px; background: linear-gradient(90deg, #ffe08a, #e6a93a); }
+.app .asa-hut.hr-page .hr-wish-ready { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 99px; background: rgba(63, 209, 139, .15); color: #7cf0b4; font: 800 11px/1 var(--a-body, 'Manrope', system-ui, sans-serif); white-space: nowrap; }
+.app .asa-hut.hr-page .hr-wish-price { font: 800 12px/1 var(--a-body, 'Manrope', system-ui, sans-serif); color: rgba(244, 246, 251, .7); white-space: nowrap; }
+.app .asa-hut.hr-page .hr-boost-card { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 12px; border-radius: 18px; background: linear-gradient(135deg, #2a1d4a, #0f1430); box-shadow: inset 0 0 0 1px rgba(177, 140, 255, .35); }
+.app .asa-hut.hr-page .hr-boost-card.is-active { box-shadow: inset 0 0 0 1.5px #b18cff, 0 0 18px rgba(177, 140, 255, .25); }
+.app .asa-hut.hr-page .hr-boost-card h3 { margin: 0; font: 800 14px/1.2 var(--a-body, 'Manrope', system-ui, sans-serif); color: #fff; }
+.app .asa-hut.hr-page .hr-boost-card p { margin: 3px 0 0; font-size: 11.5px; line-height: 1.3; color: rgba(244, 246, 251, .6); }
+.app .asa-hut.hr-page .hr-boost-card .hr-price-btn.is-gem { background: linear-gradient(165deg, #cdb3ff, #8a5cf5); color: #170a33; }
+.app .asa-hut.hr-page .hr-exchange { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 12px; border-radius: 18px; background: linear-gradient(165deg, #131a30, #0a0e1c); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07); }
+.app .asa-hut.hr-page .hr-exchange h3 { margin: 0; font: 800 14px/1.2 var(--a-body, 'Manrope', system-ui, sans-serif); color: #fff; }
+.app .asa-hut.hr-page .hr-exchange p { margin: 3px 0 0; font-size: 11.5px; line-height: 1.3; color: rgba(244, 246, 251, .6); }
+.app .asa-hut.hr-page .hr-exchange .hr-rate { display: inline-flex; align-items: center; gap: 5px; margin-top: 6px; font: 800 13px/1 var(--a-body, 'Manrope', system-ui, sans-serif); color: #f1d48f; }

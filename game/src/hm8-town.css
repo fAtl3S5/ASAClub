@@ -1,0 +1,7 @@
+/* Round 8, the town: the floating place / turn / cancel bubble over the preview keeps its name label clear of the
+   top bar and inside the screen (long names like «Поле для американского футбола · не помещается»). */
+.hut-ghost-bubble .hut-ghost-name { max-width: 270px; overflow: hidden; text-overflow: ellipsis; }
+/* The four actions of a placed object in build mode (Перенести, Повернуть, На склад, Снести): in four narrow columns the
+   words touched each other at 390 px. Two rows of two, icon beside the word, each at least 46 px high. */
+.hk-root.hut .hut-build-actions.four { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.hk-root.hut .hut-build-actions.four .hk-btn { min-height: 46px; flex-direction: row; gap: 8px; padding: 0 10px; font-size: 14px; letter-spacing: 0.02em; }

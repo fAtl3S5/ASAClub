@@ -1,0 +1,11 @@
+{
+  "extends": "../tsconfig.json",
+  "include": [
+    "../src/vite-env.d.ts",
+    "../src/pages/Checkers.tsx",
+    "../src/pages/AirHockey.tsx",
+    "../src/games/checkers.ts",
+    "../src/games/airhockey.ts",
+    "./checkers-airhockey-preview.tsx"
+  ]
+}

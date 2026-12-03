@@ -1,0 +1,370 @@
+/* ASA GAME · Cyber Ice (строгая редакция)
+   Тёмно-синяя основа, ледяной голубой — акцент бренда и интерактивных
+   элементов. Жёлтый, мятный, коралловый и фиолетовый закреплены за
+   разделами и наградами и используются точечно. */
+
+
+:root {
+  /* Общие токены — их используют и остальные экраны приложения. */
+  --bg: #0d0d0f;
+  --surface: #141517;
+  --surface2: #1a1b1e;
+  --border: #26282c;
+  --text: #f4f5f9;
+  --text2: #9ea1aa;
+  --blue: #3e73e7;
+  --blue2: #6c95ed;
+  --cyan: #628eec;
+  --gold: #ffcf26;
+  --green: #45dc9c;
+  --red: #ff5d55;
+  --purple: #a990ff;
+  --nav-h: 68px;
+
+  --ice: #628eec;
+  --panel: #141517;
+  --panel-2: #19191c;
+  --line: #26282c;
+  --line-strong: #43464e;
+  --tone-gold: #ffcf26;
+  --tone-mint: #45dc9c;
+  --tone-coral: #ff6a5f;
+  --tone-violet: #a990ff;
+  --ink-dark: #0f1011;
+  --font-num: var(--font-body);
+  --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --r-l: 14px;
+  --r-m: 12px;
+  --r-s: 10px;
+}
+
+html, body, #root { font-family: var(--font-body); background: var(--bg); }
+.app { background: radial-gradient(80% 40% at 50% -8%, #0d2a4d55, transparent 70%), var(--bg); }
+.app :is(a, button, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid var(--ice); outline-offset: 2px; }
+
+/* ── Оболочка ──────────────────────────────────────────────────────────────── */
+.app-sport { --paper: transparent; --ink: var(--text); --muted: var(--text2); --rule: var(--line); color: var(--ink); }
+.sport-page { max-width: 1040px; min-height: 100%; margin: 0 auto; padding-bottom: 28px; }
+.sport-page * { letter-spacing: 0; }
+.sport-page a { color: inherit; text-decoration: none; }
+.sport-page button { font: inherit; cursor: pointer; }
+.sport-page :is(button, a) { -webkit-tap-highlight-color: transparent; }
+
+.sport-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 20px; border-bottom: 1px solid var(--line); }
+.sport-brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; }
+.sport-brand-mark { width: 44px; height: 44px; flex-shrink: 0; object-fit: contain; }
+.sport-brand-word { display: flex; align-items: baseline; gap: 5px; font: 400 19px/1 var(--font-num); color: #fff; }
+.sport-brand-game { color: var(--ice); }
+.sport-icon-button { display: inline-flex; width: 40px; height: 40px; align-items: center; justify-content: center; border-radius: var(--r-s); color: #dbe0eb !important; border: 1px solid var(--line-strong); background: var(--panel); }
+.sport-icon-button:hover { border-color: var(--ice); color: #fff !important; }
+
+/* ── Шапка главной и страниц ───────────────────────────────────────────────── */
+.home-top { padding: 22px 20px 4px; display: flex; flex-direction: column; gap: 16px; }
+.home-greeting { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.home-date { font-size: 12px; font-weight: 700; color: var(--ice); text-transform: uppercase; }
+.home-greeting h1, .page-heading h1 { font-size: 28px; font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
+.page-heading { display: flex; flex-direction: column; gap: 6px; padding: 24px 20px 6px; }
+.page-heading p { font-size: 13px; line-height: 1.5; color: var(--text2); }
+
+/* ── Карточка игрока ──────────────────────────────────────────────────────── */
+.player-card { position: relative; display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: var(--r-l); background: linear-gradient(135deg, #1c1d20, var(--panel) 65%); border: 1px solid var(--line-strong); transition: border-color .16s; }
+.player-card::before { content: ''; position: absolute; left: -1px; top: 16px; bottom: 16px; width: 3px; border-radius: 0 3px 3px 0; background: var(--ice); }
+.player-card.tier-3::before { background: var(--tone-violet); }
+.player-card.tier-4::before { background: var(--tone-gold); }
+.player-card:hover { border-color: #2950a5; }
+.rank-emblem { flex-shrink: 0; filter: drop-shadow(0 4px 10px #0007); }
+.player-card-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 9px; }
+.player-card-id { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.athlete-avatar { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; flex-shrink: 0; border-radius: 9px; background: #26272b; border: 1px solid #214084; overflow: hidden; }
+.athlete-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.athlete-monogram { color: #dfe4ee; font-size: 12px; font-weight: 800; }
+.player-card-name { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.player-card-name b { font-size: 15px; font-weight: 800; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.player-card-name small { font-size: 11px; color: var(--text2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.player-card-rank { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
+.player-card-rank > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.player-card-rank > span small { font-size: 10px; font-weight: 700; color: var(--text2); text-transform: uppercase; }
+.player-card-rank > span b { font-size: 13px; font-weight: 800; overflow-wrap: anywhere; }
+.player-card-rank strong { flex-shrink: 0; font: 400 18px/1 var(--font-num); color: #fff; white-space: nowrap; }
+.player-card-rank strong small { font: 700 11px var(--font-body); color: var(--text2); }
+.xp-track { position: relative; display: block; height: 6px; border-radius: 99px; background: #1f2023; overflow: hidden; }
+.xp-track i { position: relative; display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #3e73e7, var(--ice)); overflow: hidden; }
+.xp-track i::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, #ffffff66 50%, transparent 70%); transform: translateX(-100%); animation: iceGlint 4.5s ease-in-out 1.2s infinite; }
+@keyframes iceGlint { 0% { transform: translateX(-100%); } 40%, 100% { transform: translateX(120%); } }
+.player-card-next { font-size: 11px; color: var(--text2); line-height: 1.35; }
+
+/* ── Плитки показателей ────────────────────────────────────────────────────── */
+.stat-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 12px 20px 4px; }
+.stat-tile { --tone: var(--ice); position: relative; display: flex; flex-direction: column; gap: 3px; min-width: 0; min-height: 88px; padding: 12px; border-radius: var(--r-m); overflow: hidden; background: var(--panel); border: 1px solid var(--line); transition: border-color .16s; }
+.stat-tile::before { content: ''; position: absolute; top: 0; left: 12px; right: 12px; height: 2px; border-radius: 0 0 2px 2px; background: var(--tone); }
+.stat-tile:hover { border-color: color-mix(in srgb, var(--tone) 50%, var(--line)); }
+.stat-tile.tone-gold { --tone: var(--tone-gold); }
+.stat-tile.tone-coral { --tone: var(--tone-coral); }
+.stat-tile.tone-cyan { --tone: var(--ice); }
+.stat-tile-icon { display: inline-flex; color: var(--tone); }
+.stat-tile-label { margin-top: 4px; font-size: 11px; font-weight: 600; color: var(--text2); }
+.stat-tile strong { font: 400 clamp(17px, 5.6vw, 24px)/1.15 var(--font-num); color: #fff; overflow-wrap: anywhere; }
+.stat-tile strong small { font: 600 11px var(--font-body); color: var(--text2); }
+.stat-tile-action { display: inline-flex; align-items: center; gap: 4px; color: var(--ice); }
+.stat-dash { color: var(--text2); }
+
+/* ── Секции ────────────────────────────────────────────────────────────────── */
+.sport-section { padding: 28px 20px 6px; min-width: 0; }
+.sport-section-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+.sport-section-head h2 { font-size: 17px; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; }
+.sport-section-head > svg { color: var(--text2); flex-shrink: 0; }
+.sport-section-meta { font-size: 12px; font-weight: 600; color: var(--text2); flex-shrink: 0; text-align: right; }
+.sport-text-link { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0; font-size: 12px !important; font-weight: 700 !important; color: var(--ice) !important; background: none; border: 0; flex-shrink: 0; }
+.sport-text-link:hover { color: #c7cfe1 !important; }
+
+/* Дуги показателей */
+.metric-dials { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 14px 8px 12px; border-radius: var(--r-l); background: var(--panel); border: 1px solid var(--line); }
+.metric-dial { display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 2px 0; text-align: center; border-radius: var(--r-s); }
+.metric-dial-face { position: relative; width: 100%; max-width: 112px; aspect-ratio: 1; }
+.metric-dial-face > svg { position: relative; width: 100%; height: 100%; display: block; }
+.metric-dial-face circle:nth-child(2) { stroke-linecap: round; }
+.metric-dial-value { position: absolute; top: 50%; left: 0; right: 0; transform: translateY(-56%); color: var(--ink); font: 400 26px/1 var(--font-num); font-variant-numeric: tabular-nums; }
+.metric-dial-value small { font: 700 11px var(--font-body); margin-left: 1px; color: var(--text2); }
+.metric-dial-icon { position: absolute; bottom: 4%; left: 50%; transform: translateX(-50%); color: var(--dial-color); }
+.metric-dial > b { margin-top: 6px; font-size: 12px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.metric-dial > small { font-size: 10px; margin-top: 3px; color: var(--text2); }
+.metric-dial:hover .metric-dial-value { color: var(--dial-color); }
+
+/* ── Разделы-модули ───────────────────────────────────────────────────────── */
+.module-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.game-module { --mod: #ffd60a; position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; overflow: hidden; border-radius: var(--r-l); color: var(--ink-dark) !important; background: var(--mod); transition: transform .16s, filter .16s; }
+.game-module:hover { transform: translateY(-2px); filter: brightness(1.04); }
+.game-module:active { transform: none; }
+.module-strength { --mod: #ffd31a; }
+.module-nutrition { --mod: #62dd98; }
+.module-recovery { --mod: #ff615a; }
+.module-mobility { --mod: #5987eb; }
+.game-module b { position: relative; z-index: 1; font-size: 20px; font-weight: 800; line-height: 1.12; max-width: 100%; overflow-wrap: break-word; hyphens: manual; }
+.game-module small { position: relative; z-index: 1; margin-top: 6px; font-size: 12px; font-weight: 600; line-height: 1.35; opacity: .8; }
+.module-art { position: absolute; z-index: -1; display: block; object-fit: cover; object-position: center bottom; pointer-events: none; }
+.module-arrow { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; margin-top: auto; width: 34px; height: 34px; flex-shrink: 0; border-radius: var(--r-s); background: var(--ink-dark); color: #fff; }
+.module-glyph { position: absolute; z-index: -1; right: 12px; bottom: 12px; display: flex; align-items: center; justify-content: center; width: 120px; height: 120px; border-radius: 50%; color: #24262a; background: #ffffff40; }
+.module-glyph svg { width: 64px; height: 64px; stroke-width: 1.5; }
+
+.module-grid-compact .game-module { height: 176px; padding: 12px 10px 10px; }
+.module-grid-compact .game-module b { font-size: 14px; }
+.module-grid-compact .module-art { left: 0; right: 0; bottom: 0; width: 100%; height: 76%; }
+.module-grid-compact .module-arrow { width: 28px; height: 28px; align-self: flex-end; }
+
+/* ── Рутина ────────────────────────────────────────────────────────────────── */
+.routine-summary { display: flex; justify-content: space-between; align-items: baseline; }
+.routine-summary > span { font-size: 12px; color: var(--text2); font-weight: 600; }
+.routine-summary strong { font: 400 30px/1 var(--font-num); color: #fff; }
+.routine-summary small { font-size: 14px; margin-left: 2px; color: var(--text2); }
+.segment-progress { display: flex; gap: 3px; height: 6px; margin: 12px 0 6px; }
+.segment-progress i { flex: 1; border-radius: 2px; background: #242529; }
+.segment-progress i.is-done { background: var(--tone-violet); }
+.routine-blocks { display: flex; flex-direction: column; margin-top: 10px; border-radius: var(--r-l); background: var(--panel); border: 1px solid var(--line); overflow: hidden; }
+.sport-list-row { display: flex; align-items: center; gap: 13px; min-height: 60px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.sport-list-row:last-child { border-bottom: 0; }
+.routine-row { padding: 10px 14px; }
+.routine-row:hover { background: var(--panel-2); }
+.routine-row.is-active { box-shadow: inset 3px 0 0 var(--tone-violet); }
+.routine-row.is-complete .sport-row-number { color: var(--ink-dark); background: var(--tone-violet); border-color: transparent; }
+.sport-row-number { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; flex-shrink: 0; border-radius: 8px; border: 1px solid var(--line-strong); color: #d2d8e7; font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.sport-row-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.sport-row-copy b { font-size: 14px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+.sport-row-copy small { color: var(--text2); font-size: 11px; line-height: 1.4; }
+.sport-list-row > svg:last-child { color: var(--text2); flex-shrink: 0; }
+.sport-solid-button { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 12px 16px; margin-top: 14px; border: 0; border-radius: var(--r-m); background: var(--blue); color: #fff !important; font-size: 14px; font-weight: 800; }
+.sport-solid-button:hover { background: #5886ea; }
+
+/* ── График ───────────────────────────────────────────────────────────────── */
+.sport-tabs { display: inline-flex; gap: 2px; padding: 3px; border-radius: var(--r-s); background: var(--panel); border: 1px solid var(--line); max-width: 100%; }
+.sport-tabs button { min-height: 36px; padding: 0 14px; border: 0; border-radius: 8px; color: var(--text2); background: transparent; font-size: 12px; font-weight: 700; }
+.sport-tabs button[aria-pressed=true] { background: #2f3137; color: #fff; }
+.metric-reading { display: flex; justify-content: space-between; align-items: flex-end; margin: 18px 0 4px; }
+.metric-reading strong { font: 400 38px/1 var(--font-num); font-variant-numeric: tabular-nums; }
+.metric-reading span { font-size: 12px; color: var(--text2); }
+.metric-reading-date { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.metric-reading-date b { font-size: 12px; font-weight: 700; }
+.sport-chart { display: block; width: 100%; height: auto; min-height: 115px; margin: 14px 0 0; overflow: visible; }
+.sport-chart .chart-line { filter: none !important; }
+.metric-dates { display: flex; overflow-x: auto; gap: 4px; padding: 6px 0; scrollbar-width: thin; }
+.metric-dates button { flex: 0 0 auto; min-height: 34px; padding: 6px 9px; font-size: 11px; font-weight: 600; border: 0; border-radius: 8px; background: transparent; color: var(--text2); }
+.metric-dates button[aria-pressed=true] { background: #2f3137; color: #fff; }
+.metric-add { margin-top: 6px; }
+.sport-chart-state { min-height: 200px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 22px; text-align: center; font-size: 13px; color: var(--text2); }
+.sport-chart-state > svg { color: var(--ice); }
+.sport-chart-state p { max-width: 360px; line-height: 1.6; }
+.sport-inline-state { padding: 14px 0; color: var(--text2); font-size: 13px; line-height: 1.5; }
+.ice-loader { width: 30px; height: 30px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--ice); animation: spin .8s linear infinite; }
+
+/* ── Сундук ───────────────────────────────────────────────────────────────── */
+.loot-band { padding: 28px 20px 4px; display: flex; flex-direction: column; gap: 8px; }
+.loot-main { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: var(--r-l); color: #1d1700 !important; background: linear-gradient(110deg, #ffdc4a, #ffc21a); transition: filter .16s; }
+.loot-main:hover { filter: brightness(1.04); }
+.loot-icon { display: flex; align-items: center; justify-content: center; width: 50px; height: 56px; flex-shrink: 0; color: #ffe066; background: #1d1700; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+.loot-icon svg { width: 26px; height: 26px; }
+.loot-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.loot-copy small { font-size: 10px; font-weight: 800; text-transform: uppercase; opacity: .7; }
+.loot-copy b { font-size: 17px; font-weight: 800; line-height: 1.2; }
+.loot-copy span { font-size: 12px; font-weight: 600; opacity: .75; }
+.loot-main > svg:last-child { flex-shrink: 0; }
+.loot-extra { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 16px; border-radius: var(--r-m); background: var(--panel); border: 1px solid #4b3e86; color: #ddd2ff !important; font-size: 13px; font-weight: 700; }
+.loot-extra > svg:first-child { color: var(--tone-violet); }
+.loot-extra > svg:last-child { margin-left: auto; }
+
+/* ── Достижения ───────────────────────────────────────────────────────────── */
+.achievement-emblem { position: relative; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--badge); }
+.achievement-emblem > svg:first-child { position: absolute; inset: 0; width: 100%; height: 100%; }
+.achievement-emblem > svg:last-child { position: relative; }
+.sport-achievements { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.sport-achievement { display: flex; flex-direction: column; align-items: center; min-width: 0; text-align: center; }
+.sport-achievements .achievement-emblem { width: min(60px, 100%) !important; height: auto !important; aspect-ratio: 100 / 110; margin-bottom: 10px; }
+.sport-achievement b { font-size: 12px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.sport-achievement small { margin-top: 4px; color: var(--text2); font-size: 10px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.sport-empty-inline { display: flex; align-items: center; gap: 16px; color: var(--text2); font-size: 13px; line-height: 1.6; }
+
+/* ── Активность ───────────────────────────────────────────────────────────── */
+.activity-icon { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; flex-shrink: 0; border-radius: 9px; border: 1px solid #4a3c10; color: var(--tone-gold); }
+.activity-icon.is-xp { border-color: #3b3d43; color: var(--ice); }
+.activity-values { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; flex-shrink: 0; }
+.activity-values b { font-size: 13px; font-weight: 800; color: var(--tone-mint); }
+.activity-values small { font-size: 11px; color: var(--text2); }
+
+/* ── Путь игрока ──────────────────────────────────────────────────────────── */
+.career-path { padding-bottom: 12px; }
+.path-track { list-style: none; display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 4px; margin: 4px 0 14px; padding: 0; }
+.path-node { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; text-align: center; }
+.path-node + .path-node::before { content: ''; position: absolute; z-index: 0; top: 16px; right: 50%; width: calc(100% + 4px); height: 2px; background: var(--line-strong); }
+.path-node.is-done::before, .path-node.is-current::before { background: var(--ice); }
+.path-dot { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; background: var(--bg); border: 2px solid var(--line-strong); color: var(--text2); font-size: 13px; font-weight: 800; }
+.path-dot > span { display: flex; }
+.path-node.is-done .path-dot { background: var(--ice); border-color: var(--ice); color: var(--ink-dark); }
+.path-node.is-current .path-dot { border-color: var(--ice); color: #fff; box-shadow: 0 0 0 4px #4fd8ff22; }
+.path-node.is-locked .path-dot { color: #636671; }
+.path-node b { font-size: 11px; font-weight: 700; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; margin-top: 2px; }
+.path-node small { font-size: 10px; color: var(--text2); }
+.path-next { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 12px 16px; border-radius: var(--r-l); background: var(--panel); border: 1px solid var(--line-strong); }
+.path-next:hover { border-color: #2950a5; }
+.path-next > span:first-child { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.path-next small { font-size: 10px; font-weight: 800; color: var(--ice); text-transform: uppercase; }
+.path-next b { font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
+.path-next-progress { flex-shrink: 0; font-size: 13px; font-weight: 700; color: var(--text2); }
+.path-next-reward { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; padding: 4px 8px; border-radius: 99px; border: 1px solid #4a3c10; color: var(--tone-gold); font-size: 12px; font-weight: 800; }
+.path-next > svg:last-child { color: var(--text2); flex-shrink: 0; }
+
+/* ── Каталог функций, ASA AI ─────────────────────────────────────────────── */
+.module-directory { padding: 18px 20px 0; }
+.feature-tiles { display: flex; flex-direction: column; border-radius: var(--r-l); background: var(--panel); border: 1px solid var(--line); overflow: hidden; }
+.feature-tile { --tone: var(--ice); display: flex; align-items: center; gap: 14px; min-height: 68px; padding: 12px 14px; border-bottom: 1px solid var(--line); transition: background .16s; }
+.feature-tile:last-child { border-bottom: 0; }
+.feature-tile:hover { background: var(--panel-2); }
+.feature-tile > svg:last-child { color: var(--text2); flex-shrink: 0; }
+.feature-icon { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; flex-shrink: 0; border-radius: var(--r-s); color: var(--tone); background: color-mix(in srgb, var(--tone) 14%, transparent); border: 1px solid color-mix(in srgb, var(--tone) 30%, transparent); }
+.tone-cyan { --tone: var(--ice); }
+.tone-violet { --tone: var(--tone-violet); }
+.tone-gold { --tone: var(--tone-gold); }
+.tone-mint { --tone: var(--tone-mint); }
+.tone-coral { --tone: var(--tone-coral); }
+.tone-blue { --tone: var(--blue2); }
+.program-panel { display: flex; align-items: center; gap: 14px; min-height: 76px; padding: 14px 16px; border-radius: var(--r-l); background: linear-gradient(120deg, #122859, var(--panel) 70%); border: 1px solid #274b9a; }
+.program-panel:hover { border-color: var(--ice); }
+.program-panel .sport-row-copy small { font-size: 11px; font-weight: 800; color: var(--ice); text-transform: uppercase; }
+.program-panel .sport-row-copy b { font-size: 17px; font-weight: 800; }
+.program-panel > svg:last-child { color: var(--ice); flex-shrink: 0; }
+
+/* ── Нижняя навигация ─────────────────────────────────────────────────────── */
+.sport-nav { height: calc(var(--nav-h) + env(safe-area-inset-bottom)); padding: 0 6px env(safe-area-inset-bottom); background: #07111ef5; border-top: 1px solid var(--line); justify-content: center; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.sport-nav-link { position: relative; display: flex; flex: 1; max-width: 160px; min-width: 0; align-items: center; justify-content: center; flex-direction: column; gap: 5px; color: #8c909b; text-decoration: none; font-size: 10px; font-weight: 700; white-space: nowrap; }
+.sport-nav-link.is-current { color: #fff; }
+.sport-nav-link.is-current > svg { color: var(--ice); }
+.sport-nav-link.is-current::before { content: ''; position: absolute; top: 0; width: 24px; height: 2px; border-radius: 0 0 2px 2px; background: var(--ice); }
+.sport-nav-link:hover { color: #dde2ed; }
+.sport-nav-link[href='/play'] > svg { box-sizing: content-box; padding: 9px; margin: -12px 0 -2px; border-radius: 12px; color: #fff; background: var(--blue); }
+.sport-nav-link[href='/play'].is-current > svg { color: var(--ink-dark); background: var(--ice); }
+.sport-nav-link[href='/play'].is-current::before { display: none; }
+
+/* ── Согласование остальных экранов ───────────────────────────────────────── */
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-l); }
+.card-flat { background: var(--surface2); border-radius: var(--r-m); }
+.btn { border-radius: var(--r-m); font-family: var(--font-body); font-weight: 800; background: var(--blue); }
+.btn-cyan { background: var(--ice); color: var(--ink-dark); }
+.btn-ghost { background: var(--panel); color: var(--text); border: 1px solid var(--line-strong); }
+.btn-outline { background: transparent; color: var(--ice); border: 1px solid var(--ice); }
+.page-header { font-family: var(--font-body); font-weight: 800; font-size: 24px; letter-spacing: 0; }
+.section-title, .eyebrow { color: var(--text2); }
+.modal-sheet, .modal-sheet-center { background: var(--panel); border-top: 1px solid var(--line-strong); }
+.modal-overlay { background: #020812d0; }
+.input-field { background: #0f1012; border-color: var(--line-strong); border-radius: var(--r-s); }
+.input-field:focus { border-color: var(--ice); box-shadow: 0 0 0 3px #4fd8ff22; }
+.progress-fill { background: linear-gradient(90deg, var(--blue), var(--ice)); }
+
+/* ── Адаптивность ─────────────────────────────────────────────────────────── */
+@media (max-width: 739px) {
+  .module-directory { grid-template-columns: 1fr; gap: 10px; }
+  .module-directory .game-module { min-height: 148px; padding: 16px; }
+  .module-directory .game-module :is(b, small) { max-width: 60%; }
+  .module-directory .game-module b { font-size: clamp(18px, 5.4vw, 21px); }
+  .module-directory .module-art { right: 0; top: 0; bottom: 0; width: 44%; height: 100%; -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%); mask-image: linear-gradient(90deg, transparent, #000 22%); }
+  .module-directory .module-glyph { top: 50%; bottom: auto; transform: translateY(-50%); width: 108px; height: 108px; }
+}
+@media (min-width: 740px) {
+  .sport-header { padding: 14px 30px; }
+  .home-top { padding: 32px 30px 4px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); align-items: center; gap: 30px; }
+  .home-greeting h1, .page-heading h1 { font-size: 34px; }
+  .player-card { padding: 18px 20px; gap: 18px; }
+  .page-heading { padding: 32px 30px 8px; }
+  .stat-tiles { padding: 16px 30px 4px; gap: 12px; }
+  .stat-tile { min-height: 100px; padding: 16px; }
+  .sport-section { padding: 34px 30px 8px; }
+  .loot-band { padding: 34px 30px 4px; flex-direction: row; align-items: stretch; }
+  .loot-main { flex: 1; padding: 16px 22px; }
+  .loot-extra { flex: 0 0 280px; }
+  .metric-dials { gap: 30px; padding: 20px 24px 16px; }
+  .metric-dial-value { font-size: 30px; }
+  .sport-home-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 6px; align-items: start; }
+  .module-grid { gap: 12px; }
+  .module-grid-compact .game-module { height: 200px; padding: 18px; }
+  .module-grid-compact .game-module b { font-size: 20px; max-width: 46%; }
+  .module-grid-compact .module-art { left: auto; width: 60%; height: 100%; -webkit-mask-image: linear-gradient(90deg, transparent, #000 25%); mask-image: linear-gradient(90deg, transparent, #000 25%); }
+  .module-grid-compact .module-arrow { align-self: flex-start; width: 36px; height: 36px; }
+  .module-directory { grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 22px 30px 0; }
+  .module-directory .game-module { aspect-ratio: 3 / 4; padding: 18px; }
+  .module-directory .module-art { left: 0; right: 0; bottom: 0; width: 100%; height: 64%; }
+  .module-directory .module-arrow { align-self: flex-end; }
+  .sport-directory { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 6px; }
+  .sport-achievement small { font-size: 11px; }
+  .sport-achievements .achievement-emblem { width: min(76px, 100%) !important; }
+}
+@media (min-width: 740px) and (max-width: 1000px) {
+  .home-top { grid-template-columns: 1fr; gap: 18px; }
+  .module-directory { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .module-directory .game-module { aspect-ratio: 16 / 10; }
+  .module-directory .module-art { left: auto; top: 0; width: 52%; height: 100%; -webkit-mask-image: linear-gradient(90deg, transparent, #000 25%); mask-image: linear-gradient(90deg, transparent, #000 25%); }
+  .module-directory .game-module :is(b, small) { max-width: 52%; }
+}
+@media (max-width: 419px) {
+  .sport-achievement small { display: none; }
+}
+@media (max-width: 359px) {
+  .sport-header, .sport-section, .page-heading, .home-top, .stat-tiles, .loot-band, .module-directory { padding-left: 16px; padding-right: 16px; }
+  .sport-brand-word { font-size: 17px; }
+  .home-greeting h1, .page-heading h1 { font-size: 24px; }
+  .player-card { padding: 12px; gap: 10px; }
+  .player-card .rank-emblem { width: 46px; height: 52px; }
+  .stat-tiles { gap: 6px; }
+  .stat-tile { padding: 10px 9px; }
+  .metric-dials { gap: 4px; padding-left: 4px; padding-right: 4px; }
+  .metric-dial > b { font-size: 10px; }
+  .metric-dial-value { font-size: 22px; }
+  .module-grid-compact { gap: 6px; }
+  .module-grid-compact .game-module { height: 156px; padding: 10px 8px 8px; }
+  .module-grid-compact .game-module b { font-size: 12px; }
+  .sport-tabs button { padding: 0 10px; }
+  .sport-achievements { gap: 6px; }
+  .path-dot { width: 30px; height: 30px; font-size: 12px; }
+  .path-node + .path-node::before { top: 14px; }
+  .path-node b { font-size: 10px; }
+  .loot-copy b { font-size: 15px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  .xp-track i::after { display: none; }
+}

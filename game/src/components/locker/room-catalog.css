@@ -1,0 +1,52 @@
+/* The whole finish is one target; reserve separate rows for the picture, name and price. */
+.lkb-page.lkb-pro .lkb-floors {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 10px;
+}
+.lkb-page.lkb-pro .lkb-floors > li { min-width: 0; display: flex; }
+.lkb-page.lkb-pro .lkb-floors .lkb-floor {
+  box-sizing: border-box; width: 100%; height: 100%; min-height: 158px;
+  grid-template-rows: 62px minmax(34px, 1fr) minmax(28px, auto);
+  align-content: stretch; align-items: start; gap: 7px; padding: 10px;
+  border: 1px solid #91b5e33b; border-radius: 14px;
+}
+.lkb-page.lkb-pro .lkb-floors .lkb-floor-art { height: 62px; margin: 0; }
+.lkb-page.lkb-pro .lkb-floors .lkb-floor strong {
+  min-width: 0; width: 100%; align-self: center; font-size: 12px; line-height: 1.35; overflow-wrap: anywhere;
+}
+.lkb-page.lkb-pro .lkb-floors .lkb-floor small {
+  display: flex; justify-content: center; align-items: center; flex-wrap: wrap; align-self: stretch;
+  box-sizing: border-box; width: 100%; gap: 4px; min-height: 28px; padding: 5px 3px;
+  border-radius: 8px; background: #050d1e66; color: #f5d59d; font-size: 11px; line-height: 1.25;
+}
+.lkb-page.lkb-pro .lkb-floors .lkb-floor small svg { flex: none; }
+.lkb-page.lkb-pro .lkb-floors .lkb-floor.on small { color: #c6e4ff; background: #295681; }
+.lkb-page.lkb-pro .lkb-floors .lkb-floor:disabled:not(.on) { opacity: .8; }
+.lkb-page.lkb-pro .lkb-shop-catalog .lkb-row { padding: 10px; }
+.lkb-page.lkb-pro .lkb-shop-catalog .lkb-row-main {
+  display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 9px 12px; width: 100%;
+}
+.lkb-page.lkb-pro .lkb-shop-catalog .lkb-row-icon {
+  width: 84px; height: 90px; border-radius: 12px; overflow: hidden;
+}
+.lkb-page.lkb-pro .lkb-shop-catalog .lkb-product-picture {
+  background: radial-gradient(ellipse at 50% 72%, #456380 0, #203852 60%, #192d44 100%);
+}
+.lkb-page.lkb-pro .lkb-shop-catalog .lkb-row-icon.lkb-floor-sample { flex: none; width: 62px; height: 62px; margin: 0; }
+.lkb-product-picture img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.lkb-page.lkb-pro .lkb-shop-catalog .lkb-row-copy { width: 100%; }
+.lkb-page.lkb-pro .lkb-shop-catalog .lkb-row-copy strong { line-height: 1.4; }
+.lkb-page.lkb-pro .lkb-shop-catalog .lkb-new { display: table; margin: 5px 0 0; max-width: 100%; }
+.lkb-page.lkb-pro .lkb-shop-catalog .lkb-price {
+  grid-column: 2; justify-self: start; display: inline-flex; align-items: center; gap: 8px;
+  min-height: 36px; max-width: 100%; margin: 0; padding: 6px 10px; white-space: normal; flex-wrap: wrap;
+}
+.lkb-page.lkb-pro .lkb-shop-catalog .lkb-price > span:last-child { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+.lkb-page.lkb-pro .lkb-shop-catalog .lkb-price-action { font-size: 10px; font-weight: 600; }
+@media (min-width: 520px) {
+  .lkb-page.lkb-pro .lkb-floors { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .lkb-page.lkb-pro .lkb-shop-catalog .lkb-row-main { grid-template-columns: 96px minmax(0, 1fr) auto; }
+  .lkb-page.lkb-pro .lkb-shop-catalog .lkb-row-icon { width: 96px; height: 94px; }
+  .lkb-page.lkb-pro .lkb-shop-catalog .lkb-price { grid-column: 3; }
+}

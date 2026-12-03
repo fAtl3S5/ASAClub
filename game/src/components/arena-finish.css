@@ -1,0 +1,92 @@
+/* «Отделка арены»: a light glass panel along the bottom of the 3D view (as the town's cards), the arena visible above it */
+.afs {
+  --afs-ink: var(--hc-ink, #1d2430); --afs-sub: var(--hc-sub, #4b5567); --afs-mute: var(--hc-mute, #5f6b7d);
+  --afs-line: var(--hc-line, rgba(29, 36, 48, 0.1)); --afs-blue: var(--hc-blue, #2f69e5); --afs-chip: var(--hc-chip, #f1f4f9);
+  position: absolute; left: 10px; right: 10px; bottom: calc(var(--hcity-low, 10px) + 4px); z-index: 12; max-width: 460px; margin: 0 auto;
+  display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: min(47%, 430px); border-radius: 22px; color: var(--afs-ink);
+  background: rgba(255, 255, 255, 0.98); -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3);
+  box-shadow: 0 2px 4px rgba(22, 36, 70, 0.08), 0 18px 44px rgba(22, 36, 70, 0.28), inset 0 0 0 1px rgba(255, 255, 255, 0.75);
+  font-family: Manrope, system-ui, sans-serif; outline: none; animation: afs-rise 0.26s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.hk-root.hut .afs:focus-visible, .afs:focus { outline: none; }
+/* while the panel is open the 3D view takes the space above it (the scene fits the arena into it again) */
+.hut-campus-stage:has(> .afs) { background: linear-gradient(180deg, #ebe5dc, #ddd5c9); }
+.hut-campus-stage:has(> .afs) > .hut-campus-canvas { bottom: calc(min(47%, 430px) - 6px); transition: bottom 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes afs-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+.afs-head { display: flex; align-items: center; gap: 12px; padding: 12px 10px 8px 14px; }
+.afs-head > div { flex: 1 1 auto; min-width: 0; display: grid; gap: 2px; }
+.afs-icon { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px; color: var(--afs-blue);
+  background: var(--hc-blue-soft, #e9f0fd); box-shadow: inset 0 0 0 1px rgba(47, 105, 229, 0.14); }
+.afs-kicker { font: 600 11px/1.15 'Oswald', sans-serif; letter-spacing: 0.1em; text-transform: uppercase; color: var(--afs-mute); }
+.afs h3 { margin: 0; font: 700 21px/1.05 'Oswald', sans-serif; letter-spacing: 0.01em; text-transform: uppercase; }
+.afs-close { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 14px; cursor: pointer;
+  color: var(--afs-sub); background: var(--afs-chip); box-shadow: inset 0 0 0 1px var(--afs-line); -webkit-tap-highlight-color: transparent; }
+.afs-close:active { transform: scale(0.96); }
+.afs-body { overflow-y: auto; overscroll-behavior: contain; padding: 2px 14px 6px; display: grid; gap: 12px; }
+.afs-group h4 { display: flex; align-items: center; gap: 6px; margin: 0 0 7px; font: 600 12.5px/1.2 'Oswald', sans-serif; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--afs-sub); }
+.afs-group h4 svg { color: var(--afs-blue); }
+.afs-later { margin-left: auto; font: 600 11px/1 Manrope, sans-serif; letter-spacing: 0; text-transform: none; color: var(--afs-mute);
+  padding: 4px 8px; border-radius: 99px; background: var(--afs-chip); }
+.afs-row { display: flex; gap: 7px; padding: 2px 0 4px; }
+.afs-choice { position: relative; flex: 1 1 0; display: grid; justify-items: center; align-content: start; gap: 6px; min-width: 0; min-height: 76px;
+  padding: 8px 4px 7px; border: 0; border-radius: 15px; cursor: pointer; color: var(--afs-ink); background: var(--afs-chip);
+  box-shadow: inset 0 0 0 1px var(--afs-line); scroll-snap-align: start; -webkit-tap-highlight-color: transparent;
+  transition: box-shadow 0.15s, background-color 0.15s, transform 0.15s; }
+.afs-choice:active { transform: scale(0.97); }
+.afs-choice.on { background: #fff; box-shadow: inset 0 0 0 2px var(--afs-blue), 0 4px 12px rgba(47, 105, 229, 0.18); }
+.afs-choice:focus-visible, .afs-close:focus-visible, .afs-go:focus-visible, .afs-link:focus-visible { outline: 3px solid rgba(47, 105, 229, 0.45); outline-offset: 2px; }
+.afs-name { font: 600 11.5px/1.15 Manrope, sans-serif; text-align: center; color: var(--afs-sub); max-width: 100%; overflow-wrap: anywhere; }
+.afs-choice.on .afs-name { color: var(--hc-blue-ink, #1f55c9); }
+.afs-tick { position: absolute; top: 5px; right: 5px; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 99px; color: #fff; background: var(--afs-blue); }
+
+/* the seats: two rows of four, the mosaic in the club colours */
+.afs-seats { display: grid; grid-template-columns: repeat(3, 10px); gap: 3px; padding: 5px 6px; border-radius: 9px; background: #4f5666; }
+.afs-seats i { display: block; width: 10px; height: 12px; border-radius: 3px 3px 2px 2px; background: var(--afs-seat); box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.18); }
+.afs-seats.mosaic i:nth-child(1), .afs-seats.mosaic i:nth-child(5) { background: var(--afs-club); }
+.afs-seats.mosaic i:nth-child(2), .afs-seats.mosaic i:nth-child(6) { background: #fff; }
+.afs-seats.mosaic i:nth-child(3) { background: #1c1e24; }
+.afs-seats.mosaic i:nth-child(4) { background: color-mix(in srgb, var(--afs-club) 60%, #000); }
+
+/* the ice: a small rink with its lines and its centre */
+.afs-ice { position: relative; width: min(84px, 100%); height: 38px; border-radius: 12px; background: linear-gradient(180deg, #f6f9fd, #e8eff7);
+  box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 3px var(--afs-club); overflow: hidden; }
+.afs-ice .l { position: absolute; top: 0; bottom: 0; width: 2px; }
+.afs-ice .b1 { left: 30%; background: #2d5fd0; } .afs-ice .b2 { right: 30%; background: #2d5fd0; } .afs-ice .r { left: calc(50% - 1px); background: #d42a36; }
+.afs-ice b { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.afs-ice .crest { width: 16px; height: 19px; background: var(--afs-club); clip-path: polygon(0 0, 100% 0, 100% 55%, 50% 100%, 0 55%); }
+.afs-ice .name { font: 700 10px/1 'Oswald', sans-serif; letter-spacing: 0.02em; text-transform: uppercase; color: var(--afs-club);
+  -webkit-text-stroke: 0.3px #fff; white-space: nowrap; }
+.afs-ice .dot { width: 6px; height: 6px; border-radius: 99px; background: #2d5fd0; }
+
+/* the banners: three swallowtails */
+.afs-banners { display: flex; gap: 5px; height: 40px; align-items: flex-start; }
+.afs-banners i { display: grid; place-items: center; width: 17px; height: 34px; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
+  font: 700 9px/1 'Oswald', sans-serif; font-style: normal; color: #fff; }
+.afs-banners.champions i { background: var(--afs-club); color: #f3c14e; }
+.afs-banners.legends i { background: #1d2230; color: #fff; }
+.afs-banners.flags i:nth-child(1) { background: linear-gradient(#fff 33%, #2d5fd0 33% 66%, #d42a36 66%); }
+.afs-banners.flags i:nth-child(2) { background: linear-gradient(var(--afs-club) 50%, #fff 50%); }
+.afs-banners.flags i:nth-child(3) { background: linear-gradient(#1f8f4a 33%, #fff 33% 66%, #d42a36 66%); }
+
+/* the LED ribbon: a dark strip lit in its colour */
+.afs-ribbon { display: grid; place-items: center; width: min(64px, 100%); height: 22px; margin: 8px 0; border-radius: 5px; background: #05070c;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.2), 0 0 12px color-mix(in srgb, var(--afs-led) 55%, transparent); }
+.afs-ribbon i { font: 700 10px/1 'Oswald', sans-serif; font-style: normal; letter-spacing: 0.08em; color: var(--afs-led);
+  text-shadow: 0 0 6px var(--afs-led); }
+
+.afs-foot { display: grid; gap: 8px; padding: 8px 14px 12px; border-top: 1px solid var(--afs-line); }
+.afs-status { display: flex; align-items: center; gap: 5px; min-height: 16px; margin: 0; font: 600 12px/1.3 Manrope, sans-serif; color: var(--afs-mute); }
+.afs-status.saved { color: #1f8a4c; }
+.afs-status.error { color: #c0392b; }
+.afs-actions { display: grid; grid-template-columns: auto 1fr; gap: 8px; }
+.afs-link { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 50px; padding: 0 14px; border-radius: 14px;
+  color: var(--afs-ink); background: var(--afs-chip); box-shadow: inset 0 0 0 1px var(--afs-line); text-decoration: none;
+  font: 600 14px/1.1 'Oswald', sans-serif; letter-spacing: 0.05em; text-transform: uppercase; }
+.afs-link svg { color: var(--hc-blue-ink, #1f55c9); }
+.afs-go { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; padding: 6px 14px; border: 0; border-radius: 14px;
+  cursor: pointer; color: #fff; background: linear-gradient(180deg, #4a82f3, #2f69e5 55%, #2a5fd6);
+  box-shadow: 0 6px 16px rgba(47, 105, 229, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  font: 600 15px/1.1 'Oswald', sans-serif; letter-spacing: 0.05em; text-transform: uppercase; -webkit-tap-highlight-color: transparent; }
+.afs-go:active { transform: scale(0.98); background: linear-gradient(180deg, #3b74e8, #2559cc); }
+@media (prefers-reduced-motion: reduce) { .afs { animation: none; } .afs-choice, .afs-go { transition: none; } }

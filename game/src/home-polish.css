@@ -1,0 +1,325 @@
+/* Главная: плитки Опыт / Монеты / Дни серии, баннер «Рутина» и общие живые иконки (StatIcons). */
+@property --ht-a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+
+/* ---------- иконки ---------- */
+.si { display: block; overflow: visible; }
+.si .si-halo { transform-box: fill-box; transform-origin: center; opacity: .9; }
+.si .si-glint, .si .si-twinkle, .si .si-core, .si .si-flame-body, .si .si-float, .si .si-spin, .si .si-sparks circle, .si .si-shine { transform-box: fill-box; transform-origin: center; }
+.si-flame .si-flame-body { transform-origin: 50% 100%; }
+.si-flame .si-core { transform-origin: 50% 100%; }
+.si .si-twinkle, .si .si-glint { opacity: 0; }
+.si .si-tick { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.si .si-sparks circle { opacity: 0; }
+
+@keyframes si-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2.5px); } }
+@keyframes si-halo { 0%, 100% { opacity: .55; transform: scale(.94); } 50% { opacity: 1; transform: scale(1.06); } }
+@keyframes si-glint { 0%, 55%, 100% { opacity: 0; transform: scale(.3) rotate(0deg); } 70% { opacity: 1; transform: scale(1.15) rotate(45deg); } 85% { opacity: .3; transform: scale(.7) rotate(90deg); } }
+@keyframes si-twinkle { 0%, 100% { opacity: 0; transform: scale(.3) rotate(0deg); } 50% { opacity: 1; transform: scale(1.15) rotate(45deg); } }
+@keyframes si-spin { 0%, 62%, 100% { transform: scaleX(1); } 70% { transform: scaleX(.12); } 78% { transform: scaleX(-1); } 86% { transform: scaleX(-.12); } 94% { transform: scaleX(1); } }
+@keyframes si-shine { 0%, 40% { opacity: 0; transform: translate(-8px, 8px); } 55% { opacity: .3; } 75%, 100% { opacity: 0; transform: translate(8px, -8px); } }
+@keyframes si-flicker { 0%, 100% { transform: scale(1, 1) skewX(0deg); } 18% { transform: scale(.96, 1.05) skewX(-2deg); } 42% { transform: scale(1.03, .97) skewX(2deg); } 66% { transform: scale(.98, 1.04) skewX(-1.5deg); } 84% { transform: scale(1.02, .98) skewX(1deg); } }
+@keyframes si-core { 0%, 100% { transform: scale(1, 1); } 30% { transform: scale(.92, 1.1); } 62% { transform: scale(1.06, .94); } }
+@keyframes si-spark { 0% { opacity: 0; transform: translateY(6px) scale(.6); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-16px) scale(.2); } }
+@keyframes si-tick { 0%, 6% { stroke-dashoffset: 1; } 20%, 78% { stroke-dashoffset: 0; } 92%, 100% { stroke-dashoffset: 1; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .si .si-halo { animation: si-halo 3.4s ease-in-out infinite; }
+  .si .si-float { animation: si-float 3.6s ease-in-out infinite; }
+  .si-gem .si-glint { animation: si-glint 4.2s ease-in-out infinite; }
+  .si .si-twinkle-a { animation: si-twinkle 3.1s ease-in-out infinite; }
+  .si .si-twinkle-b { animation: si-twinkle 3.1s ease-in-out 1.4s infinite; }
+  .si-coin .si-spin { animation: si-spin 7s ease-in-out infinite; }
+  .si-coin .si-shine { animation: si-shine 7s ease-in-out infinite; }
+  .si-flame:not(.is-cold) .si-flame-body { animation: si-flicker 1.5s ease-in-out infinite; }
+  .si-flame:not(.is-cold) .si-core { animation: si-core 1.1s ease-in-out infinite; }
+  .si-flame .si-sparks circle { animation: si-spark 2.4s ease-out infinite; }
+  .si-flame .si-sparks circle:nth-child(2) { animation-delay: .8s; }
+  .si-flame .si-sparks circle:nth-child(3) { animation-delay: 1.6s; }
+  .si-board .si-tick-1 { animation: si-tick 5.4s ease-in-out infinite; }
+  .si-board .si-tick-2 { animation: si-tick 5.4s ease-in-out .5s infinite; }
+  .si-board .si-tick-3 { animation: si-tick 5.4s ease-in-out 1s infinite; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .si .si-tick { stroke-dashoffset: 0; }
+}
+
+/* ---------- плитки ---------- */
+html[data-brand] .app .asa-hut.hut-home .hm-wallet { gap: 10px !important; }
+html[data-brand] .app .asa-hut.hut-home .hm-wallet .hm-stat {
+  --st: #7f9cff; --st-glow: rgba(91, 130, 255, .5); --st-deep: #1a2f78;
+  position: relative; overflow: hidden; isolation: isolate; container-type: inline-size;
+  display: grid !important; grid-template-rows: auto auto auto auto; row-gap: 1px; align-content: start; min-height: 148px;
+  padding: 12px 12px 12px !important; border-radius: 24px !important; border: 1px solid rgba(255, 255, 255, .1) !important;
+  background:
+    radial-gradient(90% 70% at 18% 0%, var(--st-glow), transparent 62%),
+    radial-gradient(70% 60% at 100% 100%, color-mix(in srgb, var(--st) 14%, transparent), transparent 70%),
+    linear-gradient(165deg, #16203f 0%, #0c1020 62%, #090b15 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), inset 0 -1px 0 rgba(0, 0, 0, .4), 0 14px 26px -14px var(--st-glow), 0 8px 18px rgba(0, 0, 0, .38) !important;
+  transition: transform .18s var(--r-ease), box-shadow .25s;
+  -webkit-tap-highlight-color: transparent;
+}
+html[data-brand] .app .asa-hut.hut-home .hm-wallet .hm-stat.tone-xp { --st: #7f9cff; --st-glow: rgba(91, 130, 255, .5); }
+html[data-brand] .app .asa-hut.hut-home .hm-wallet .hm-stat.tone-coin { --st: #f0c764; --st-glow: rgba(235, 184, 74, .42); }
+html[data-brand] .app .asa-hut.hut-home .hm-wallet .hm-stat.tone-streak { --st: #ff8a5c; --st-glow: rgba(255, 98, 54, .42); }
+html[data-brand] .app .asa-hut.hut-home .hm-wallet .hm-stat.tone-streak:not(.is-lit) { --st: #8c93a8; --st-glow: rgba(140, 147, 168, .22); }
+html[data-brand] .app .asa-hut.hut-home .hm-wallet .hm-stat:active { transform: scale(.965); }
+html[data-brand] .app .asa-hut.hut-home .hm-wallet .hm-stat:focus-visible { outline: 2px solid var(--st); outline-offset: 2px; }
+
+/* верхняя «световая» кромка */
+html[data-brand] .app .asa-hut.hut-home .hm-wallet .hm-stat::before { left: 14px; right: 14px; height: 2px; opacity: .95; background: linear-gradient(90deg, transparent, var(--st), transparent); }
+
+/* иконка: без плашки, свободно парит и светится */
+html[data-brand] .app .asa-hut.hut-home .hm-wallet .hm-stat .hm-stat-art {
+  display: grid !important; place-items: center; justify-self: start !important; width: 54px !important; height: 54px !important; margin: -2px 0 3px -5px !important; padding: 0;
+  border-radius: 0; background: none !important; box-shadow: none !important;
+}
+html[data-brand] .app .asa-hut.hut-home .hm-wallet .hm-stat .hm-stat-art svg { width: 54px !important; height: 54px !important; animation: none !important; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .45)); }
+html[data-brand] .app .asa-hut.hut-home .hm-wallet .hm-stat.tone-coin .hm-stat-art { background: none !important; box-shadow: none !important; border-radius: 0; }
+html[data-brand] .app .asa-hut.hut-home .hm-wallet .hm-stat.tone-coin .hm-stat-art svg { width: 54px !important; height: 54px !important; }
+
+/* стрелка-подсказка «открыть» */
+html[data-brand] .app .asa-hut.hut-home .hm-wallet .hm-stat > .ht-go { position: absolute !important; top: 10px; right: 10px; z-index: 2; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: rgba(255, 255, 255, .08); color: var(--st); opacity: .85; transition: transform .2s var(--r-ease), background .2s; }
+.hm-wallet .hm-stat .ht-go svg { width: 13px; height: 13px; }
+@media (hover: hover) { .hm-wallet .hm-stat:hover .ht-go { transform: translateX(2px); background: rgba(255, 255, 255, .16); } }
+
+/* число и подпись */
+html[data-brand] .app .asa-hut.hut-home .hm-wallet .hm-stat strong { text-shadow: 0 0 22px var(--st-glow); }
+html[data-brand] .app .asa-hut.hut-home .hm-wallet .hm-stat.tone-coin strong { color: #f6d98a !important; -webkit-text-fill-color: #f6d98a !important; }
+html[data-brand] .app .asa-hut.hut-home .hm-wallet .hm-stat-label { color: #a9b4d4 !important; font-weight: 700; }
+
+/* нижняя мини-шкала: прогресс до ранга / блик монеты / неделя серии */
+html[data-brand] .app .asa-hut.hut-home .hm-wallet .hm-stat > .ht-meter { position: relative; display: block !important; margin-top: 9px !important; width: 100%; justify-self: stretch !important; height: 4px; border-radius: 3px; background: rgba(255, 255, 255, .14) !important; overflow: hidden; }
+.hm-wallet .ht-meter > i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--st), #fff); box-shadow: 0 0 10px var(--st-glow); transform-origin: left; }
+.hm-wallet .ht-meter-coin > i { width: 100%; background: linear-gradient(90deg, rgba(240, 199, 100, .15), var(--st), rgba(240, 199, 100, .15)); background-size: 200% 100%; }
+html[data-brand] .app .asa-hut.hut-home .hm-wallet .hm-stat > .ht-week { display: flex !important; margin-top: 9px !important; width: 100%; justify-self: stretch !important; gap: 4px; margin-top: 9px; height: 4px; align-items: center; }
+.hm-wallet .ht-week i { flex: 1; height: 4px; border-radius: 3px; background: rgba(255, 255, 255, .12); }
+.hm-wallet .ht-week i.is-on { background: linear-gradient(90deg, #ffb25c, #ff6a3a); box-shadow: 0 0 8px rgba(255, 106, 58, .55); }
+.hm-wallet .ht-week i.is-today { box-shadow: 0 0 0 1px rgba(255, 255, 255, .8); }
+
+@keyframes ht-meter-in { from { transform: scaleX(0); } }
+@keyframes ht-coin-run { 0% { background-position: 200% 0; } 100% { background-position: -100% 0; } }
+@keyframes ht-pop { 0% { transform: translateY(14px) scale(.94); opacity: 0; } 70% { transform: translateY(-2px) scale(1.01); opacity: 1; } 100% { transform: none; opacity: 1; } }
+@keyframes ht-week-in { from { transform: scaleY(0); opacity: 0; } }
+@keyframes ht-edge { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: no-preference) {
+  .hm-wallet .ht-meter > i { animation: ht-meter-in .9s .35s var(--r-ease) both; }
+  .hm-wallet .ht-meter-coin > i { animation: ht-coin-run 3.2s linear infinite; }
+  .hm-wallet .ht-week i { animation: ht-week-in .4s var(--r-ease) both; }
+  .hm-wallet .ht-week i:nth-child(2) { animation-delay: .05s; } .hm-wallet .ht-week i:nth-child(3) { animation-delay: .1s; }
+  .hm-wallet .ht-week i:nth-child(4) { animation-delay: .15s; } .hm-wallet .ht-week i:nth-child(5) { animation-delay: .2s; }
+  .hm-wallet .ht-week i:nth-child(6) { animation-delay: .25s; } .hm-wallet .ht-week i:nth-child(7) { animation-delay: .3s; }
+  .hm--intro .hm-wallet .hm-stat { animation: ht-pop .6s var(--r-ease) both; }
+  .hm--intro .hm-wallet .hm-stat.tone-coin { animation-delay: .08s; }
+  .hm--intro .hm-wallet .hm-stat.tone-streak { animation-delay: .16s; }
+}
+
+/* ---------- баннер «Рутина» ---------- */
+html[data-brand] .app .asa-hut.hut-home a.hm-button.ins-primary.ht-routine {
+  grid-template-columns: 66px minmax(0, 1fr) 44px; gap: 14px; padding: 16px 16px 28px !important; border-radius: 28px !important; position: relative; isolation: isolate;
+  background:
+    radial-gradient(60% 120% at 100% 0%, rgba(143, 180, 255, .45), transparent 60%),
+    radial-gradient(50% 90% at 0% 100%, rgba(10, 30, 110, .7), transparent 70%),
+    linear-gradient(118deg, #2a5be0 0%, #1a45c2 48%, #123598 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), inset 0 -2px 0 rgba(8, 24, 90, .5), 0 18px 32px -14px rgba(42, 91, 224, .75) !important;
+  transition: transform .18s var(--r-ease), box-shadow .25s;
+}
+html[data-brand] .app .asa-hut.hut-home a.hm-button.ins-primary.ht-routine:active { transform: scale(.975); }
+/* диагональная насечка — «спортивная» фактура */
+html[data-brand] .app .asa-hut.hut-home a.hm-button.ins-primary.ht-routine::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .5;
+  background: repeating-linear-gradient(115deg, rgba(255, 255, 255, .05) 0 2px, transparent 2px 14px);
+  -webkit-mask-image: linear-gradient(90deg, transparent 10%, #000 70%); mask-image: linear-gradient(90deg, transparent 10%, #000 70%);
+}
+.ht-routine .ht-r-icon { position: relative; display: grid; place-items: center; width: 66px; height: 66px; }
+html[data-brand] .app .asa-hut.hut-home a.hm-button.ins-primary.ht-routine > span.ht-r-icon { width: 66px !important; height: 66px !important; padding: 0 !important; border-radius: 0 !important; background: none !important; }
+.ht-routine .ht-r-icon::before { content: ''; position: absolute; inset: 5px; border-radius: 50%; background: radial-gradient(circle at 50% 35%, rgba(255, 255, 255, .22), rgba(255, 255, 255, .06)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16); }
+.ht-routine .ht-r-icon .si-ring { position: absolute; inset: 2px; transform: none; width: 62px; height: 62px; }
+.ht-routine .ht-r-icon .si-ring-arc { transition: stroke-dashoffset 1s var(--r-ease); }
+.ht-routine .ht-r-icon .si-board { position: relative; }
+.ht-routine .hm-cta-copy b { letter-spacing: .02em; text-shadow: 0 2px 10px rgba(5, 20, 80, .5); }
+html[data-brand] .app .asa-hut.hut-home a.hm-button.ins-primary.ht-routine .ht-r-go {
+  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: #fff;
+  background: rgba(255, 255, 255, .16); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22);
+}
+html[data-brand] .app .asa-hut.hut-home a.hm-button.ins-primary.ht-routine .ht-r-go svg { width: 22px; height: 22px; padding: 0; background: none; }
+html[data-brand] .app .asa-hut.hut-home a.hm-button.ins-primary.ht-routine > svg:last-of-type { background: none; padding: 0; }
+html[data-brand] .app .asa-hut.hut-home .ht-routine .classic-routine-progress { left: 18px; right: 18px; bottom: 15px; height: 6px; background: rgba(5, 16, 70, .55); box-shadow: inset 0 1px 2px rgba(0, 0, 0, .35); }
+html[data-brand] .app .asa-hut.hut-home .ht-routine .classic-routine-progress i { position: relative; background: linear-gradient(90deg, #bfe2ff, #fff) !important; box-shadow: 0 0 10px rgba(191, 226, 255, .85); transform-origin: left; }
+.ht-routine .classic-routine-progress i::after { content: ''; position: absolute; top: 0; bottom: 0; width: 40%; right: 0; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .95), transparent); opacity: 0; }
+.ht-routine.is-done { background-image: radial-gradient(60% 120% at 100% 0%, rgba(150, 240, 190, .5), transparent 60%), linear-gradient(118deg, #1fa56a 0%, #148856 55%, #0d6a44 100%) !important; }
+
+@keyframes ht-nudge { 0%, 70%, 100% { transform: translateX(0); } 80% { transform: translateX(4px); } 90% { transform: translateX(-1px); } }
+@keyframes ht-bar-shine { 0%, 40% { opacity: 0; transform: translateX(-30px); } 60% { opacity: 1; } 100% { opacity: 0; transform: translateX(0); } }
+@keyframes ht-banner-sheen { 0%, 58% { transform: translateX(-130%) skewX(-18deg); } 100% { transform: translateX(330%) skewX(-18deg); } }
+@keyframes ht-ring-in { from { stroke-dashoffset: 100; } }
+@media (prefers-reduced-motion: no-preference) {
+  .ht-routine .ht-r-go svg { animation: ht-nudge 3.6s ease-in-out infinite; }
+  .ht-routine .classic-routine-progress i::after { animation: ht-bar-shine 2.8s ease-in-out infinite; }
+  .ht-routine .si-ring-arc { animation: ht-ring-in 1.1s .3s var(--r-ease) backwards; }
+  /* блик по баннеру: у .ins-primary уже есть ::after, сохраняем имя анимации, меняем кадры */
+  html[data-brand] .app .asa-hut.hut-home a.hm-button.ins-primary.ht-routine::after {
+    content: ''; position: absolute; top: 0; left: 0; width: 38%; height: 100%; pointer-events: none; z-index: 0;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .16), transparent); transform: translateX(-130%) skewX(-18deg);
+    animation: ht-banner-sheen 6s ease-in-out infinite;
+  }
+  .hm--intro .ht-routine { animation: ht-pop .6s .3s var(--r-ease) both; }
+}
+.ht-routine > * { position: relative; z-index: 1; }
+
+/* ============ Экраны статистики (/stats/*): то, что открывается по плиткам ============ */
+html[data-brand] .app .asa-hut.hut-home.ps { --ps-tone: #7f9cff; --ps-glow: rgba(91, 130, 255, .45); --ps-line: rgba(255, 255, 255, .1); --ps-card: linear-gradient(165deg, #151d38, #0b0f1f); }
+html[data-brand] .app .asa-hut.hut-home.ps.ps-coins { --ps-tone: #f0c764; --ps-glow: rgba(235, 184, 74, .38); }
+html[data-brand] .app .asa-hut.hut-home.ps.ps-streak { --ps-tone: #ff8a5c; --ps-glow: rgba(255, 98, 54, .38); }
+
+html[data-brand] .app .asa-hut.hut-home.ps .ps-back { border-radius: 14px; background: linear-gradient(165deg, #18214a, #0e1431); border-color: rgba(255, 255, 255, .12); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12); transition: transform .15s var(--r-ease); }
+html[data-brand] .app .asa-hut.hut-home.ps .ps-back:active { transform: scale(.92); }
+html[data-brand] .app .asa-hut.hut-home.ps .ps-head h1 { font-family: var(--a-display, inherit); font-weight: 600; letter-spacing: .02em; text-transform: uppercase; font-size: 28px; }
+
+/* вкладки со скользящей подсветкой */
+html[data-brand] .app .asa-hut.hut-home.ps .ps-tabs { position: relative; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 5px; border-radius: 20px; background: linear-gradient(165deg, #11182f, #0a0e1c); border: 1px solid rgba(255, 255, 255, .09); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06); }
+html[data-brand] .app .asa-hut.hut-home.ps .ps-tab-ind { position: absolute; top: 5px; bottom: 5px; left: 5px; display: block; width: calc((100% - 10px - 12px) / 3); border-radius: 15px; pointer-events: none; transform: translateX(calc(var(--i) * (100% + 6px)));
+  background: radial-gradient(100% 120% at 50% 0%, var(--ps-glow), transparent 70%), linear-gradient(165deg, #1d2a5c, #101a3e); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ps-tone) 55%, transparent), 0 6px 16px -6px var(--ps-glow); transition: transform .38s var(--r-ease), box-shadow .3s; }
+html[data-brand] .app .asa-hut.hut-home.ps .ps-tab + .ps-tab::before, html[data-brand] .app .asa-hut.hut-home.ps .ps-tab[aria-current=page]::after { content: none !important; }
+html[data-brand] .app .asa-hut.hut-home.ps .ps-tab { position: relative; z-index: 1; min-height: 48px; gap: 6px; background: none !important; box-shadow: none !important; color: #9aa6c8; transition: color .25s; }
+html[data-brand] .app .asa-hut.hut-home.ps .ps-tab[aria-current=page] { color: #fff; }
+html[data-brand] .app .asa-hut.hut-home.ps .ps-tab { font-size: 13px; }
+html[data-brand] .app .asa-hut.hut-home.ps .ps-tab svg { filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .4)); }
+html[data-brand] .app .asa-hut.hut-home.ps .ps-tab:not([aria-current=page]) svg { opacity: .75; transform: scale(.88); transition: transform .3s var(--r-ease), opacity .3s; }
+html[data-brand] .app .asa-hut.hut-home.ps .ps-tab:active svg { transform: scale(.8); }
+
+/* герой: крупная живая иконка, свечение, число, которое набегает */
+html[data-brand] .app .asa-hut.hut-home.ps .ps-hero { position: relative; overflow: hidden; isolation: isolate; gap: 2px; padding: 22px 16px 24px; border-radius: 28px;
+  background: radial-gradient(80% 90% at 50% 0%, var(--ps-glow), transparent 68%), radial-gradient(60% 60% at 50% 100%, color-mix(in srgb, var(--ps-tone) 10%, transparent), transparent 70%), var(--ps-card);
+  border: 1px solid color-mix(in srgb, var(--ps-tone) 38%, rgba(255, 255, 255, .08)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 18px 34px -18px var(--ps-glow); }
+html[data-brand] .app .asa-hut.hut-home.ps .ps-hero::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .5; background: repeating-linear-gradient(115deg, rgba(255, 255, 255, .04) 0 2px, transparent 2px 16px); -webkit-mask-image: radial-gradient(70% 80% at 50% 0%, #000, transparent); mask-image: radial-gradient(70% 80% at 50% 0%, #000, transparent); }
+html[data-brand] .app .asa-hut.hut-home.ps .ps-hero::after { content: ''; position: absolute; top: 0; left: 0; width: 40%; height: 100%; z-index: -1; pointer-events: none; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .1), transparent); transform: translateX(-140%) skewX(-16deg); }
+html[data-brand] .app .asa-hut.hut-home.ps .ps-hero-art { display: grid; place-items: center; width: 96px; height: 96px; margin-bottom: 2px; }
+html[data-brand] .app .asa-hut.hut-home.ps .ps-hero-art svg { filter: drop-shadow(0 10px 14px rgba(0, 0, 0, .5)); }
+html[data-brand] .app .asa-hut.hut-home.ps .ps-hero small { color: #b9c4e4; font-size: 12.5px; letter-spacing: .08em; }
+html[data-brand] .app .asa-hut.hut-home.ps .ps-hero strong { color: #fff; font-family: var(--a-display, inherit); font-weight: 600; font-size: 52px; letter-spacing: .01em; text-shadow: 0 0 28px var(--ps-glow); }
+html[data-brand] .app .asa-hut.hut-home.ps .ps-hero strong span { color: var(--ps-tone); font-size: 22px; margin-left: 8px; text-shadow: none; }
+
+/* показатели */
+html[data-brand] .app .asa-hut.hut-home.ps .ps-kpi { position: relative; overflow: hidden; padding: 13px 14px 14px; border-radius: 20px; background: var(--ps-card); border: 1px solid rgba(255, 255, 255, .09); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08); }
+html[data-brand] .app .asa-hut.hut-home.ps .ps-kpi::before { content: ''; position: absolute; left: 14px; top: 0; width: 28px; height: 2px; border-radius: 0 0 2px 2px; background: var(--ps-tone); box-shadow: 0 0 10px var(--ps-glow); }
+html[data-brand] .app .asa-hut.hut-home.ps .ps-kpi small { color: #a9b4d4; }
+html[data-brand] .app .asa-hut.hut-home.ps .ps-kpi b { font-family: var(--a-display, inherit); font-weight: 600; font-size: 22px; letter-spacing: .01em; }
+html[data-brand] .app .asa-hut.hut-home.ps .ps-card { border-radius: 22px; background: var(--ps-card); border: 1px solid rgba(255, 255, 255, .09); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07); }
+html[data-brand] .app .asa-hut.hut-home.ps .ps-card h2 { font-family: var(--a-display, inherit); font-weight: 600; letter-spacing: .03em; text-transform: uppercase; font-size: 19px; }
+
+/* график */
+html[data-brand] .app .asa-hut.hut-home.ps .ps-bar-up { fill: color-mix(in srgb, var(--ps-tone) 55%, transparent); transition: fill .2s; }
+html[data-brand] .app .asa-hut.hut-home.ps .is-selected .ps-bar-up { fill: var(--ps-tone); filter: drop-shadow(0 0 6px var(--ps-glow)); }
+html[data-brand] .app .asa-hut.hut-home.ps .ps-readout b { color: var(--ps-tone); font-family: var(--a-display, inherit); font-weight: 600; }
+html[data-brand] .app .asa-hut.hut-home.ps .ps-src-bar { height: 9px; background: rgba(255, 255, 255, .08); }
+html[data-brand] .app .asa-hut.hut-home.ps .ps-src-bar i { background: linear-gradient(90deg, color-mix(in srgb, var(--ps-tone) 70%, #000), var(--ps-tone)); box-shadow: 0 0 10px var(--ps-glow); transform-origin: left; }
+html[data-brand] .app .asa-hut.hut-home.ps .ps-recent li { border-top-color: rgba(255, 255, 255, .07); }
+html[data-brand] .app .asa-hut.hut-home.ps .ps-recent strong { color: var(--ps-tone); }
+html[data-brand] .app .asa-hut.hut-home.ps .ps-recent strong.is-minus { color: #ff8a9c; }
+
+/* календарь серии */
+html[data-brand] .app .asa-hut.hut-home.ps .ps-days li { border-radius: 12px; background: rgba(255, 255, 255, .06); color: #8e9abd; }
+html[data-brand] .app .asa-hut.hut-home.ps .ps-days li.is-active { background: linear-gradient(145deg, #ffb25c, #ff5a2a); color: #2a0d00; box-shadow: 0 6px 14px -6px rgba(255, 98, 54, .7), inset 0 1px 0 rgba(255, 255, 255, .4); }
+html[data-brand] .app .asa-hut.hut-home.ps .ps-days li.is-today { box-shadow: inset 0 0 0 2px #fff, 0 0 14px rgba(255, 255, 255, .35); }
+html[data-brand] .app .asa-hut.hut-home.ps .ps-days li.is-today.is-active { box-shadow: inset 0 0 0 2px #fff, 0 6px 14px -6px rgba(255, 98, 54, .7); }
+
+@keyframes ps-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes ps-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes ps-grow-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes ps-pop { 0% { opacity: 0; transform: scale(.4); } 70% { opacity: 1; transform: scale(1.08); } 100% { opacity: 1; transform: none; } }
+@keyframes ps-sheen { 0%, 55% { transform: translateX(-140%) skewX(-16deg); } 100% { transform: translateX(380%) skewX(-16deg); } }
+@keyframes ps-today { 0%, 100% { box-shadow: inset 0 0 0 2px #fff, 0 0 0 0 rgba(255, 255, 255, .5); } 50% { box-shadow: inset 0 0 0 2px #fff, 0 0 0 5px rgba(255, 255, 255, 0); } }
+@keyframes ps-head-in { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-brand] .app .asa-hut.hut-home.ps .ps-head { animation: ps-head-in .4s var(--r-ease) both; }
+  html[data-brand] .app .asa-hut.hut-home.ps .ps-tabs { animation: ps-rise .45s .05s var(--r-ease) both; }
+  html[data-brand] .app .asa-hut.hut-home.ps .ps-hero { animation: ps-rise .55s .1s var(--r-ease) both; }
+  html[data-brand] .app .asa-hut.hut-home.ps .ps-hero::after { animation: ps-sheen 6.5s 1s ease-in-out infinite; }
+  html[data-brand] .app .asa-hut.hut-home.ps .ps-kpi { animation: ps-rise .5s calc(.22s + var(--d, 0) * .07s) var(--r-ease) both; }
+  html[data-brand] .app .asa-hut.hut-home.ps .ps-card { animation: ps-rise .55s .45s var(--r-ease) both; }
+  html[data-brand] .app .asa-hut.hut-home.ps .ps-card ~ .ps-card { animation-delay: .6s; }
+  html[data-brand] .app .asa-hut.hut-home.ps .ps-bar-up, html[data-brand] .app .asa-hut.hut-home.ps .ps-bar-down { transform-box: fill-box; animation: ps-grow .6s calc(.55s + var(--b, 0) * 16ms) var(--r-ease) both; }
+  html[data-brand] .app .asa-hut.hut-home.ps .ps-bar-up { transform-origin: bottom; }
+  html[data-brand] .app .asa-hut.hut-home.ps .ps-bar-down { transform-origin: top; }
+  html[data-brand] .app .asa-hut.hut-home.ps .ps-src-bar i { animation: ps-grow-x .8s calc(.7s + var(--d, 0) * .1s) var(--r-ease) both; }
+  html[data-brand] .app .asa-hut.hut-home.ps .ps-recent li { animation: ps-rise .4s calc(.75s + var(--d, 0) * .05s) var(--r-ease) both; }
+  html[data-brand] .app .asa-hut.hut-home.ps .ps-days li:not(.is-blank) { animation: ps-pop .4s calc(.5s + var(--c, 0) * 14ms) var(--r-ease) both; }
+  html[data-brand] .app .asa-hut.hut-home.ps .ps-days li.is-today { animation: ps-pop .4s calc(.5s + var(--c, 0) * 14ms) var(--r-ease) both, ps-today 2s 1.6s ease-in-out infinite; }
+}
+
+/* ============ Рутина (/routine): тот же язык, что у баннера на главной ============ */
+html[data-brand] .app .asa-hut.hut-home.insignia-routine { --rt-glow: rgba(91, 130, 255, .45); --rt-card: linear-gradient(165deg, #151d38, #0b0f1f); }
+html[data-brand] .app .asa-hut.hut-home.insignia-routine .ip-routine-progress {
+  position: relative; overflow: hidden; isolation: isolate; gap: 16px; padding: 18px 16px; border-radius: 28px;
+  background: radial-gradient(60% 120% at 100% 0%, rgba(143, 180, 255, .45), transparent 60%), radial-gradient(50% 90% at 0% 100%, rgba(10, 30, 110, .7), transparent 70%), linear-gradient(118deg, #2a5be0 0%, #1a45c2 48%, #123598 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), inset 0 -2px 0 rgba(8, 24, 90, .5), 0 18px 32px -14px rgba(42, 91, 224, .75);
+}
+html[data-brand] .app .asa-hut.hut-home.insignia-routine .ip-routine-progress::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .5; background: repeating-linear-gradient(115deg, rgba(255, 255, 255, .05) 0 2px, transparent 2px 14px); -webkit-mask-image: linear-gradient(90deg, transparent 10%, #000 70%); mask-image: linear-gradient(90deg, transparent 10%, #000 70%); }
+html[data-brand] .app .asa-hut.hut-home.insignia-routine .ip-routine-progress::after { content: ''; position: absolute; top: 0; left: 0; width: 38%; height: 100%; z-index: -1; pointer-events: none; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .16), transparent); transform: translateX(-130%) skewX(-18deg); }
+html[data-brand] .app .asa-hut.hut-home.insignia-routine .ip-progress-ring { width: 78px; height: 78px; flex: 0 0 78px; position: relative; }
+html[data-brand] .app .asa-hut.hut-home.insignia-routine .ip-progress-ring svg { width: 78px; height: 78px; }
+html[data-brand] .app .asa-hut.hut-home.insignia-routine .ip-progress-ring circle { stroke: rgba(255, 255, 255, .2); stroke-width: 6px; }
+html[data-brand] .app .asa-hut.hut-home.insignia-routine .ip-progress-ring circle + circle { stroke: #fff; stroke-linecap: round; transition: stroke-dashoffset 1s var(--r-ease); }
+html[data-brand] .app .asa-hut.hut-home.insignia-routine .ip-progress-ring b { font-size: 21px; text-shadow: 0 2px 10px rgba(5, 20, 80, .5); }
+html[data-brand] .app .asa-hut.hut-home.insignia-routine .ip-routine-progress > div:last-child b { font-size: 18px; text-shadow: 0 2px 10px rgba(5, 20, 80, .45); }
+html[data-brand] .app .asa-hut.hut-home.insignia-routine .ip-routine-progress small { color: rgba(255, 255, 255, .8); font-size: 12px; }
+
+/* чек-ин */
+html[data-brand] .app .asa-hut.hut-home.insignia-routine .routine-guide { margin-top: 10px; padding: 14px 14px 14px; border-radius: 24px; background: var(--rt-card); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), inset 0 0 0 1px rgba(255, 255, 255, .07); }
+html[data-brand] .app .asa-hut.hut-home.insignia-routine .routine-guide > div span { color: #9fb5ff; letter-spacing: .1em; }
+html[data-brand] .app .asa-hut.hut-home.insignia-routine .routine-guide > div b { font-size: 22px; }
+html[data-brand] .app .asa-hut.hut-home.insignia-routine .routine-guide progress { height: 8px; border-radius: 5px; margin: 10px 0 12px; overflow: hidden; }
+html[data-brand] .app .asa-hut.hut-home.insignia-routine .routine-guide progress::-webkit-progress-bar { border-radius: 5px; background: rgba(255, 255, 255, .1); }
+html[data-brand] .app .asa-hut.hut-home.insignia-routine .routine-guide progress::-webkit-progress-value { border-radius: 5px; background: linear-gradient(90deg, #3a71e7, #bfe2ff); box-shadow: 0 0 10px rgba(143, 180, 255, .7); transition: width .8s var(--r-ease); }
+html[data-brand] .app .asa-hut.hut-home.insignia-routine .routine-guide progress::-moz-progress-bar { border-radius: 5px; background: linear-gradient(90deg, #3a71e7, #bfe2ff); }
+html[data-brand] .app .asa-hut.hut-home.insignia-routine .routine-guide .player-primary { border-radius: 18px; clip-path: none; min-height: 56px; padding: 8px 14px; background: linear-gradient(118deg, #2a5be0, #1a45c2); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 12px 22px -12px rgba(42, 91, 224, .9); transition: transform .15s var(--r-ease); }
+html[data-brand] .app .asa-hut.hut-home.insignia-routine .routine-guide .player-primary:active { transform: scale(.97); }
+
+/* вкладки Утренняя / Вечерняя */
+html[data-brand] .app .asa-hut.hut-home.insignia-routine .routine-tabs { gap: 6px; padding: 5px; border-radius: 22px; background: linear-gradient(165deg, #11182f, #0a0e1c); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .09); }
+html[data-brand] .app .asa-hut.hut-home.insignia-routine .routine-tabs button { border-radius: 17px; transition: background .3s, box-shadow .3s, transform .15s; }
+html[data-brand] .app .asa-hut.hut-home.insignia-routine .routine-tabs button + button::before, html[data-brand] .app .asa-hut.hut-home.insignia-routine .routine-tabs button::after { content: none !important; }
+html[data-brand] .app .asa-hut.hut-home.insignia-routine .routine-tabs button:active { transform: scale(.97); }
+html[data-brand] .app .asa-hut.hut-home.insignia-routine .routine-tabs button.is-active { background: radial-gradient(100% 120% at 50% 0%, var(--rt-glow), transparent 70%), linear-gradient(165deg, #1d2a5c, #101a3e); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tab-accent) 60%, transparent), 0 6px 16px -6px var(--rt-glow); }
+html[data-brand] .app .asa-hut.hut-home.insignia-routine .routine-tabs button.is-evening.is-active { --rt-glow: rgba(140, 110, 255, .45); }
+html[data-brand] .app .asa-hut.hut-home.insignia-routine .routine-tabs button.is-active > svg { filter: drop-shadow(0 0 6px var(--tab-accent)); }
+html[data-brand] .app .asa-hut.hut-home.insignia-routine .routine-stats-link { border-radius: 20px; min-height: 58px; background: var(--rt-card); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08), inset 0 1px 0 rgba(255, 255, 255, .08); transition: transform .15s var(--r-ease); }
+html[data-brand] .app .asa-hut.hut-home.insignia-routine .routine-stats-link:active { transform: scale(.98); }
+
+/* блок и пункты */
+html[data-brand] .app .asa-hut.hut-home.insignia-routine .ip-routine-block { padding: 6px 14px 14px; border-radius: 26px; background: var(--rt-card); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), inset 0 0 0 1px rgba(255, 255, 255, .07); }
+html[data-brand] .app .asa-hut.hut-home.insignia-routine .ip-routine-block-heading { border-bottom-color: rgba(255, 255, 255, .08); }
+html[data-brand] .app .asa-hut.hut-home.insignia-routine .ip-routine-block-heading > span { padding: 3px 10px; border-radius: 99px; background: rgba(143, 180, 255, .14); color: #bcd0ff; font-weight: 700; }
+html[data-brand] .app .asa-hut.hut-home.insignia-routine .ip-task { border-radius: 18px; border: 0; background: linear-gradient(165deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .02)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); transition: transform .15s var(--r-ease), background .3s, box-shadow .3s; }
+html[data-brand] .app .asa-hut.hut-home.insignia-routine .ip-task:active:not(:disabled) { transform: scale(.975); }
+html[data-brand] .app .asa-hut.hut-home.insignia-routine .ip-task[data-complete='true'] { background: linear-gradient(165deg, rgba(91, 130, 255, .2), rgba(91, 130, 255, .06)); box-shadow: inset 0 0 0 1px rgba(143, 180, 255, .32); }
+html[data-brand] .app .asa-hut.hut-home.insignia-routine .ip-task-check { width: 32px; height: 32px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .28); background: rgba(255, 255, 255, .04); color: #bcd0ff; transition: background .3s, border-color .3s, transform .3s var(--r-ease); }
+html[data-brand] .app .asa-hut.hut-home.insignia-routine .ip-task[data-complete='true'] .ip-task-check { border-color: transparent; background: linear-gradient(145deg, #ffffff, #bfd3ff); color: #123998; box-shadow: 0 0 14px rgba(143, 180, 255, .6); }
+
+@keyframes rt-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes rt-check { 0% { transform: scale(.4); } 55% { transform: scale(1.22); } 100% { transform: scale(1); } }
+@keyframes rt-tick { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+@keyframes rt-sheen { 0%, 55% { transform: translateX(-130%) skewX(-18deg); } 100% { transform: translateX(330%) skewX(-18deg); } }
+@keyframes rt-ring { from { stroke-dashoffset: 100; } }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-brand] .app .asa-hut.hut-home.insignia-routine .ip-routine-progress { animation: rt-rise .5s var(--r-ease) both; }
+  html[data-brand] .app .asa-hut.hut-home.insignia-routine .ip-routine-progress::after { animation: rt-sheen 6s 1s ease-in-out infinite; }
+  html[data-brand] .app .asa-hut.hut-home.insignia-routine .ip-progress-ring circle + circle { animation: rt-ring 1.2s .25s var(--r-ease) backwards; }
+  html[data-brand] .app .asa-hut.hut-home.insignia-routine .routine-guide { animation: rt-rise .5s .08s var(--r-ease) both; }
+  html[data-brand] .app .asa-hut.hut-home.insignia-routine .routine-tabs { animation: rt-rise .5s .14s var(--r-ease) both; }
+  html[data-brand] .app .asa-hut.hut-home.insignia-routine .routine-stats-link { animation: rt-rise .5s .2s var(--r-ease) both; }
+  html[data-brand] .app .asa-hut.hut-home.insignia-routine .ip-routine-block { animation: rt-rise .55s .26s var(--r-ease) both; }
+  html[data-brand] .app .asa-hut.hut-home.insignia-routine .ip-task[data-complete='true'] .ip-task-check { animation: rt-check .45s var(--r-ease) both; }
+  html[data-brand] .app .asa-hut.hut-home.insignia-routine .ip-task[data-complete='true'] .ip-task-check svg path { stroke-dasharray: 24; animation: rt-tick .4s .1s ease-out both; }
+}
+
+/* the streak really burns: the side tongues lick up and down out of phase, the halo breathes red */
+.si-flame .si-tongue { transform-box: fill-box; transform-origin: 50% 100%; }
+.si-flame .si-sparks circle:nth-child(4) { animation-delay: 1.3s; } .si-flame .si-sparks circle:nth-child(5) { animation-delay: 1.9s; }
+@keyframes si-tongue { 0%, 100% { transform: scaleY(.7) rotate(-4deg); opacity: .8; } 50% { transform: scaleY(1.15) rotate(5deg); opacity: 1; } }
+@keyframes si-halo-red { 0%, 100% { opacity: .7; transform: scale(1); } 50% { opacity: 1; transform: scale(1.12); } }
+@media (prefers-reduced-motion: no-preference) {
+  .si-flame:not(.is-cold) .si-tongue-l { animation: si-tongue 1.1s ease-in-out infinite; }
+  .si-flame:not(.is-cold) .si-tongue-r { animation: si-tongue 1.3s ease-in-out .4s infinite; }
+  .si-flame:not(.is-cold) .si-halo { transform-box: fill-box; transform-origin: center; animation: si-halo-red 1.6s ease-in-out infinite; }
+}

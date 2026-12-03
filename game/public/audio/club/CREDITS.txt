@@ -1,0 +1,40 @@
+ASA Game - hockey club goal cues (horn/organ v3; rock/chant v2)
+
+All source recordings are published under CC0 1.0 Universal:
+https://creativecommons.org/publicdomain/zero/1.0/
+Source pages and licences verified 2026-11-15. These credits are retained
+for provenance; no endorsement by the original recordists is implied.
+
+horn-v3.mp3
+  "Hockey arena goal horn with crowd applause" by SEF7
+  https://freesound.org/people/SEF7/sounds/702099/
+  Real arena recording, opening horn excerpt 0.40-4.20 seconds.
+  Only the goal horn and its original arena ambience. No organ/fanfare layer.
+
+organ-v3.mp3
+  "FX_HAMMOND_M100_FLUTE_C.wav" by Olichite
+  https://freesound.org/people/Olichite/sounds/244711/
+  CC0 licence verified 2026-11-15 on the original sound page.
+  A C note from a real Hammond M100 organ, recorded from its line output
+  with a Tascam DR-40 and cleaned by the author. This cue uses only that
+  instrument: pitched/gated excerpts form an original short rink riff
+  (C-E-G-A-G-E-C-G-C), low organ support and a final C major chord.
+  Gentle 80/140 ms room echoes; no horn, brass, fanfare or drum recording.
+
+rock-v2.mp3
+  "Rock_Short_24.wav" by bainmack
+  https://freesound.org/people/bainmack/sounds/633807/
+  Original guitar, bass and drums composition/recording by the author.
+  Closing phrase, excerpt 18.00-22.50 seconds.
+
+chant-v2.mp3
+  "crowd large cheer arena stadium hockey game Montreal Canadiens Habs
+   chant applause whistle.flac" by kyles
+  https://freesound.org/people/kyles/sounds/629884/
+  Hockey audience recording, excerpt 1.00-6.50 seconds.
+
+Edits: excerpt selection, short edge fades, 60 Hz high-pass / 16 kHz
+low-pass filtering, loudness normalization (-18 LUFS / -2 dBTP),
+44.1 kHz stereo MP3 encoding at 128 kbps. No remote audio requests are
+made by the game: all four finished cues ship with the application.
+Rebuild: miniapp/frontend/scripts/prepare-club-audio.py (requires ffmpeg).

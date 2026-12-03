@@ -1,0 +1,76 @@
+/* Achievement marks that live: each family moves in its own way once the badge is earned; locked badges stay still. */
+.asa-achievement-mark * { transform-box: fill-box; transform-origin: center; }
+.asa-achievement-mark[data-fam] { overflow: visible; }
+/* earned badges only: the board marks them, the pinned slots are always earned */
+@media (prefers-reduced-motion: no-preference) {
+  :is(.achievement-board article[data-earned='true'], .player-pinned, .achievement-open, .hm-award) .asa-achievement-mark .am-bolt { animation: am-flash 2.2s ease-in-out infinite; }
+  :is(.achievement-board article[data-earned='true'], .player-pinned, .achievement-open, .hm-award) .asa-achievement-mark .am-spark { animation: am-twinkle 1.6s ease-in-out infinite; }
+  :is(.achievement-board article[data-earned='true'], .player-pinned, .achievement-open, .hm-award) .asa-achievement-mark .am-flame { animation: am-flicker 1.1s ease-in-out infinite; transform-origin: 50% 100%; }
+  :is(.achievement-board article[data-earned='true'], .player-pinned, .achievement-open, .hm-award) .asa-achievement-mark .am-flame-in { animation: am-flicker 0.8s ease-in-out infinite reverse; transform-origin: 50% 100%; }
+  :is(.achievement-board article[data-earned='true'], .player-pinned, .achievement-open, .hm-award) .asa-achievement-mark .am-coin { animation: am-spin 3s ease-in-out infinite; }
+  :is(.achievement-board article[data-earned='true'], .player-pinned, .achievement-open, .hm-award) .asa-achievement-mark .am-handle { animation: am-swing 2.4s ease-in-out infinite; transform-origin: 50% 100%; }
+  :is(.achievement-board article[data-earned='true'], .player-pinned, .achievement-open, .hm-award) .asa-achievement-mark .am-check { stroke-dasharray: 24; animation: am-draw 2.6s ease-in-out infinite; }
+  :is(.achievement-board article[data-earned='true'], .player-pinned, .achievement-open, .hm-award) .asa-achievement-mark .am-wave { animation: am-wave 2.4s linear infinite; }
+  :is(.achievement-board article[data-earned='true'], .player-pinned, .achievement-open, .hm-award) .asa-achievement-mark .am-wave2 { animation: am-wave 2.4s linear infinite reverse; }
+  :is(.achievement-board article[data-earned='true'], .player-pinned, .achievement-open, .hm-award) .asa-achievement-mark .am-sun { animation: am-pulse 2s ease-in-out infinite; }
+  :is(.achievement-board article[data-earned='true'], .player-pinned, .achievement-open, .hm-award) .asa-achievement-mark .am-bar { animation: am-lift 2.2s ease-in-out infinite; }
+  :is(.achievement-board article[data-earned='true'], .player-pinned, .achievement-open, .hm-award) .asa-achievement-mark .am-tick { stroke-dasharray: 12; animation: am-draw 3s ease-in-out infinite; }
+  :is(.achievement-board article[data-earned='true'], .player-pinned, .achievement-open, .hm-award) .asa-achievement-mark .am-t2 { animation-delay: .4s; }
+  :is(.achievement-board article[data-earned='true'], .player-pinned, .achievement-open, .hm-award) .asa-achievement-mark .am-t3 { animation-delay: .8s; }
+  :is(.achievement-board article[data-earned='true'], .player-pinned, .achievement-open, .hm-award) .asa-achievement-mark .am-fork { animation: am-tilt 2.6s ease-in-out infinite; transform-origin: 50% 100%; }
+  :is(.achievement-board article[data-earned='true'], .player-pinned, .achievement-open, .hm-award) .asa-achievement-mark .am-spoon { animation: am-tilt 2.6s ease-in-out infinite reverse; transform-origin: 50% 100%; }
+  :is(.achievement-board article[data-earned='true'], .player-pinned, .achievement-open, .hm-award) .asa-achievement-mark .am-run { animation: am-bob 0.7s ease-in-out infinite; }
+  :is(.achievement-board article[data-earned='true'], .player-pinned, .achievement-open, .hm-award) .asa-achievement-mark .am-speed { animation: am-speed 0.7s linear infinite; }
+  :is(.achievement-board article[data-earned='true'], .player-pinned, .achievement-open, .hm-award) .asa-achievement-mark .am-brain { animation: am-pulse 1.8s ease-in-out infinite; }
+  :is(.achievement-board article[data-earned='true'], .player-pinned, .achievement-open, .hm-award) .asa-achievement-mark .am-knight { animation: am-hop 2.4s ease-in-out infinite; transform-origin: 50% 100%; }
+  :is(.achievement-board article[data-earned='true'], .player-pinned, .achievement-open, .hm-award) .asa-achievement-mark .am-btn { animation: am-press 1.2s ease-in-out infinite; }
+  :is(.achievement-board article[data-earned='true'], .player-pinned, .achievement-open, .hm-award) .asa-achievement-mark .am-btn2 { animation: am-twinkle 1.2s ease-in-out infinite; }
+  :is(.achievement-board article[data-earned='true'], .player-pinned, .achievement-open, .hm-award) .asa-achievement-mark .am-c1 { animation: am-fan-l 3s ease-in-out infinite; transform-origin: 50% 100%; }
+  :is(.achievement-board article[data-earned='true'], .player-pinned, .achievement-open, .hm-award) .asa-achievement-mark .am-c2 { animation: am-fan-r 3s ease-in-out infinite; transform-origin: 50% 100%; }
+  :is(.achievement-board article[data-earned='true'], .player-pinned, .achievement-open, .hm-award) .asa-achievement-mark .am-stick { animation: am-shoot 1.8s ease-in-out infinite; transform-origin: 100% 0; }
+  :is(.achievement-board article[data-earned='true'], .player-pinned, .achievement-open, .hm-award) .asa-achievement-mark .am-puck { animation: am-slide 1.8s ease-in-out infinite; }
+  :is(.achievement-board article[data-earned='true'], .player-pinned, .achievement-open, .hm-award) .asa-achievement-mark .am-cup { animation: am-rock 2.6s ease-in-out infinite; transform-origin: 50% 100%; }
+  :is(.achievement-board article[data-earned='true'], .player-pinned, .achievement-open, .hm-award) .asa-achievement-mark .am-p1 { animation: am-bob 1.6s ease-in-out infinite; }
+  :is(.achievement-board article[data-earned='true'], .player-pinned, .achievement-open, .hm-award) .asa-achievement-mark .am-p2 { animation: am-bob 1.6s ease-in-out .8s infinite; }
+  :is(.achievement-board article[data-earned='true'], .player-pinned, .achievement-open, .hm-award) .asa-achievement-mark .am-door { animation: am-pulse 2s ease-in-out infinite; }
+  :is(.achievement-board article[data-earned='true'], .player-pinned, .achievement-open, .hm-award) .asa-achievement-mark .am-smoke { animation: am-rise 2.4s ease-out infinite; }
+  :is(.achievement-board article[data-earned='true'], .player-pinned, .achievement-open, .hm-award) .asa-achievement-mark .am-sw1 { animation: am-clash-l 1.6s ease-in-out infinite; transform-origin: 20% 80%; }
+  :is(.achievement-board article[data-earned='true'], .player-pinned, .achievement-open, .hm-award) .asa-achievement-mark .am-sw2 { animation: am-clash-r 1.6s ease-in-out infinite; transform-origin: 80% 80%; }
+  :is(.achievement-board article[data-earned='true'], .player-pinned, .achievement-open, .hm-award) .asa-achievement-mark .am-shake { animation: am-shake 1.4s ease-in-out infinite; }
+  :is(.achievement-board article[data-earned='true'], .player-pinned, .achievement-open, .hm-award) .asa-achievement-mark .am-bow { animation: am-pulse 1.8s ease-in-out infinite; }
+  :is(.achievement-board article[data-earned='true'], .player-pinned, .achievement-open, .hm-award) .asa-achievement-mark .am-plus { animation: am-spin 2.6s ease-in-out infinite; }
+  :is(.achievement-board article[data-earned='true'], .player-pinned, .achievement-open, .hm-award) .asa-achievement-mark .am-paw { animation: am-pulse 1.4s ease-in-out infinite; }
+  :is(.achievement-board article[data-earned='true'], .player-pinned, .achievement-open, .hm-award) .asa-achievement-mark .am-toe { animation: am-twinkle 1.4s ease-in-out infinite; }
+  :is(.achievement-board article[data-earned='true'], .player-pinned, .achievement-open, .hm-award) .asa-achievement-mark .am-toe:nth-of-type(2) { animation-delay: .2s; }
+  :is(.achievement-board article[data-earned='true'], .player-pinned, .achievement-open, .hm-award) .asa-achievement-mark .am-toe:nth-of-type(3) { animation-delay: .4s; }
+  :is(.achievement-board article[data-earned='true'], .player-pinned, .achievement-open, .hm-award) .asa-achievement-mark .am-toe:nth-of-type(4) { animation-delay: .6s; }
+  :is(.achievement-board article[data-earned='true'], .player-pinned, .achievement-open, .hm-award) .asa-achievement-mark .am-heart { animation: am-beat 1.2s ease-in-out infinite; }
+  :is(.achievement-board article[data-earned='true'], .player-pinned, .achievement-open, .hm-award) .asa-achievement-mark .am-roof { animation: am-bob 2.4s ease-in-out infinite; }
+  /* and the whole badge breathes a halo */
+  .achievement-board article[data-earned='true'] .achievement-emblem { animation: am-halo 3.2s ease-in-out infinite; }
+}
+@keyframes am-flash { 0%, 100% { opacity: .85; filter: none; } 45% { opacity: 1; filter: drop-shadow(0 0 3px currentColor); transform: scale(1.06); } 50% { opacity: .7; } 55% { opacity: 1; } }
+@keyframes am-twinkle { 0%, 100% { opacity: .2; transform: scale(.7); } 50% { opacity: 1; transform: scale(1.15); } }
+@keyframes am-flicker { 0%, 100% { transform: scaleY(1) skewX(0); } 30% { transform: scaleY(1.08) skewX(-3deg); } 60% { transform: scaleY(.94) skewX(3deg); } }
+@keyframes am-spin { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(-1); } }
+@keyframes am-swing { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } }
+@keyframes am-draw { 0% { stroke-dashoffset: 24; opacity: .3; } 40%, 70% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: .3; } }
+@keyframes am-wave { from { transform: translateX(-3px); } to { transform: translateX(3px); } }
+@keyframes am-pulse { 0%, 100% { transform: scale(1); opacity: .8; } 50% { transform: scale(1.12); opacity: 1; } }
+@keyframes am-lift { 0%, 100% { transform: translateY(2px); } 50% { transform: translateY(-3px); } }
+@keyframes am-tilt { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+@keyframes am-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+@keyframes am-speed { from { transform: translateX(2px); opacity: 0; } 50% { opacity: 1; } to { transform: translateX(-4px); opacity: 0; } }
+@keyframes am-hop { 0%, 60%, 100% { transform: translateY(0); } 75% { transform: translateY(-4px) scale(1.04, .96); } }
+@keyframes am-press { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(2px); } }
+@keyframes am-fan-l { 0%, 100% { transform: rotate(-10deg) translateX(-1px); } 50% { transform: rotate(-16deg) translateX(-3px); } }
+@keyframes am-fan-r { 0%, 100% { transform: rotate(8deg) translateX(1px); } 50% { transform: rotate(14deg) translateX(3px); } }
+@keyframes am-shoot { 0%, 30%, 100% { transform: rotate(0); } 45% { transform: rotate(-18deg); } 55% { transform: rotate(10deg); } }
+@keyframes am-slide { 0%, 50% { transform: translateX(0); opacity: 1; } 70% { transform: translateX(-14px); opacity: 1; } 71% { opacity: 0; } 72%, 100% { transform: translateX(0); opacity: 1; } }
+@keyframes am-rock { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+@keyframes am-rise { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(-5px); opacity: 0; } }
+@keyframes am-clash-l { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(6deg); } }
+@keyframes am-clash-r { 0%, 100% { transform: rotate(8deg); } 50% { transform: rotate(-6deg); } }
+@keyframes am-shake { 0%, 100% { transform: translateY(0); } 25% { transform: translateY(-1.5px); } 75% { transform: translateY(1.5px); } }
+@keyframes am-beat { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.15); } 30% { transform: scale(1); } 45% { transform: scale(1.1); } }
+@keyframes am-halo { 0%, 100% { filter: drop-shadow(0 6px 5px #0009); } 50% { filter: drop-shadow(0 6px 5px #0009) drop-shadow(0 0 10px var(--badge)); } }

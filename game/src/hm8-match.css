@@ -1,0 +1,40 @@
+/* Round 8 — the controls under the match arena (board Match): one speed button and the bright skip. */
+.x8m-ctl { flex: none; display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 10px; }
+.x8m-speed, .x8m-skip { height: 56px; border: 0; border-radius: 16px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.x8m-speed { background: #14213d; color: #fff; font: 800 14px/1.15 'Manrope', sans-serif !important; box-shadow: inset 0 0 0 1px rgba(151, 181, 244, 0.18); }
+.x8m-speed b { font-weight: 800; }
+.x8m-speed:active { transform: scale(0.97); }
+.x8m-skip { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 14px; background: #ffd65a; color: #14213d;
+  font: 600 20px/1 'Oswald', sans-serif !important; letter-spacing: 0.01em; box-shadow: 0 6px 18px rgba(255, 214, 90, 0.22); }
+.x8m-skip > span { white-space: nowrap; }
+.x8m-skip:active { transform: scale(0.98); }
+/* the ring that calls the eye: a border that grows and fades (transform and opacity only) */
+.x8m-skip::after { content: ''; position: absolute; inset: 0; border-radius: inherit; border: 2px solid #ffd65a; opacity: 0; pointer-events: none;
+  animation: x8m-ring 2s ease-out infinite; }
+.x8m-arrow { flex: none; animation: x8m-nudge 1s ease-in-out infinite; }
+.x8m-skip:disabled { cursor: default; opacity: 0.55; box-shadow: none; }
+.x8m-skip:disabled::after, .x8m-skip:disabled .x8m-arrow { animation: none; }
+@keyframes x8m-nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(4px); } }
+@keyframes x8m-ring { 0% { transform: scale(1); opacity: 0.7; } 70%, 100% { transform: scale(1.06, 1.22); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .x8m-skip::after, .x8m-arrow { animation: none; }
+}
+
+/* round 8 integration: the arena is the show — on a phone it gets most of the free height instead of an empty log */
+.hm6-stage-slot { aspect-ratio: 8 / 7; max-height: 46vh; }
+@media (min-width: 600px) { .hm6-stage-slot { aspect-ratio: 16 / 10; max-height: none; } }
+
+/* Reserve space for the next-period action; only the match content may scroll.
+   Telegram's visible viewport is supplied by useGameViewport on the layer. */
+.hm6m.p7m { box-sizing: border-box;
+  padding: calc(12px + max(env(safe-area-inset-top, 0px), var(--tg-safe-top, 0px)))
+    max(16px, env(safe-area-inset-right, 0px))
+    calc(12px + max(env(safe-area-inset-bottom, 0px), var(--tg-safe-bottom, 0px)))
+    max(16px, env(safe-area-inset-left, 0px)); }
+.p7m-scroll { flex: 1 1 0; min-height: 0; min-width: 0; display: flex; flex-direction: column; gap: 10px;
+  overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scroll-padding: 4px; }
+.p7m-scroll:focus-visible { outline: 2px solid #9dbcff; outline-offset: -2px; }
+.p7m.on-break .hm6-stage-slot { aspect-ratio: auto; height: clamp(100px, calc(var(--match-height, 100dvh) * .22), 180px); max-height: none; }
+.p7m.on-break .p7m-log.short { flex: none; height: 64px; min-height: 0; }
+.p7m-continue { margin-top: 0; padding-top: 8px; border-top: 1px solid #97b5f438; background: var(--p-page); }
+.p7m-continue .hk-error { max-height: 80px; overflow-y: auto; overflow-wrap: anywhere; }

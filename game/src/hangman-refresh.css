@@ -1,0 +1,43 @@
+/* Phone-first word game: readable rules, big keys and a compact arena. */
+.lgc-hm .hm-rules { max-width:420px; margin:0 auto 12px; padding:12px 14px; border:1px solid #354b76; border-radius:16px; background:linear-gradient(110deg,#20385b,#14213c); }
+.lgc-hm .hm-rules > span { color:#9dcbff; font-size:10px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
+.lgc-hm .hm-rules p { margin:4px 0 0; color:#e7efff; font-size:12px; line-height:1.5; }
+.lgc-hm.lgc.asa-hut .lgc-hm-scene { background:#13223c; border-radius:18px; box-shadow:0 8px 20px #0003; }
+.lgc-hm.lgc.asa-hut .lgc-hm-scene > svg { height:180px; }
+.lgc-hm.lgc.asa-hut .lgc-hm-count { top:12px; left:12px; }
+.lgc-hm .hm-word-caption { display:flex; justify-content:space-between; gap:8px; max-width:420px; margin:14px auto 0; color:#a9bbd9; font-size:11px; }
+.lgc-hm .hm-word-caption b { color:#ffe091; font-weight:700; }
+.lgc-hm.lgc.asa-hut .lgc-hm-word { margin-top:8px; flex-wrap:wrap; gap:5px; }
+.lgc-hm.lgc.asa-hut .lgc-hm-tile { flex:0 1 36px; min-width:22px; height:44px; aspect-ratio:auto; border:1px solid #35496b; font-size:23px; }
+.lgc-hm.lgc.asa-hut .lgc-hm-word[data-size='s'] .lgc-hm-tile { flex-basis:24px; min-width:20px; height:36px; font-size:18px; }
+.lgc-hm.lgc.asa-hut .lgc-hm-hint { margin-top:12px; padding:10px 12px; background:#192b48; border-radius:14px; }
+.lgc-hm.lgc.asa-hut .lgc-hm-hint p { font-size:12px; }
+.lgc-hm.lgc.asa-hut .lgc-hm-hint-btn { min-height:44px; }
+.lgc-hm.lgc.asa-hut .lgc-hm-keys { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:6px; margin-top:14px; }
+.lgc-hm.lgc.asa-hut .lgc-hm-key { width:100%; height:46px; border-radius:10px; background:linear-gradient(#344e77,#223754); color:#f4f8ff; border:1px solid #526b90; box-shadow:0 3px 0 #081426; font-size:19px; }
+.lgc-hm.lgc.asa-hut .lgc-hm-key[data-state='hit'] { background:#bceccb; color:#133827; border-color:#74ca95; box-shadow:0 2px 0 #407e58; }
+.lgc-hm.lgc.asa-hut .lgc-hm-key[data-state='miss'] { background:#302532; color:#d19aab; border-color:#634054; box-shadow:none; }
+.lgc-hm .hm-key-legend { display:flex; justify-content:center; gap:22px; margin:12px 0; font-size:10px; color:#a9bbd9; }
+.lgc-hm .hm-key-legend span { display:flex; align-items:center; gap:6px; }
+.lgc-hm .hm-key-legend i { width:8px; height:8px; border-radius:3px; background:#bceccb; }
+.lgc-hm .hm-key-legend span + span i { background:#a16e83; }
+@media (max-width:360px) { .lgc-hm.lgc.asa-hut .lgc-hm-keys { grid-template-columns:repeat(6,minmax(0,1fr)); } .lgc-hm.lgc.asa-hut .lgc-hm-scene > svg { height:154px; } }
+
+/* The counter has its own row; it no longer covers the goalkeeper or net. */
+.lgc-hm.lgc.asa-hut .hm-arena-v2 { border:1px solid #365575; background:#132b45; }
+.lgc-hm.lgc.asa-hut .hm-arena-v2 > svg { height:auto; }
+.hm-arena-score { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:36px; padding:8px 10px; background:linear-gradient(110deg,#17344e,#0c1c31); border-bottom:1px solid #47708b; }
+.hm-arena-label { color:#bad6e8; font-size:8px; font-weight:800; letter-spacing:.12em; }
+.hm-arena-misses { display:flex; align-items:center; gap:6px; white-space:nowrap; font-size:10px; color:#cfdeec; }
+.hm-arena-misses b { color:#ffe19b; font-variant-numeric:tabular-nums; }
+.hm-arena-dots { display:flex; gap:3px; }
+.hm-arena-dots i { width:6px; height:6px; border-radius:50%; background:#42566e; box-shadow:inset 0 1px 1px #0c1628; }
+.hm-arena-dots i[data-on='true'] { background:#ff8792; box-shadow:0 0 5px #f1485a55; }
+.hm-arena-keeper { transform-box:fill-box; transform-origin:50% 100%; animation:hm-keeper-breathe 3.6s ease-in-out infinite; }
+.lgc-hm[data-state='win'] .hm-arena-keeper { animation:hm-keeper-win .7s ease-out both; }
+.lgc-hm[data-state='loss'] .hm-arena-keeper { animation:none; transform:translateY(5px) rotate(-5deg); transition:transform .5s; }
+.hm-arena-stars { animation:hm-arena-stars .8s ease-out both; transform-origin:center; }
+@keyframes hm-keeper-breathe { 0%,100% { transform:scaleY(1); } 50% { transform:scaleY(1.012) rotate(.4deg); } }
+@keyframes hm-keeper-win { 0%,100% { transform:translateY(0); } 35% { transform:translateY(-7px) rotate(-2deg); } 70% { transform:translateY(-2px) rotate(1deg); } }
+@keyframes hm-arena-stars { from { opacity:0; } to { opacity:1; } }
+@media (prefers-reduced-motion:reduce) { .hm-arena-keeper,.hm-arena-stars { animation:none!important; transition:none!important; } }

@@ -4,9 +4,13 @@ const path = require('node:path');
 const { createHash } = require('node:crypto');
 const { gzipSync } = require('node:zlib');
 const { createTelegramHandler } = require('./telegram.cjs');
+const { gameConfig, createGameBridge, attachGameUpgrade } = require('./game-bridge.cjs');
+const { createGameAssets } = require('./game-assets.cjs');
 
-function createServer({ dist = path.join(__dirname, 'dist'), telegram } = {}) {
+function createServer({ dist = path.join(__dirname, 'dist'), telegram, game = gameConfig(), gameDist = path.join(__dirname,'game','dist') } = {}) {
   const handleTelegram = createTelegramHandler(telegram);
+  const handleGame = createGameBridge(game);
+  const serveGame = createGameAssets(gameDist);
   // Serve an explicit allowlist, never arbitrary filesystem paths.
   const html = fs.readFileSync(path.join(dist, 'index.html'));
   const compressed = gzipSync(html);
@@ -15,7 +19,7 @@ function createServer({ dist = path.join(__dirname, 'dist'), telegram } = {}) {
   const previewCompressed = gzipSync(preview);
   const previewHash = createHash('sha256').update(preview).digest('hex').slice(0, 16);
   const health = Buffer.from(JSON.stringify({ status: 'ok', app: 'asa-club', build: hash }));
-  return http.createServer((req, res) => {
+  const server = http.createServer((req, res) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     let pathname;
@@ -25,9 +29,15 @@ function createServer({ dist = path.join(__dirname, 'dist'), telegram } = {}) {
       handleTelegram(req, res, pathname).catch(() => { if (!res.headersSent) res.writeHead(500); res.end(); });
       return;
     }
+    if (pathname === '/api/club/game-status' && req.method === 'GET') {
+      res.writeHead(200,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});
+      res.end(JSON.stringify({available:!!(game.upstream && game.clubToken && game.gameToken && fs.existsSync(path.join(gameDist,'index.html'))),botUrl:game.botUrl})); return;
+    }
+    if (pathname.startsWith('/api/')) { handleGame(req,res); return; }
     if (!['GET', 'HEAD'].includes(req.method)) {
       res.writeHead(405, { Allow: 'GET, HEAD' }); res.end('Method not allowed'); return;
     }
+    if (serveGame(req,res,pathname)) return;
     if (pathname === '/health') {
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Content-Length': health.length, 'Cache-Control': 'no-store' });
       res.end(req.method === 'HEAD' ? undefined : health); return;
@@ -50,6 +60,8 @@ function createServer({ dist = path.join(__dirname, 'dist'), telegram } = {}) {
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': body.length });
     res.end(req.method === 'HEAD' ? undefined : body);
   });
+  attachGameUpgrade(server,game);
+  return server;
 }
 
 if (require.main === module) {

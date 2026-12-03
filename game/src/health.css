@@ -1,0 +1,61 @@
+.health-page { --muted: var(--text2); --rule: var(--border); }
+.health-page label { display: flex; flex-direction: column; gap: 8px; font-size: 12px; font-weight: 650; line-height: 1.5; min-width: 0; }
+.health-page :is(input,select,textarea) { width: 100%; min-width: 0; max-width: 100%; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--panel); color: var(--text); font: inherit; padding: 11px 12px; min-height: 44px; color-scheme: dark; }
+.health-page textarea { resize: vertical; }
+.health-page h2, .health-state h1 { font-size: 20px; margin-bottom: 14px; }
+.health-page button:disabled { opacity: .5; cursor: default; }
+.health-fields { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px; }
+.health-form fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.health-note { grid-column: 1 / -1; }
+.health-form { scroll-margin-top: 16px; }
+.pain-map { display: block; width: 240px; max-width: 100%; height: 365px; margin: 0 auto 20px; }
+.pain-map g[role=button] { cursor: pointer; }
+.pain-map g[role=button]:focus-visible circle { stroke: #fff; stroke-width: 4; }
+.health-guide { color: var(--text2); font-size: 12px; line-height: 1.7; padding: 14px 0; border-block: 1px solid var(--border); }
+.health-guide summary { cursor: pointer; color: var(--cyan); font-weight: 700; min-height: 28px; }
+.health-guide p { margin: 12px 0; }
+.health-actions { display: flex; align-items: stretch; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.health-actions .sport-solid-button { margin: 0; gap: 10px; }
+.health-outline { min-height: 44px; border: 1px solid var(--line-strong); border-radius: 8px; background: transparent; color: var(--text); padding: 10px 16px; }
+.health-error { color: #ffaba4; font-size: 13px; padding: 12px 0; }
+.health-success { color: var(--green); font-size: 13px; padding: 12px 0; }
+.health-results { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin-top: 16px; }
+.health-results > div { padding: 12px 0; border-bottom: 2px solid var(--line-strong); }
+.health-results dt { color: var(--text2); font-size: 11px; }
+.health-results dd { color: var(--cyan); font-size: 18px; font-weight: 750; margin: 6px 0 0; overflow-wrap: anywhere; }
+.health-page .sport-section-head > select { width: auto; max-width: 40%; }
+.health-chart { margin: 20px 0; }
+.health-chart > svg { width: 100%; display: block; }
+.health-chart .metric-reading { gap: 12px; flex-wrap: wrap; }
+.health-chart .metric-reading strong { font-size: 28px; }
+.health-chart .metric-reading small { font-size: 12px; }
+.health-chart details { color: var(--text2); font-size: 12px; margin-top: 12px; }
+.health-values { list-style: none; padding: 0; }
+.health-values li { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; }
+.health-records { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; padding-top: 18px; }
+.health-record { min-width: 0; padding: 16px; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; }
+.health-record > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.health-record time { color: var(--cyan); font-size: 12px; }
+.health-record header button { background: transparent; color: var(--text2); border: none; width: 40px; height: 40px; }
+.health-record > dl:not(.health-results) > div { display: flex; justify-content: space-between; gap: 14px; padding: 5px 0; }
+.health-record dt { font-size: 11px; color: var(--text2); }
+.health-record dd { margin: 0; font-size: 12px; text-align: right; overflow-wrap: anywhere; max-width: 58%; }
+.health-record > p { font-size: 12px; line-height: 1.6; margin-top: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.health-record .health-results { margin-top: 10px; }
+.health-record .health-results dd { max-width: none; text-align: left; }
+.health-state p { margin: 20px 0; color: var(--text2); }
+.health-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.health-tabs button { flex: 1; padding: 11px 8px; min-height: 44px; font-size: 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--panel); color: var(--text2); }
+.health-tabs button[aria-pressed=true] { color: var(--cyan); border-color: var(--cyan); }
+.cognitive-stage { min-height: 350px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 22px; padding: 24px 0; }
+.cognitive-stage > p { font-size: 13px; color: var(--text2); text-align: center; }
+.cognitive-stage > label { width: 100%; max-width: 400px; }
+.reaction-target { width: 100%; min-height: 280px; border: 0; border-radius: 8px; color: #161719; font-size: 20px !important; font-weight: 750 !important; background: #ff9e79; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; touch-action: manipulation; }
+.reaction-target.is-go { background: #4ee6a5; }
+.reaction-target small { font-size: 13px; }
+.memory-grid { display: grid; grid-template-columns: repeat(3,1fr); width: 100%; max-width: 330px; aspect-ratio: 1; gap: 12px; }
+.memory-grid button { border: 1px solid #264a99; border-radius: 8px; background: #34363c; }
+.memory-grid button:disabled { opacity: 1; }
+.memory-grid button.is-lit { background: #7ba0ef; border-color: #cdd4e4; }
+.memory-number { font-family: var(--font-num); font-size: 28px; max-width: 100%; overflow-wrap: anywhere; color: var(--cyan); }
+@media (max-width: 600px) { .health-fields, .health-records { grid-template-columns: 1fr; } .health-tabs button { font-size: 11px; } }

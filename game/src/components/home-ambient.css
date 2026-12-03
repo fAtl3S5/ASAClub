@@ -1,0 +1,16 @@
+.hm-amb { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; contain: strict; }
+.hm-amb-glow { position: absolute; display: block; border-radius: 50%; filter: blur(46px); will-change: transform; }
+.hm-amb-glow.a { width: 440px; height: 440px; left: -160px; top: -90px; background: radial-gradient(circle, rgba(59, 108, 235, .55), transparent 68%); animation: hm-amb-a 22s ease-in-out infinite alternate; }
+.hm-amb-glow.b { width: 380px; height: 380px; right: -170px; top: 34%; background: radial-gradient(circle, rgba(70, 190, 255, .42), transparent 68%); animation: hm-amb-b 28s ease-in-out infinite alternate; }
+.hm-amb-glow.c { width: 420px; height: 420px; left: -120px; bottom: -120px; background: radial-gradient(circle, rgba(122, 82, 235, .46), transparent 68%); animation: hm-amb-c 25s ease-in-out infinite alternate; }
+.hm-amb-rink { position: absolute; inset: 0; width: 100%; height: 100%; color: rgba(150, 190, 255, .14); }
+.hm-amb-sparks { position: absolute; inset: 0; }
+.hm-amb-sparks i { position: absolute; bottom: -10px; display: block; border-radius: 50%; background: #dff0ff; box-shadow: 0 0 10px 2px rgba(150, 205, 255, .9); opacity: 0; animation: hm-amb-rise linear infinite; will-change: transform, opacity; }
+@keyframes hm-amb-a { to { transform: translate3d(70px, 80px, 0) scale(1.12); } }
+@keyframes hm-amb-b { to { transform: translate3d(-80px, -70px, 0) scale(1.18); } }
+@keyframes hm-amb-c { to { transform: translate3d(90px, -60px, 0) scale(1.1); } }
+@keyframes hm-amb-rise { 0% { transform: translate3d(0, 0, 0); opacity: 0; } 12% { opacity: .85; } 80% { opacity: .5; } 100% { transform: translate3d(var(--dx, 0px), -105vh, 0); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .hm-amb-glow, .hm-amb-sparks i { animation: none; } .hm-amb-sparks { display: none; } }
+html[data-lite] .hm-amb-glow, html[data-low-power] .hm-amb-glow { animation: none; filter: blur(30px); }
+html[data-lite] .hm-amb-sparks, html[data-low-power] .hm-amb-sparks { display: none; }
+.app.has-ambient { isolation: isolate; }

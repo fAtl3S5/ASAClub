@@ -1,0 +1,195 @@
+/* Round 8, part «home»: the manager's home (the lineup carousel on top, «Играть», four live tiles) and the animated
+   PvE / PvP choice after «Играть». Dark navy page #0b1428, panels #14213d, blue #2f69e5, yellow #ffd65a.
+   Every loop moves only transform or opacity; all of it stops under prefers-reduced-motion. */
+
+.hut-home.hm8-home { gap: 12px; padding-top: 4px; }
+
+/* ---------- the lineup carousel ---------- */
+.hm8l { box-sizing: border-box; padding: 12px; border-radius: 22px; background: #14213d; display: flex; flex-direction: column; gap: 10px;
+  box-shadow: inset 0 0 0 1px rgba(111, 155, 255, 0.10); }
+.hm8l-swipe { display: flex; flex-direction: column; gap: 8px; touch-action: pan-y; }
+.hm8l-head { display: flex; align-items: center; gap: 8px; }
+.hk-root.hut .hm8l-arrow { flex: 0 0 auto; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 12px;
+  background: #0b1428; color: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform 0.12s ease, background 0.12s ease; }
+.hk-root.hut .hm8l-arrow:active { transform: scale(0.92); background: #1d2f57; }
+.hk-root.hut .hm8l-arrow:focus-visible { outline: 2px solid #6f9bff; outline-offset: 2px; }
+.hm8l-title { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 1px; animation: hm8-fade 0.35s ease-out both; }
+.hm8l-title > b { font: 600 20px/1.1 'Oswald', sans-serif; color: #fff; letter-spacing: 0.02em; }
+.hm8l-title > span { font: 600 12px/1.2 'Manrope', sans-serif; color: #b9c6e4; }
+.hm8l-title > span b { font: 700 13px/1 'Oswald', sans-serif; color: #ffd65a; letter-spacing: 0.02em; }
+
+.hk-root.hut .hm8l-main { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; border-radius: 14px; }
+.hk-root.hut .hm8l-main:focus-visible { outline: 2px solid #6f9bff; outline-offset: 3px; }
+.hm8l-slide { display: flex; flex-direction: column; gap: 5px; transition: transform 0.25s ease, opacity 0.25s ease; will-change: transform; }
+.hm8l-slide.dragging { transition: none; }
+.hm8l-slide.enter-next { animation: hm8-in-next 0.36s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.hm8l-slide.enter-prev { animation: hm8-in-prev 0.36s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes hm8-in-next { from { opacity: 0; transform: translateX(36px); } to { opacity: 1; transform: none; } }
+@keyframes hm8-in-prev { from { opacity: 0; transform: translateX(-36px); } to { opacity: 1; transform: none; } }
+@keyframes hm8-fade { from { opacity: 0; } to { opacity: 1; } }
+.hm8l-kick { font: 800 11px/1.2 'Manrope', sans-serif; color: #9dbcff; letter-spacing: 0.02em; }
+.hm8l-row { display: grid; gap: 8px; }
+.hm8l-row.f { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.hm8l-row.g { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.hm8l-low { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 3px; }
+.hm8l-group { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+
+/* a card: the tier's colours (the same thresholds as the FIFA-style cards of the collection), photo, rating, surname */
+.hm8l-card { --a: #5d6f96; --b: #2a3a5e; --ink: #fff; --edge: rgba(255, 255, 255, 0.28);
+  position: relative; display: flex; flex-direction: column; min-width: 0; border-radius: 12px; overflow: hidden; isolation: isolate;
+  background: linear-gradient(165deg, var(--a), var(--b)); color: var(--ink); box-shadow: inset 0 0 0 1px var(--edge), 0 4px 10px rgba(3, 8, 20, 0.35); }
+.hm8l-card[data-tier='bronze'] { --a: #c8925f; --b: #6b4426; --ink: #2b1a0c; --edge: rgba(255, 220, 180, 0.45); }
+.hm8l-card[data-tier='silver'] { --a: #eef2f7; --b: #8c97a8; --ink: #1c2433; --edge: rgba(255, 255, 255, 0.6); }
+.hm8l-card[data-tier='gold'] { --a: #ffe58f; --b: #c08a1e; --ink: #3a2700; --edge: rgba(255, 246, 200, 0.7); }
+.hm8l-card[data-tier='elite'] { --a: #c9a2ff; --b: #4a1f8a; --ink: #fff; --edge: rgba(230, 210, 255, 0.55); }
+.hm8l-card[data-tier='legend'] { --a: #3b2a08; --b: #120c03; --ink: #ffd65a; --edge: #e9bf4f; box-shadow: inset 0 0 0 1.5px #e9bf4f, 0 0 12px rgba(255, 214, 90, 0.35); }
+.hm8l-card[data-tier='icon'] { --a: #2f69e5; --b: #0b1428; --ink: #fff; --edge: #9dbcff; box-shadow: inset 0 0 0 1.5px #9dbcff, 0 0 12px rgba(111, 155, 255, 0.4); }
+/* gold and above: a glint crosses the card now and then */
+.hm8l-card:is([data-tier='gold'], [data-tier='elite'], [data-tier='legend'], [data-tier='icon'])::after { content: ''; position: absolute; z-index: 3; top: 0; left: 0;
+  width: 38%; height: 100%; pointer-events: none; background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0));
+  transform: translateX(-140%) skewX(-18deg); animation: hm8-glint 4.6s ease-in-out infinite; }
+.hm8l-row > .hm8l-card:nth-child(2)::after { animation-delay: 0.5s; }
+.hm8l-row > .hm8l-card:nth-child(3)::after { animation-delay: 1s; }
+@keyframes hm8-glint { 0% { transform: translateX(-140%) skewX(-18deg); } 45%, 100% { transform: translateX(330%) skewX(-18deg); } }
+
+.hm8l-pic { position: relative; display: flex; align-items: flex-end; justify-content: center; height: 70px; overflow: hidden; }
+.hm8l-card.g .hm8l-pic { height: 52px; }
+.hm8l-pic img { position: relative; z-index: 1; display: block; height: 66px; width: auto; max-width: 100%; object-fit: contain; object-position: 50% 100%; }
+.hm8l-card.g .hm8l-pic img { height: 50px; margin-left: 12px; }
+.hm8l-mono { align-self: center; font: 700 22px/1 'Oswald', sans-serif; opacity: 0.75; }
+.hm8l-ovr { position: absolute; z-index: 2; left: 6px; top: 4px; font: 700 20px/1 'Oswald', sans-serif; }
+.hm8l-card.g .hm8l-ovr { left: 5px; top: 3px; font-size: 16px; }
+.hm8l-pos { position: absolute; z-index: 2; left: 7px; top: 26px; font: 800 10px/1 'Manrope', sans-serif; }
+.hm8l-name { position: relative; z-index: 2; display: block; height: 22px; padding: 0 4px; background: rgba(11, 20, 40, 0.62); color: #fff;
+  font: 800 11px/22px 'Manrope', sans-serif; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hm8l-card.g .hm8l-name { height: 19px; font-size: 10px; line-height: 19px; }
+.hm8l-card.empty { background: rgba(11, 20, 40, 0.55); color: #9dbcff; box-shadow: inset 0 0 0 1.5px rgba(111, 155, 255, 0.35); }
+.hm8l-card.empty .hm8l-pic { align-items: center; }
+.hm8l-card.empty .hm8l-name { background: none; color: #9dbcff; }
+
+/* the dots: one pill grows to show the line; the button is 44 px high for the finger */
+.hm8l-dots { display: flex; justify-content: center; gap: 2px; margin: -6px 0 -10px; }
+.hk-root.hut .hm8l-dot { position: relative; width: 30px; height: 30px; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.hm8l-dot::before { content: ''; position: absolute; left: 4px; top: 11px; width: 22px; height: 8px; border-radius: 4px; background: #3a4a70;
+  transform: scaleX(0.364); transition: transform 0.25s ease, background 0.25s ease; }
+.hm8l-dot[aria-pressed='true']::before { background: #ffd65a; transform: none; }
+.hm8l-dot::after { content: ''; position: absolute; inset: -7px 0; }
+.hk-root.hut .hm8l-dot:focus-visible { outline: 2px solid #6f9bff; outline-offset: -2px; border-radius: 8px; }
+
+/* «Играть»: club blue, the puck waiting for the face-off, a soft ring that breathes out of it */
+.hk-root.hut .hm8-play { position: relative; display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 58px; padding: 0 16px;
+  border: 0; border-radius: 16px; background: linear-gradient(180deg, #3a75f0, #2f69e5 55%, #2a5fd3); color: #fff; cursor: pointer; isolation: isolate;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 8px 18px rgba(47, 105, 229, 0.35); -webkit-tap-highlight-color: transparent; transition: transform 0.12s ease; }
+.hm8-play::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; box-shadow: 0 0 0 2px rgba(111, 155, 255, 0.7);
+  opacity: 0; animation: hm8-ring 2.4s ease-out infinite; pointer-events: none; }
+@keyframes hm8-ring { 0% { opacity: 0.8; transform: scale(1); } 70%, 100% { opacity: 0; transform: scale(1.06, 1.22); } }
+.hk-root.hut .hm8-play:active { transform: scale(0.97); }
+.hk-root.hut .hm8-play:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.hm8-play strong { font: 600 24px/1 'Oswald', sans-serif; letter-spacing: 0.04em; }
+.hm8-play-puck { animation: hm8-puck 2.4s ease-in-out infinite; }
+@keyframes hm8-puck { 0%, 100% { transform: translateX(-3px); } 50% { transform: translateX(4px); } }
+.hm8-play-energy { position: absolute; right: 12px; top: 50%; margin-top: -13px; height: 26px; padding: 0 9px 0 7px; display: inline-flex; align-items: center; gap: 3px;
+  border-radius: 999px; background: rgba(11, 20, 40, 0.32); color: #ffd65a; }
+.hm8-play-energy b { font: 700 14px/1 'Oswald', sans-serif; color: #fff; }
+
+/* ---------- club management: quiet metal, club colours and one short entrance ---------- */
+.hm8-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.hk-root.hut .hm8-tile { --action-accent: #9fbfff; --action-wash: #223b68; position: relative; box-sizing: border-box; min-width: 0; min-height: 188px;
+  padding: 15px; border: 1px solid #34445f; border-radius: 19px; overflow: hidden; isolation: isolate;
+  display: flex; flex-direction: column; justify-content: space-between; align-items: stretch; gap: 16px; text-align: left; color: #f4f7fd; cursor: pointer;
+  background: linear-gradient(135deg, var(--action-wash), #152239 64%, #101a2d); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 5px 12px rgba(3, 8, 20, .17);
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: transform .16s ease, border-color .16s ease;
+  animation: hm8-action-in .36s ease-out both; }
+.hk-root.hut .hm8-tile[data-tile='base'] { --action-accent: #9bddcf; --action-wash: #1c3b41; animation-delay: .04s; }
+.hk-root.hut .hm8-tile[data-tile='shop'] { --action-accent: #e8c992; --action-wash: #3e3425; animation-delay: .08s; }
+.hk-root.hut .hm8-tile[data-tile='achievements'] { --action-accent: #c1b4ed; --action-wash: #302e4c; animation-delay: .12s; }
+.hm8-tile::before { content: ''; position: absolute; inset: 0 0 auto; height: 2px; background: var(--action-accent); opacity: .7; pointer-events: none; }
+.hm8-tile::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background: linear-gradient(115deg, transparent 20%, rgba(255,255,255,.07) 48%, transparent 76%); transition: opacity .18s ease; }
+.hk-root.hut .hm8-tile:active { transform: scale(.975); border-color: var(--action-accent); }
+.hm8-tile:active::after, .hm8-tile:focus-visible::after { opacity: 1; }
+.hk-root.hut .hm8-tile:focus-visible { outline: 2px solid var(--action-accent); outline-offset: 3px; }
+.hm8-tile-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.hm8-tile-ico { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 16px; color: var(--action-accent);
+  background: rgba(7,16,31,.38); box-shadow: inset 0 0 0 1px rgba(220,233,255,.1), inset 0 1px 0 rgba(255,255,255,.07); }
+.hm8-tile-ico > svg { stroke: var(--action-accent); }
+.hm8-tile-arrow { margin-top: 3px; color: #9cabc4; transition: transform .18s ease; }
+.hm8-tile-text { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.hm8-tile-kicker { font: 800 9px/1.35 'Manrope', sans-serif; color: var(--action-accent); letter-spacing: .09em; text-transform: uppercase; }
+.hm8-tile-text b { font: 600 22px/1.13 'Oswald', sans-serif; letter-spacing: .01em; }
+.hm8-tile-text small { font: 500 11px/1.4 'Manrope', sans-serif; color: #b6c4db; }
+.hm8-tile-text small.metal { color: #d7c5a4; }
+.hm8-tile-dot { min-width: 28px; min-height: 28px; padding: 0 7px; box-sizing: border-box; display: grid; place-items: center;
+  border: 1px solid rgba(255,214,90,.45); border-radius: 9px; background: #493e20; color: #ffe49c; font: 700 14px/1 'Oswald', sans-serif; }
+@keyframes hm8-action-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (hover: hover) and (pointer: fine) {
+  .hk-root.hut .hm8-tile:hover { transform: translateY(-2px); border-color: var(--action-accent); }
+  .hm8-tile:hover::after { opacity: 1; }
+  .hm8-tile:hover .hm8-tile-arrow { transform: translate(2px, -2px); }
+}
+@media (max-width: 359px) {
+  .hk-root.hut .hm8-tile { padding: 12px; min-height: 188px; }
+  .hm8-tile-text b { font-size: 20px; }
+  .hm8-tile-kicker { font-size: 8px; letter-spacing: .05em; }
+}
+html:is([data-lite='1'], [data-low-power='1']) .hk-root.hut .hm8-tile { animation: none; box-shadow: inset 0 1px 0 rgba(255,255,255,.06); }
+@media (prefers-reduced-motion: reduce) {
+  .hk-root.hut .hm8-tile, .hm8-tile-arrow, .hm8-tile::after { animation: none; transition: none; }
+}
+
+/* ---------- the choice after «Играть»: two big animated buttons ---------- */
+.hm8p { display: flex; flex-direction: column; gap: 12px; }
+.hm8p-lead { margin: 0; font: 600 14px/1.4 'Manrope', sans-serif; color: #b9c6e4; }
+.hk-root.hut .hm8p-card { position: relative; box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; width: 100%; min-height: 330px;
+  padding: 18px; border: 0; border-radius: 26px; overflow: hidden; isolation: isolate; color: #fff; text-align: left; cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.10), 0 10px 24px rgba(3, 8, 20, 0.4); -webkit-tap-highlight-color: transparent;
+  animation: hm8p-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; transition: transform 0.14s cubic-bezier(0.3, 0.7, 0.4, 1); }
+.hk-root.hut .hm8p-card.pve { background: radial-gradient(120% 90% at 80% 8%, #3f7cff 0%, #1b3a7a 46%, #0f2150 100%); }
+.hk-root.hut .hm8p-card.pvp { background: radial-gradient(120% 90% at 80% 8%, #ff5470 0%, #8a1f35 46%, #3d0d1b 100%); animation-delay: 0.12s; }
+@keyframes hm8p-in { from { opacity: 0; transform: translateY(18px) scale(0.97); } to { opacity: 1; transform: none; } }
+.hm8p-card::before { content: ''; position: absolute; inset: 0; z-index: 3; background: rgba(3, 8, 20, 0.2); opacity: 0; transition: opacity 0.12s ease; pointer-events: none; }
+.hk-root.hut .hm8p-card:active { transform: scale(0.97); }
+.hm8p-card:active::before { opacity: 1; }
+.hk-root.hut .hm8p-card:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.hm8p-art { position: absolute; z-index: 0; left: 0; top: 4px; width: 100%; height: 150px; pointer-events: none; }
+.hm8p-card > b { position: relative; z-index: 1; font: 700 34px/1 'Oswald', sans-serif; letter-spacing: 0.01em; }
+.hm8p-card > span { position: relative; z-index: 1; font: 500 14px/1.4 'Manrope', sans-serif; }
+.hm8p-card.pve > span { color: #e3ebff; }
+.hm8p-card.pvp > span { color: #ffe3e8; }
+.hm8p-card > .hm8p-live { position: relative; z-index: 1; align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; min-height: 34px;
+  padding: 0 14px; border-radius: 999px; background: #fff; font: 800 13px/1 'Manrope', sans-serif; animation: hm8p-live 0.4s 0.45s ease-out both; }
+.hm8p-card.pve .hm8p-live { color: #1b3a7a; }
+.hm8p-card.pvp .hm8p-live { color: #8a1f35; }
+.hm8p-live i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: hm8p-blink 1.6s ease-in-out infinite; }
+.hm8p-live.wait { opacity: 0.75; }
+@keyframes hm8p-live { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes hm8p-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+
+/* Сезон: the cup sways on the ice, the puck slides towards it, sparks twinkle */
+.hm8p-cup { transform-box: fill-box; transform-origin: 50% 100%; animation: hm8p-cup 3s ease-in-out infinite; }
+@keyframes hm8p-cup { 0%, 100% { transform: translateY(0) rotate(-2.5deg); } 50% { transform: translateY(-6px) rotate(2.5deg); } }
+.hm8p-puck { animation: hm8p-puck 3.6s cubic-bezier(0.45, 0, 0.3, 1) infinite; }
+@keyframes hm8p-puck { 0% { transform: translate(0, 0); opacity: 0; } 10% { opacity: 1; } 55% { transform: translate(170px, -18px); opacity: 1; } 70%, 100% { transform: translate(196px, -22px); opacity: 0; } }
+.hm8p-trail { animation: hm8p-trail 3.6s cubic-bezier(0.45, 0, 0.3, 1) infinite; transform-box: fill-box; transform-origin: 0 50%; }
+@keyframes hm8p-trail { 0% { transform: scaleX(0); opacity: 0; } 15% { opacity: 0.5; } 55% { transform: scaleX(1); opacity: 0.35; } 75%, 100% { transform: scaleX(1); opacity: 0; } }
+.hm8p-spark { transform-box: fill-box; transform-origin: 50% 50%; animation: hm8p-spark 2s ease-in-out infinite; }
+.hm8p-spark.b { animation-delay: 0.65s; } .hm8p-spark.c { animation-delay: 1.3s; }
+@keyframes hm8p-spark { 0%, 100% { opacity: 0.15; transform: scale(0.6); } 50% { opacity: 1; transform: scale(1.15); } }
+/* Против атлетов: two sticks swing in, cross, and a spark flashes where they meet */
+.hm8p-stick-l, .hm8p-stick-r { transform-box: view-box; }
+.hm8p-stick-l { transform-origin: 244px 146px; animation: hm8p-clash-l 1.8s ease-in-out infinite; }
+.hm8p-stick-r { transform-origin: 316px 146px; animation: hm8p-clash-r 1.8s ease-in-out infinite; }
+@keyframes hm8p-clash-l { 0%, 100% { transform: rotate(9deg); } 42% { transform: rotate(-2deg); } 50% { transform: rotate(0deg); } }
+@keyframes hm8p-clash-r { 0%, 100% { transform: rotate(-9deg); } 42% { transform: rotate(2deg); } 50% { transform: rotate(0deg); } }
+.hm8p-flash { transform-box: fill-box; transform-origin: 50% 50%; opacity: 0; animation: hm8p-flash 1.8s ease-out infinite; }
+@keyframes hm8p-flash { 0%, 40% { opacity: 0; transform: scale(0.4); } 48% { opacity: 1; transform: scale(1.1); } 70%, 100% { opacity: 0; transform: scale(1.5); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .hm8l-title, .hm8l-slide.enter-next, .hm8l-slide.enter-prev, .hm8l-card::after, .hm8-play::before, .hm8-play-puck,
+  .hm8-tile::after, .hm8-tile-ico, .hm8-tile-dot, .hk-root.hut .hm8p-card, .hm8p-live, .hm8p-live i,
+  .hm8p-cup, .hm8p-puck, .hm8p-trail, .hm8p-spark, .hm8p-stick-l, .hm8p-stick-r, .hm8p-flash { animation: none !important; }
+  .hm8l-slide, .hm8l-dot::before, .hk-root.hut .hm8-tile, .hk-root.hut .hm8p-card, .hk-root.hut .hm8l-arrow { transition: none; }
+  .hm8l-card::after, .hm8-tile::after { display: none; }
+  .hm8p-flash { opacity: 1; transform: none; }
+}

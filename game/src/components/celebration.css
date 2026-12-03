@@ -1,0 +1,33 @@
+/* Win animations from the shop. Fixed over the whole screen, never blocks taps, gone after ~2.5 s. */
+.asa-celebration { position: fixed; inset: 0; z-index: 60; overflow: hidden; pointer-events: none; }
+.asa-celebration.is-preview { position: absolute; z-index: 1; border-radius: inherit; }
+.asa-celebration i { position: absolute; display: block; }
+
+/* Фейерверк: sparks shoot up from the bottom and fall apart */
+.cel-fireworks i { left: var(--x); bottom: -4%; width: 6px; height: 6px; border-radius: 50%;
+  background: hsl(var(--h) 95% 65%); box-shadow: 0 0 10px hsl(var(--h) 95% 65%);
+  animation: cel-firework 1.6s cubic-bezier(.2, .9, .3, 1) var(--d) both; transform: scale(var(--s)); }
+@keyframes cel-firework {
+  0% { transform: translateY(0) scale(var(--s)); opacity: 1; }
+  55% { transform: translateY(-62vh) scale(var(--s)); opacity: 1; }
+  100% { transform: translateY(-48vh) translateX(calc((var(--r) - 180deg) / 6deg * 1px)) scale(.2); opacity: 0; }
+}
+/* Ледяной взрыв: shards burst out of the centre */
+.cel-iceburst i { left: 50%; top: 50%; width: 14px; height: 4px; margin: -2px -7px; border-radius: 2px;
+  background: linear-gradient(90deg, #eaf3ff, #8fb4ff); box-shadow: 0 0 8px #9cc2ff;
+  transform: rotate(var(--r)) translateX(0); animation: cel-shard 1.3s cubic-bezier(.1, .8, .3, 1) var(--d) both; }
+@keyframes cel-shard { 0% { transform: rotate(var(--r)) translateX(0) scale(var(--s)); opacity: 1; } 100% { transform: rotate(var(--r)) translateX(46vmin) scale(.4); opacity: 0; } }
+.cel-iceburst::before { content: ''; position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px; border-radius: 50%; background: #fff; box-shadow: 0 0 40px 20px #9cc2ff; animation: cel-flash .7s ease-out both; }
+@keyframes cel-flash { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(6); } }
+/* Золотой дождь: confetti from the top */
+.cel-goldrain i { left: var(--x); top: -6%; width: 8px; height: 12px; border-radius: 2px;
+  background: linear-gradient(180deg, #ffe08a, #d9a52a); transform: rotate(var(--r));
+  animation: cel-rain 2.2s linear var(--d) both; }
+@keyframes cel-rain { 0% { transform: translateY(0) rotate(var(--r)); opacity: 0; } 10% { opacity: 1; } 100% { transform: translateY(112vh) rotate(calc(var(--r) + 540deg)); opacity: .9; } }
+/* Сирена: the red goal lights of an arena */
+.cel-siren .cel-siren-l, .cel-siren .cel-siren-r { top: 8%; width: 40vmin; height: 40vmin; border-radius: 50%; background: radial-gradient(circle, rgba(255, 60, 60, .9), rgba(255, 60, 60, 0) 70%); animation: cel-siren 2.4s ease-in-out both; }
+.cel-siren .cel-siren-l { left: -14vmin; } .cel-siren .cel-siren-r { right: -14vmin; animation-delay: .3s; }
+.cel-siren .cel-siren-wash { inset: 0; background: rgba(226, 59, 43, .12); animation: cel-wash 2.4s ease-in-out both; }
+@keyframes cel-siren { 0%, 100% { opacity: 0; transform: scale(.6); } 20%, 40%, 60%, 80% { opacity: 1; transform: scale(1); } 30%, 50%, 70% { opacity: .2; transform: scale(.8); } }
+@keyframes cel-wash { 0%, 100% { opacity: 0; } 20%, 40%, 60%, 80% { opacity: 1; } 30%, 50%, 70% { opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { .asa-celebration { display: none; } }

@@ -1,0 +1,17 @@
+/* Змейка: a tall rink grid, the snake is a chain of pucks, the food a glowing puck. */
+.hg-snake { padding: 0 16px calc(var(--nav-h, 68px) + 20px); }
+.hg-snake .sn-rink { position: relative; padding: 8px; border-radius: 22px; background: radial-gradient(120% 70% at 50% 100%, #1a2d5f 0%, #0b1324 60%, #070b16 100%); box-shadow: inset 0 0 0 1px rgba(143, 180, 255, .35); touch-action: none; user-select: none; }
+.hg-snake .sn-grid { display: grid; grid-template-columns: repeat(var(--cols, 15), 1fr); gap: 2px; max-width: 360px; margin: 0 auto; aspect-ratio: var(--cols, 15) / var(--rows, 20); background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .03) 0 1px, transparent 1px 20px); border-radius: 10px; }
+.hg-snake .sn-grid i { display: block; border-radius: 30%; background: rgba(143, 180, 255, .05); }
+.hg-snake .sn-grid i[data-k='body'] { border-radius: 50%; background: radial-gradient(circle at 35% 30%, #4b5162, #1c2029 70%); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .5); }
+.hg-snake .sn-grid i[data-k='tail'] { border-radius: 50%; background: radial-gradient(circle at 35% 30%, #3a3f4c, #15181f 70%); opacity: .85; }
+.hg-snake .sn-grid i[data-k='head'] { border-radius: 50%; background: radial-gradient(circle at 35% 30%, #4aa3ff, #1a5bbf 70%); box-shadow: 0 0 10px rgba(104, 160, 255, .7); }
+.hg-snake .sn-grid i[data-k='food'] { border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff1c2, #d9a520 70%); box-shadow: 0 0 12px rgba(243, 201, 105, .8); animation: sn-pulse 1s ease-in-out infinite alternate; }
+.hg-snake .sn-start { position: absolute; left: 50%; bottom: 18px; z-index: 3; transform: translateX(-50%); white-space: nowrap; padding: 12px 18px; border: 0; border-radius: 14px; background: #f3c969; color: #1a1300; font: 700 14px/1.2 'Manrope', system-ui, sans-serif; cursor: pointer; }
+.hg-snake .sn-overlay { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; padding: 16px; border-radius: 22px; background: rgba(8, 12, 24, .82); backdrop-filter: blur(4px); }
+.hg-snake .sn-pad { display: grid; justify-items: center; gap: 6px; margin: 12px auto 0; max-width: 220px; }
+.hg-snake .sn-pad > div { display: flex; gap: 6px; }
+.hg-snake .sn-pad .ah-btn { min-width: 56px; padding: 10px 0; font-size: 18px; }
+.hg-snake .sn-note { margin-top: 10px; }
+@keyframes sn-pulse { from { transform: scale(.85); } to { transform: scale(1.05); } }
+@media (prefers-reduced-motion: reduce) { .hg-snake .sn-grid i[data-k='food'] { animation: none; } }

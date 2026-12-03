@@ -1,0 +1,16 @@
+.hk-catalog-wallet { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.hk-catalog-wallet > span { display: inline-flex; align-items: center; gap: 5px; min-height: 32px; padding: 4px 10px; border: 1px solid #8ebee72b; border-radius: 10px; background: #101e34; color: #f0d4a2; font-weight: 800; }
+.hk-catalog-wallet > span:last-child { color: #b6eeff; }
+.hk-catalog-wallet small { font-size: 11px; font-weight: 600; }
+.pc8-foot > .hk-card-prices { display: grid; gap: 2px; justify-items: center; overflow: visible; }
+.hk-card-crystals { display: inline-flex; align-items: center; gap: 3px; color: #b8efff; }
+.hk-card-crystals small { color: #95a4bc; font-size: 9px; font-weight: 600; }
+.hk-purchase-label { margin: 0; color: #d9e6f8; font-size: 12px; font-weight: 700; }
+.hk-purchase-options { display: grid; grid-template-columns: minmax(0, 1fr) 20px minmax(0, 1fr); align-items: center; gap: 3px; }
+.hk-purchase-options .hk-btn { min-width: 0; min-height: 60px; display: grid; place-content: center; gap: 2px; padding: 7px 3px; border-radius: 13px; }
+.hk-purchase-options .hk-btn small { font-size: 10px; font-weight: 700; line-height: 1.3; }
+.hk-purchase-options .hk-btn b { display: flex; justify-content: center; align-items: center; gap: 5px; font-size: 17px; line-height: 1.4; white-space: nowrap; }
+.hk-purchase-or { color: #98a4b8; text-align: center; font-size: 10px; }
+.hk-purchase-options .hk-purchase-crystals { border: 1px solid #7edcfa80; background: linear-gradient(145deg, #25495b, #18334b); color: #e1faff; box-shadow: inset 0 1px #c0f6ff26; }
+.hk-purchase-options .hk-btn:disabled { opacity: .42; }
+.hk-purchase-balance { margin: 0; color: #a8b9cd; font-size: 11px; line-height: 1.45; }

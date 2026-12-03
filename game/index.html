@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ru">
+  <head><script src="/game/club-host.js"></script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b0b0c" />
+    <title>ASA GAME</title>
+    <link rel="preload" as="image" href="/brand/atlant-plate.svg" />
+    <link rel="icon" type="image/svg+xml" href="/brand/atlant-plate.svg" />
+    <style>
+      @font-face { font-family: Manrope; font-style: normal; font-weight: 200 800; font-display: swap; src: url('/src/assets/fonts/manrope-latin-wght-normal.woff2') format('woff2'); }
+      @font-face { font-family: Manrope; font-style: normal; font-weight: 200 800; font-display: swap; src: url('/src/assets/fonts/manrope-cyrillic-wght-normal.woff2') format('woff2'); unicode-range: U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116; }
+      @font-face { font-family: 'Unbounded'; font-style: normal; font-weight: 800; font-display: swap; src: url('/src/assets/fonts/unbounded-latin-800-normal.woff2') format('woff2'); }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body {
+        font-family: Manrope, sans-serif;
+        background: #0b0b0c;
+        color: #f4f4f2;
+        min-height: 100dvh;
+        overflow-x: hidden;
+      }
+      /* Critical styles also serve the reusable React loading state. */
+      .asa-loading { display: grid; place-content: center; justify-items: center; gap: 18px; width: 100%; min-height: 320px; padding: 40px 24px; background: #0b0b0c; color: #f4f4f2; text-align: center; font-family: Manrope, sans-serif; letter-spacing: 0; }
+      #asa-startup { min-height: 100vh; min-height: 100svh; padding-top: max(32px, env(safe-area-inset-top)); padding-bottom: max(32px, env(safe-area-inset-bottom)); }
+      .asa-loading__logo { width: 104px; height: 104px; max-width: 100%; object-fit: contain; animation: asa-brand-enter .65s ease-out both; }
+      .asa-loading__wordmark { font: 800 18px/1 'Unbounded', sans-serif; letter-spacing: 0.02em; }
+      .asa-loading__wordmark span { color: #6f95ec; }
+      .asa-loading__indicator { position: relative; width: 120px; max-width: 100%; height: 3px; overflow: hidden; background: rgba(255,255,255,.12); }
+      .asa-loading__indicator::after { content: ''; position: absolute; inset: 0 auto 0 0; width: 40%; background: #f4f4f2; left: 30%; animation: asa-light-pass 2.2s cubic-bezier(.4, 0, .2, 1) infinite; }
+      #asa-startup .asa-loading__indicator::after { left: 0; width: 100%; transform-origin: left; animation: asa-initial-progress 1.6s ease-in-out both; }
+      .asa-loading__label { max-width: 320px; font-size: 13px; font-weight: 500; line-height: 1.6; color: #a3a5ab; overflow-wrap: anywhere; }
+      #asa-startup:not([data-state="recovery"]) > .asa-loading__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      .asa-loading__retry { min-height: 44px; padding: 11px 20px; border: 0; border-radius: 10px; background: #2a5cc6; color: #fff; font: inherit; font-weight: 700; cursor: pointer; text-decoration: none; }
+      .asa-loading__retry:focus-visible { outline: 3px solid #f4f4f2; outline-offset: 4px; }
+      .asa-loading [hidden] { display: none; }
+      .asa-loading noscript { display: grid; justify-items: center; gap: 24px; }
+      .asa-loading--compact { min-height: 180px; gap: 16px; padding: 24px 16px; }
+      .asa-loading--compact .asa-loading__logo { width: 80px; height: 80px; }
+      .asa-loading--compact .asa-loading__indicator { width: 120px; }
+      .asa-loading[data-state="recovery"] .asa-loading__indicator::after, #asa-startup[data-state="recovery"] .asa-loading__indicator::after { animation: none; left: 0; width: 100%; opacity: .35; }
+      .asa-loading[data-state="recovery"] .asa-loading__label { color: #dcdde0; }
+      @keyframes asa-brand-enter { from { opacity: .65; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+      @keyframes asa-light-pass { from { transform: translateX(-175%); } to { transform: translateX(175%); } }
+      @keyframes asa-initial-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+      @media (prefers-reduced-motion: reduce) {
+        .asa-loading__logo { animation: none; }
+        .asa-loading__indicator::after, #asa-startup .asa-loading__indicator::after { animation: none; left: 0; width: 100%; }
+        .asa-loading[data-state="recovery"] .asa-loading__indicator::after { left: 0; }
+      }
+    </style>
+  </head>
+  <body>
+    <section id="asa-startup" class="asa-loading" aria-label="ASA GAME">
+      <img class="asa-loading__logo" src="/brand/atlant-plate.svg" alt="" width="104" height="104" fetchpriority="high" />
+      <span class="asa-loading__wordmark">ASA <span>GAME</span></span>
+      <div class="asa-loading__indicator" aria-hidden="true"></div>
+      <p id="asa-startup-status" class="asa-loading__label" role="status" aria-live="polite">Выходим на лёд...</p>
+      <button id="asa-startup-retry" class="asa-loading__retry" type="button" hidden>Попробовать снова</button>
+      <noscript>
+        <style>#asa-startup-status, #asa-startup .asa-loading__indicator { display: none; }</style>
+        <p class="asa-loading__label">Для запуска ASA GAME включите JavaScript и обновите страницу.</p>
+        <a class="asa-loading__retry" href="">Обновить страницу</a>
+      </noscript>
+    </section>
+    <div id="root"></div>
+    <script>
+      // This handoff must survive a failed module graph or an unavailable SDK.
+      (() => {
+        const splash = document.getElementById('asa-startup');
+        const status = document.getElementById('asa-startup-status');
+        const retry = document.getElementById('asa-startup-retry');
+        let committed = false;
+        const showRecovery = (message) => {
+          if (committed) return;
+          splash.dataset.state = 'recovery';
+          status.textContent = message;
+          retry.hidden = false;
+        };
+        retry.addEventListener('click', () => window.location.reload());
+        const timeout = window.setTimeout(() => showRecovery('Загрузка занимает больше времени. Проверьте соединение или попробуйте снова.'), 12000);
+        const onError = (event) => {
+          if (event.target instanceof HTMLScriptElement && event.target.type !== 'module') return;
+          if (event.target !== window && !(event.target instanceof HTMLScriptElement)) return;
+          showRecovery('Не удалось загрузить ASA GAME. Проверьте соединение и попробуйте снова.');
+        };
+        const onRejection = () => showRecovery('Не удалось запустить ASA GAME. Попробуйте снова.');
+        const onOffline = () => showRecovery('Нет соединения. Подключитесь к интернету и попробуйте снова.');
+        window.addEventListener('error', onError, true);
+        window.addEventListener('unhandledrejection', onRejection);
+        window.addEventListener('offline', onOffline);
+        if (!navigator.onLine) onOffline();
+        window.addEventListener('asa:first-commit', () => {
+          committed = true;
+          clearTimeout(timeout);
+          splash.remove();
+          window.removeEventListener('error', onError, true);
+          window.removeEventListener('unhandledrejection', onRejection);
+          window.removeEventListener('offline', onOffline);
+        }, { once: true });
+
+        const attempt = (action) => { try { action(); } catch { /* Older clients and unavailable storage. */ } };
+        const cacheInitData = (tg) => {
+          if (parent !== window) return;
+          let raw = tg && tg.initData;
+          if (!raw) attempt(() => {
+            const match = window.location.hash.match(/tgWebAppData=([^&]+)/);
+            if (match) raw = decodeURIComponent(match[1]);
+          });
+          if (raw) {
+            attempt(() => sessionStorage.setItem('asa-club-game-init', raw));
+            attempt(() => localStorage.setItem('asa-club-game-init', raw));
+          }
+        };
+        let connected;
+        const connectTelegram = () => {
+          const tg = window.Telegram && window.Telegram.WebApp;
+          cacheInitData(tg);
+          if (!tg || connected === tg) return;
+          connected = tg;
+          const supported = (version) => typeof tg.isVersionAtLeast !== 'function' || tg.isVersionAtLeast(version);
+          attempt(() => { if (supported('6.1')) tg.setHeaderColor?.('#0b0b0c'); });
+          attempt(() => { if (supported('6.1')) tg.setBackgroundColor?.('#0b0b0c'); });
+          attempt(() => { if (supported('7.10')) tg.setBottomBarColor?.('#0b0b0c'); });
+          const applyViewport = () => attempt(() => {
+            const height = Number(tg.viewportStableHeight || tg.viewportHeight);
+            if (Number.isFinite(height) && height > 0) document.documentElement.style.setProperty('--tg-vh', `${height}px`);
+            window.dispatchEvent(new Event('asa:viewport-changed'));
+          });
+          const applySafeArea = () => attempt(() => {
+            const content = tg.contentSafeAreaInset || {};
+            const safe = tg.safeAreaInset || {};
+            for (const edge of ['top', 'right', 'bottom', 'left']) {
+              const inset = Math.max(0, Number(content[edge]) || 0, Number(safe[edge]) || 0);
+              if (Number.isFinite(inset)) document.documentElement.style.setProperty(`--tg-safe-${edge}`, `${inset}px`);
+            }
+            window.dispatchEvent(new Event('asa:viewport-changed'));
+          });
+          applyViewport();
+          applySafeArea();
+          attempt(() => tg.onEvent?.('viewportChanged', applyViewport));
+          attempt(() => tg.onEvent?.('safeAreaChanged', applySafeArea));
+          attempt(() => tg.onEvent?.('contentSafeAreaChanged', applySafeArea));
+          // The branded HTML is already present, so native loading can hand over now.
+          attempt(() => tg.ready?.());
+          attempt(() => tg.expand?.());
+          attempt(() => { if (supported('7.7')) tg.disableVerticalSwipes?.(); });
+        };
+        connectTelegram();
+        if (parent !== window && window.Telegram?.WebApp) return;
+        const sdk = document.createElement('script');
+        sdk.src = 'https://telegram.org/js/telegram-web-app.js';
+        sdk.async = true;
+        sdk.addEventListener('load', connectTelegram);
+        document.head.appendChild(sdk);
+      })();
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

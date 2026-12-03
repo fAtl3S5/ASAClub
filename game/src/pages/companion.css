@@ -1,0 +1,37 @@
+/* Companion levelling page: the pet on its stage, the level and bar, two actions, the perk ladder, the top-10. */
+.cp-hero { display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: 14px; align-items: center; padding: 16px; margin-bottom: 12px; border-radius: 20px;
+  background: linear-gradient(135deg, #131a33, #0f1526); border: 1px solid #2b3a6b; }
+.cp-hero.cp-empty { grid-template-columns: 1fr; gap: 12px; text-align: center; }
+.cp-hero.cp-empty p { margin: 0; font-size: 14px; color: #c7d2ff; line-height: 1.45; }
+.cp-stage { width: 124px; height: 132px; border-radius: 18px; background: radial-gradient(circle at 50% 72%, #2a3f8a, #182350 70%); overflow: hidden; display: grid; place-items: center; }
+.cp-stage .companion-3d { width: 124px; height: 132px; min-height: 0; }
+.cp-copy { display: grid; gap: 6px; min-width: 0; }
+.cp-title { font: 800 10px/1 'Manrope', system-ui, sans-serif; letter-spacing: 0.14em; text-transform: uppercase; color: #8e9bc4; }
+.cp-name { font: 600 24px/1 'Unbounded', 'Oswald', sans-serif; text-transform: uppercase; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cp-lvl { display: inline-flex; align-items: center; gap: 8px; }
+.cp-lvl b { font-size: 12px; padding: 4px 8px; border-radius: 999px; background: #2b4ad0; color: #fff; }
+.cp-lvl small { font-size: 12px; color: #c7d2ff; }
+.cp-bar { display: block; height: 8px; border-radius: 4px; background: #1f2a52; overflow: hidden; }
+.cp-bar i { display: block; height: 100%; border-radius: 4px; background: #f3c969; transition: width .6s ease; }
+.cp-xp { font-size: 12px; color: #8e9bc4; }
+.cp-flash { font-size: 13px; font-weight: 800; color: #7fe7b5; animation: cp-pop .5s ease-out; }
+@keyframes cp-pop { from { transform: translateY(6px); opacity: 0; } to { transform: none; opacity: 1; } }
+.cp-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
+.cp-actions .ah-btn { display: grid; justify-items: center; gap: 3px; min-height: 68px; padding: 10px 8px; border-radius: 16px; text-align: center; }
+.cp-actions .ah-btn span { font-size: 14px; font-weight: 800; }
+.cp-actions .ah-btn small { font-size: 11px; opacity: .8; font-weight: 600; }
+.cp-feed { background: #2b5fe0; color: #fff; border: 0; }
+.cp-feed:disabled { background: #1f2a52; color: #8e9bc4; opacity: 1; }
+.cp-boost:disabled { opacity: .55; }
+.cp-note { margin: 0 0 12px; font-size: 12.5px; color: #c7d2ff; }
+.cp-note a { color: #fff; font-weight: 700; }
+.cp-perks h2, .cp-board h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 15px; }
+.cp-perks ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.cp-perks li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 10px; align-items: center; font-size: 13px; color: #8e9bc4; }
+.cp-perks li b { display: grid; place-items: center; height: 30px; border-radius: 9px; background: #1f2a52; color: #c7d2ff; font-size: 13px; }
+.cp-perks li.got { color: #fff; } .cp-perks li.got b { background: #f3c969; color: #1b1300; }
+.cp-board ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.cp-board li { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 10px; align-items: center; height: 40px; padding: 0 10px; border-radius: 12px; background: rgba(255,255,255,.05); font-size: 13.5px; }
+.cp-board li b { color: #c7d2ff; } .cp-board li:nth-child(1) b { color: #f6d27a; } .cp-board li:nth-child(2) b { color: #e4e9f7; } .cp-board li:nth-child(3) b { color: #e8a96c; }
+.cp-board li span { display: grid; line-height: 1.15; min-width: 0; } .cp-board li span small { font-size: 11px; color: #8e9bc4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cp-board li em { font-style: normal; font-weight: 700; color: #fff; }

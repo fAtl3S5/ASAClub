@@ -1,0 +1,760 @@
+/* ==== Arena look for «Главная», the screens reached from it, and the shared shell (top header + bottom bar) ====
+   Builds on asa-hut-theme.css. Page roots carry `asa-hut hut-home`; every page rule is scoped to `.app .asa-hut.hut-home`
+   so it outranks the older production/insignia layers without !important.
+   Compact on purpose: Oswald 600 at modest sizes, tight padding, 1px edges, square-cut tinted tiles (never blurred).
+   Only transform/opacity animate. Dynamic text (names, values, nav labels) is never upper-cased: tests read innerText. */
+
+/* ============================================================================================
+   SHELL: top header (every page)
+   ============================================================================================ */
+.app.asa-classic .sport-header {
+  position: relative; min-height: 54px; gap: 8px; padding: 5px 12px; border: 0;
+  background: linear-gradient(180deg, rgba(26, 27, 30, 0.97), rgba(16, 16, 18, 0.95));
+  box-shadow: inset 0 -1px 0 rgba(187, 196, 218, 0.16);
+}
+.app.asa-classic .sport-header::after { content: ''; position: absolute; left: 0; bottom: 0; width: 64px; height: 1px; pointer-events: none;
+  background: linear-gradient(90deg, #5a88eb, transparent); }
+.app.asa-classic .sport-brand { gap: 7px; min-height: 44px; text-decoration: none; }
+.app.asa-classic .sport-brand-mark { width: 30px; height: 30px; }
+.app.asa-classic .sport-brand-word { gap: 4px; font: 600 18px/1 'Oswald', sans-serif; letter-spacing: 0.05em; text-transform: uppercase; color: #fff; }
+.app.asa-classic .sport-brand-game { color: #5a88eb; }
+.app.asa-classic .ins-subpage-title { gap: 10px; min-height: 44px; color: #fff; }
+.app.asa-classic .ins-subpage-title > svg { flex: none; width: 34px; height: 34px; padding: 8px; color: #fff; background: rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 0 0 1px rgba(187, 196, 218, 0.2); transition: background 0.15s; }
+.app.asa-classic .ins-subpage-title:active > svg { background: rgba(47, 105, 229, 0.5); }
+.app.asa-classic .sport-header .ins-subpage-title h1 { margin: 0; font: 600 17px/1.1 'Oswald', sans-serif; letter-spacing: 0.05em; text-transform: uppercase; color: #fff;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; overflow-wrap: normal; }
+.app.asa-classic .ins-header-actions { gap: 4px; }
+/* balances: a 44px tap target, the visible chip is drawn behind it */
+.app.asa-classic .ins-header-balance { position: relative; isolation: isolate; gap: 4px; min-height: 44px; padding: 0 8px 0 6px; color: #f3cd78; text-decoration: none; }
+.app.asa-classic .ins-header-balance::before { content: ''; position: absolute; z-index: -1; inset: 8px 0; background: rgba(11, 12, 13, 0.6);
+  box-shadow: inset 0 0 0 1px rgba(243, 205, 120, 0.26); transition: background 0.15s; }
+.app.asa-classic .ins-header-balance:active::before { background: rgba(47, 105, 229, 0.35); }
+.app.asa-classic .ins-header-balance svg { width: 18px; height: 18px; }
+.app.asa-classic .sport-header .ins-header-balance > :is(strong, span) { font: 600 15px/1 'Oswald', sans-serif; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; color: inherit; }
+.app.asa-classic .ins-header-balance.ins-gems { color: #cdbfff; }
+.app.asa-classic .ins-header-balance.ins-gems::before { box-shadow: inset 0 0 0 1px rgba(155, 123, 255, 0.3); }
+.app.asa-classic .sport-icon-button.ins-avatar-button { width: 40px; height: 44px; border: 0; background: none; box-shadow: none; }
+.app.asa-classic .ins-avatar { width: 32px; height: 32px; border: 0; border-radius: 0; clip-path: none; color: #fff;
+  background: linear-gradient(180deg, #4c7ee9, #173a86); box-shadow: inset 0 0 0 1px rgba(90, 136, 235, 0.55); }
+.app.asa-classic .ins-avatar img { display: block; }
+.app.asa-classic .ins-avatar-button:active .ins-avatar { box-shadow: inset 0 0 0 2px #5a88eb; }
+.app.asa-classic .sport-header .player-icon { width: 36px; height: 36px; flex-basis: 36px; min-width: 36px; min-height: 36px; border: 0; border-radius: 0; color: #fff;
+  background: rgba(255, 255, 255, 0.06); box-shadow: inset 0 0 0 1px rgba(187, 196, 218, 0.2); }
+.app.asa-classic .sport-header :focus-visible { outline: 2px solid #5a88eb; outline-offset: 1px; }
+@media (max-width: 359px) {
+  .app.asa-classic .sport-header { padding-inline: 10px; gap: 4px; }
+  .app.asa-classic .sport-brand-word { font-size: 16px; }
+  .app.asa-classic .ins-header-balance { padding: 0 6px 0 4px; }
+  .app.asa-classic .sport-header .ins-header-balance > :is(strong, span) { font-size: 14px; }
+}
+
+/* ============================================================================================
+   SHELL: bottom bar (every page except the hockey manager)
+   ============================================================================================ */
+.app.asa-classic .bottom-nav { border-top: 0; background: linear-gradient(180deg, #18191c 0%, #0e0e10 100%);
+  box-shadow: inset 0 1px 0 rgba(187, 196, 218, 0.18), 0 -8px 24px rgba(6, 6, 6, 0.5); }
+.app.asa-classic .nav-tab { gap: 4px; padding: 8px 0 4px; color: #8a8e99; font: 500 11px/1.1 'Oswald', sans-serif; letter-spacing: 0.04em; text-transform: none;
+  -webkit-tap-highlight-color: transparent; transition: color 0.2s; }
+.app.asa-classic .nav-tab .nav-icon { width: 28px; height: 26px; }
+/* each tab is drawn in its own tone (Navigation.tsx): idle tabs keep the colour at lower brightness, the active one is full.
+   Only the outer svg: the line icon nests a second <svg>, and a descendant selector dimmed it twice (that turned idle tabs grey). */
+.app.asa-classic .nav-tab .nav-icon > svg { width: 24px; height: 24px; opacity: 0.7; filter: brightness(0.85); transition: opacity 0.2s, filter 0.2s, transform 0.2s; }
+.app.asa-classic .nav-tab.active { color: #fff; background: none; }
+.app.asa-classic .nav-tab.active .nav-icon > svg { opacity: 1; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--tab-acc, #5a88eb) 45%, transparent)); transform: translateY(-1px); }
+.app.asa-classic .nav-tab:active .nav-icon > svg { transform: scale(0.92); }
+.app.asa-classic .nav-tab-play > span:last-child { margin-top: 0; font: 500 11px/1.1 'Oswald', sans-serif; letter-spacing: 0.04em; text-transform: none; }
+.app.asa-classic .nav-tab-play.active > span:last-child { color: #fff; }
+/* the central play puck: round by contract, navy with an ASA-blue face */
+.app.asa-classic .play-btn-circle { width: 48px; height: 48px; flex: 0 0 48px; margin: -22px 0 0; border: 0; border-radius: 50%; color: #fff;
+  background: radial-gradient(circle at 50% 30%, #618dec 0%, #2f69e5 52%, #173a86 100%);
+  box-shadow: 0 0 0 3px #101012, 0 0 0 4px rgba(90, 136, 235, 0.35), 0 6px 14px rgba(14, 14, 16, 0.6); transition: box-shadow 0.2s, transform 0.15s; }
+.app.asa-classic .play-btn-circle svg { width: 26px; height: 26px; }
+.app.asa-classic .nav-tab-play.active .play-btn-circle { background: radial-gradient(circle at 50% 30%, #7a9fef 0%, #2f69e5 55%, #173a86 100%);
+  box-shadow: 0 0 0 3px #101012, 0 0 0 5px #5a88eb, 0 6px 18px rgba(90, 136, 235, 0.35); }
+.app.asa-classic .nav-tab-play:active .play-btn-circle { transform: scale(0.94); }
+.app.asa-classic .ins-case-dot { top: 2px; right: 1px; width: 9px; height: 9px; border: 2px solid #101012; background: #f3cd78; }
+/* an unopened daily case: the dot breathes a gold ring (transform/opacity only) */
+.app.asa-classic .ins-case-dot::after { content: ''; position: absolute; inset: -4px; border-radius: inherit; box-shadow: 0 0 0 2px #f3cd78; opacity: 0; pointer-events: none;
+  animation: hm-attention 2.4s ease-out 2s infinite; }
+/* the active-tab marker: slides with transform, a short cyan bar with a faint cone of light under it */
+.app.asa-classic .ins-nav-indicator { top: 0; left: 8px; height: 2px; box-shadow: none; transition: transform 0.26s cubic-bezier(.2, .8, .2, 1);
+  transform: translateX(calc(var(--active-tab) * 100%)); background: linear-gradient(90deg, transparent 26%, var(--nav-acc, #5a88eb) 26% 74%, transparent 74%); }
+.app.asa-classic .ins-nav-indicator::after { content: ''; position: absolute; left: 26%; right: 26%; top: 2px; height: 22px; pointer-events: none;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--nav-acc, #5a88eb) 16%, transparent), transparent); }
+@media (prefers-reduced-motion: reduce) {
+  .app.asa-classic .ins-nav-indicator, .app.asa-classic .nav-tab .nav-icon > svg, .app.asa-classic .play-btn-circle { transition: none; }
+  .app.asa-classic .ins-case-dot::after { animation: none; }
+}
+
+/* ============================================================================================
+   PAGE ROOT (all hut-home pages)
+   ============================================================================================ */
+.app .asa-hut.hut-home {
+  --surface: rgba(30, 32, 35, 0.82); --surface2: rgba(255, 255, 255, 0.05); --border: rgba(187, 196, 218, 0.16);
+  --line: rgba(187, 196, 218, 0.14); --line2: rgba(187, 196, 218, 0.24);
+  --cyan: #5a88eb; --ice: #5a88eb; --blue: #2f69e5; --blue2: #4c7ee9; --gold: #f3cd78; --green: #6fe0a8; --mint: #6fe0a8;
+  --red: #ff8a92; --coral: #ff8a92; --violet: #9b7bff; --purple: #9b7bff;
+  --text: #f7f8fa; --text2: #a9acb5;
+  --g-blue: linear-gradient(180deg, #618dec 0%, #2f69e5 50%, #173a86 100%);
+  --font-num: 'Oswald', sans-serif; --font-body: 'Golos Text', system-ui, sans-serif;
+  --hh-tile: linear-gradient(180deg, rgba(38, 40, 44, 0.88), rgba(23, 24, 26, 0.92));
+  --hh-edge: inset 0 0 0 1px rgba(187, 196, 218, 0.16);
+  min-height: 0; font-family: 'Golos Text', system-ui, sans-serif; color: var(--hut-text); overflow-x: clip;
+}
+/* the night arena, a touch translucent so the animated ice canvas still breathes through on Home/Routine/Form */
+.app .asa-hut.hut-home::before {
+  background:
+    radial-gradient(70% 40% at 50% -6%, rgba(47, 105, 229, 0.38), transparent 70%),
+    radial-gradient(40% 28% at 96% 28%, rgba(90, 136, 235, 0.1), transparent 70%),
+    radial-gradient(90% 60% at 50% 115%, rgba(20, 48, 110, 0.5), transparent 70%),
+    linear-gradient(180deg, rgba(14, 15, 16, 0.9) 0%, rgba(8, 8, 9, 0.9) 55%, rgba(4, 5, 5, 0.94) 100%);
+}
+.app .asa-hut.hut-home *, .app .asa-hut.hut-home *::before, .app .asa-hut.hut-home *::after { box-sizing: border-box; }
+.app .asa-hut.hut-home > .sport-header { margin-inline: 0; }
+.app .asa-hut.hut-home.insignia-page > .sport-header { margin-inline: -16px; }
+.app .asa-hut.hut-home :focus-visible { outline: 2px solid var(--hut-select); outline-offset: 2px; }
+
+/* ============================================================================================
+   HOME
+   ============================================================================================ */
+/* One dashboard, one rhythm: 16px gutters, 8px gaps, square-cut tiles with a 1px edge and a 2px lit top in the tile's
+   tone; labels in Oswald 500 11px caps, numbers in Oswald 600 tabular. Emblems in tiles are plates (Icon >32px),
+   inline marks are bare glyphs. Only transform/opacity animate; the entrance plays once per session (.hm--intro). */
+.app .asa-hut.hut-home.hm { --hm-pad: 16px; --hm-gap: 8px; --hm-edge: inset 0 0 0 1px rgba(187, 196, 218, 0.14);
+  --hm-tile: linear-gradient(180deg, rgba(37, 39, 43, 0.9), rgba(19, 20, 22, 0.94));
+  --hm-label: 500 11px/1 'Oswald', sans-serif; font-size: 14px; padding-bottom: 24px; }
+.app .asa-hut.hut-home .hm-alert { margin: 8px 16px 0; padding: 10px 12px; border: 0; border-radius: 0; font-size: 13px; color: #ffd2d6; background: rgba(255, 90, 110, 0.12); box-shadow: inset 3px 0 0 #ff5a6e; }
+.app .asa-hut.hut-home .hm-top { display: flex; flex-direction: column; gap: 0; padding: 16px 16px 0; }
+.app .asa-hut.hut-home .hm-greeting { display: flex; flex-direction: column; align-items: flex-start; gap: 0; padding: 0 0 12px; }
+.app .asa-hut.hut-home .hm-greeting h1 { margin: 0; font: 600 24px/1.1 'Oswald', sans-serif; letter-spacing: 0.02em; color: #fff; }
+.app .asa-hut.hut-home .hm-name { color: var(--hut-select); background: none; -webkit-text-fill-color: currentColor; }
+.app .asa-hut.hut-home .hm-link { display: inline-flex; align-items: center; min-height: 36px; gap: 4px; font: 500 12px/1 'Oswald', sans-serif; letter-spacing: 0.06em; text-transform: uppercase; color: var(--hut-select) !important; text-decoration: none; }
+
+/* -- player card: rank bay on the left, ladder progress on the right -- */
+.app .asa-hut.hut-home .player-card.hm-athlete { position: relative; display: grid; grid-template-columns: 80px minmax(0, 1fr); align-items: center; gap: 14px;
+  min-height: 0; margin: 0; padding: 12px 14px 12px 12px; border: 0; border-radius: 0; overflow: hidden; animation: none;
+  background: radial-gradient(60% 120% at 0% 50%, rgba(90, 136, 235, 0.16), transparent 70%), linear-gradient(180deg, rgba(47, 105, 229, 0.34), rgba(25, 25, 28, 0.94) 78%);
+  box-shadow: inset 0 2px 0 var(--hut-select), inset 0 0 0 1px rgba(187, 196, 218, 0.18); }
+.app .asa-hut.hut-home .player-card.hm-athlete::before { content: ''; display: block; position: absolute; inset: 0 0 0 auto; width: 44%; pointer-events: none;
+  background: repeating-linear-gradient(115deg, transparent 0 14px, rgba(255, 255, 255, 0.025) 14px 15px); }
+.app .asa-hut.hut-home .profile-appearance--home[data-theme] { border-radius: 0; }
+.app .asa-hut.hut-home .profile-appearance--home[data-theme] .player-card.hm-athlete { box-shadow: inset 0 2px 0 var(--appearance-accent), inset 0 0 0 1px color-mix(in srgb, var(--appearance-accent) 45%, transparent); }
+.app .asa-hut.hut-home .hm .hm-rank, .app .asa-hut.hut-home .hm-rank { position: relative; z-index: 1; display: grid; place-items: center; width: 80px; height: 88px; flex: none;
+  padding: 0; border: 0; cursor: pointer; background: radial-gradient(circle at 50% 46%, rgba(90, 136, 235, 0.24), rgba(11, 12, 13, 0.5) 68%);
+  box-shadow: inset 0 0 0 1px rgba(187, 196, 218, 0.16); transition: transform 0.15s; -webkit-tap-highlight-color: transparent; }
+/* corner brackets: a frame drawn with four gradients, no extra nodes */
+.app .asa-hut.hut-home .hm-rank::before { content: ''; position: absolute; inset: 0; pointer-events: none; --c: rgba(90, 136, 235, 0.8);
+  background: linear-gradient(var(--c), var(--c)) 0 0 / 10px 2px, linear-gradient(var(--c), var(--c)) 0 0 / 2px 10px,
+    linear-gradient(var(--c), var(--c)) 100% 100% / 10px 2px, linear-gradient(var(--c), var(--c)) 100% 100% / 2px 10px; background-repeat: no-repeat; }
+.app .asa-hut.hut-home .hm-rank::after { display: none; }
+.app .asa-hut.hut-home .hm-rank .rank-badge { width: 62px; height: 68px; max-width: none; animation: none; filter: drop-shadow(0 4px 8px rgba(18, 18, 20, 0.7)); }
+.app .asa-hut.hut-home .hm-rank:active { transform: scale(0.95); }
+.app .asa-hut.hut-home .ins-rank-body { position: relative; z-index: 1; display: flex; flex-direction: column; min-width: 0; }
+.app .asa-hut.hut-home .ins-rank-caption { font: 600 11px/1 'Oswald', sans-serif; letter-spacing: 0.12em; text-transform: uppercase; color: var(--hut-select); }
+.app .asa-hut.hut-home .ins-rank-name { margin: 6px 0 10px; font: 600 20px/1.05 'Oswald', sans-serif; letter-spacing: 0.03em; text-transform: uppercase; color: #fff;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app .asa-hut.hut-home .hm-rank-progress-label { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 0 6px; font: 400 12px/1.2 'Golos Text', sans-serif; color: var(--hut-sub); }
+.app .asa-hut.hut-home .hm-rank-progress-label > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app .asa-hut.hut-home .hm-rank-progress-label b { flex: none; font: 600 13px/1 'Oswald', sans-serif; color: var(--hut-select); }
+.app .asa-hut.hut-home .hm-xp-track { position: relative; display: block; height: 6px; border: 0; border-radius: 0; overflow: hidden; background: rgba(255, 255, 255, 0.08); }
+.app .asa-hut.hut-home .hm-xp-track i { position: relative; display: block; height: 100%; border-radius: 0; box-shadow: none; background: linear-gradient(90deg, #2f69e5, #5a88eb); transform-origin: 0 50%; }
+.app .asa-hut.hut-home .hm-xp-track i::after { display: none; }
+.app .asa-hut.hut-home .ins-rank-foot { display: flex; align-items: center; justify-content: space-between; flex-wrap: nowrap; gap: 8px; margin-top: 4px; }
+.app .asa-hut.hut-home .ins-xp-total { display: inline-flex; align-items: baseline; min-height: 32px; margin: 0; gap: 3px; padding-top: 6px; text-decoration: none; }
+.app .asa-hut.hut-home .ins-xp-total strong { font: 600 16px/1 'Oswald', sans-serif; font-variant-numeric: tabular-nums; color: #fff; }
+.app .asa-hut.hut-home .ins-xp-total small { font: 500 11px/1 'Oswald', sans-serif; letter-spacing: 0.06em; color: var(--hut-mute); }
+.app .asa-hut.hut-home .hm-next { min-width: 0; padding-top: 6px; font-size: 12px; line-height: 1.2; color: var(--hut-mute); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app .asa-hut.hut-home .hm-next b { font: 500 13px/1 'Oswald', sans-serif; letter-spacing: 0.02em; color: var(--hut-sub); }
+
+/* -- companion dock: docked to the card's foot so the two read as one unit; no border (frameless by contract), edges are shadows -- */
+.app .asa-hut.hut-home .profile-appearance--home .appearance-pet--live { grid-template-columns: 108px minmax(0, 1fr) 64px; gap: 8px; height: 112px; min-height: 112px; margin: 0; padding: 0 12px 0 4px;
+  border: 0; background: linear-gradient(180deg, rgba(15, 16, 17, 0.94), rgba(24, 25, 27, 0.9));
+  box-shadow: inset 0 0 0 1px rgba(187, 196, 218, 0.14), inset 0 1px 0 rgba(187, 196, 218, 0.08); }
+.app .asa-hut.hut-home .profile-appearance--home .appearance-pet--live::before { content: ''; position: absolute; left: 1px; right: 1px; top: 0; height: 1px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(90, 136, 235, 0.45) 30%, transparent 75%); }
+/* the floor under the robot: a static ellipse, no blur filter */
+.app .asa-hut.hut-home .profile-appearance--home .appearance-pet--live::after { left: 16px; width: 84px; bottom: 8px; height: 10px; filter: none;
+  background: radial-gradient(closest-side, rgba(8, 8, 9, 0.85), rgba(26, 72, 170, 0.22) 60%, transparent); }
+/* the WebGL canvas repaints every frame; a CSS drop-shadow on it would re-filter every frame too */
+.app .asa-hut.hut-home .appearance-pet-actor .companion-3d canvas, .app .asa-hut.hut-home .appearance-pet-actor .companion-3d > img { filter: none; }
+.app .asa-hut.hut-home .appearance-pet-meta { gap: 4px; }
+.app .asa-hut.hut-home .appearance-pet-meta .appearance-pet-overline { font: 600 11px/1 'Oswald', sans-serif; letter-spacing: 0.12em; text-transform: uppercase; color: var(--hut-select); }
+.app .asa-hut.hut-home .appearance-pet-meta .appearance-pet-name { font: 600 17px/1.1 'Oswald', sans-serif; letter-spacing: 0.03em; color: #fff; text-shadow: none; }
+.app .asa-hut.hut-home .appearance-pet-status { font-size: 12px; line-height: 1.2; color: var(--hut-sub); }
+.app .asa-hut.hut-home .appearance-pet-progress { display: block; height: 4px; margin-top: 2px; border-radius: 0; overflow: hidden; background: rgba(255, 255, 255, 0.08); }
+.app .asa-hut.hut-home .appearance-pet-progress i { display: block; height: 100%; border-radius: 0; box-shadow: none; background: linear-gradient(90deg, #2f69e5, #5a88eb); transform-origin: 0 50%; }
+.app .asa-hut.hut-home .appearance-pet-meta a { display: inline-flex; align-items: center; min-height: 24px; font: 500 11px/1.2 'Oswald', sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: var(--hut-select); }
+.app .asa-hut.hut-home .appearance-pet-feed { width: 64px; gap: 6px; font: 500 11px/1.1 'Oswald', sans-serif; letter-spacing: 0.06em; text-transform: uppercase; color: #fff; -webkit-tap-highlight-color: transparent; }
+.app .asa-hut.hut-home .appearance-pet-feed-icon { position: relative; width: 44px; height: 44px; border: 0; border-radius: 0; color: #f0f2f7;
+  background: linear-gradient(180deg, rgba(97, 141, 236, 0.6), rgba(23, 58, 134, 0.75)); box-shadow: inset 0 2px 0 #8dadf1, inset 0 0 0 1px rgba(109, 150, 237, 0.9); transition: transform 0.15s; }
+.app .asa-hut.hut-home .appearance-pet-feed:active:not(:disabled) .appearance-pet-feed-icon { transform: scale(0.92); }
+.app .asa-hut.hut-home .appearance-pet-feed:disabled { opacity: 1; color: var(--hut-mute); }
+.app .asa-hut.hut-home .appearance-pet-feed:disabled .appearance-pet-feed-icon { color: var(--hut-mute); background: rgba(255, 255, 255, 0.04); box-shadow: inset 0 0 0 1px rgba(187, 196, 218, 0.18); }
+/* needs attention: a hungry companion breathes a ring around the feed button */
+.app .asa-hut.hut-home .appearance-pet-feed:not(:disabled) .appearance-pet-feed-icon::after { content: ''; position: absolute; inset: -1px; pointer-events: none;
+  box-shadow: 0 0 0 2px #5a88eb; opacity: 0; animation: hm-attention 2.4s ease-out 1.2s infinite; }
+
+/* -- wallet: three equal tiles, plate emblem / number / caption on one centre line -- */
+.app .asa-hut.hut-home .hm .arena-wallet, .app .asa-hut.hut-home .arena-wallet.hm-wallet { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--hm-gap); margin: var(--hm-gap) 0 0; border: 0; }
+.app .asa-hut.hut-home .hm-wallet .hm-stat { --tone: var(--hut-select); position: relative; display: grid; grid-template-rows: 40px 22px 12px; justify-items: center; align-items: center; align-content: center; gap: 6px;
+  min-height: 0; padding: 12px 4px 12px; border: 0; border-radius: 0; animation: none; text-align: center; text-decoration: none; -webkit-tap-highlight-color: transparent;
+  background: radial-gradient(80% 60% at 50% 0%, color-mix(in srgb, var(--tone) 16%, transparent), transparent 75%), var(--hm-tile);
+  box-shadow: inset 0 2px 0 color-mix(in srgb, var(--tone) 85%, transparent), var(--hm-edge); transition: transform 0.15s; }
+.app .asa-hut.hut-home .hm-wallet .hm-stat + .hm-stat { border-left: 0; }
+.app .asa-hut.hut-home .hm-wallet .hm-stat:active { transform: scale(0.96); }
+.app .asa-hut.hut-home .hm-wallet .hm-stat.tone-xp { --tone: #5a88eb; }
+.app .asa-hut.hut-home .hm-wallet .hm-stat.tone-coin { --tone: #f3cd78; }
+.app .asa-hut.hut-home .hm-wallet .hm-stat.tone-streak { --tone: #ff9484; }
+.app .asa-hut.hut-home .hm-wallet .hm-stat-art { display: block; width: 40px; height: 40px; }
+.app .asa-hut.hut-home .hm-wallet .hm-stat-art::before { display: none; }
+.app .asa-hut.hut-home .hm-wallet .hm-stat-art svg { display: block; width: 40px; height: 40px; transform: none; }
+.app .asa-hut.hut-home .hm-wallet .hm-stat strong { font: 600 22px/1 'Oswald', sans-serif; letter-spacing: 0.01em; font-variant-numeric: tabular-nums; color: var(--tone); text-shadow: none; }
+.app .asa-hut.hut-home .hm-wallet .hm-stat .player-amount-compact { font-size: 20px; }
+.app .asa-hut.hut-home .hm-wallet .hm-stat-label { font: var(--hm-label); letter-spacing: 0.1em; text-transform: uppercase; color: var(--hut-mute); }
+
+/* -- Рутина: the one primary action; plate, title, progress line flush with the bottom edge, a slow sheen -- */
+.app .asa-hut.hut-home .hm .ins-primary, .app .asa-hut.hut-home a.ins-primary { position: relative; overflow: hidden; display: grid; grid-template-columns: 44px minmax(0, 1fr) 20px;
+  align-items: center; column-gap: 12px; row-gap: 0; min-height: 0; margin-top: var(--hm-gap); padding: 14px 14px 18px 12px; border: 0; border-radius: 0; clip-path: none;
+  color: #fff !important; text-decoration: none; animation: none; -webkit-tap-highlight-color: transparent;
+  background: radial-gradient(70% 140% at 100% 0%, rgba(90, 136, 235, 0.24), transparent 70%), linear-gradient(180deg, rgba(63, 116, 231, 0.7), rgba(23, 58, 134, 0.84));
+  box-shadow: inset 0 0 0 1px rgba(126, 162, 239, 0.9), inset 0 2px 0 #8dadf1; transition: transform 0.15s; }
+.app .asa-hut.hut-home a.ins-primary:active { transform: scale(0.98); }
+.app .asa-hut.hut-home a.ins-primary > svg:first-child { width: 44px; height: 44px; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+.app .asa-hut.hut-home a.ins-primary > svg:nth-of-type(2) { width: 20px; height: 20px; color: #fff; opacity: 0.9; }
+.app .asa-hut.hut-home .hm-cta-copy { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.app .asa-hut.hut-home .hm-cta-copy b { font: 600 20px/1 'Oswald', sans-serif; letter-spacing: 0.06em; text-transform: uppercase; color: #fff; }
+.app .asa-hut.hut-home .hm-cta-copy small { font: 400 12px/1.25 'Golos Text', sans-serif; color: #e8ebf2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app .asa-hut.hut-home a.ins-primary .classic-routine-progress { position: absolute; grid-column: auto; grid-row: auto; left: 0; width: auto; right: 0; bottom: 0; height: 4px; margin: 0; border-radius: 0; background: rgba(11, 12, 13, 0.5); }
+.app .asa-hut.hut-home .classic-routine-progress i { display: block; height: 100%; border-radius: 0; background: linear-gradient(90deg, #8dadf1, #5a88eb); transform-origin: 0 50%; transition: none; }
+.app .asa-hut.hut-home a.ins-primary::after { content: ''; position: absolute; inset: 0; pointer-events: none; transform: translateX(-120%);
+  background: linear-gradient(100deg, transparent 38%, rgba(255, 255, 255, 0.14) 50%, transparent 62%); animation: ins-sheen 7s ease-in-out 1.6s infinite; }
+.app .asa-hut.hut-home .hm-next-action { display: flex; align-items: center; gap: 8px; margin: 8px 0 0; padding: 0 2px; font-size: 12px; line-height: 1.3; color: var(--hut-sub); }
+.app .asa-hut.hut-home .hm-next-action::before { content: ''; flex: none; width: 6px; height: 6px; background: var(--hut-select); transform: rotate(45deg); }
+.app .asa-hut.hut-home .hm-state { padding: 8px 0; font-size: 13px; color: var(--hut-sub); }
+
+/* -- achievements + rating: same tile grammar as the wallet, emblem left -- */
+.app .asa-hut.hut-home .hm-secondary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--hm-gap); margin: var(--hm-gap) 16px 0; }
+.app .asa-hut.hut-home .hm-secondary a { --tone: var(--hut-violet); position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: center; gap: 10px;
+  min-height: 64px; margin: 0; padding: 12px 10px 12px 12px; border: 0; border-radius: 0; color: #fff; text-decoration: none; animation: none; -webkit-tap-highlight-color: transparent;
+  background: radial-gradient(70% 80% at 0% 0%, color-mix(in srgb, var(--tone) 18%, transparent), transparent 70%), var(--hm-tile);
+  box-shadow: inset 0 2px 0 color-mix(in srgb, var(--tone) 85%, transparent), var(--hm-edge); transition: transform 0.15s; }
+.app .asa-hut.hut-home .hm-secondary .hm-leaderboard-button { --tone: var(--hut-gold); }
+.app .asa-hut.hut-home .hm-secondary a:active { transform: scale(0.97); }
+.app .asa-hut.hut-home .hm-secondary a::after { display: none; }
+.app .asa-hut.hut-home .hm-secondary a > svg { flex: none; width: 40px; height: 40px; }
+.app .asa-hut.hut-home .hm-secondary a > span { display: grid; gap: 4px; min-width: 0; }
+.app .asa-hut.hut-home .hm-secondary b { font: 600 15px/1.05 'Oswald', sans-serif; letter-spacing: 0.04em; text-transform: uppercase; color: #fff; white-space: nowrap; }
+.app .asa-hut.hut-home .hm-secondary small { font: 400 12px/1.2 'Golos Text', sans-serif; color: var(--hut-sub); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* -- streak, folded: the row previews the week as seven ticks -- */
+.app .asa-hut.hut-home .hm-series-details { margin: var(--hm-gap) 16px 0; border: 0; border-radius: 0; background: var(--hm-tile); box-shadow: var(--hm-edge); }
+.app .asa-hut.hut-home .hm-series-details > summary { position: relative; display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 40px 0 12px; list-style: none; cursor: pointer;
+  font: 500 13px/1 'Oswald', sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: var(--hut-sub); -webkit-tap-highlight-color: transparent; }
+.app .asa-hut.hut-home .hm-series-details > summary::-webkit-details-marker { display: none; }
+.app .asa-hut.hut-home .hm-series-details > summary::before { display: none; }
+.app .asa-hut.hut-home .hm-series-details > summary > svg { flex: none; }
+.app .asa-hut.hut-home .hm-series-label { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app .asa-hut.hut-home .hm-series-strip { flex: none; display: flex; gap: 3px; }
+.app .asa-hut.hut-home .hm-series-strip i { width: 7px; height: 14px; background: rgba(255, 255, 255, 0.1); }
+.app .asa-hut.hut-home .hm-series-strip i.on { background: linear-gradient(180deg, #ffb59d, #f2483f); }
+.app .asa-hut.hut-home .hm-series-details > summary::after { content: ''; position: absolute; right: 17px; top: 50%; width: 7px; height: 7px; margin-top: -5px;
+  border-right: 1.5px solid var(--hut-select); border-bottom: 1.5px solid var(--hut-select); transform: rotate(45deg); transition: transform 0.2s; }
+.app .asa-hut.hut-home .hm-series-details[open] > summary::after { margin-top: -1px; transform: rotate(-135deg); }
+.app .asa-hut.hut-home .hm-series-details[open] > summary { color: #fff; box-shadow: inset 0 -1px 0 rgba(187, 196, 218, 0.12); }
+.app .asa-hut.hut-home .hm-series-details .hm-section.ins-week { padding: 8px 12px 12px; }
+.app .asa-hut.hut-home .hm-series-summary { display: flex; align-items: center; gap: 12px; margin: 4px 0 12px; }
+.app .asa-hut.hut-home .hm-series-summary svg { width: 40px; height: 40px; }
+.app .asa-hut.hut-home .hm-series-summary > span { display: grid; gap: 4px; }
+.app .asa-hut.hut-home .hm-series-summary b { font: 600 22px/1 'Oswald', sans-serif; color: #ff9484; }
+.app .asa-hut.hut-home .hm-series-summary small { font: var(--hm-label); letter-spacing: 0.1em; text-transform: uppercase; color: var(--hut-mute); }
+.app .asa-hut.hut-home .ins-week-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.app .asa-hut.hut-home .ins-week-grid a { display: grid; justify-items: center; align-content: center; min-height: 72px; padding: 8px 0; grid-template-rows: 12px 22px 14px; gap: 4px; border: 0; border-radius: 0;
+  color: var(--hut-mute); text-decoration: none; background: rgba(255, 255, 255, 0.04); box-shadow: inset 0 0 0 1px rgba(187, 196, 218, 0.12); transition: transform 0.15s; }
+.app .asa-hut.hut-home .ins-week-grid a:active { transform: scale(0.94); }
+.app .asa-hut.hut-home .ins-week-grid a svg { width: 22px; height: 22px; }
+.app .asa-hut.hut-home .ins-week-grid a.is-active { color: #ffd9cf; background: linear-gradient(180deg, rgba(255, 148, 132, 0.2), rgba(30, 32, 35, 0.9)); box-shadow: inset 0 2px 0 #ff9484, inset 0 0 0 1px rgba(255, 148, 132, 0.28); }
+.app .asa-hut.hut-home .ins-week-grid a.is-active svg { filter: none !important; }
+.app .asa-hut.hut-home .ins-week-grid a.is-today { box-shadow: inset 0 0 0 1.5px var(--hut-select); }
+.app .asa-hut.hut-home .ins-week-grid a.is-active.is-today { box-shadow: inset 0 2px 0 #ff9484, inset 0 0 0 1.5px var(--hut-select); }
+.app .asa-hut.hut-home .ins-week-grid small { font: 500 10px/1 'Oswald', sans-serif; letter-spacing: 0.06em; text-transform: uppercase; }
+.app .asa-hut.hut-home .ins-week-grid b { font: 600 13px/1 'Oswald', sans-serif; color: #fff; }
+
+/* -- sections (Моя форма) -- */
+.app .asa-hut.hut-home .hm-section { padding: 24px 16px 0; gap: 0; }
+.app .asa-hut.hut-home .hm-section-head { display: flex; align-items: center; justify-content: space-between; min-height: 36px; margin-bottom: 8px; gap: 8px; }
+.app .asa-hut.hut-home .hm-title { display: flex; align-items: center; gap: 8px; margin: 0; font: 600 17px/1.1 'Oswald', sans-serif; letter-spacing: 0.06em; text-transform: uppercase; color: #fff; }
+.app .asa-hut.hut-home .hm-title::before { content: ''; width: 3px; height: 16px; background: var(--hut-select); }
+.app .asa-hut.hut-home .hm-series-details .hm-section-head { display: none; }
+
+/* -- metric tiles: Home preview and the full Form dashboard share them -- */
+.app .asa-hut.hut-home .hm-form-preview { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--hm-gap); }
+.app .asa-hut.hut-home .hm-form-preview > a { display: block; min-width: 0; text-decoration: none; color: inherit; transition: transform 0.15s; -webkit-tap-highlight-color: transparent; }
+.app .asa-hut.hut-home .hm-form-preview > a:active { transform: scale(0.97); }
+.app .asa-hut.hut-home .fs-card { position: relative; display: flex; flex-direction: column; min-width: 0; height: 100%; padding: 12px 12px 10px; border: 0; border-radius: 0; color: var(--fs-tone);
+  background: radial-gradient(80% 50% at 100% 0%, color-mix(in srgb, var(--fs-tone) 12%, transparent), transparent 75%), var(--hm-tile, linear-gradient(180deg, rgba(37, 39, 43, 0.9), rgba(19, 20, 22, 0.94)));
+  box-shadow: inset 0 2px 0 color-mix(in srgb, var(--fs-tone) 80%, transparent), inset 0 0 0 1px rgba(187, 196, 218, 0.14); }
+.app .asa-hut.hut-home .fs-card-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.app .asa-hut.hut-home .fs-card-head > span:last-child { display: grid; gap: 3px; min-width: 0; }
+.app .asa-hut.hut-home .fs-icon { display: grid; place-items: center; width: 28px; height: 28px; flex: 0 0 28px; border-radius: 0;
+  background: color-mix(in srgb, var(--fs-tone) 14%, rgba(11, 12, 13, 0.5)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fs-tone) 35%, transparent); }
+.app .asa-hut.hut-home .fs-icon svg { width: 18px; height: 18px; }
+.app .asa-hut.hut-home .fs-card-head b { font: 500 13px/1 'Oswald', sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app .asa-hut.hut-home .fs-card-head small { font-size: 11px; line-height: 1; color: var(--hut-mute); }
+.app .asa-hut.hut-home .fs-value { display: block; margin: 12px 0 6px; font: 600 22px/1 'Oswald', sans-serif; letter-spacing: 0.01em; font-variant-numeric: tabular-nums; color: var(--fs-tone);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app .asa-hut.hut-home .hm-form-preview .fs-value { font-size: 22px; }
+.app .asa-hut.hut-home .fs-value small { font: 400 11px/1 'Golos Text', sans-serif; color: var(--hut-mute); }
+.app .asa-hut.hut-home .fs-line { display: block; width: 100%; height: 40px; margin-top: auto; color: var(--fs-tone); overflow: visible; }
+.app .asa-hut.hut-home .fs-line circle { stroke: none; }
+.app .asa-hut.hut-home .fs-line-dates { display: flex; justify-content: space-between; gap: 6px; margin-top: 6px; font-size: 10px; line-height: 1.2; color: var(--hut-mute); }
+.app .asa-hut.hut-home .fs-line--empty circle { fill: #141517; }
+
+/* rank ladder sheet (opened from Home and the player card) */
+.app .asa-hut.hut-home .rank-sheet { border-radius: 0; color: var(--hut-text); background: linear-gradient(180deg, #1e2023 0%, #141517 100%);
+  box-shadow: inset 0 2px 0 var(--hut-select), inset 0 0 0 1px rgba(187, 196, 218, 0.16), 0 -20px 50px rgba(0, 0, 0, 0.5); }
+.app .asa-hut.hut-home .rank-sheet::backdrop { background: rgba(6, 6, 6, 0.8); }
+.app .asa-hut.hut-home .rs-head { padding: 14px 16px 6px; }
+.app .asa-hut.hut-home .rs-head h2 { font: 600 18px/1.1 'Oswald', sans-serif; letter-spacing: 0.05em; text-transform: uppercase; }
+.app .asa-hut.hut-home .rs-close { width: 40px; height: 40px; border: 0; border-radius: 0; background: rgba(255, 255, 255, 0.06); box-shadow: inset 0 0 0 1px rgba(187, 196, 218, 0.2); }
+.app .asa-hut.hut-home .rs-current { margin: 4px 16px 10px; padding: 12px; border: 0; border-radius: 0;
+  background: linear-gradient(180deg, rgba(47, 105, 229, 0.32), rgba(30, 32, 35, 0.9)); box-shadow: inset 0 2px 0 var(--hut-select), inset 0 0 0 1px rgba(187, 196, 218, 0.16); }
+.app .asa-hut.hut-home .rs-current-copy small { font: 500 11px/1 'Oswald', sans-serif; letter-spacing: 0.1em; text-transform: uppercase; color: var(--hut-select); }
+.app .asa-hut.hut-home .rs-current-copy b { font: 600 19px/1.1 'Oswald', sans-serif; letter-spacing: 0.02em; }
+.app .asa-hut.hut-home .rs-track { height: 6px; border-radius: 0; background: rgba(255, 255, 255, 0.08); }
+.app .asa-hut.hut-home .rs-track i { border-radius: 0; background: linear-gradient(90deg, #2f69e5, #5a88eb); }
+.app .asa-hut.hut-home .rs-next { font-size: 12px; color: var(--hut-sub); }
+.app .asa-hut.hut-home .rs-item { padding: 10px 0; border-top: 1px solid rgba(187, 196, 218, 0.12); }
+.app .asa-hut.hut-home .rs-item.is-current { margin: 0 -8px; padding: 10px 8px; border-radius: 0; background: rgba(90, 136, 235, 0.08); box-shadow: inset 2px 0 0 var(--hut-select), inset 0 0 0 1px rgba(90, 136, 235, 0.3); }
+.app .asa-hut.hut-home .rs-item-top b { font: 600 15px/1.15 'Oswald', sans-serif; letter-spacing: 0.02em; }
+.app .asa-hut.hut-home .rs-item-top em { border-radius: 0; padding: 3px 6px; font: 600 10.5px/1 'Oswald', sans-serif; letter-spacing: 0.08em; text-transform: uppercase; background: var(--hut-select); color: #0d0d0f; }
+.app .asa-hut.hut-home .rs-item-copy small { font: 500 12px/1.2 'Oswald', sans-serif; letter-spacing: 0.04em; color: var(--hut-sub); }
+.app .asa-hut.hut-home .rs-item-copy p { font-size: 12px; color: var(--hut-mute); }
+
+/* error/loading states on Home */
+.app .asa-hut.hut-home .sport-chart-state { margin: 24px 16px; padding: 24px 16px; background: rgba(21, 21, 24, 0.86); box-shadow: inset 0 0 0 1px rgba(187, 196, 218, 0.14); color: var(--hut-sub); }
+.app .asa-hut.hut-home .sport-solid-button, .app .asa-hut.hut-home .ps-retry, .app .asa-hut.hut-home .player-empty .player-primary {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 0; clip-path: none; color: #fff !important;
+  background: rgba(47, 105, 229, 0.48); box-shadow: inset 0 0 0 1.5px #6d96ed; font: 600 14px/1 'Oswald', sans-serif; letter-spacing: 0.06em; text-transform: uppercase; }
+
+/* -- motion: one orchestrated entrance (blocks rise in order, bars fill, numbers count in PlayerAmount) -- */
+@keyframes hm-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes hm-fill { from { transform: scaleX(0); } to { transform: none; } }
+@keyframes hm-attention { 0% { opacity: 0.9; transform: scale(1); } 70%, 100% { opacity: 0; transform: scale(1.35); } }
+.app .asa-hut.hut-home.hm--intro :is(.hm-greeting, .hm-athlete, .appearance-pet--live, .hm-wallet > .hm-stat, a.ins-primary, .hm-next-action, .hm-secondary > a, .hm-series-details,
+  .hm-section > .hm-section-head, .hm-form-preview > a) { animation: hm-rise 0.5s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: calc(var(--hm-d, 0) * 50ms); }
+.app .asa-hut.hut-home.hm--intro .hm-athlete { --hm-d: 1; }
+.app .asa-hut.hut-home.hm--intro .appearance-pet--live { --hm-d: 2; }
+.app .asa-hut.hut-home.hm--intro .hm-wallet > .hm-stat:nth-child(1) { --hm-d: 3; }
+.app .asa-hut.hut-home.hm--intro .hm-wallet > .hm-stat:nth-child(2) { --hm-d: 4; }
+.app .asa-hut.hut-home.hm--intro .hm-wallet > .hm-stat:nth-child(3) { --hm-d: 5; }
+.app .asa-hut.hut-home.hm--intro a.ins-primary { --hm-d: 6; }
+.app .asa-hut.hut-home.hm--intro .hm-next-action { --hm-d: 7; }
+.app .asa-hut.hut-home.hm--intro .hm-secondary > a:nth-child(1) { --hm-d: 7; }
+.app .asa-hut.hut-home.hm--intro .hm-secondary > a:nth-child(2) { --hm-d: 8; }
+.app .asa-hut.hut-home.hm--intro .hm-series-details { --hm-d: 9; }
+.app .asa-hut.hut-home.hm--intro .hm-section > .hm-section-head { --hm-d: 10; }
+.app .asa-hut.hut-home.hm--intro .hm-form-preview > a:nth-child(1) { --hm-d: 11; }
+.app .asa-hut.hut-home.hm--intro .hm-form-preview > a:nth-child(2) { --hm-d: 12; }
+.app .asa-hut.hut-home.hm--intro .hm-form-preview > a:nth-child(3) { --hm-d: 13; }
+.app .asa-hut.hut-home.hm--intro .hm-form-preview > a:nth-child(4) { --hm-d: 14; }
+.app .asa-hut.hut-home.hm--intro :is(.hm-xp-track i, .classic-routine-progress i, .appearance-pet-progress i) { animation: hm-fill 0.9s cubic-bezier(.2, .8, .2, 1) 0.35s backwards; }
+
+@media (min-width: 740px) {
+  .app .asa-hut.hut-home.hm { max-width: 980px; margin-inline: auto; }
+  .app .asa-hut.hut-home .hm-secondary, .app .asa-hut.hut-home .hm-series-details { margin-inline: 24px; }
+  .app .asa-hut.hut-home .hm-section { padding-inline: 24px; }
+  .app .asa-hut.hut-home .hm-top { padding-inline: 24px; }
+  .app .asa-hut.hut-home .hm-form-preview { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 359px) {
+  .app .asa-hut.hut-home .hm-top { padding-inline: 14px; }
+  .app .asa-hut.hut-home .hm-secondary, .app .asa-hut.hut-home .hm-series-details { margin-inline: 14px; }
+  .app .asa-hut.hut-home .hm-section { padding-inline: 14px; }
+  .app .asa-hut.hut-home .player-card.hm-athlete { grid-template-columns: 68px minmax(0, 1fr); gap: 12px; padding: 12px 12px 12px 10px; }
+  .app .asa-hut.hut-home .hm-rank { width: 68px; height: 80px; }
+  .app .asa-hut.hut-home .hm-rank .rank-badge { width: 54px; height: 60px; }
+  .app .asa-hut.hut-home .ins-rank-name { font-size: 18px; }
+  .app .asa-hut.hut-home .hm-rank-progress-label { font-size: 11px; }
+  .app .asa-hut.hut-home .hm-wallet .hm-stat strong { font-size: 20px; }
+  .app .asa-hut.hut-home .profile-appearance--home .appearance-pet--live { grid-template-columns: 96px minmax(0, 1fr) 56px; padding: 0 8px 0 0; gap: 6px; }
+  .app .asa-hut.hut-home .appearance-pet-feed { width: 56px; }
+  .app .asa-hut.hut-home .hm-secondary a { grid-template-columns: 32px minmax(0, 1fr); gap: 8px; padding: 12px 8px 12px 10px; }
+  .app .asa-hut.hut-home .hm-secondary a > svg { width: 32px; height: 32px; }
+  .app .asa-hut.hut-home .hm-secondary b { font-size: 14px; letter-spacing: 0.02em; }
+  .app .asa-hut.hut-home .hm-series-strip i { width: 5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app .asa-hut.hut-home.hm--intro :is(.hm-greeting, .hm-athlete, .appearance-pet--live, .hm-wallet > .hm-stat, a.ins-primary, .hm-next-action, .hm-secondary > a, .hm-series-details,
+    .hm-section > .hm-section-head, .hm-form-preview > a, .hm-xp-track i, .classic-routine-progress i, .appearance-pet-progress i),
+  .app .asa-hut.hut-home a.ins-primary::after, .app .asa-hut.hut-home .appearance-pet-feed-icon::after { animation: none; }
+  .app .asa-hut.hut-home a.ins-primary::after { display: none; }
+  .app .asa-hut.hut-home :is(.hm-rank, .hm-stat, .hm-secondary a, a.ins-primary, .fs-card, .hm-form-preview > a, .ins-week-grid a, .appearance-pet-feed-icon) { transition: none; }
+}
+
+/* ============================================================================================
+   SHARED PIECES on the insignia sub-pages (Routine, Profile, Leaderboard, Form, Career)
+   ============================================================================================ */
+.app .asa-hut.hut-home.insignia-page { padding: 0 16px 24px; font-family: 'Golos Text', system-ui, sans-serif; }
+.app .asa-hut.hut-home.insignia-page :is(h2, h3) { color: #fff; }
+.app .asa-hut.hut-home .ip-muted { color: var(--hut-sub); }
+.app .asa-hut.hut-home .ip-inline { display: inline-flex; align-items: center; gap: 4px; font: 600 15px/1 'Oswald', sans-serif; color: #ff9a62; }
+.app .asa-hut.hut-home .ip-text-button { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 2px; border: 0; background: none; color: var(--hut-select);
+  font: 500 12px/1 'Oswald', sans-serif; letter-spacing: 0.07em; text-transform: uppercase; }
+.app .asa-hut.hut-home .ip-icon-button { border: 0; border-radius: 0; background: rgba(255, 255, 255, 0.05); box-shadow: inset 0 0 0 1px rgba(187, 196, 218, 0.18); color: #fff; }
+.app .asa-hut.hut-home .ip-section-heading { align-items: center; padding: 10px 0 8px; }
+.app .asa-hut.hut-home .ip-section-heading h2, .app .asa-hut.hut-home .ip-section > h2 {
+  display: flex; align-items: center; gap: 8px; margin: 0; font: 600 15px/1.1 'Oswald', sans-serif; letter-spacing: 0.06em; text-transform: uppercase; color: #fff; }
+.app .asa-hut.hut-home .ip-section-heading h2::before, .app .asa-hut.hut-home .ip-section > h2::before { content: ''; width: 3px; height: 13px; background: var(--hut-select); }
+.app .asa-hut.hut-home .ip-heading { padding: 12px 0 10px; }
+.app .asa-hut.hut-home .ip-heading h1 { margin: 0 0 4px; font: 600 20px/1.1 'Oswald', sans-serif; letter-spacing: 0.04em; text-transform: uppercase; color: #fff; }
+.app .asa-hut.hut-home .ip-heading p { font-size: 12px; color: var(--hut-sub); }
+.app .asa-hut.hut-home .ip-segments { gap: 2px; height: 6px; margin: 8px 0; }
+.app .asa-hut.hut-home .ip-segments i { transform: none; background: rgba(255, 255, 255, 0.08); }
+.app .asa-hut.hut-home .ip-segments i[data-filled=true] { background: linear-gradient(180deg, #7198ed, #2f69e5); }
+.app .asa-hut.hut-home :is(.error-box, .success-box) { margin: 8px 0; padding: 10px 12px; border: 0 !important; border-radius: 0 !important; font-size: 13px; line-height: 1.4; text-align: left; }
+.app .asa-hut.hut-home .error-box { color: #ffd2d6; background: rgba(255, 90, 110, 0.12) !important; box-shadow: inset 3px 0 0 #ff5a6e; }
+.app .asa-hut.hut-home .btn { min-height: 38px; padding: 0 12px; border: 0 !important; border-radius: 0 !important; clip-path: none; color: #fff !important;
+  background: rgba(47, 105, 229, 0.5); box-shadow: inset 0 0 0 1.5px #6d96ed; font: 600 13px/1.1 'Oswald', sans-serif !important; letter-spacing: 0.05em; text-transform: uppercase; }
+.app .asa-hut.hut-home .btn:disabled { opacity: 0.5; }
+.app .asa-hut.hut-home .btn.btn-cyan { background: rgba(90, 136, 235, 0.16); box-shadow: inset 0 0 0 1.5px #5a88eb; }
+.app .asa-hut.hut-home .badge { border-radius: 0; padding: 3px 5px; font: 600 10px/1 'Oswald', sans-serif !important; letter-spacing: 0.08em; text-transform: uppercase; }
+.app .asa-hut.hut-home .badge-cyan { background: rgba(90, 136, 235, 0.16); color: var(--hut-select); }
+.app .asa-hut.hut-home .badge-gold { background: rgba(243, 205, 120, 0.16); color: var(--hut-gold); }
+.app .asa-hut.hut-home .modal-overlay { background: rgba(6, 6, 6, 0.8); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.app .asa-hut.hut-home .modal-sheet { border: 0; border-radius: 0; color: var(--hut-text); background: linear-gradient(180deg, #1e2023 0%, #141517 100%);
+  box-shadow: inset 0 2px 0 var(--hut-select), inset 0 0 0 1px rgba(187, 196, 218, 0.16), 0 -20px 50px rgba(0, 0, 0, 0.5); }
+
+/* ============================================================================================
+   ROUTINE (/routine)
+   ============================================================================================ */
+.app .asa-hut.hut-home.insignia-routine > .ip-section-heading { padding: 10px 0 6px; }
+.app .asa-hut.hut-home.insignia-routine > .ip-section-heading small { font: 500 11px/1 'Oswald', sans-serif; letter-spacing: 0.1em; text-transform: uppercase; color: var(--hut-mute); }
+.app .asa-hut.hut-home .ip-routine-progress { display: flex; align-items: center; gap: 12px; margin: 0; padding: 12px; border: 0; border-radius: 0;
+  background: linear-gradient(180deg, rgba(47, 105, 229, 0.26), rgba(27, 28, 31, 0.92)); box-shadow: inset 0 2px 0 var(--hut-select), inset 0 0 0 1px rgba(187, 196, 218, 0.16); }
+.app .asa-hut.hut-home .ip-progress-ring { width: 56px; height: 56px; flex: 0 0 56px; }
+.app .asa-hut.hut-home .ip-progress-ring svg { width: 56px; height: 56px; }
+.app .asa-hut.hut-home .ip-progress-ring circle { stroke: rgba(255, 255, 255, 0.09); stroke-width: 5px; }
+.app .asa-hut.hut-home .ip-progress-ring circle + circle { stroke: var(--hut-select); stroke-linecap: butt; }
+.app .asa-hut.hut-home .ip-progress-ring b { font: 600 15px/1 'Oswald', sans-serif; color: #fff; }
+.app .asa-hut.hut-home .ip-routine-progress > div:last-child b { display: block; font: 600 15px/1.15 'Oswald', sans-serif; letter-spacing: 0.02em; color: #fff; }
+.app .asa-hut.hut-home .ip-routine-progress small { margin-top: 3px; font-size: 11px; line-height: 1.35; color: var(--hut-sub); }
+/* check-in strip */
+.app .asa-hut.hut-home .routine-guide { margin-top: 6px; padding: 10px 12px 12px; border: 0; background: rgba(21, 21, 24, 0.86); box-shadow: inset 0 0 0 1px rgba(187, 196, 218, 0.14); }
+.app .asa-hut.hut-home .routine-guide > div span { font: 600 11px/1 'Oswald', sans-serif; letter-spacing: 0.12em; color: var(--hut-select); }
+.app .asa-hut.hut-home .routine-guide > div b { font: 600 16px/1 'Oswald', sans-serif; color: #fff; }
+.app .asa-hut.hut-home .routine-guide progress { -webkit-appearance: none; appearance: none; height: 4px; margin: 8px 0 10px; border: 0; background: rgba(255, 255, 255, 0.08); accent-color: #5a88eb; }
+.app .asa-hut.hut-home .routine-guide progress::-webkit-progress-bar { background: rgba(255, 255, 255, 0.08); }
+.app .asa-hut.hut-home .routine-guide progress::-webkit-progress-value { background: linear-gradient(90deg, #2f69e5, #5a88eb); }
+.app .asa-hut.hut-home .routine-guide progress::-moz-progress-bar { background: linear-gradient(90deg, #2f69e5, #5a88eb); }
+.app .asa-hut.hut-home .routine-guide .player-primary { width: 100%; justify-content: flex-start; gap: 10px; min-height: 50px; padding: 6px 12px; border: 0; border-radius: 0; clip-path: none; color: #fff;
+  background: linear-gradient(180deg, rgba(47, 105, 229, 0.62), rgba(23, 58, 134, 0.78)); box-shadow: inset 0 0 0 1px rgba(109, 150, 237, 0.85); }
+.app .asa-hut.hut-home .routine-guide .player-primary > span { font: 600 15px/1.1 'Oswald', sans-serif; letter-spacing: 0.05em; text-transform: uppercase; }
+.app .asa-hut.hut-home .routine-guide .player-primary small { font: 400 11px/1.3 'Golos Text', sans-serif; letter-spacing: 0; text-transform: none; color: #e6eaf2; }
+.app .asa-hut.hut-home .routine-guide p { margin: 0; font: 500 13px/1.2 'Oswald', sans-serif; letter-spacing: 0.05em; text-transform: uppercase; color: var(--hut-green); }
+.app .asa-hut.hut-home .routine-layout-status { font-size: 12px; color: var(--hut-select); }
+.app .asa-hut.hut-home .ip-routine-tools { margin: 6px 0 2px; padding: 4px 0; }
+/* morning / evening switch */
+.app .asa-hut.hut-home .routine-tabs { gap: 0; margin: 0 0 8px; background: rgba(11, 12, 13, 0.55); box-shadow: inset 0 1px 0 rgba(187, 196, 218, 0.16), inset 0 -1px 0 rgba(187, 196, 218, 0.16); }
+.app .asa-hut.hut-home .routine-tabs button { --tab-accent: var(--hut-select); position: relative; grid-template-columns: 20px minmax(0, 1fr); gap: 8px; min-height: 50px; padding: 6px 12px;
+  border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--hut-mute); }
+.app .asa-hut.hut-home .routine-tabs button + button::before { content: ''; position: absolute; left: 0; top: 28%; bottom: 28%; width: 1px; background: rgba(187, 196, 218, 0.16); }
+.app .asa-hut.hut-home .routine-tabs button.is-evening { --tab-accent: var(--hut-violet); }
+.app .asa-hut.hut-home .routine-tabs button > svg { width: 20px; height: 20px; color: var(--tab-accent); filter: none; opacity: 0.6; }
+.app .asa-hut.hut-home .routine-tabs button b { font: 600 14px/1.1 'Oswald', sans-serif; letter-spacing: 0.05em; text-transform: uppercase; color: inherit; }
+.app .asa-hut.hut-home .routine-tabs button small { font: 400 11px/1.2 'Golos Text', sans-serif; color: var(--hut-mute); }
+.app .asa-hut.hut-home .routine-tabs button > i { display: none; }
+.app .asa-hut.hut-home .routine-tabs button::after { content: ''; position: absolute; inset: auto 12px 0; height: 3px; background: var(--tab-accent); opacity: 0; box-shadow: none; display: block; }
+.app .asa-hut.hut-home .routine-tabs button.is-active { color: #fff; background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--tab-accent) 10%, transparent)); box-shadow: none; }
+.app .asa-hut.hut-home .routine-tabs button.is-active > svg { opacity: 1; }
+.app .asa-hut.hut-home .routine-tabs button.is-active::after { opacity: 1; }
+.app .asa-hut.hut-home .routine-stats-link { gap: 10px; min-height: 48px; margin: 0 0 8px; padding: 6px 12px; border: 0; background: rgba(21, 21, 24, 0.86); box-shadow: inset 2px 0 0 var(--hut-select), inset 0 0 0 1px rgba(187, 196, 218, 0.14); }
+.app .asa-hut.hut-home .routine-stats-link b { font: 600 13px/1.1 'Oswald', sans-serif; letter-spacing: 0.05em; text-transform: uppercase; }
+.app .asa-hut.hut-home .routine-stats-link small { font-size: 11px; color: var(--hut-sub); }
+.app .asa-hut.hut-home .routine-stats-link > svg { color: var(--hut-select); }
+/* the block of tasks */
+.app .asa-hut.hut-home .ip-routine-block { margin: 0; padding: 2px 12px 6px; border: 0; border-radius: 0; background: rgba(21, 21, 24, 0.86); box-shadow: inset 0 0 0 1px rgba(187, 196, 218, 0.14); }
+.app .asa-hut.hut-home .ip-routine-block::before { display: none; }
+.app .asa-hut.hut-home .ip-routine-block-heading { min-height: 44px; padding: 6px 0; border-bottom: 1px solid rgba(187, 196, 218, 0.12); }
+.app .asa-hut.hut-home .ip-routine-block-heading > svg { width: 20px; height: 20px; }
+.app .asa-hut.hut-home .ip-routine-block-heading h2 { font: 600 15px/1.1 'Oswald', sans-serif; letter-spacing: 0.06em; text-transform: uppercase; }
+.app .asa-hut.hut-home .ip-routine-block-heading > span:last-child { font: 600 13px/1 'Oswald', sans-serif; color: var(--hut-select); }
+.app .asa-hut.hut-home .ip-routine-focus { margin: 6px 0 2px; font-size: 11px; color: var(--hut-sub); }
+.app .asa-hut.hut-home .ip-checkin-heading { margin: 12px 0 4px; font: 600 11px/1 'Oswald', sans-serif; letter-spacing: 0.12em; text-transform: uppercase; color: var(--hut-select); }
+.app .asa-hut.hut-home .ip-checkin-heading span { font: 400 11px/1 'Golos Text', sans-serif; letter-spacing: 0; text-transform: none; color: var(--hut-mute); }
+.app .asa-hut.hut-home .ip-task-line { padding: 0; border-top: 0; border-bottom: 1px solid rgba(187, 196, 218, 0.09); }
+.app .asa-hut.hut-home .ip-task-line:last-of-type { border-bottom: 0; }
+.app .asa-hut.hut-home .ip-task { min-height: 52px; gap: 10px; padding: 7px 2px; border: 0; border-radius: 0; background: transparent; }
+.app .asa-hut.hut-home .ip-task:not(:disabled):active { background: rgba(47, 105, 229, 0.16); }
+.app .asa-hut.hut-home .ip-task .ip-row-copy b { font-size: 13.5px; font-weight: 500; line-height: 1.3; color: #fff; }
+.app .asa-hut.hut-home .ip-task .ip-row-copy small { display: flex; align-items: center; gap: 4px; margin-top: 2px; font-size: 11px; line-height: 1.35; color: var(--hut-mute); }
+.app .asa-hut.hut-home .ip-task > svg:last-child { color: var(--hut-mute); }
+.app .asa-hut.hut-home .ip-task-check { width: 24px; height: 24px; flex: 0 0 24px; border: 0; border-radius: 0; color: var(--hut-select);
+  background: rgba(11, 12, 13, 0.6); box-shadow: inset 0 0 0 1.5px rgba(187, 196, 218, 0.35); animation: none; }
+.app .asa-hut.hut-home .ip-task[data-complete=true] { background: transparent; }
+.app .asa-hut.hut-home .ip-task[data-complete=true] .ip-task-check { border: 0; color: #0d0d0f; background: linear-gradient(180deg, #8ff0c4, #3fc58e); box-shadow: inset 0 0 0 1px #a9fadd;
+  animation: routine-check-pop 0.3s cubic-bezier(.2, .8, .2, 1); }
+.app .asa-hut.hut-home .ip-task[data-complete=true] .ip-task-check::after { border-radius: 0; inset: -4px; }
+.app .asa-hut.hut-home .ip-task[data-complete=true] .ip-task-check svg { filter: none; }
+.app .asa-hut.hut-home .ip-task[data-complete=true] .ip-row-copy b { color: var(--hut-sub); }
+.app .asa-hut.hut-home .ip-routine-block > .ip-text-button { margin: 4px 0 2px; }
+.app .asa-hut.hut-home.insignia-routine .ip-section { margin-top: 10px; padding: 8px 12px 6px; background: rgba(21, 21, 24, 0.86); box-shadow: inset 0 0 0 1px rgba(187, 196, 218, 0.14); }
+.app .asa-hut.hut-home.insignia-routine .ip-row { min-height: 52px; border-top: 1px solid rgba(187, 196, 218, 0.1); }
+
+/* ============================================================================================
+   PROFILE (/profile)
+   ============================================================================================ */
+.app .asa-hut.hut-home.player-page { color: var(--hut-text); }
+.app .asa-hut.hut-home .player-layout { gap: 14px; padding: 12px 0 0; }
+.app .asa-hut.hut-home .ip-profile-identity { width: 100%; max-width: none; padding: 12px; border: 0; border-radius: 0;
+  background: linear-gradient(180deg, rgba(47, 105, 229, 0.3), rgba(27, 28, 31, 0.92) 70%); box-shadow: inset 0 2px 0 var(--hut-select), inset 0 0 0 1px rgba(187, 196, 218, 0.18); }
+.app .asa-hut.hut-home .ip-profile-identity[data-theme] { box-shadow: inset 0 2px 0 var(--appearance-accent), inset 0 0 0 1px color-mix(in srgb, var(--appearance-accent) 45%, transparent); }
+.app .asa-hut.hut-home .ip-athlete-line { gap: 12px; }
+.app .asa-hut.hut-home .ip-avatar { width: 64px; height: 72px; flex: 0 0 64px; border: 0; border-radius: 0; clip-path: none; color: #fff;
+  background: linear-gradient(180deg, #4c7ee9, #173a86); box-shadow: inset 0 0 0 1px rgba(90, 136, 235, 0.55); font: 600 22px/1 'Oswald', sans-serif; }
+.app .asa-hut.hut-home .ip-avatar img { border-radius: 0; }
+.app .asa-hut.hut-home .ip-avatar-camera { border-radius: 0; background: #2f69e5; color: #fff; }
+.app .asa-hut.hut-home .ip-athlete-copy h2 { margin: 0 0 3px; font: 600 20px/1.1 'Oswald', sans-serif; letter-spacing: 0.02em; color: #fff; }
+.app .asa-hut.hut-home .ip-athlete-copy p { font-size: 12px; color: var(--hut-sub); }
+.app .asa-hut.hut-home .ip-athlete-copy .appearance-rank { display: inline-block; margin-top: 5px; font: 600 11px/1 'Oswald', sans-serif; letter-spacing: 0.1em; text-transform: uppercase; color: var(--hut-select); }
+.app .asa-hut.hut-home .ip-athlete-copy small { font-size: 11px; color: var(--hut-mute); }
+.app .asa-hut.hut-home .ip-rank-button { border: 0; border-radius: 0; background: none; }
+.app .asa-hut.hut-home .player-pinned { min-height: 44px; margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(187, 196, 218, 0.14); }
+.app .asa-hut.hut-home .player-pinned > span { font: 600 10.5px/1 'Oswald', sans-serif; letter-spacing: 0.12em; color: var(--hut-mute); }
+.app .asa-hut.hut-home .ip-profile-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; width: 100%; margin-top: 6px; border: 0; }
+.app .asa-hut.hut-home .ip-profile-stats > :is(a, button) { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-height: 0; padding: 9px 2px 8px;
+  border: 0; border-radius: 0; color: #fff; text-align: center; background: rgba(21, 21, 24, 0.86); box-shadow: inset 0 0 0 1px rgba(187, 196, 218, 0.14); }
+.app .asa-hut.hut-home .ip-profile-stats > :is(a, button) > svg { width: 22px; height: 22px; }
+.app .asa-hut.hut-home .ip-profile-stats > * > span { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; }
+.app .asa-hut.hut-home .ip-profile-stats strong { font: 600 16px/1 'Oswald', sans-serif; color: #fff; }
+.app .asa-hut.hut-home .ip-profile-stats > :nth-child(1) strong { color: #5a88eb; }
+.app .asa-hut.hut-home .ip-profile-stats > :nth-child(2) strong { color: #f3cd78; }
+.app .asa-hut.hut-home .ip-profile-stats > :nth-child(3) strong { color: #ff9a62; }
+.app .asa-hut.hut-home .ip-profile-stats > :nth-child(4) strong { color: #b9a6ff; }
+.app .asa-hut.hut-home .ip-profile-stats small { font: 500 10px/1.1 'Oswald', sans-serif; letter-spacing: 0.06em; text-transform: uppercase; color: var(--hut-mute); }
+/* the edit button keeps its 12px rounding: scripts/verify-insignia.cjs pins it */
+.app .asa-hut.hut-home .player-edit-button { max-width: none; min-height: 44px; margin-top: 6px; border: 0; border-radius: 12px; clip-path: none; color: #fff;
+  background: rgba(47, 105, 229, 0.48); box-shadow: inset 0 0 0 1.5px #6d96ed; font: 600 14px/1 'Oswald', sans-serif; letter-spacing: 0.06em; text-transform: uppercase; }
+.app .asa-hut.hut-home .player-tabs { margin: 0; padding: 0; border-radius: 0; border: 0; background: rgba(11, 12, 13, 0.55); box-shadow: inset 0 1px 0 rgba(187, 196, 218, 0.16), inset 0 -1px 0 rgba(187, 196, 218, 0.16); }
+.app .asa-hut.hut-home .player-tabs button { position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; border: 0; border-radius: 0; background: none;
+  color: var(--hut-mute); font: 600 13px/1 'Oswald', sans-serif; letter-spacing: 0.06em; text-transform: uppercase; }
+.app .asa-hut.hut-home .player-tabs button + button::before { content: ''; position: absolute; left: 0; top: 30%; bottom: 30%; width: 1px; background: rgba(187, 196, 218, 0.16); }
+.app .asa-hut.hut-home .player-tabs button[aria-pressed=true] { color: #fff; background: none; }
+.app .asa-hut.hut-home .player-tabs button[aria-pressed=true]::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: 0; height: 3px; background: var(--hut-select); }
+.app .asa-hut.hut-home .player-section { padding: 12px 0 0; }
+.app .asa-hut.hut-home .player-section-title h2, .app .asa-hut.hut-home .player-section h2 { font: 600 15px/1.15 'Oswald', sans-serif; letter-spacing: 0.06em; text-transform: uppercase; color: #fff; }
+.app .asa-hut.hut-home .player-section-title .player-icon, .app .asa-hut.hut-home .player-icon { border: 0; border-radius: 0; background: rgba(255, 255, 255, 0.05); box-shadow: inset 0 0 0 1px rgba(187, 196, 218, 0.18); color: #fff; }
+.app .asa-hut.hut-home .player-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+.app .asa-hut.hut-home .player-facts > div { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; min-height: 0; padding: 8px 10px;
+  border: 0; background: rgba(21, 21, 24, 0.86); box-shadow: inset 0 0 0 1px rgba(187, 196, 218, 0.12); }
+.app .asa-hut.hut-home .player-facts dd { text-align: left; }
+.app .asa-hut.hut-home .player-facts dt { margin-bottom: 4px; font: 500 10.5px/1 'Oswald', sans-serif; letter-spacing: 0.1em; text-transform: uppercase; color: var(--hut-mute); }
+.app .asa-hut.hut-home .player-facts dd { margin: 0; font-size: 13px; font-weight: 600; color: #fff; }
+.app .asa-hut.hut-home .player-settings { margin-top: 14px; }
+.app .asa-hut.hut-home .player-settings h3 { margin: 0 0 10px; font: 600 14px/1.1 'Oswald', sans-serif; letter-spacing: 0.06em; text-transform: uppercase; color: #fff; }
+.app .asa-hut.hut-home .player-settings label { font: 500 11px/1 'Oswald', sans-serif; letter-spacing: 0.1em; text-transform: uppercase; color: var(--hut-mute); }
+.app .asa-hut.hut-home .player-timezone select { border: 0; border-radius: 0; background: rgba(11, 11, 12, 0.7); box-shadow: inset 0 0 0 1px rgba(187, 196, 218, 0.22); color: #fff; }
+.app .asa-hut.hut-home .player-timezone .player-primary, .app .asa-hut.hut-home .player-section .player-primary { border: 0; border-radius: 0; clip-path: none; color: #fff; background: rgba(47, 105, 229, 0.48);
+  box-shadow: inset 0 0 0 1.5px #6d96ed; font: 600 13px/1 'Oswald', sans-serif; letter-spacing: 0.06em; text-transform: uppercase; }
+.app .asa-hut.hut-home .player-row-link { min-height: 48px; border-bottom: 1px solid rgba(187, 196, 218, 0.12); font-size: 13.5px; color: #fff; }
+.app .asa-hut.hut-home .player-row-link svg { color: var(--hut-select); }
+.app .asa-hut.hut-home .progress-ranks b, .app .asa-hut.hut-home .progress-ranks h2 { font-family: 'Oswald', sans-serif; font-weight: 600; letter-spacing: 0.03em; }
+.app .asa-hut.hut-home .progress-ranks small { font: 500 10.5px/1 'Oswald', sans-serif; letter-spacing: 0.1em; text-transform: uppercase; color: var(--hut-select); }
+.app .asa-hut.hut-home .progress-target strong { font: 600 22px/1 'Oswald', sans-serif; color: var(--hut-select); }
+.app .asa-hut.hut-home .progress-target span { font-size: 12px; color: var(--hut-sub); }
+/* achievement board */
+.app .asa-hut.hut-home .achievement-board { padding-top: 12px; }
+.app .asa-hut.hut-home .achievement-board-head span { font: 600 10.5px/1 'Oswald', sans-serif; letter-spacing: 0.12em; color: var(--hut-select); }
+.app .asa-hut.hut-home .achievement-board-head h2 { margin: 4px 0 2px; font: 600 18px/1.1 'Oswald', sans-serif; letter-spacing: 0.04em; text-transform: uppercase; }
+.app .asa-hut.hut-home .achievement-filters { border: 0; background: rgba(11, 12, 13, 0.55); box-shadow: inset 0 1px 0 rgba(187, 196, 218, 0.16), inset 0 -1px 0 rgba(187, 196, 218, 0.16); }
+.app .asa-hut.hut-home .achievement-filters button { position: relative; border: 0; background: none; color: var(--hut-mute); font: 600 12px/1 'Oswald', sans-serif; letter-spacing: 0.06em; text-transform: uppercase; }
+.app .asa-hut.hut-home .achievement-filters button[aria-pressed=true] { color: #fff; background: none; }
+.app .asa-hut.hut-home .achievement-filters button[aria-pressed=true]::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: 0; height: 3px; background: var(--hut-select); }
+.app .asa-hut.hut-home .achievement-board .player-awards { gap: 6px; }
+.app .asa-hut.hut-home .achievement-board .player-awards article { border: 0; border-radius: 0; background: linear-gradient(180deg, color-mix(in srgb, var(--badge, #5a88eb) 12%, rgba(30, 32, 35, 0.9)), rgba(21, 21, 24, 0.94) 70%);
+  box-shadow: inset 0 0 0 1px rgba(187, 196, 218, 0.14); }
+.app .asa-hut.hut-home .achievement-board .player-awards article[data-earned=false] { background: rgba(17, 17, 19, 0.86); }
+.app .asa-hut.hut-home .achievement-board .player-awards h3 { font: 600 13px/1.15 'Oswald', sans-serif; letter-spacing: 0.02em; }
+.app .asa-hut.hut-home .achievement-tier { font: 600 10px/1 'Oswald', sans-serif; letter-spacing: 0.1em; }
+.app .asa-hut.hut-home .achievement-pin { border: 0; border-radius: 0; background: rgba(47, 105, 229, 0.3); box-shadow: inset 0 0 0 1px #6d96ed; color: #fff; }
+.app .asa-hut.hut-home .achievement-notice { border-color: rgba(90, 136, 235, 0.3); color: var(--hut-sub); }
+.app .asa-hut.hut-home .player-error { margin: 8px 0 0; padding: 10px 12px; font-size: 13px; color: #ffd2d6; background: rgba(255, 90, 110, 0.12); box-shadow: inset 3px 0 0 #ff5a6e; }
+@media (min-width: 760px) { .app .asa-hut.hut-home .player-layout { padding-top: 20px; gap: 24px; } }
+
+/* ============================================================================================
+   LEADERBOARD (/leaderboard) — many inline styles, so the containers are re-cut with !important
+   ============================================================================================ */
+.app .asa-hut.hut-home.insignia-leaderboard :is(div, span, button) { border-radius: 0 !important; }
+.app .asa-hut.hut-home.insignia-leaderboard .ip-tabs { display: flex; margin: 0 0 10px; padding: 0; border: 0; gap: 0; background: rgba(11, 12, 13, 0.55);
+  box-shadow: inset 0 1px 0 rgba(187, 196, 218, 0.16), inset 0 -1px 0 rgba(187, 196, 218, 0.16); }
+.app .asa-hut.hut-home.insignia-leaderboard .ip-tabs button { position: relative; flex: 1; min-height: 44px; border: 0; background: none; color: var(--hut-mute);
+  font: 600 14px/1 'Oswald', sans-serif; letter-spacing: 0.06em; text-transform: uppercase; }
+.app .asa-hut.hut-home.insignia-leaderboard .ip-tabs button + button::before { content: ''; position: absolute; left: 0; top: 30%; bottom: 30%; width: 1px; background: rgba(187, 196, 218, 0.16); }
+.app .asa-hut.hut-home.insignia-leaderboard .ip-tabs button[aria-pressed=true] { color: #fff; background: none; }
+.app .asa-hut.hut-home.insignia-leaderboard .ip-tabs button[aria-pressed=true]::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: 0; height: 3px; background: var(--hut-select); }
+.app .asa-hut.hut-home.insignia-leaderboard :is(.ip-ranking-section, .ip-feed-section) { padding: 0 !important; }
+.app .asa-hut.hut-home.insignia-leaderboard .ip-ranking-section button[aria-pressed] { min-height: 38px; border: 0 !important; background: rgba(255, 255, 255, 0.04) !important; box-shadow: inset 0 0 0 1px rgba(187, 196, 218, 0.16);
+  font: 600 13px/1 'Oswald', sans-serif !important; letter-spacing: 0.06em; text-transform: uppercase; }
+.app .asa-hut.hut-home.insignia-leaderboard .ip-ranking-section button[aria-pressed=true] { color: #fff !important; background: rgba(47, 105, 229, 0.4) !important; box-shadow: inset 0 0 0 1.5px #6d96ed; }
+.app .asa-hut.hut-home.insignia-leaderboard .ip-flat { border: 0 !important; background: rgba(21, 21, 24, 0.88) !important; box-shadow: inset 0 0 0 1px rgba(187, 196, 218, 0.14) !important; }
+.app .asa-hut.hut-home.insignia-leaderboard .ip-my-position { margin: 0 0 8px !important; padding: 10px 12px !important;
+  background: linear-gradient(180deg, rgba(47, 105, 229, 0.3), rgba(27, 28, 31, 0.92)) !important; box-shadow: inset 0 2px 0 var(--hut-select), inset 0 0 0 1px rgba(187, 196, 218, 0.18) !important; }
+.app .asa-hut.hut-home.insignia-leaderboard .ip-my-position > div:first-child > div:first-child { font-family: 'Oswald', sans-serif; font-weight: 600 !important; color: var(--hut-select) !important; }
+.app .asa-hut.hut-home.insignia-leaderboard .ip-my-position > div:last-child > div:first-child { font-family: 'Oswald', sans-serif; font-weight: 500 !important; letter-spacing: 0.1em; color: var(--hut-select) !important; }
+.app .asa-hut.hut-home.insignia-leaderboard .ip-my-position > div:last-child > div:nth-child(2) { font: 600 17px/1.2 'Oswald', sans-serif !important; letter-spacing: 0.02em; }
+.app .asa-hut.hut-home.insignia-leaderboard .ip-my-position > div:last-child > div:nth-child(3) { font-family: 'Oswald', sans-serif; font-weight: 500 !important; color: var(--hut-sub) !important; }
+.app .asa-hut.hut-home.insignia-leaderboard .ip-rank-label { padding: 2px 6px 2px 3px !important; font: 500 10.5px/1.2 'Golos Text', sans-serif !important; color: #c7cfe1 !important; background: rgba(47, 105, 229, 0.2) !important; }
+/* podium */
+.app .asa-hut.hut-home.insignia-leaderboard .ip-podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 8px; margin: 4px 0 6px; padding: 0; border: 0; }
+.app .asa-hut.hut-home.insignia-leaderboard .ip-podium-place { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; padding: 0; text-align: center; background: none; border: 0; }
+.app .asa-hut.hut-home.insignia-leaderboard .ip-podium b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 13px/1.15 'Oswald', sans-serif; letter-spacing: 0.02em; color: #fff; }
+.app .asa-hut.hut-home.insignia-leaderboard .ip-podium strong { font: 600 14px/1 'Oswald', sans-serif; color: var(--hut-select); }
+.app .asa-hut.hut-home.insignia-leaderboard .ip-podium small { font: 500 11px/1 'Oswald', sans-serif; color: #ff9a62; }
+.app .asa-hut.hut-home.insignia-leaderboard .ip-rank-label { flex-wrap: nowrap; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.app .asa-hut.hut-home.insignia-leaderboard .ip-rank-label svg { flex: none; }
+.app .asa-hut.hut-home.insignia-leaderboard .ip-podium-step { display: grid; place-items: center; width: 100%; height: 44px; margin-top: 4px; border: 0; color: #fff; font: 600 22px/1 'Oswald', sans-serif;
+  background: linear-gradient(180deg, rgba(187, 196, 218, 0.24), rgba(30, 32, 35, 0.9)); box-shadow: inset 0 2px 0 #cdd4e4, inset 0 0 0 1px rgba(187, 196, 218, 0.16); }
+.app .asa-hut.hut-home.insignia-leaderboard [data-place="1"] .ip-podium-step { height: 64px; color: #2a1b00; background: var(--hut-gold-grad); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6); }
+.app .asa-hut.hut-home.insignia-leaderboard [data-place="3"] .ip-podium-step { height: 32px; background: linear-gradient(180deg, rgba(205, 127, 50, 0.4), rgba(30, 32, 35, 0.9)); box-shadow: inset 0 2px 0 #d9915a, inset 0 0 0 1px rgba(187, 196, 218, 0.16); }
+/* list */
+.app .asa-hut.hut-home.insignia-leaderboard .section-title { margin: 0; font: 600 15px/1.1 'Oswald', sans-serif; letter-spacing: 0.06em; text-transform: uppercase; color: #fff; }
+.app .asa-hut.hut-home.insignia-leaderboard .section-title + button { font-family: 'Oswald', sans-serif !important; font-weight: 500 !important; letter-spacing: 0.06em; text-transform: uppercase; }
+.app .asa-hut.hut-home.insignia-leaderboard [hidden] + div > div[style*="justify-content: space-between"], .app .asa-hut.hut-home.insignia-leaderboard div[style*="padding: 14px 14px 6px"] { padding: 14px 0 6px !important; }
+.app .asa-hut.hut-home.insignia-leaderboard .lb-row { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 7px 12px 7px 9px; border-bottom: 1px solid rgba(187, 196, 218, 0.08); }
+.app .asa-hut.hut-home.insignia-leaderboard .lb-row:last-child { border-bottom: 0; }
+.app .asa-hut.hut-home.insignia-leaderboard .lb-rank { width: 26px; flex: 0 0 26px; font: 600 14px/1 'Oswald', sans-serif; }
+.app .asa-hut.hut-home.insignia-leaderboard .lb-avatar { display: grid; place-items: center; width: 32px; height: 32px; flex: 0 0 32px; box-shadow: inset 0 0 0 1px rgba(187, 196, 218, 0.2); font-family: 'Oswald', sans-serif; font-weight: 600 !important; }
+.app .asa-hut.hut-home.insignia-leaderboard .lb-row > div:last-child > div:first-child { font-family: 'Oswald', sans-serif; font-weight: 600 !important; font-size: 15px !important; }
+.app .asa-hut.hut-home.insignia-leaderboard .empty-state-title { font: 600 18px/1.1 'Oswald', sans-serif; text-transform: uppercase; letter-spacing: 0.04em; }
+
+/* ============================================================================================
+   PLAYER STATS (/stats/:metric)
+   ============================================================================================ */
+.app .asa-hut.hut-home.ps { --ps-muted: var(--hut-sub); --ps-line: rgba(187, 196, 218, 0.14); --ps-tone: #5a88eb; padding-bottom: 24px; font-size: 14px; }
+.app .asa-hut.hut-home.ps-coins { --ps-tone: #f3cd78; }
+.app .asa-hut.hut-home.ps-streak { --ps-tone: #ff9a62; }
+.app .asa-hut.hut-home .ps-head { gap: 10px; padding: 12px 16px 10px; }
+.app .asa-hut.hut-home .ps-head h1 { font: 600 20px/1.1 'Oswald', sans-serif; letter-spacing: 0.05em; text-transform: uppercase; color: #fff; }
+.app .asa-hut.hut-home .ps-back { width: 40px; height: 40px; border: 0; border-radius: 0; color: #fff; background: rgba(255, 255, 255, 0.06); box-shadow: inset 0 0 0 1px rgba(187, 196, 218, 0.2); }
+.app .asa-hut.hut-home .ps-tabs { gap: 0; margin: 0 16px; padding: 0; border: 0; border-radius: 0; background: rgba(11, 12, 13, 0.55); box-shadow: inset 0 1px 0 rgba(187, 196, 218, 0.16), inset 0 -1px 0 rgba(187, 196, 218, 0.16); }
+.app .asa-hut.hut-home .ps-tab { position: relative; gap: 6px; min-height: 44px; border-radius: 0; color: var(--hut-mute); font: 600 13px/1 'Oswald', sans-serif; letter-spacing: 0.06em; text-transform: uppercase; }
+.app .asa-hut.hut-home .ps-tab + .ps-tab::before { content: ''; position: absolute; left: 0; top: 30%; bottom: 30%; width: 1px; background: rgba(187, 196, 218, 0.16); }
+.app .asa-hut.hut-home .ps-tab svg { opacity: 0.7; }
+.app .asa-hut.hut-home .ps-tab[aria-current=page] { color: #fff; background: none; box-shadow: none; }
+.app .asa-hut.hut-home .ps-tab[aria-current=page] svg { opacity: 1; }
+.app .asa-hut.hut-home .ps-tab[aria-current=page]::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: 0; height: 3px; background: var(--t); }
+.app .asa-hut.hut-home .ps-tab.tone-xp { --t: #5a88eb; } .app .asa-hut.hut-home .ps-tab.tone-coins { --t: #f3cd78; } .app .asa-hut.hut-home .ps-tab.tone-streak { --t: #ff9a62; }
+.app .asa-hut.hut-home .ps-state { margin: 16px; padding: 20px 14px; border: 0; border-radius: 0; background: rgba(21, 21, 24, 0.86); box-shadow: inset 0 0 0 1px rgba(187, 196, 218, 0.14); font-size: 14px; }
+.app .asa-hut.hut-home .ps-hero { gap: 6px; margin: 10px 16px 0; padding: 14px 12px; border: 0; border-radius: 0;
+  background: radial-gradient(80% 100% at 50% 0%, color-mix(in srgb, var(--ps-tone) 22%, transparent), transparent 70%), linear-gradient(180deg, rgba(38, 40, 44, 0.9), rgba(21, 21, 24, 0.92));
+  box-shadow: inset 0 2px 0 var(--ps-tone), inset 0 0 0 1px rgba(187, 196, 218, 0.16); }
+.app .asa-hut.hut-home .ps-hero small { font: 500 11px/1 'Oswald', sans-serif; letter-spacing: 0.12em; color: var(--hut-sub); }
+.app .asa-hut.hut-home .ps-hero strong { font: 600 36px/1 'Oswald', sans-serif; letter-spacing: 0.01em; color: var(--ps-tone); }
+.app .asa-hut.hut-home .ps-hero strong span { margin-left: 5px; font-size: 16px; font-weight: 500; color: var(--hut-sub); }
+.app .asa-hut.hut-home .ps-kpis { gap: 6px; margin: 6px 16px 0; }
+.app .asa-hut.hut-home .ps-kpi { gap: 4px; padding: 9px 10px; border: 0; border-radius: 0; background: rgba(21, 21, 24, 0.86); box-shadow: inset 0 0 0 1px rgba(187, 196, 218, 0.14); }
+.app .asa-hut.hut-home .ps-kpi small { font: 500 10.5px/1.1 'Oswald', sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: var(--hut-mute); }
+.app .asa-hut.hut-home .ps-kpi b { font: 600 18px/1.1 'Oswald', sans-serif; color: #fff; }
+.app .asa-hut.hut-home .ps-kpi span { font-size: 11px; color: var(--hut-mute); }
+.app .asa-hut.hut-home .ps-card { gap: 10px; margin: 8px 16px 0; padding: 12px; border: 0; border-radius: 0; background: rgba(21, 21, 24, 0.86); box-shadow: inset 0 0 0 1px rgba(187, 196, 218, 0.14); }
+.app .asa-hut.hut-home .ps-card h2 { display: flex; align-items: center; gap: 8px; font: 600 15px/1.1 'Oswald', sans-serif; letter-spacing: 0.06em; text-transform: uppercase; color: #fff; }
+.app .asa-hut.hut-home .ps-card h2::before { content: ''; width: 3px; height: 13px; background: var(--ps-tone); }
+.app .asa-hut.hut-home .ps-note { font-size: 13px; color: var(--hut-sub); }
+.app .asa-hut.hut-home .ps-bars svg { height: 160px; }
+.app .asa-hut.hut-home .ps-bars rect[rx] { rx: 0; }
+.app .asa-hut.hut-home .ps-axis { stroke: rgba(187, 196, 218, 0.2); }
+.app .asa-hut.hut-home .ps-bar-up { fill: color-mix(in srgb, var(--ps-tone) 55%, transparent); }
+.app .asa-hut.hut-home .ps-bar-down { fill: rgba(255, 138, 146, 0.6); }
+.app .asa-hut.hut-home .is-selected .ps-bar-up { fill: var(--ps-tone); }
+.app .asa-hut.hut-home .ps-readout span { font-size: 12px; color: var(--hut-sub); }
+.app .asa-hut.hut-home .ps-readout b { font: 600 22px/1 'Oswald', sans-serif; color: var(--ps-tone); }
+.app .asa-hut.hut-home .ps-readout b.is-minus { color: var(--hut-red); }
+.app .asa-hut.hut-home .ps-xlabels { font: 500 11px/1 'Oswald', sans-serif; letter-spacing: 0.04em; color: var(--hut-mute); }
+.app .asa-hut.hut-home .ps-sources { gap: 10px; }
+.app .asa-hut.hut-home .ps-src-top { margin-bottom: 5px; font-size: 13px; }
+.app .asa-hut.hut-home .ps-src-top b { font-weight: 500; color: #fff; }
+.app .asa-hut.hut-home .ps-src-top span { font: 500 13px/1 'Oswald', sans-serif; color: var(--hut-sub); }
+.app .asa-hut.hut-home .ps-src-bar { height: 5px; border-radius: 0; background: rgba(255, 255, 255, 0.07); }
+.app .asa-hut.hut-home .ps-src-bar i { border-radius: 0; background: var(--ps-tone); }
+.app .asa-hut.hut-home .ps-recent { margin: 0 -12px -12px; }
+.app .asa-hut.hut-home .ps-recent li { gap: 10px; min-height: 50px; padding: 7px 12px; border-top: 1px solid rgba(187, 196, 218, 0.1); }
+.app .asa-hut.hut-home .ps-recent-copy b { font-size: 13.5px; font-weight: 500; color: #fff; }
+.app .asa-hut.hut-home .ps-recent-copy small { font-size: 11px; color: var(--hut-mute); }
+.app .asa-hut.hut-home .ps-recent strong { font: 600 15px/1 'Oswald', sans-serif; color: var(--hut-green); }
+.app .asa-hut.hut-home .ps-recent strong.is-minus { color: var(--hut-red); }
+.app .asa-hut.hut-home .ps-weekdays, .app .asa-hut.hut-home .ps-days { gap: 4px; }
+.app .asa-hut.hut-home .ps-weekdays span { font: 500 11px/1 'Oswald', sans-serif; letter-spacing: 0.06em; text-transform: uppercase; color: var(--hut-mute); }
+.app .asa-hut.hut-home .ps-days li { border-radius: 0; background: rgba(255, 255, 255, 0.05); box-shadow: inset 0 0 0 1px rgba(187, 196, 218, 0.08); color: var(--hut-mute); font: 600 13px/1 'Oswald', sans-serif; }
+.app .asa-hut.hut-home .ps-days li.is-blank { background: transparent; box-shadow: none; }
+.app .asa-hut.hut-home .ps-days li.is-active { color: #fff; background: linear-gradient(180deg, rgba(255, 154, 98, 0.55), rgba(196, 86, 40, 0.55)); box-shadow: inset 0 1px 0 rgba(255, 210, 180, 0.6); }
+.app .asa-hut.hut-home .ps-days li.is-today { box-shadow: inset 0 0 0 2px var(--hut-select); }
+.app .asa-hut.hut-home .ps-legend { font-size: 12px; color: var(--hut-sub); }
+.app .asa-hut.hut-home .ps-legend i { border-radius: 0; background: rgba(255, 255, 255, 0.06); }
+.app .asa-hut.hut-home .ps-legend i.is-active { background: #ff9a62; }
+@media (min-width: 740px) { .app .asa-hut.hut-home.ps { max-width: 760px; margin-inline: auto; } }
+@media (max-width: 359px) {
+  .app .asa-hut.hut-home .ps-head, .app .asa-hut.hut-home .ps-tabs, .app .asa-hut.hut-home .ps-hero, .app .asa-hut.hut-home .ps-kpis, .app .asa-hut.hut-home .ps-card { margin-inline: 14px; }
+  .app .asa-hut.hut-home .ps-head { margin-inline: 0; padding-inline: 14px; }
+  .app .asa-hut.hut-home .ps-tab { font-size: 12px; gap: 4px; }
+  .app .asa-hut.hut-home .ps-hero strong { font-size: 30px; }
+}
+
+/* ============================================================================================
+   FORM DASHBOARD (/form)
+   ============================================================================================ */
+.app .asa-hut.hut-home .fs-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0 0 8px; border: 0; }
+.app .asa-hut.hut-home .fs-summary > div { gap: 4px; padding: 9px 10px; border: 0; background: rgba(21, 21, 24, 0.86); box-shadow: inset 0 0 0 1px rgba(187, 196, 218, 0.14); }
+.app .asa-hut.hut-home .fs-summary > div + div { border-left: 0; }
+.app .asa-hut.hut-home .fs-summary strong { font: 600 20px/1 'Oswald', sans-serif; color: var(--hut-select); }
+.app .asa-hut.hut-home .fs-summary span { font: 500 10px/1.2 'Oswald', sans-serif; letter-spacing: 0.06em; text-transform: uppercase; color: var(--hut-mute); }
+.app .asa-hut.hut-home .fs-grid { gap: 6px; padding: 0; }
+.app .asa-hut.hut-home .fs-records { margin-top: 8px; border-top: 1px solid rgba(187, 196, 218, 0.12); font-size: 12px; }
+.app .asa-hut.hut-home .fs-records summary { min-height: 36px; padding: 10px 0 6px; font: 500 11px/1 'Oswald', sans-serif; letter-spacing: 0.08em; text-transform: uppercase; }
+.app .asa-hut.hut-home .fs-records :is(th, td) { padding: 6px 0; border-bottom: 1px solid rgba(187, 196, 218, 0.08); }
+.app .asa-hut.hut-home .fs-records td:last-child { font-family: 'Oswald', sans-serif; font-weight: 500; }
+.app .asa-hut.hut-home .fs-state { padding: 12px 0; font-size: 13px; color: var(--hut-sub); }
+.app .asa-hut.hut-home .fs-routine-link { gap: 10px; margin: 10px 0 0; padding: 8px 12px; border: 0;
+  background: linear-gradient(180deg, rgba(47, 105, 229, 0.55), rgba(23, 58, 134, 0.72)); box-shadow: inset 0 0 0 1px rgba(109, 150, 237, 0.85); }
+.app .asa-hut.hut-home .fs-routine-link b { font: 600 15px/1.1 'Oswald', sans-serif; letter-spacing: 0.05em; text-transform: uppercase; color: #fff; }
+.app .asa-hut.hut-home .fs-routine-link small { font-size: 11px; color: #e6eaf2; }
+.app .asa-hut.hut-home .fs-routine-link > svg:first-child { color: #fff; }
+@media (min-width: 740px) { .app .asa-hut.hut-home .fs-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* ============================================================================================
+   CAREER (/career)
+   ============================================================================================ */
+.app .asa-hut.hut-home .ip-career-summary { margin-top: 10px; padding: 12px; border: 0; background: linear-gradient(180deg, rgba(47, 105, 229, 0.26), rgba(27, 28, 31, 0.92));
+  box-shadow: inset 0 2px 0 var(--hut-select), inset 0 0 0 1px rgba(187, 196, 218, 0.16); }
+.app .asa-hut.hut-home .ip-career-summary > div:first-child { font-family: 'Oswald', sans-serif; font-weight: 600 !important; font-size: 14px !important; letter-spacing: 0.04em; text-transform: uppercase; }
+.app .asa-hut.hut-home .ip-career-summary .ip-inline { color: var(--hut-gold) !important; }
+.app .asa-hut.hut-home .ip-career-summary > div:last-child { color: var(--hut-sub) !important; }
+.app .asa-hut.hut-home .ip-career-chapter { margin-top: 14px; }
+.app .asa-hut.hut-home .ip-career-chapter-heading { gap: 10px; min-height: 40px; }
+.app .asa-hut.hut-home .ip-career-chapter-heading > span:nth-child(2) { font-family: 'Oswald', sans-serif; font-weight: 600 !important; font-size: 15px !important; letter-spacing: 0.05em; text-transform: uppercase; }
+.app .asa-hut.hut-home .ip-step-marker { width: 30px; height: 30px; flex: 0 0 30px; clip-path: none; color: #fff; background: linear-gradient(180deg, #4c7ee9, #173a86); box-shadow: inset 0 0 0 1px rgba(90, 136, 235, 0.55); font: 600 14px/1 'Oswald', sans-serif; }
+.app .asa-hut.hut-home .ip-career-chapter[data-locked=true] .ip-step-marker { color: var(--hut-mute); background: rgba(255, 255, 255, 0.05); box-shadow: inset 0 0 0 1px rgba(187, 196, 218, 0.18); }
+.app .asa-hut.hut-home .ip-career-stages { margin-left: 14px; padding-left: 14px; border-left: 1px solid rgba(187, 196, 218, 0.2); display: grid; gap: 4px; }
+.app .asa-hut.hut-home .ip-career-stage { gap: 10px; min-height: 52px; padding: 8px 10px; border: 0; background: rgba(21, 21, 24, 0.86); box-shadow: inset 0 0 0 1px rgba(187, 196, 218, 0.12); }
+.app .asa-hut.hut-home .ip-career-stage > svg { width: 20px; height: 20px; }
+.app .asa-hut.hut-home .ip-career-stage[data-claimable=true] { background: linear-gradient(180deg, rgba(243, 205, 120, 0.14), rgba(21, 21, 24, 0.9)); box-shadow: inset 2px 0 0 var(--hut-gold), inset 0 0 0 1px rgba(243, 205, 120, 0.28); }
+.app .asa-hut.hut-home .ip-career-stage[data-locked=true] { opacity: 0.7; }
+.app .asa-hut.hut-home .ip-career-stage > div:nth-child(2) > div:first-child { font-size: 13.5px !important; font-weight: 600 !important; }
+.app .asa-hut.hut-home .ip-career-stage > div:nth-child(2) > div[style*="height: 4"] { height: 4px !important; border-radius: 0 !important; background: rgba(255, 255, 255, 0.08) !important; }
+.app .asa-hut.hut-home .ip-career-stage > div:last-child > span { font-family: 'Oswald', sans-serif; font-weight: 600 !important; font-size: 13px !important; letter-spacing: 0.03em; }
+.app .asa-hut.hut-home .ip-career-stage .btn { min-height: 34px; padding: 0 10px; font-size: 12px !important; color: #2a1b00 !important; background: var(--hut-gold-grad); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6); }
+
+@media (prefers-reduced-motion: reduce) {
+  .app .asa-hut.hut-home .ip-task[data-complete=true] .ip-task-check { animation: none; }
+  .app .asa-hut.hut-home .ip-task[data-complete=true] .ip-task-check::after { display: none; }
+}
+
+/* pinned-award slots on the awards tab */
+.app .asa-hut.hut-home .award-slots h2 { font: 600 15px/1.1 'Oswald', sans-serif; letter-spacing: 0.06em; text-transform: uppercase; }
+.app .asa-hut.hut-home .award-slots h2 small { font: 500 13px/1 'Oswald', sans-serif; letter-spacing: 0.04em; text-transform: none; color: var(--hut-sub); }
+.app .asa-hut.hut-home .award-slots-grid { gap: 6px; }
+.app .asa-hut.hut-home .award-slot { border: 0; border-radius: 0; background: rgba(21, 21, 24, 0.88); box-shadow: inset 0 0 0 1px rgba(187, 196, 218, 0.14); }
+.app .asa-hut.hut-home .award-slot-number { font: 600 11px/1 'Oswald', sans-serif; color: var(--hut-mute); }
+.app .asa-hut.hut-home .award-slot label { font-size: 11px; color: var(--hut-sub); }
+.app .asa-hut.hut-home .award-slot select { border: 0; border-radius: 0; color: #fff; background: rgba(11, 11, 12, 0.7); box-shadow: inset 0 0 0 1px rgba(187, 196, 218, 0.22); }
+.app .asa-hut.hut-home .award-slot select:focus { outline: none; box-shadow: inset 0 0 0 1.5px var(--hut-select); }
+.app .asa-hut.hut-home .award-slot-order button { border-radius: 0; }

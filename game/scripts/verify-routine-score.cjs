@@ -1,0 +1,20 @@
+// Pure client-state regression: custom/hidden tasks never decide reward eligibility.
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const { buildSync } = require('esbuild');
+const built = buildSync({ entryPoints: [path.join(__dirname, '../src/routineProgress.ts')], bundle: true, format: 'cjs', platform: 'node', write: false });
+const mod = { exports: {} };
+new Function('module', 'exports', built.outputFiles[0].text)(mod, mod.exports);
+const { applyRoutineUpdate } = mod.exports;
+const prior = { date: '2026-10-07', blocks: [], blocks_done: 0, total_blocks: 3, pct: 0, chest_available: false, chest_claimed: false, unlock_pct: 50 };
+const visibleComplete = { blocks: [{ done_count: 1, total: 1, tasks: [{ done: true }] }], blocks_done: 1, total_blocks: 3 };
+const hidden = applyRoutineUpdate(prior, { ...visibleComplete, pct: 4, done_tasks: 1, total_tasks: 23, chest_available: false });
+assert.equal(hidden.pct, 4);
+assert.equal(hidden.chest_available, false);
+assert.equal(hidden.total_tasks, 23);
+assert.equal(applyRoutineUpdate(prior, visibleComplete).chest_available, false);
+const eligible = { ...visibleComplete, pct: 52, done_tasks: 12, total_tasks: 23, chest_available: true };
+assert.equal(applyRoutineUpdate(prior, eligible).chest_available, true);
+assert.equal(applyRoutineUpdate({ ...prior, chest_claimed: true }, eligible).chest_available, false);
+assert.equal(applyRoutineUpdate(prior, { ...eligible, pct: 4 }).chest_available, false);
+console.log('PASS: authoritative routine score, hidden-task anti-farm, legacy fallback and claimed reward guard');

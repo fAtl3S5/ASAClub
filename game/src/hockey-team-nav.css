@@ -1,0 +1,58 @@
+/* Club navigation: aligned equipment cards in the manager's dark navy palette. */
+.hk-root.hut .hm8-tiles.hm-team-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.hk-root.hut .hm-team-nav .hm-team-action {
+  --action-accent: #aad4ff; --action-wash: #1e3655;
+  display: grid; grid-template-rows: 48px 1fr; align-content: start; align-items: stretch; justify-content: stretch;
+  min-height: 172px; height: 100%; padding: 12px; gap: 8px; border: 1px solid #39506c; border-radius: 17px;
+  background: radial-gradient(ellipse at 0 0, var(--action-wash), transparent 78%), linear-gradient(145deg, #182a42, #111c2f);
+  color: #eff5ff; box-shadow: inset 0 1px 0 #d9eaff14, 0 5px 14px #050b171f;
+  animation: none; transition: transform .16s ease, border-color .16s ease; isolation: isolate;
+}
+.hk-root.hut .hm-team-nav .hm-team-action[data-tile='base'] { --action-accent: #a5e4df; --action-wash: #1d3c49; }
+.hk-root.hut .hm-team-nav .hm-team-action[data-tile='perks'] { --action-accent: #d0c5fb; --action-wash: #313451; }
+.hk-root.hut .hm-team-nav .hm-team-action[data-tile='achievements'] { --action-accent: #f2d69a; --action-wash: #313c49; }
+.hm-team-nav .hm-team-action::before { inset: 0 14px auto; height: 1px; opacity: .5; background: linear-gradient(90deg, transparent, var(--action-accent), transparent); }
+.hm-team-nav .hm-team-action::after {
+  display: block; inset: -30% auto; left: -60%; width: 48%; height: 160%; z-index: -1; opacity: 0; pointer-events: none;
+  background: linear-gradient(105deg, transparent 14%, #e5f4ff12 38%, #eefaff32 52%, transparent 78%);
+  transform: translateX(0) skewX(-15deg); transition: none;
+}
+.hm-team-nav .hm8-tile-top { height: 48px; align-items: center; gap: 6px; }
+.hm-team-nav .hm8-tile-ico {
+  flex: none; width: 48px; height: 48px; padding: 0; border-radius: 13px;
+  background: linear-gradient(145deg, #bcdcff0c, #08162655); box-shadow: inset 0 0 0 1px #b4d4ee16, inset 0 1px 0 #effaff0d;
+}
+.hm-team-nav .hm8-tile-ico > .hm-team-icon { display: block; width: 48px; height: 48px; stroke: none; overflow: visible; }
+.hm-team-nav .hm8-tile-arrow { margin: 0; align-self: flex-start; color: #829ab6; transition: transform .16s ease, color .16s ease; }
+.hm-team-nav .hm8-tile-text { display: grid; grid-template-rows: 10px 44px minmax(28px, auto); align-content: start; gap: 3px; }
+.hm-team-nav .hm8-tile-kicker { align-self: start; font: 700 8px/10px 'Manrope', sans-serif; letter-spacing: .045em; color: var(--action-accent); white-space: nowrap; }
+.hm-team-nav .hm8-tile-text b { display: block; margin: 0; align-self: start; font: 600 20px/22px 'Oswald', sans-serif; letter-spacing: .01em; }
+.hm-team-nav .hm8-tile-text small { align-self: start; margin: 0; font: 500 10px/14px 'Manrope', sans-serif; color: #b3c4d9; }
+.hm-team-nav .hm8-tile-dot { position: absolute; right: 14px; top: 14px; min-width: 28px; min-height: 28px; font-size: 13px; background: #514527; border-color: #d8b65b66; }
+.hk-root.hut .hm-team-nav .hm-team-action:focus-visible { outline: 3px solid var(--action-accent); outline-offset: 3px; }
+.hk-root.hut .hm-team-nav .hm-team-action:active { transform: scale(.975); border-color: var(--action-accent); }
+.hm-team-nav .hm-team-action:active::after, .hm-team-nav .hm-team-action:focus-visible::after { opacity: 0; }
+@media (hover: hover) and (pointer: fine) {
+  .hk-root.hut .hm-team-nav .hm-team-action:hover { transform: translateY(-2px); border-color: var(--action-accent); }
+  .hm-team-nav .hm-team-action:hover .hm8-tile-arrow { transform: translate(2px, -2px); color: var(--action-accent); }
+}
+@media (max-width: 359px) {
+  .hk-root.hut .hm8-tiles.hm-team-nav { gap: 8px; }
+  .hk-root.hut .hm-team-nav .hm-team-action { padding: 10px; min-height: 168px; border-radius: 16px; }
+  .hm-team-nav .hm8-tile-kicker { font-size: 7px; letter-spacing: .025em; }
+}
+@media (min-width: 900px) {
+  .hk-root.hut .hm8-tiles.hm-team-nav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hm-team-nav[data-animate='true'] .hm-team-action::after { animation: hm-team-shine 9s ease-in-out infinite; }
+  .hm-team-nav[data-animate='true'] .hm-team-action:nth-child(2)::after { animation-delay: .3s; }
+  .hm-team-nav[data-animate='true'] .hm-team-action:nth-child(3)::after { animation-delay: .6s; }
+  .hm-team-nav[data-animate='true'] .hm-team-action:nth-child(4)::after { animation-delay: .9s; }
+}
+@keyframes hm-team-shine { 0%, 68% { transform: translateX(0) skewX(-15deg); opacity: 0; } 72% { opacity: .55; } 88%, 100% { transform: translateX(430%) skewX(-15deg); opacity: 0; } }
+html:is([data-lite='1'], [data-low-power='1']) .hm-team-nav .hm-team-action::after { animation: none; display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .hk-root.hut .hm-team-nav .hm-team-action, .hm-team-nav .hm8-tile-arrow { transition: none; }
+  .hm-team-nav .hm-team-action::after { animation: none; display: none; }
+}

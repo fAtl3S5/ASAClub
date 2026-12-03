@@ -1,0 +1,32 @@
+/* Виселица: a goalie in the crease, pucks pile onto him with every miss. No gallows anywhere. */
+.hg-hangman { padding: 0 16px calc(var(--nav-h, 68px) + 20px); }
+.hg-hangman .hm-field { position: relative; padding: 12px 12px 14px; border-radius: 22px; background: radial-gradient(120% 70% at 50% 100%, #1a2d5f 0%, #0b1324 60%, #070b16 100%); box-shadow: inset 0 0 0 1px rgba(143, 180, 255, .35); }
+.hg-hangman .hm-scene { position: relative; height: 150px; margin: 0 auto 8px; max-width: 260px; }
+.hg-hangman .hm-scene::before { content: ''; position: absolute; left: 20px; right: 20px; bottom: 0; height: 44px; border: 3px solid #d8352b; border-bottom: 0; border-radius: 60px 60px 0 0; opacity: .7; }
+.hg-hangman .hm-goalie { position: absolute; left: 50%; bottom: 6px; width: 70px; height: 110px; transform: translateX(-50%); transition: transform .3s; }
+.hg-hangman .hm-mask { position: absolute; left: 50%; top: 0; width: 36px; height: 36px; transform: translateX(-50%); border-radius: 50%; background: #e9edf7; box-shadow: inset 0 -9px 0 #1b2b55; }
+.hg-hangman .hm-body { position: absolute; left: 50%; top: 32px; width: 70px; height: 78px; transform: translateX(-50%); border-radius: 30px 30px 14px 14px; background: linear-gradient(180deg, #2b57d8, #163a9e); box-shadow: inset 0 -16px 0 #0e2470; }
+.hg-hangman .hm-stick { position: absolute; left: 62px; top: 50px; width: 6px; height: 64px; border-radius: 3px; background: #c7a16b; transform: rotate(-14deg); }
+.hg-hangman .hm-puck { position: absolute; left: calc(50% + (var(--i) - 3) * 18px); bottom: 4px; width: 32px; height: 16px; border-radius: 50%; background: #111; box-shadow: 0 0 0 2px #333, 0 4px 10px rgba(0, 0, 0, .6); opacity: 0; transform: translateY(-120px) scale(.6); transition: transform .35s cubic-bezier(.3, 1.3, .5, 1), opacity .2s; }
+.hg-hangman .hm-puck[data-on='true'] { opacity: 1; transform: translateY(0) scale(1); }
+.hg-hangman .hm-puck:nth-child(3) { bottom: 4px; } .hg-hangman .hm-puck:nth-child(4) { bottom: 22px; } .hg-hangman .hm-puck:nth-child(5) { bottom: 40px; }
+.hg-hangman .hm-puck:nth-child(6) { bottom: 58px; } .hg-hangman .hm-puck:nth-child(7) { bottom: 76px; } .hg-hangman .hm-puck:nth-child(8) { bottom: 94px; }
+.hg-hangman .hm-field[data-misses='7'] .hm-goalie { transform: translateX(-50%) rotate(8deg) translateY(10px); }
+.hg-hangman .hm-field[data-misses='7'] .hm-mask { box-shadow: inset 0 -9px 0 #7a2b2b; }
+.hg-hangman .hm-word { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; margin: 0 0 8px; }
+.hg-hangman .hm-letter { display: grid; place-items: center; width: clamp(22px, 7vw, 30px); height: 36px; border-bottom: 3px solid #8fb4ff; color: #fff; font: 800 clamp(16px, 5.4vw, 22px)/1 'Oswald', sans-serif; text-transform: uppercase; }
+.hg-hangman .hm-letter[data-open='true'] { animation: hm-in .25s cubic-bezier(.2, 1.4, .4, 1) both; }
+.hg-hangman .hm-letter[data-sep='true'] { width: 14px; border-bottom: 0; color: #8fb4ff; }
+.hg-hangman .hm-letter[data-missed='true'] { color: #ff8a80; border-color: #ff8a80; }
+.hg-hangman .hm-hint { min-height: 24px; margin: 0; text-align: center; font: 600 13px/1.35 'Manrope', system-ui, sans-serif; color: #c7d2ff; }
+.hg-hangman .hm-hint .ah-btn { padding: 8px 12px; font-size: 13px; }
+.hg-hangman .hm-overlay { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; padding: 16px; border-radius: 22px; background: rgba(8, 12, 24, .84); backdrop-filter: blur(4px); }
+.hg-hangman .hm-keys { display: grid; gap: 6px; margin: 12px 0 0; }
+.hg-hangman .hm-row { display: flex; justify-content: center; gap: 4px; }
+.hg-hangman .hm-key { flex: 0 0 calc((100% - 11 * 4px) / 12); max-width: 34px; height: 40px; padding: 0; border: 0; border-radius: 8px; background: linear-gradient(160deg, #182448, #101a36); box-shadow: inset 0 0 0 1px rgba(143, 180, 255, .3); color: #fff; font: 700 15px/1 'Manrope', system-ui, sans-serif; text-transform: uppercase; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.hg-hangman .hm-key:disabled { cursor: default; opacity: .4; }
+.hg-hangman .hm-key[data-state='hit'] { opacity: 1; background: #1f6b45; box-shadow: inset 0 0 0 1px #8ff0b6; }
+.hg-hangman .hm-key[data-state='miss'] { opacity: .55; background: #5a2626; }
+.hg-hangman .hm-note { margin-top: 10px; }
+@keyframes hm-in { from { transform: scale(.5); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .hg-hangman .hm-puck, .hg-hangman .hm-goalie { transition: none; } .hg-hangman .hm-letter[data-open='true'] { animation: none; } }

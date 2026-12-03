@@ -1,0 +1,925 @@
+/* ===== Новый вид: Главная (кормить, достижения/рейтинг, серия, моя форма), Функции, Магазин ===== */
+@keyframes up-kibble { 0% { transform: translateY(-8px); opacity: 0; } 25% { opacity: 1; } 70% { transform: translateY(19px); opacity: 1; } 85%, 100% { transform: translateY(21px); opacity: 0; } }
+@keyframes up-bowl { 0%, 60%, 100% { transform: translateY(0); } 72% { transform: translateY(1.5px) scale(1.02, .96); } 84% { transform: translateY(-1px); } }
+@keyframes up-sweep { 0%, 55% { opacity: 0; transform: translateX(-24px); } 65% { opacity: .55; } 100% { opacity: 0; transform: translateX(30px); } }
+@keyframes up-ring { 0% { transform: scale(.9); opacity: .55; } 100% { transform: scale(1.3); opacity: 0; } }
+@keyframes up-pulse { from { stroke-dashoffset: 100; } 55%, 100% { stroke-dashoffset: 0; } }
+@keyframes up-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes up-draw { from { stroke-dashoffset: 120; } to { stroke-dashoffset: 0; } }
+@keyframes up-pop { 0% { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.12); } 100% { transform: scale(1); opacity: 1; } }
+
+.si-kibble { opacity: 0; } .si-bowl-body { transform-origin: 32px 56px; } .si-sweep { transform-box: fill-box; }
+.si-pulse-line { stroke-dasharray: 100; stroke-dashoffset: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .appearance-pet-feed:not(:disabled) .si-kibble { animation: up-kibble 2.6s ease-in infinite; }
+  .appearance-pet-feed:not(:disabled) .si-kibble-2 { animation-delay: .45s; } .appearance-pet-feed:not(:disabled) .si-kibble-3 { animation-delay: .9s; }
+  .appearance-pet-feed:not(:disabled) .si-bowl-body { animation: up-bowl 2.6s ease-in-out infinite; }
+  .si-medal .si-sweep, .si-trophy .si-sweep { animation: up-sweep 4.6s 1s ease-in-out infinite; }
+  .si-medal .si-halo, .si-trophy .si-halo { animation: si-halo 3.4s ease-in-out infinite; }
+  .si-pulse .si-pulse-line { animation: up-pulse 3.2s ease-in-out infinite; }
+}
+
+/* ---- Кормить ---- */
+html[data-brand] .app .asa-hut.hut-home .appearance-pet-feed { position: relative; flex: none; width: 82px; min-height: 92px; gap: 4px; padding: 8px 4px 9px; align-content: center; border-radius: 24px; color: #fff;
+  background: radial-gradient(90% 70% at 50% 0%, rgba(143, 180, 255, .5), transparent 70%), linear-gradient(165deg, #2f63e8, #16318f); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), inset 0 -2px 0 rgba(6, 20, 80, .55), 0 14px 24px -12px rgba(42, 91, 224, .9); transition: transform .15s var(--r-ease), box-shadow .2s; }
+html[data-brand] .app .asa-hut.hut-home .appearance-pet-feed::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: 0 0 0 2px rgba(143, 180, 255, .8); opacity: 0; }
+@media (prefers-reduced-motion: no-preference) { html[data-brand] .app .asa-hut.hut-home .appearance-pet-feed:not(:disabled)::after { animation: up-ring 2.4s ease-out 1.2s infinite; } }
+html[data-brand] .app .asa-hut.hut-home .appearance-pet-feed:active:not(:disabled) { transform: scale(.95); }
+html[data-brand] .app .asa-hut.hut-home .appearance-pet-feed-icon, html[data-brand] .app .asa-hut.hut-home .appearance-pet-feed-icon::after { all: unset; }
+html[data-brand] .app .asa-hut.hut-home .appearance-pet-feed-icon { display: grid; place-items: center; width: 46px; height: 46px; }
+html[data-brand] .app .asa-hut.hut-home .appearance-pet-feed-icon svg { width: 46px !important; height: 46px !important; }
+html[data-brand] .app .asa-hut.hut-home .appearance-pet-feed > span:last-child { font: 700 11px/1.1 var(--a-body); letter-spacing: .06em; text-transform: uppercase; }
+html[data-brand] .app .asa-hut.hut-home .appearance-pet-feed:disabled { color: #9fe9c1; background: linear-gradient(165deg, rgba(60, 200, 140, .22), rgba(20, 40, 50, .6)); box-shadow: inset 0 0 0 1px rgba(110, 230, 170, .35); }
+html[data-brand] .app .asa-hut.hut-home .appearance-pet-feed:disabled .si-bowl-body { filter: saturate(.55) brightness(.9); }
+html[data-brand] .app .asa-hut.hut-home .appearance-pet-feed:disabled .si-kibble { display: none; }
+
+/* ---- Достижения / Рейтинг ---- */
+html[data-brand] .app .asa-hut.hut-home .hm-secondary.ht-pair-nav { gap: 10px !important; }
+html[data-brand] .app .asa-hut.hut-home .hm-secondary a.ht-pair { --pt: #a98aff; --pg: rgba(150, 110, 255, .35); position: relative; display: flex !important; align-items: center; gap: 8px; min-height: 70px; padding: 8px 12px 8px 8px !important; border-radius: 24px !important; overflow: hidden; isolation: isolate;
+  background: radial-gradient(90% 100% at 0% 0%, var(--pg), transparent 65%), linear-gradient(165deg, #151d38, #0b0f1f) !important; border: 0 !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), inset 0 0 0 1px rgba(255, 255, 255, .08), 0 14px 24px -16px var(--pg) !important; }
+html[data-brand] .app .asa-hut.hut-home .hm-secondary a.ht-pair-top { --pt: #f0c764; --pg: rgba(240, 190, 80, .32); }
+html[data-brand] .app .asa-hut.hut-home .hm-secondary a.ht-pair::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .5; background: repeating-linear-gradient(115deg, rgba(255, 255, 255, .04) 0 2px, transparent 2px 14px); -webkit-mask-image: linear-gradient(90deg, transparent 20%, #000); mask-image: linear-gradient(90deg, transparent 20%, #000); }
+html[data-brand] .app .asa-hut.hut-home .hm-secondary a.ht-pair > svg.ht-pair-art { width: 52px !important; height: 52px !important; flex: none; }
+html[data-brand] .app .asa-hut.hut-home .ht-pair .ht-pair-copy { display: grid; gap: 3px; min-width: 0; }
+html[data-brand] .app .asa-hut.hut-home .hm-secondary .ht-pair b { font-size: 14px !important; }
+html[data-brand] .app .asa-hut.hut-home .hm-secondary .ht-pair small { color: var(--pt) !important; font-weight: 700 !important; }
+html[data-brand] .app .asa-hut.hut-home .ht-pair .ht-go { position: absolute; top: 9px; right: 9px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: rgba(255, 255, 255, .08); color: var(--pt); transition: transform .2s var(--r-ease); }
+html[data-brand] .app .asa-hut.hut-home .hm-secondary .ht-pair .ht-go svg { width: 13px !important; height: 13px !important; }
+
+/* ---- Серия ---- */
+html[data-brand] .app .asa-hut.hut-home .hm-series-details { margin: 10px 16px 0 !important; border: 0 !important; border-radius: 26px !important; overflow: hidden; background: radial-gradient(70% 140% at 0% 0%, rgba(255, 110, 60, .22), transparent 60%), linear-gradient(165deg, #1a1624, #0d0f1b) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), inset 0 0 0 1px rgba(255, 255, 255, .07); }
+html[data-brand] .app .asa-hut.hut-home .hm-series-details > summary { display: flex; align-items: center; gap: 12px; padding: 12px 14px !important; list-style: none; cursor: pointer; }
+html[data-brand] .app .asa-hut.hut-home .hm-series-details > summary::-webkit-details-marker { display: none; }
+html[data-brand] .app .asa-hut.hut-home .hm-series-details > summary::after, html[data-brand] .app .asa-hut.hut-home .hm-series-details > summary::before { content: none !important; display: none !important; }
+.ht-ser-art { display: grid; place-items: center; width: 40px; height: 40px; flex: none; }
+.ht-ser-copy { display: grid; gap: 2px; flex: 1; min-width: 0; }
+html[data-brand] .app .asa-hut.hut-home .ht-ser-copy b { font: 600 20px/1 'Oswald', sans-serif; text-transform: uppercase; color: #fff; letter-spacing: .02em; }
+html[data-brand] .app .asa-hut.hut-home .ht-ser-copy small { font: 700 12px/1.1 var(--a-body); color: #ff9a6c; }
+html[data-brand] .app .asa-hut.hut-home .ht-ser-dots { display: flex; gap: 4px; align-items: center; }
+html[data-brand] .app .asa-hut.hut-home .ht-ser-dots i { display: block; width: 8px; height: 22px; border-radius: 4px; background: rgba(255, 255, 255, .12); }
+html[data-brand] .app .asa-hut.hut-home .ht-ser-dots i.on { background: linear-gradient(180deg, #ffb36b, #ff5a2a); box-shadow: 0 0 8px rgba(255, 110, 60, .55); }
+html[data-brand] .app .asa-hut.hut-home .ht-ser-dots i.is-today { outline: 1.5px solid #fff; outline-offset: 1.5px; }
+.ht-ser-chev { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: rgba(255, 255, 255, .08); color: #ffb18f; transform: rotate(90deg); transition: transform .3s var(--r-ease); }
+details[open] > summary .ht-ser-chev { transform: rotate(-90deg); }
+html[data-brand] .app .asa-hut.hut-home .hm-series-details .ins-week { padding: 0 12px 14px; background: none !important; border: 0 !important; box-shadow: none !important; }
+html[data-brand] .app .asa-hut.hut-home .hm-series-details .hm-series-summary { display: none; }
+html[data-brand] .app .asa-hut.hut-home .ins-week-grid { gap: 5px; }
+html[data-brand] .app .asa-hut.hut-home .ins-week-grid a { min-height: 76px; border-radius: 18px !important; background: rgba(255, 255, 255, .05) !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07) !important; }
+html[data-brand] .app .asa-hut.hut-home .ins-week-grid a.is-active { background: linear-gradient(180deg, rgba(255, 130, 70, .32), rgba(255, 90, 40, .08)) !important; box-shadow: inset 0 0 0 1px rgba(255, 150, 100, .5) !important; }
+html[data-brand] .app .asa-hut.hut-home .ins-week-grid a.is-today { box-shadow: inset 0 0 0 2px #fff !important; }
+html[data-brand] .app .asa-hut.hut-home .ins-week-grid a svg { width: 26px !important; height: 26px !important; }
+.ht-day-dot { display: block; width: 8px; height: 8px; border-radius: 50%; background: rgba(255, 255, 255, .22); margin: 9px 0; }
+@media (prefers-reduced-motion: no-preference) { details[open] .ins-week-grid a { animation: up-pop .4s var(--r-ease) both; } details[open] .ins-week-grid a:nth-child(2) { animation-delay: .04s; } details[open] .ins-week-grid a:nth-child(3) { animation-delay: .08s; } details[open] .ins-week-grid a:nth-child(4) { animation-delay: .12s; } details[open] .ins-week-grid a:nth-child(5) { animation-delay: .16s; } details[open] .ins-week-grid a:nth-child(6) { animation-delay: .2s; } details[open] .ins-week-grid a:nth-child(7) { animation-delay: .24s; } }
+
+/* ---- Моя форма ---- */
+html[data-brand] .app .asa-hut.hut-home .hm-form-toggle { gap: 12px !important; padding: 12px 14px !important; border-radius: 26px !important; background: radial-gradient(70% 140% at 0% 0%, rgba(91, 130, 255, .28), transparent 60%), linear-gradient(165deg, #151d38, #0b0f1f) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), inset 0 0 0 1px rgba(255, 255, 255, .08) !important; border: 0 !important; }
+.ht-form-art { display: grid; place-items: center; width: 44px; height: 44px; flex: none; }
+.ht-form-copy { display: grid; gap: 3px; flex: 1; min-width: 0; text-align: left; }
+html[data-brand] .app .asa-hut.hut-home .ht-form-copy small { font: 600 12px/1.1 var(--a-body); color: rgba(244, 246, 251, .55); }
+html[data-brand] .app .asa-hut.hut-home .hm-form-toggle .hm-title::before { display: none !important; }
+html[data-brand] .app .asa-hut.hut-home .hm-form-toggle .hm-title { padding: 0 !important; border: 0 !important; }
+html[data-brand] .app .asa-hut.hut-home .hm-form-hint { flex: none; font-size: 0 !important; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: rgba(255, 255, 255, .08); color: #9fb5ff; }
+html[data-brand] .app .asa-hut.hut-home .hm-form-hint svg { width: 16px; height: 16px; }
+html[data-brand] .app .asa-hut.hut-home .hm-form-preview { gap: 10px; }
+html[data-brand] .app .asa-hut.hut-home .hm-form-preview .fs-card { --ft: color-mix(in srgb, var(--fs-tone) 70%, #fff); padding: 12px !important; border: 0 !important; border-radius: 24px !important; background: radial-gradient(80% 80% at 100% 0%, color-mix(in srgb, var(--fs-tone) 24%, transparent), transparent 70%), linear-gradient(165deg, #131a30, #0a0e1c) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), inset 0 0 0 1px rgba(255, 255, 255, .07) !important; }
+html[data-brand] .app .asa-hut.hut-home .hm-form-preview .fs-icon { width: 34px; height: 34px; flex: 0 0 34px; border-radius: 12px !important; background: color-mix(in srgb, var(--fs-tone) 22%, #0b0f1f) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fs-tone) 45%, transparent) !important; }
+html[data-brand] .app .asa-hut.hut-home .hm-form-preview .fs-card-head b { font: 800 13px/1 var(--a-body) !important; text-transform: none !important; letter-spacing: 0 !important; }
+html[data-brand] .app .asa-hut.hut-home .hm-form-preview .fs-value { margin: 10px 0 4px; font: 600 26px/1 'Oswald', sans-serif; color: #fff; }
+html[data-brand] .app .asa-hut.hut-home .hm-form-preview .fs-value small { font: 700 11px/1 var(--a-body); color: var(--ft); }
+html[data-brand] .app .asa-hut.hut-home .hm-form-preview .fs-line { height: 36px; filter: drop-shadow(0 0 5px color-mix(in srgb, var(--fs-tone) 60%, transparent)); }
+html[data-brand] .app .asa-hut.hut-home .hm-form-preview .fs-line polyline { stroke-dasharray: 120; }
+html[data-brand] .app .asa-hut.hut-home .hm-form-preview .fs-empty-stroke { stroke: var(--ft); stroke-opacity: .5; stroke-dasharray: 3 5; fill: none; stroke-width: 2; stroke-linecap: round; }
+html[data-brand] .app .asa-hut.hut-home .hm-form-preview .fs-line--empty circle { fill: var(--ft); opacity: .6; }
+@media (prefers-reduced-motion: no-preference) { html[data-brand] .app .asa-hut.hut-home .hm-form-preview .fs-line polyline { animation: up-draw 1.1s .2s var(--r-ease) backwards; } }
+
+/* ---- Функции ---- */
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .fc-heading { padding: 10px 0 12px; }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .fc-heading > span, html[data-brand] .app .asa-hut.hf.hf.hf.hf .fc-group-count { padding: 6px 12px; border: 0; border-radius: 99px; background: rgba(143, 180, 255, .14); color: #bcd0ff; font: 700 12px/1 var(--a-body); letter-spacing: 0; text-transform: none; }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .fc-search { height: 50px; padding-inline: 16px 4px; border: 0 !important; border-radius: 99px !important; background: linear-gradient(165deg, #131a30, #0a0e1c) !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .09) !important; transition: box-shadow .2s; }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .fc-search:focus-within { box-shadow: inset 0 0 0 1.5px #8fb4ff, 0 0 18px -4px rgba(91, 130, 255, .7) !important; }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .fc-search input { background: none !important; border: 0 !important; box-shadow: none !important; outline: none; }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .fc-search button { border-radius: 50%; }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .fc-section-heading h2 { font: 600 17px/1 'Oswald', sans-serif; letter-spacing: .03em; }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .fc-section-heading > span { padding: 4px 10px; border-radius: 99px; background: rgba(255, 255, 255, .07); font-size: 11px; letter-spacing: 0; text-transform: none; }
+/* значок: цвет группы вместо общего синего */
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .fn-emblem, html[data-brand] .app .asa-hut.hf.hf.hf.hf .fc-category-art, html[data-brand] .app .asa-hut.hf.hf.hf.hf .fc-group-art { display: grid !important; place-items: center; flex: none; padding: 0 !important; border: 0 !important; border-radius: 16px !important; color: var(--gc) !important;
+  background: radial-gradient(100% 100% at 30% 0%, color-mix(in srgb, var(--gc) 38%, transparent), transparent 70%), color-mix(in srgb, var(--gc) 16%, #0b0f1f) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gc) 55%, transparent), 0 8px 16px -8px var(--gc) !important; }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .fn-emblem svg, html[data-brand] .app .asa-hut.hf.hf.hf.hf .fc-category-art svg, html[data-brand] .app .asa-hut.hf.hf.hf.hf .fc-group-art svg { width: 26px !important; height: 26px !important; stroke: var(--gc); }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .fn-emblem :is(path, circle, rect, line, polyline, polygon, ellipse)[stroke], html[data-brand] .app .asa-hut.hf.hf.hf.hf .fc-category-art :is(path, circle, rect, line, polyline, polygon, ellipse)[stroke], html[data-brand] .app .asa-hut.hf.hf.hf.hf .fc-group-art :is(path, circle, rect, line, polyline, polygon, ellipse)[stroke] { stroke: color-mix(in srgb, var(--gc) 55%, #fff) !important; }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .fn-emblem { width: 44px !important; height: 44px !important; }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .fc-category-art { width: 52px !important; height: 52px !important; border-radius: 18px !important; }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .fc-group-art { width: 56px !important; height: 56px !important; border-radius: 20px !important; }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .fc-shortcuts { gap: 10px; }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .fc-shortcut { position: relative; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 8px; min-height: 108px; padding: 12px 6px 10px; border: 0; border-radius: 24px; overflow: hidden; text-align: center;
+  background: radial-gradient(90% 80% at 50% 0%, color-mix(in srgb, var(--gc) 28%, transparent), transparent 70%), linear-gradient(165deg, #141b33, #0a0e1c); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), inset 0 0 0 1px rgba(255, 255, 255, .07); }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .fc-shortcut.is-lit { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), inset 0 0 0 1.5px color-mix(in srgb, var(--gc) 70%, transparent), 0 12px 22px -14px var(--gc); }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .fc-shortcut > svg:last-child { display: none; }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .fc-shortcut > span:not(.fn-emblem) { display: grid; gap: 2px; }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .fc-shortcut b { font: 800 13px/1.1 var(--a-body); letter-spacing: 0; text-transform: none; }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .fc-shortcut small { font-size: 11px; }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .fc-categories { display: grid; grid-template-columns: 1fr; gap: 10px; }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .fc-category, html[data-brand] .app .asa-hut.hf.hf.hf.hf .fc-category:last-child { position: relative; display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; grid-template-rows: auto auto; gap: 2px 14px; align-items: center; min-height: 0; padding: 12px 14px 12px 12px; border: 0; border-radius: 24px; overflow: hidden; isolation: isolate;
+  background: radial-gradient(80% 140% at 0% 0%, color-mix(in srgb, var(--gc) 22%, transparent), transparent 65%), linear-gradient(165deg, #131a30, #0a0e1c); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), inset 0 0 0 1px rgba(255, 255, 255, .07); transition: transform .15s var(--r-ease); }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .fc-category::before { content: none; }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .fc-category .fc-category-art { grid-column: 1; grid-row: 1 / span 2 !important; }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .fc-category h3 { grid-column: 2; grid-row: 1; align-self: end; margin: 0; font: 600 17px/1.1 'Oswald', sans-serif; letter-spacing: .03em; }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .fc-category-tools { grid-column: 2; grid-row: 2; align-self: start; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 12px/1.3 var(--a-body); color: rgba(244, 246, 251, .55); }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .fc-category-count { grid-column: 3; grid-row: 1 / span 2; display: grid; place-items: center; min-width: 30px; height: 30px; padding: 0 8px; border-radius: 99px; background: color-mix(in srgb, var(--gc) 22%, transparent); color: color-mix(in srgb, var(--gc) 70%, #fff); font: 700 13px/1 var(--a-body); }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .fc-category-arrow { display: none; }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .fc-category:active, html[data-brand] .app .asa-hut.hf.hf.hf.hf .fc-tool-link:active, html[data-brand] .app .asa-hut.hf.hf.hf.hf .fc-shortcut:active { transform: scale(.98); }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .fc-group-heading { padding: 4px 0 14px; }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .fc-tool-list { gap: 10px; }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .fc-tool-link { min-height: 68px; padding: 10px 14px 10px 10px; border: 0 !important; border-radius: 22px !important; background: radial-gradient(80% 160% at 0% 0%, color-mix(in srgb, var(--gc) 18%, transparent), transparent 65%), linear-gradient(165deg, #131a30, #0a0e1c) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), inset 0 0 0 1px rgba(255, 255, 255, .07) !important; transition: transform .15s var(--r-ease); }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .fc-tool-link::before { content: none; }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .fc-tool-link .fn-emblem { flex: 0 0 46px; width: 46px !important; height: 46px !important; }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .fc-tool-copy b { font: 800 15px/1.2 var(--a-body); letter-spacing: 0; text-transform: none; }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .fc-tool-copy small { font-size: 12px; color: rgba(244, 246, 251, .55); }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .fc-tool-group { color: var(--gc); }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .fc-tool-link > svg:last-child { flex: 0 0 18px; width: 18px; height: 18px; color: var(--gc); }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-brand] .app .asa-hut.hf.hf.hf.hf .fc-category, html[data-brand] .app .asa-hut.hf.hf.hf.hf .fc-tool-link, html[data-brand] .app .asa-hut.hf.hf.hf.hf .fc-shortcut { animation: up-rise .5s calc(var(--i, 0) * 60ms) var(--r-ease) both; }
+  html[data-brand] .app .asa-hut.hf.hf.hf.hf .fc-category .fc-category-art, html[data-brand] .app .asa-hut.hf.hf.hf.hf .fc-group-art { animation: up-pop .5s calc(var(--i, 0) * 60ms + 150ms) var(--r-ease) both; }
+}
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .fc-group-heading { grid-template-columns: minmax(0, 1fr) 56px; }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf :is(.fc-heading, .fc-group-heading) .ah-title { padding: 0 !important; margin: 0 !important; border: 0 !important; text-indent: 0; }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf :is(.fc-heading, .fc-group-heading) .ah-title::before { display: none !important; }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .fc-back { width: 44px; height: 44px; border: 0 !important; border-radius: 50% !important; background: linear-gradient(165deg, #131a30, #0a0e1c) !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1) !important; }
+
+/* ---- Магазин ---- */
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .hr-shop-head { padding-top: 6px; }
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .hr-shop-wallet .hr-wallet { height: 38px; padding: 0 14px 0 10px; border-radius: 99px !important; background: radial-gradient(120% 160% at 0% 0%, rgba(240, 199, 100, .3), transparent 65%), linear-gradient(165deg, #231d12, #120f09); box-shadow: inset 0 0 0 1px rgba(240, 199, 100, .45), 0 8px 16px -10px rgba(240, 199, 100, .8); }
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .hr-history { width: 38px; height: 38px; border: 0 !important; border-radius: 50% !important; background: linear-gradient(165deg, #131a30, #0a0e1c) !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1) !important; }
+/* вкладки: таблетка с подсвеченной активной */
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .store-tabs.hr-shop-tabs { gap: 4px; margin: 4px 0 6px; padding: 5px; border-radius: 24px !important; overflow: visible; background: linear-gradient(165deg, #11182f, #0a0e1c) !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .09) !important; border: 0 !important; }
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .store-tabs.hr-shop-tabs .hr-tab-ink { display: none; }
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .store-tabs.hr-shop-tabs > button { min-height: 56px; border-radius: 19px; font: 800 11px/1.1 var(--a-body); letter-spacing: 0; text-transform: none; color: rgba(244, 246, 251, .55); transition: color .25s, background .3s, box-shadow .3s, transform .15s; }
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .store-tabs.hr-shop-tabs > button > svg { width: 22px; height: 22px; }
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .store-tabs.hr-shop-tabs > button:active { transform: scale(.96); }
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .store-tabs.hr-shop-tabs > button[aria-current] { color: #fff; background: radial-gradient(100% 120% at 50% 0%, rgba(91, 130, 255, .5), transparent 70%), linear-gradient(165deg, #1d2a5c, #101a3e); box-shadow: inset 0 0 0 1px rgba(143, 180, 255, .5), 0 8px 16px -8px rgba(91, 130, 255, .8); }
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .hr-group-title { margin: 20px 0 10px; font: 600 18px/1.1 'Oswald', sans-serif; letter-spacing: .03em; }
+/* строки услуг и библиотеки */
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop :is(.store-service.hr-svc, .hr-link-row) { --gc: #7f9cff; padding: 10px 12px 10px 10px; border: 0 !important; border-radius: 22px !important; overflow: hidden;
+  background: radial-gradient(80% 160% at 0% 0%, color-mix(in srgb, var(--gc) 20%, transparent), transparent 65%), linear-gradient(165deg, #131a30, #0a0e1c) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), inset 0 0 0 1px rgba(255, 255, 255, .07) !important; transition: transform .15s var(--r-ease); }
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .store-service.tone-violet { --gc: #a98aff; } html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .store-service.tone-coral { --gc: #ff8a6c; } html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .store-service.tone-mint { --gc: #55e0bd; } html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .store-service.tone-ice { --gc: #63d2ff; }
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .hr-shop-media .hr-link-row:nth-child(1) { --gc: #55e0bd; } html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .hr-shop-media .hr-link-row:nth-child(2) { --gc: #a98aff; }
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .hr-list { display: grid; gap: 10px; background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; }
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .hr-row-icon { width: 46px !important; height: 46px !important; padding: 0 !important; border-radius: 16px !important; color: var(--gc) !important;
+  background: radial-gradient(100% 100% at 30% 0%, color-mix(in srgb, var(--gc) 38%, transparent), transparent 70%), color-mix(in srgb, var(--gc) 16%, #0b0f1f) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gc) 55%, transparent), 0 8px 16px -8px var(--gc) !important; }
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .hr-row-icon svg { width: 24px !important; height: 24px !important; }
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .hr-row-icon :is(path, circle, rect, line, polyline, polygon, ellipse)[stroke] { stroke: color-mix(in srgb, var(--gc) 55%, #fff) !important; }
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .hr-svc-copy b, html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .hr-svc-copy h3 { font: 800 15px/1.2 var(--a-body); letter-spacing: 0; text-transform: none; margin: 0; }
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .hr-svc-copy p, html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .hr-svc-copy small { font-size: 12px; color: rgba(244, 246, 251, .55); margin: 0; }
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .store-price.hr-price-btn { min-width: 76px; height: 40px; padding: 0 14px; border: 0 !important; border-radius: 99px !important; color: #3a2600; font: 700 15px/1 'Oswald', sans-serif;
+  background: linear-gradient(165deg, #ffe08a, #e6a93a) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), 0 8px 16px -8px rgba(240, 190, 80, .9) !important; }
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .store-price.hr-price-btn:disabled { color: rgba(244, 246, 251, .5); background: rgba(255, 255, 255, .07) !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1) !important; }
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .store-price.hr-price-btn:is(.is-active, .is-owned, .is-done):disabled { color: #9fe9c1; background: rgba(60, 200, 140, .16) !important; box-shadow: inset 0 0 0 1px rgba(110, 230, 170, .4) !important; }
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .store-price.hr-price-btn .ah-num { font: inherit; }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop :is(.store-service.hr-svc, .hr-link-row) { animation: up-rise .5s calc(var(--j, 0) * 70ms) var(--r-ease) both; }
+  html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .hr-row-icon { animation: up-pop .5s calc(var(--j, 0) * 70ms + 150ms) var(--r-ease) both; }
+}
+/* компаньоны и оформление */
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .pc-tabs, html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .pc-slots { gap: 4px; padding: 4px; border: 0 !important; border-radius: 99px !important; background: linear-gradient(165deg, #11182f, #0a0e1c) !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .09) !important; overflow-x: auto; }
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .pc-tabs > button { border-radius: 99px !important; font: 800 12px/1 var(--a-body) !important; letter-spacing: 0 !important; text-transform: none !important; }
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .pc-tabs > button[aria-selected='true'], html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .pc-tabs > button[aria-current], html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .pc-tabs > button.is-active { background: linear-gradient(165deg, #1d2a5c, #101a3e) !important; box-shadow: inset 0 0 0 1px rgba(143, 180, 255, .5) !important; color: #fff; }
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .pc-tabs .hr-tab-ink { display: none; }
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .pc-catalog > *, html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .pc-catalog > button, html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .pc-catalog > a { border: 0 !important; border-radius: 26px !important; overflow: hidden; background: radial-gradient(90% 60% at 50% 0%, rgba(91, 130, 255, .22), transparent 70%), linear-gradient(165deg, #131a30, #0a0e1c) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), inset 0 0 0 1px rgba(255, 255, 255, .07) !important; transition: transform .15s var(--r-ease); }
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .pc-catalog > *:active { transform: scale(.97); }
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .pc-tile-name { font: 600 15px/1.1 'Oswald', sans-serif; }
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .pc-tile-price { display: inline-flex; align-items: center; padding: 6px 12px; border-radius: 99px; color: #3a2600; background: linear-gradient(165deg, #ffe08a, #e6a93a); font: 700 14px/1 'Oswald', sans-serif; border: 0 !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6); }
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .pc-tile-own { color: #9fe9c1; font-weight: 800; }
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .pc-equipped { border-radius: 99px !important; background: rgba(60, 200, 140, .22) !important; color: #9fe9c1 !important; box-shadow: inset 0 0 0 1px rgba(110, 230, 170, .4) !important; }
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .pc-heading h2, html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .pc-heading h3 { font: 600 22px/1.1 'Oswald', sans-serif; }
+
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .hr-shop-head .ah-title { padding: 0 !important; margin: 0 !important; border: 0 !important; }
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .hr-shop-head .ah-title::before { display: none !important; }
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .hr-shop-head .ah-title::after { display: none !important; }
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .store-tabs.hr-shop-tabs > button::before, html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .store-tabs.hr-shop-tabs > button::after { content: none !important; }
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .store-tabs.hr-shop-tabs > button + button { border-left: 0 !important; }
+@media (max-width: 359px) {
+  html[data-brand] .app .asa-hut.hut-home .hm-secondary a.ht-pair { gap: 4px; padding: 8px 8px 8px 4px !important; }
+  html[data-brand] .app .asa-hut.hut-home .hm-secondary a.ht-pair > svg.ht-pair-art { width: 38px !important; height: 38px !important; }
+  html[data-brand] .app .asa-hut.hut-home .hm-secondary .ht-pair b { font-size: 12px !important; }
+  html[data-brand] .app .asa-hut.hut-home .ht-pair .ht-go { display: none; }
+}
+
+/* ---- Добрые дела ---- */
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .charity-section .charity-heading h2, html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .charity-section .charity-heading h3 { font: 600 22px/1.1 'Oswald', sans-serif; letter-spacing: .03em; }
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .charity-section .charity-balance { margin: 12px 0; padding: 12px 16px; border: 0; border-radius: 20px; background: radial-gradient(80% 160% at 0% 0%, rgba(240, 199, 100, .22), transparent 65%), linear-gradient(165deg, #1b1810, #0e0c08); box-shadow: inset 0 0 0 1px rgba(240, 199, 100, .3); }
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .charity-section .charity-tabs { padding: 4px; border: 0 !important; border-radius: 99px !important; background: linear-gradient(165deg, #11182f, #0a0e1c) !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .09) !important; }
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .charity-section .charity-tabs > * { border-radius: 99px !important; }
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .charity-section .charity-campaigns > *, html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .charity-section .charity-entry, html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .charity-section .charity-create, html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .charity-section .charity-editor { border: 0 !important; border-radius: 26px !important; background: radial-gradient(80% 60% at 0% 0%, rgba(255, 130, 150, .16), transparent 65%), linear-gradient(165deg, #131a30, #0a0e1c) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), inset 0 0 0 1px rgba(255, 255, 255, .07) !important; }
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .charity-section .charity-meter { height: 10px; border-radius: 6px !important; overflow: hidden; }
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .charity-section .charity-meter > *, html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .charity-section .charity-meter i { border-radius: 6px !important; background: linear-gradient(90deg, #ff8296, #ffc27a) !important; box-shadow: 0 0 10px rgba(255, 130, 150, .5); }
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .charity-section .charity-quick button { min-height: 40px; border: 0 !important; border-radius: 99px !important; padding: 0 14px; background: rgba(255, 255, 255, .07) !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12) !important; font-weight: 800; }
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .charity-section input { border: 0 !important; border-radius: 18px !important; background: #0b0f1f !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12) !important; }
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .charity-section .charity-primary { min-height: 44px; border: 0 !important; border-radius: 99px !important; background: linear-gradient(165deg, #ffe08a, #e6a93a) !important; color: #3a2600 !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), 0 8px 16px -8px rgba(240, 190, 80, .9) !important; font-weight: 800; }
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .charity-section .charity-primary:disabled { background: rgba(255, 255, 255, .07) !important; color: rgba(244, 246, 251, .5) !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1) !important; }
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .charity-section .charity-plate { --gc: #ff8296; }
+html[data-brand] .app .asa-hut.hut-home .hm-secondary a.ht-pair > .ht-go { display: none !important; }
+
+/* ---- Шапка: монеты и кристаллы ---- */
+html[data-brand] .app .sport-header .ins-header-actions { gap: 8px !important; }
+html[data-brand] .app .sport-header .ins-header-balance { position: relative; isolation: isolate; height: 40px !important; min-height: 40px; padding: 0 14px 0 6px !important; gap: 6px !important; border: 0 !important; border-radius: 99px !important; overflow: hidden;
+  background: radial-gradient(120% 200% at 0% 0%, rgba(240, 199, 100, .32), transparent 60%), linear-gradient(165deg, #241e12, #110e08) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), inset 0 0 0 1px rgba(240, 199, 100, .42), 0 8px 16px -10px rgba(240, 190, 80, .9) !important;
+  color: #ffe7a8 !important; font: 600 17px/1 'Oswald', sans-serif !important; letter-spacing: .02em; font-variant-numeric: tabular-nums; transition: transform .15s var(--r-ease); }
+html[data-brand] .app .sport-header .ins-header-balance::before { content: none !important; }
+html[data-brand] .app .sport-header .ins-header-balance:active { transform: scale(.95); }
+html[data-brand] .app .sport-header .ins-header-balance svg.si { width: 30px !important; height: 30px !important; flex: none; }
+html[data-brand] .app .sport-header .ins-header-balance.ins-gems { background: radial-gradient(120% 200% at 0% 0%, rgba(111, 150, 255, .34), transparent 60%), linear-gradient(165deg, #131c3a, #0a0e1f) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), inset 0 0 0 1px rgba(143, 180, 255, .42), 0 8px 16px -10px rgba(91, 130, 255, .9) !important; color: #cfe0ff !important; }
+html[data-brand] .app .sport-header .ins-header-balance.ins-gems.is-idle { padding: 0 6px !important; width: 44px; justify-content: center; opacity: .8; }
+html[data-brand] .app .sport-header .ins-header-balance.ins-gems.is-idle svg.si { filter: saturate(.75); }
+html[data-brand] .app .sport-header .ins-header-balance .si-twinkle, html[data-brand] .app .sport-header .ins-header-balance .si-halo { display: none; }
+html[data-brand] .app .sport-header .ins-avatar-button { width: 44px; height: 44px; border: 0 !important; border-radius: 50% !important; background: linear-gradient(165deg, #3a71e7, #1a45c2) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 8px 16px -8px rgba(42, 91, 224, .9) !important; }
+html[data-brand] .app .sport-header .ins-avatar { width: 40px; height: 40px; border-radius: 50% !important; clip-path: none !important; background: none !important; overflow: hidden; display: grid; place-items: center; }
+html[data-brand] .app .sport-header .ins-avatar img { width: 100%; height: 100%; object-fit: cover; }
+html[data-brand] .app .sport-header .sport-brand-mark { border-radius: 50%; box-shadow: 0 0 0 2px rgba(143, 180, 255, .5); }
+
+/* ---- Функции: живые иконки ---- */
+@keyframes fa-beat { 0%, 40%, 100% { transform: scale(1); } 12% { transform: scale(1.18); } 24% { transform: scale(.96); } 32% { transform: scale(1.12); } }
+@keyframes fa-trace { 0% { stroke-dashoffset: 60; } 60%, 100% { stroke-dashoffset: 0; } }
+@keyframes fa-charge { 0%, 100% { opacity: 1; filter: drop-shadow(0 0 0 transparent); } 50% { opacity: .6; filter: drop-shadow(0 0 4px currentColor); } }
+@keyframes fa-bounce { 0%, 100% { transform: translateY(0) scale(1, 1); } 30% { transform: translateY(-3px) scale(.96, 1.06); } 55% { transform: translateY(0) scale(1.06, .94); } }
+@keyframes fa-wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-9deg); } 75% { transform: rotate(9deg); } }
+@keyframes fa-drip { 0% { transform: translateY(-2px); opacity: .3; } 40% { opacity: 1; } 100% { transform: translateY(3px); opacity: 0; } }
+@keyframes fa-flicker { 0%, 100% { transform: scale(1, 1) skewX(0); } 25% { transform: scale(.94, 1.08) skewX(-3deg); } 60% { transform: scale(1.04, .96) skewX(3deg); } }
+@keyframes fa-rock { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
+@keyframes fa-slide { 0%, 100% { transform: translateX(-1.5px); } 50% { transform: translateX(1.5px); } }
+@keyframes fa-lift { 0%, 100% { transform: translateY(1px) rotate(0); } 40% { transform: translateY(-2px) rotate(-8deg); } 70% { transform: translateY(-2px) rotate(8deg); } }
+@keyframes fa-sway { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+@keyframes fa-tick { to { transform: rotate(360deg); } }
+@keyframes fa-blink { 0%, 100% { opacity: 1; } 25% { opacity: .25; } 50% { opacity: 1; } }
+@keyframes fa-steam { 0% { transform: translateY(1px); opacity: 0; } 40% { opacity: 1; } 100% { transform: translateY(-3px); opacity: 0; } }
+@keyframes fa-spin-slow { 0%, 70% { transform: rotate(0); } 85% { transform: rotate(45deg); } 100% { transform: rotate(0); } }
+@keyframes fa-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+@keyframes fa-think { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+@keyframes fa-draw { 0% { stroke-dashoffset: 12; } 50%, 100% { stroke-dashoffset: 0; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-ico] { transform-box: fill-box; transform-origin: 50% 50%; animation: fa-float 3.2s ease-in-out infinite; }
+  [data-ico] :is(path, line, rect, circle, polyline) { transform-box: fill-box; transform-origin: 50% 50%; }
+  [data-ico='HeartPulse'], [data-ico='Heart'] { animation: fa-beat 1.5s ease-in-out infinite; }
+  [data-ico='Activity'] path { stroke-dasharray: 60; animation: fa-trace 2.2s ease-in-out infinite; } [data-ico='Activity'] { animation: none; }
+  [data-ico='BatteryCharging'] { animation: fa-charge 1.8s ease-in-out infinite; }
+  [data-ico='MapPin'] { animation: fa-bounce 1.8s ease-in-out infinite; transform-origin: 50% 100%; }
+  [data-ico='UtensilsCrossed'] { animation: fa-wiggle 2.4s ease-in-out infinite; }
+  [data-ico='Droplets'] { animation: none; } [data-ico='Droplets'] path:nth-child(1) { animation: fa-drip 1.8s ease-in infinite; } [data-ico='Droplets'] path:nth-child(2) { animation: fa-drip 1.8s .9s ease-in infinite; }
+  [data-ico='Flame'] { animation: fa-flicker 1.2s ease-in-out infinite; transform-origin: 50% 100%; }
+  [data-ico='NotebookPen'] { animation: fa-wiggle 2.8s ease-in-out infinite; }
+  [data-ico='Scale'] { animation: fa-rock 2.2s ease-in-out infinite; transform-origin: 50% 90%; }
+  [data-ico='Ruler'] { animation: fa-slide 1.8s ease-in-out infinite; }
+  [data-ico='Dumbbell'] { animation: fa-lift 2s ease-in-out infinite; }
+  [data-ico='PersonStanding'] { animation: fa-sway 2.2s ease-in-out infinite; transform-origin: 50% 100%; }
+  [data-ico='Timer'] { animation: none; } [data-ico='Timer'] line:nth-child(2) { transform-box: view-box; transform-origin: 12px 14px; animation: fa-tick 4s linear infinite; }
+  [data-ico='LayoutGrid'] { animation: none; } [data-ico='LayoutGrid'] rect { animation: fa-blink 2.4s ease-in-out infinite; } [data-ico='LayoutGrid'] rect:nth-child(2) { animation-delay: .6s; } [data-ico='LayoutGrid'] rect:nth-child(3) { animation-delay: 1.2s; } [data-ico='LayoutGrid'] rect:nth-child(4) { animation-delay: 1.8s; }
+  [data-ico='Binary'] { animation: none; } [data-ico='Binary'] :is(path, rect) { animation: fa-blink 2.4s ease-in-out infinite; } [data-ico='Binary'] :nth-child(2n) { animation-delay: 1.2s; }
+  [data-ico='ListChecks'] { animation: none; } [data-ico='ListChecks'] path { stroke-dasharray: 12; animation: fa-draw 2.6s ease-in-out infinite; } [data-ico='ListChecks'] path:nth-child(2) { animation-delay: .5s; } [data-ico='ListChecks'] path:nth-child(3) { animation-delay: 1s; }
+  [data-ico='TestTubes'] { animation: fa-wiggle 1.8s ease-in-out infinite; transform-origin: 50% 100%; }
+  [data-ico='Pill'] { animation: fa-spin-slow 3.2s ease-in-out infinite; }
+  [data-ico='Coffee'] { animation: none; } [data-ico='Coffee'] path:nth-child(-n+3) { animation: fa-steam 2s ease-out infinite; } [data-ico='Coffee'] path:nth-child(2) { animation-delay: .6s; } [data-ico='Coffee'] path:nth-child(3) { animation-delay: 1.2s; }
+  [data-ico='CigaretteOff'] { animation: fa-wiggle 3s ease-in-out infinite; }
+  [data-ico='Brain'] { animation: fa-think 2.4s ease-in-out infinite; }
+  [data-ico='ShieldCheck'] { animation: fa-think 2.8s ease-in-out infinite; }
+}
+
+/* ---- ASA AI ---- */
+@keyframes ai-orbit { to { transform: rotate(360deg); } }
+@keyframes ai-bubble-in { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .si-orb .si-orbit { transform-box: view-box; transform-origin: 32px 32px; animation: ai-orbit 9s linear infinite; }
+  .hai-mark[data-busy] .si-orb .si-orbit { animation-duration: 1.6s; }
+  .si-orb .si-halo { animation: si-halo 3.4s ease-in-out infinite; }
+  [data-ico='Moon'] { animation: fa-sway 3s ease-in-out infinite; }
+  [data-ico='CalendarCheck'] { animation: fa-float 2.6s ease-in-out infinite; }
+  [data-ico='Wrench'] { animation: fa-wiggle 2.2s ease-in-out infinite; }
+  [data-ico='Route'] { animation: fa-slide 2s ease-in-out infinite; }
+}
+html[data-brand] .app .asa-ai.asa-ai .ai-emblem, .asa-ai .ai-emblem { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 16px; color: var(--gc);
+  background: radial-gradient(100% 100% at 30% 0%, color-mix(in srgb, var(--gc) 38%, transparent), transparent 70%), color-mix(in srgb, var(--gc) 16%, #0b0f1f); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gc) 55%, transparent), 0 8px 16px -8px var(--gc); }
+html[data-brand] .app .asa-ai.asa-ai .ai-emblem svg { width: 24px !important; height: 24px !important; stroke: color-mix(in srgb, var(--gc) 55%, #fff); }
+html[data-brand] .app .asa-ai.asa-ai .hai-mark { display: grid; place-items: center; width: var(--mark); height: var(--mark); background: none !important; box-shadow: none !important; border: 0 !important; border-radius: 0 !important; }
+html[data-brand] .app .asa-ai.asa-ai .hai-mark svg.si-orb { width: var(--mark) !important; height: var(--mark) !important; }
+html[data-brand] .app .asa-ai.asa-ai .asa-ai-header { padding: 6px 0 10px; border: 0; }
+html[data-brand] .app .asa-ai.asa-ai .asa-ai-brand { gap: 12px; }
+html[data-brand] .app .asa-ai.asa-ai .asa-ai-brand h1 { font: 600 28px/1 'Oswald', sans-serif; letter-spacing: .02em; padding: 0 !important; margin: 0; }
+html[data-brand] .app .asa-ai.asa-ai .asa-ai-brand h1::before, html[data-brand] .app .asa-ai.asa-ai .asa-ai-brand h1::after { display: none !important; }
+html[data-brand] .app .asa-ai.asa-ai .asa-ai-brand span { font: 700 12px/1 var(--a-body); letter-spacing: 0; text-transform: none; color: #9fb5ff; }
+html[data-brand] .app .asa-ai.asa-ai .asa-ai-icon { width: 42px; height: 42px; border: 0 !important; border-radius: 50% !important; clip-path: none !important; background: linear-gradient(165deg, #131a30, #0a0e1c) !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1) !important; transition: transform .15s var(--r-ease); }
+html[data-brand] .app .asa-ai.asa-ai .asa-ai-icon:active { transform: scale(.92); }
+html[data-brand] .app .asa-ai.asa-ai .asa-ai-actions .asa-ai-icon:nth-child(2) { background: linear-gradient(165deg, #3a71e7, #1a45c2) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 8px 16px -8px rgba(42, 91, 224, .9) !important; }
+html[data-brand] .app .asa-ai.asa-ai .asa-ai-menu nav { padding: 8px; border: 0 !important; border-radius: 24px !important; background: linear-gradient(165deg, #131a30, #0a0e1c) !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1), 0 24px 40px -12px #000 !important; }
+html[data-brand] .app .asa-ai.asa-ai .asa-ai-menu nav a { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 6px 10px; border: 0 !important; border-radius: 18px !important; background: none; }
+html[data-brand] .app .asa-ai.asa-ai .asa-ai-meta { border: 0; padding: 4px 0 10px; }
+html[data-brand] .app .asa-ai.asa-ai .asa-ai-title { font: 700 14px/1.2 var(--a-body); letter-spacing: 0; text-transform: none; color: rgba(244, 246, 251, .75); }
+html[data-brand] .app .asa-ai.asa-ai .asa-ai-budget { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 0 !important; border-radius: 99px !important; background: rgba(143, 180, 255, .14) !important; color: #bcd0ff !important; font: 700 12px/1 var(--a-body) !important; letter-spacing: 0 !important; text-transform: none !important; }
+html[data-brand] .app .asa-ai.asa-ai .asa-ai-budget[data-low='true'] { background: rgba(255, 130, 150, .16) !important; color: #ffb3c0 !important; }
+html[data-brand] .app .asa-ai.asa-ai .asa-ai-welcome { display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 26px; background: radial-gradient(90% 140% at 0% 0%, rgba(143, 123, 255, .32), transparent 65%), linear-gradient(165deg, #151d38, #0b0f1f); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), inset 0 0 0 1px rgba(255, 255, 255, .08); }
+html[data-brand] .app .asa-ai.asa-ai .asa-ai-welcome h2 { margin: 0; font: 600 22px/1.1 'Oswald', sans-serif; letter-spacing: .02em; padding: 0; }
+html[data-brand] .app .asa-ai.asa-ai .asa-ai-welcome small { font: 500 13px/1.35 var(--a-body); color: rgba(244, 246, 251, .65); }
+html[data-brand] .app .asa-ai.asa-ai .asa-ai-prompts { gap: 10px; margin-top: 12px; }
+html[data-brand] .app .asa-ai.asa-ai .asa-ai-prompts button, html[data-brand] .app .asa-ai.asa-ai .ip-ai-tools .ip-row { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 14px 10px 10px; border: 0 !important; border-radius: 22px !important; text-align: left; clip-path: none !important;
+  background: radial-gradient(80% 160% at 0% 0%, rgba(255, 255, 255, .06), transparent 65%), linear-gradient(165deg, #131a30, #0a0e1c) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), inset 0 0 0 1px rgba(255, 255, 255, .07) !important; transition: transform .15s var(--r-ease); }
+html[data-brand] .app .asa-ai.asa-ai .asa-ai-prompts button:active, html[data-brand] .app .asa-ai.asa-ai .ip-ai-tools .ip-row:active { transform: scale(.98); }
+html[data-brand] .app .asa-ai.asa-ai .asa-ai-prompts button > span:not(.ai-emblem) { flex: 1; font: 700 14px/1.3 var(--a-body); letter-spacing: 0; text-transform: none; }
+html[data-brand] .app .asa-ai.asa-ai .hai-tools-title { margin: 20px 0 10px; font: 600 17px/1 'Oswald', sans-serif; letter-spacing: .03em; }
+html[data-brand] .app .asa-ai.asa-ai .ip-ai-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+html[data-brand] .app .asa-ai.asa-ai .ip-ai-tools .ip-row { flex-direction: column; align-items: flex-start; gap: 10px; min-height: 104px; padding: 12px; }
+html[data-brand] .app .asa-ai.asa-ai .ip-ai-tools .ip-row-copy b { font: 800 14px/1.2 var(--a-body); letter-spacing: 0; text-transform: none; }
+html[data-brand] .app .asa-ai.asa-ai .asa-ai-composer { padding-top: 8px; border: 0; }
+html[data-brand] .app .asa-ai.asa-ai .asa-ai-input-row { align-items: flex-end; gap: 8px; padding: 6px 6px 6px 16px; border: 0 !important; border-radius: 28px !important; background: linear-gradient(165deg, #131a30, #0a0e1c) !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12) !important; }
+html[data-brand] .app .asa-ai.asa-ai .asa-ai-input-row:focus-within { box-shadow: inset 0 0 0 1.5px #8fb4ff, 0 0 18px -4px rgba(91, 130, 255, .7) !important; }
+html[data-brand] .app .asa-ai.asa-ai .asa-ai-input-row textarea { border: 0 !important; background: none !important; box-shadow: none !important; outline: none; }
+html[data-brand] .app .asa-ai.asa-ai .asa-ai-send { width: 46px; height: 46px; border: 0 !important; border-radius: 50% !important; clip-path: none !important; background: linear-gradient(165deg, #3a71e7, #1a45c2) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 8px 16px -8px rgba(42, 91, 224, .9) !important; }
+html[data-brand] .app .asa-ai.asa-ai .asa-ai-send:disabled { background: rgba(255, 255, 255, .08) !important; box-shadow: none !important; }
+html[data-brand] .app .asa-ai.asa-ai .asa-ai-consent input { accent-color: #5b82ff; }
+html[data-brand] .app .asa-ai.asa-ai .asa-ai-turn { display: grid; gap: 10px; }
+html[data-brand] .app .asa-ai.asa-ai .asa-ai-user { justify-self: end; max-width: 86%; padding: 12px 16px; border: 0 !important; border-radius: 22px 22px 6px 22px !important; background: linear-gradient(165deg, #3a71e7, #1a45c2) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3) !important; color: #fff; }
+html[data-brand] .app .asa-ai.asa-ai .asa-ai-reply { max-width: 94%; padding: 14px 16px; border: 0 !important; border-radius: 22px 22px 22px 6px !important; background: linear-gradient(165deg, #151d38, #0b0f1f) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), inset 0 0 0 1px rgba(255, 255, 255, .08) !important; }
+html[data-brand] .app .asa-ai.asa-ai .asa-ai-history { border: 0 !important; border-radius: 26px !important; background: linear-gradient(165deg, #131a30, #0a0e1c) !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1) !important; }
+html[data-brand] .app .asa-ai.asa-ai .asa-ai-history-item { border: 0 !important; border-radius: 18px !important; background: rgba(255, 255, 255, .05) !important; }
+html[data-brand] .app .asa-ai.asa-ai .asa-ai-history-item[aria-current] { background: rgba(91, 130, 255, .22) !important; box-shadow: inset 0 0 0 1px rgba(143, 180, 255, .5) !important; }
+@media (prefers-reduced-motion: no-preference) { html[data-brand] .app .asa-ai.asa-ai .asa-ai-turn > * { animation: ai-bubble-in .35s var(--r-ease) both; } }
+html[data-brand] .app .asa-ai.asa-ai .ai-emblem { flex: 0 0 44px !important; width: 44px !important; height: 44px !important; min-width: 44px; padding: 0 !important; }
+html[data-brand] .app .asa-ai.asa-ai .asa-ai-welcome > div { padding-top: 2px; }
+html[data-brand] .app .asa-ai.asa-ai .asa-ai-welcome h2 { line-height: 1.2; }
+html[data-brand] .app .asa-ai.asa-ai .asa-ai-brand .hai-mark { --mark: 44px !important; }
+
+/* ───────── Игра: плитки и живые иконки ───────── */
+html[data-brand] .app .asa-hut.hut-play { --gold-c:#f1c75b; }
+html[data-brand] .app .asa-hut.hut-play .hp-tile.hp-gold { --gc:#f1c75b; }
+html[data-brand] .app .asa-hut.hut-play .hp-tile.hp-coral { --gc:#ff8296; }
+html[data-brand] .app .asa-hut.hut-play .hp-tile.hp-violet { --gc:#a98aff; }
+html[data-brand] .app .asa-hut.hut-play .hp-tile.hp-mint { --gc:#55e0bd; }
+html[data-brand] .app .asa-hut.hut-play .hp-tile.hp-ice { --gc:#63d2ff; }
+html[data-brand] .app .asa-hut.hut-play .hp-tile.hp-tile {
+  --tone: var(--gc); border-radius: 22px !important; border: 1px solid color-mix(in srgb, var(--gc) 26%, rgba(255,255,255,.06)) !important;
+  background: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--gc) 16%, transparent), transparent 60%), linear-gradient(160deg, rgba(24,28,44,.96), rgba(12,14,24,.98)) !important;
+  box-shadow: 0 10px 26px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.06) !important; clip-path: none !important; overflow: hidden; }
+html[data-brand] .app .asa-hut.hut-play .hp-tile.hp-tile::before { display: none !important; }
+html[data-brand] .app .asa-hut.hut-play .hp-tile .hp-emblem {
+  width: 56px !important; height: 56px !important; border-radius: 18px !important; color: var(--gc); clip-path: none !important;
+  background: radial-gradient(circle at 30% 20%, color-mix(in srgb, var(--gc) 34%, transparent), color-mix(in srgb, var(--gc) 10%, rgba(10,12,20,.8)) 70%) !important;
+  border: 1px solid color-mix(in srgb, var(--gc) 40%, transparent) !important; box-shadow: 0 6px 18px color-mix(in srgb, var(--gc) 22%, transparent) !important; }
+html[data-brand] .app .asa-hut.hut-play .hp-tile.hp-tile-wide .hp-emblem { width: 72px !important; height: 72px !important; border-radius: 22px !important; }
+html[data-brand] .app .asa-hut.hut-play .hp-tile .hp-emblem > svg { width: 38px !important; height: 38px !important; filter: drop-shadow(0 3px 8px color-mix(in srgb, var(--gc) 45%, transparent)) !important; }
+html[data-brand] .app .asa-hut.hut-play .hp-tile.hp-tile-wide .hp-emblem > svg { width: 46px !important; height: 46px !important; }
+html[data-brand] .app .asa-hut.hut-play .hp-tile .hp-mode { color: var(--gc) !important; letter-spacing: .08em; }
+html[data-brand] .app .asa-hut.hut-play .hp-tile .hp-arrow { color: var(--gc) !important; opacity: .9; }
+html[data-brand] .app .asa-hut.hut-play .hp-tile:active { transform: scale(.97); }
+/* Хоккейный менеджер, кейсы, вкладки, заголовок */
+html[data-brand] .app .asa-hut.hut-play .hp-feature { border-radius: 24px !important; clip-path: none !important; overflow: hidden; border: 1px solid rgba(110,150,255,.35) !important;
+  background: radial-gradient(90% 120% at 100% 0%, rgba(80,120,255,.35), transparent 60%), linear-gradient(150deg, #16264f, #0c1124) !important; }
+html[data-brand] .app .asa-hut.hut-play .hp-feature-cta, html[data-brand] .app .asa-hut.hut-play .hp-cases-cta { border-radius: 999px !important; clip-path: none !important; }
+html[data-brand] .app .asa-hut.hut-play .hp-feature-tags i, html[data-brand] .app .asa-hut.hut-play .hp-cases-tiers i { border-radius: 999px !important; clip-path: none !important; }
+html[data-brand] .app .asa-hut.hut-play .hp-feature-art { color: #8fb4ff; display: flex; align-items: flex-end; gap: 4px; }
+html[data-brand] .app .asa-hut.hut-play .hp-feature-art > svg { filter: drop-shadow(0 8px 14px rgba(60,100,255,.5)); }
+html[data-brand] .app .asa-hut.hut-play .hp-feature-art > svg:last-child { color: #f1c75b; margin-left: -10px; }
+html[data-brand] .app .asa-hut.hut-play .hp-cases { border-radius: 24px !important; clip-path: none !important; overflow: hidden; }
+html[data-brand] .app .asa-hut.hut-play .hp-tabs { border-radius: 999px !important; }
+html[data-brand] .app .asa-hut.hut-play .hp-tabs button { border-radius: 999px !important; }
+html[data-brand] .app .asa-hut.hut-play .hp-tabs button > svg { transition: transform .25s var(--r-ease); }
+html[data-brand] .app .asa-hut.hut-play .hp-tabs button[aria-selected='true'] > svg { transform: scale(1.12); color: #7fa8ff; }
+/* движение: каждая иконка живёт по-своему */
+@keyframes gi-bob { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-2.5px) } }
+@keyframes gi-rock { 0%,100% { transform: rotate(-5deg) } 50% { transform: rotate(5deg) } }
+@keyframes gi-hop { 0%,60%,100% { transform: translateY(0) } 30% { transform: translateY(-6px) } }
+@keyframes gi-fanl { 0%,100% { transform: rotate(0) } 50% { transform: rotate(-7deg) } }
+@keyframes gi-fanr { 0%,100% { transform: rotate(0) } 50% { transform: rotate(7deg) } }
+@keyframes gi-slide { 0%,100% { transform: translateX(-2px) } 50% { transform: translateX(3px) } }
+@keyframes gi-trace { 0%,100% { opacity: .15; transform: translateX(3px) } 50% { opacity: .7; transform: translateX(-2px) } }
+@keyframes gi-wave { 0%,100% { transform: translateX(0) } 50% { transform: translateX(-4px) } }
+@keyframes gi-clash { 0%,70%,100% { transform: rotate(0) } 82% { transform: rotate(-6deg) } }
+@keyframes gi-clashr { 0%,70%,100% { transform: rotate(0) } 82% { transform: rotate(6deg) } }
+@keyframes gi-spark { 0%,70%,100% { opacity: 0; transform: scale(.2) } 82% { opacity: 1; transform: scale(1.6) } }
+@keyframes gi-lid { 0%,55%,100% { transform: rotate(0) } 75% { transform: rotate(-9deg) translateY(-2px) } }
+@keyframes gi-twink { 0%,55%,100% { opacity: 0 } 75% { opacity: 1 } }
+@keyframes gi-spin { to { transform: rotate(360deg) } }
+@keyframes gi-swing { 0%,100% { transform: rotate(-7deg) } 50% { transform: rotate(7deg) } }
+@keyframes gi-flag { 0%,100% { transform: skewY(0) } 50% { transform: skewY(-8deg) } }
+@keyframes gi-pulse { 0%,100% { transform: scale(1) } 50% { transform: scale(1.06) } }
+@keyframes gi-sway { 0%,100% { transform: translateY(0) rotate(-3deg) } 50% { transform: translateY(-2px) rotate(3deg) } }
+@keyframes gi-pip { 0%,100% { opacity: .7 } 50% { opacity: 1 } }
+@media (prefers-reduced-motion: no-preference) {
+  .gi .gi-a, .gi .gi-b, .gi .gi-tr, .gi .gi-w, .gi .gi-tw, .gi .gi-spark, .gi .gi-pip { transform-box: fill-box; transform-origin: 50% 90%; }
+  .gi-chess .gi-a { animation: gi-rock 2.8s ease-in-out infinite; }
+  .gi-checkers .gi-a { animation: gi-hop 2.4s ease-in-out infinite; transform-origin: 50% 100%; }
+  .gi-cards .gi-a { animation: gi-fanl 2.8s ease-in-out infinite; transform-origin: 80% 100%; }
+  .gi-cards .gi-b { animation: gi-fanr 2.8s ease-in-out infinite; transform-origin: 20% 100%; }
+  .gi-cards .gi-pip { animation: gi-pip 1.6s ease-in-out infinite; }
+  .gi-puck .gi-a { animation: gi-slide 1.8s ease-in-out infinite; }
+  .gi-puck .gi-tr { animation: gi-trace 1.8s ease-in-out infinite; }
+  .gi-anchor .gi-a { animation: gi-sway 3.2s ease-in-out infinite; transform-origin: 50% 20%; }
+  .gi-anchor .gi-w { animation: gi-wave 2.6s ease-in-out infinite; }
+  .gi-jersey .gi-a { animation: gi-pulse 2.6s ease-in-out infinite; transform-origin: 50% 50%; }
+  .gi-club .gi-a { animation: gi-bob 2.6s ease-in-out infinite; }
+  .gi-club .gi-b { animation: gi-bob 2.6s ease-in-out .5s infinite; }
+  .gi-battle .gi-a { animation: gi-clash 2.6s ease-in-out infinite; transform-origin: 20% 20%; }
+  .gi-battle .gi-b { animation: gi-clashr 2.6s ease-in-out infinite; transform-origin: 80% 20%; }
+  .gi-battle .gi-spark { animation: gi-spark 2.6s ease-in-out infinite; transform-origin: 50% 50%; }
+  .gi-home .gi-a { animation: gi-flag 1.8s ease-in-out infinite; transform-origin: 0 50%; }
+  .gi-chest .gi-a { animation: gi-lid 3s ease-in-out infinite; transform-origin: 90% 100%; }
+  .gi-chest .gi-tw { animation: gi-twink 3s ease-in-out infinite; }
+  .gi-gift .gi-a { animation: gi-spin 9s linear infinite; transform-origin: 50% 50%; }
+  .gi-medal .gi-a { animation: gi-swing 3s ease-in-out infinite; transform-origin: 50% 0; }
+}
+html[data-brand] .app .asa-hut.hut-play .hp-feature::before, html[data-brand] .app .asa-hut.hut-play .hp-feature::after, html[data-brand] .app .asa-hut.hut-play .hp-feature-art::before, html[data-brand] .app .asa-hut.hut-play .hp-feature-art::after { display: none !important; }
+html[data-brand] .app .sport-header .ins-header-balance { min-height: 44px; }
+
+/* ───────── Кормить 2: блик, свечение, искры, вспышка ───────── */
+@keyframes fd-sheen { 0%, 55% { transform: translateX(-130%) skewX(-18deg); } 100% { transform: translateX(260%) skewX(-18deg); } }
+@keyframes fd-glow { 0%, 100% { box-shadow: inset 0 1px 0 rgba(255,255,255,.4), inset 0 -2px 0 rgba(6,20,80,.55), 0 14px 26px -12px rgba(42,91,224,.9), 0 0 0 0 rgba(120,160,255,.0); } 50% { box-shadow: inset 0 1px 0 rgba(255,255,255,.4), inset 0 -2px 0 rgba(6,20,80,.55), 0 14px 30px -10px rgba(42,91,224,1), 0 0 22px 2px rgba(120,160,255,.55); } }
+@keyframes fd-spark { 0%, 100% { opacity: 0; transform: scale(.2) rotate(0); } 40% { opacity: 1; transform: scale(1) rotate(40deg); } 70% { opacity: 0; transform: scale(.4) rotate(90deg); } }
+@keyframes fd-kib { 0% { transform: translate(0,0) scale(.4); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) scale(1) rotate(220deg); opacity: 0; } }
+@keyframes fd-heart { 0% { transform: translate(0, 8px) scale(.3); opacity: 0; } 25% { opacity: 1; } 100% { transform: translate(var(--dx), -54px) scale(1.1); opacity: 0; } }
+@keyframes fd-tick { 0% { transform: scale(0); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
+@keyframes fd-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+html[data-brand] .app .asa-hut.hut-home .appearance-pet-feed { width: 92px; min-height: 104px; overflow: visible; isolation: isolate; border-radius: 26px; }
+html[data-brand] .app .asa-hut.hut-home .appearance-pet-feed .feed-sheen { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; z-index: 0; }
+html[data-brand] .app .asa-hut.hut-home .appearance-pet-feed .feed-sheen::before { content: ''; position: absolute; top: -10%; bottom: -10%; left: 0; width: 38%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.5), transparent); transform: translateX(-130%) skewX(-18deg); }
+html[data-brand] .app .asa-hut.hut-home .appearance-pet-feed > *:not(.feed-sheen):not(.feed-sparks):not(.feed-burst) { position: relative; z-index: 1; }
+html[data-brand] .app .asa-hut.hut-home .appearance-pet-feed .feed-sparks i { position: absolute; width: 10px; height: 10px; z-index: 2; opacity: 0; pointer-events: none; background: #fff; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); filter: drop-shadow(0 0 4px #cfe0ff); }
+html[data-brand] .app .asa-hut.hut-home .appearance-pet-feed .feed-sparks i:nth-child(1) { top: 9px; right: 11px; }
+html[data-brand] .app .asa-hut.hut-home .appearance-pet-feed .feed-sparks i:nth-child(2) { top: 36px; left: 8px; width: 7px; height: 7px; }
+html[data-brand] .app .asa-hut.hut-home .appearance-pet-feed .feed-sparks i:nth-child(3) { top: 22px; right: 6px; width: 6px; height: 6px; }
+html[data-brand] .app .asa-hut.hut-home .appearance-pet-feed .feed-burst { position: absolute; left: 50%; top: 40%; width: 0; height: 0; z-index: 3; pointer-events: none; }
+html[data-brand] .app .asa-hut.hut-home .appearance-pet-feed .feed-burst i { position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #ffe3a0, #e0902f); opacity: 0; }
+html[data-brand] .app .asa-hut.hut-home .appearance-pet-feed .feed-burst i:nth-child(1) { --dx: -38px; --dy: -34px; }
+html[data-brand] .app .asa-hut.hut-home .appearance-pet-feed .feed-burst i:nth-child(2) { --dx: 40px; --dy: -30px; }
+html[data-brand] .app .asa-hut.hut-home .appearance-pet-feed .feed-burst i:nth-child(3) { --dx: -48px; --dy: 4px; }
+html[data-brand] .app .asa-hut.hut-home .appearance-pet-feed .feed-burst i:nth-child(4) { --dx: 50px; --dy: 8px; }
+html[data-brand] .app .asa-hut.hut-home .appearance-pet-feed .feed-burst i:nth-child(n+5) { width: 12px; height: 11px; border-radius: 0; background: #ff8296; clip-path: path('M6 11C-4 4 1-2 6 2.5 11-2 16 4 6 11Z'); }
+html[data-brand] .app .asa-hut.hut-home .appearance-pet-feed .feed-burst i:nth-child(5) { --dx: -16px; }
+html[data-brand] .app .asa-hut.hut-home .appearance-pet-feed .feed-burst i:nth-child(6) { --dx: 14px; animation-delay: .12s !important; }
+html[data-brand] .app .asa-hut.hut-home .appearance-pet-feed .feed-burst i:nth-child(7) { --dx: 0px; animation-delay: .22s !important; }
+html[data-brand] .app .asa-hut.hut-home .appearance-pet-feed[data-burst] .feed-burst i:nth-child(-n+4) { animation: fd-kib .9s ease-out both; }
+html[data-brand] .app .asa-hut.hut-home .appearance-pet-feed[data-burst] .feed-burst i:nth-child(n+5) { animation: fd-heart 1.2s ease-out both; }
+html[data-brand] .app .asa-hut.hut-home .appearance-pet-feed:disabled::before { content: ''; position: absolute; top: -6px; right: -6px; width: 22px; height: 22px; z-index: 4; border-radius: 50%; background: #3ccf8c center / 12px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b2a1d' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.500 4.500L19 7.500'/%3E%3C/svg%3E"); box-shadow: 0 4px 10px rgba(30,160,100,.5); animation: fd-tick .5s var(--r-ease) both; }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-brand] .app .asa-hut.hut-home .appearance-pet-feed:not(:disabled) { animation: fd-glow 2.6s ease-in-out infinite; }
+  html[data-brand] .app .asa-hut.hut-home .appearance-pet-feed:not(:disabled) .feed-sheen::before { animation: fd-sheen 3.4s ease-in-out infinite; }
+  html[data-brand] .app .asa-hut.hut-home .appearance-pet-feed:not(:disabled) .feed-sparks i { animation: fd-spark 2.8s ease-in-out infinite; }
+  html[data-brand] .app .asa-hut.hut-home .appearance-pet-feed:not(:disabled) .feed-sparks i:nth-child(2) { animation-delay: .9s; }
+  html[data-brand] .app .asa-hut.hut-home .appearance-pet-feed:not(:disabled) .feed-sparks i:nth-child(3) { animation-delay: 1.7s; }
+  html[data-brand] .app .asa-hut.hut-home .appearance-pet-feed:not(:disabled) .appearance-pet-feed-icon { animation: fd-bob 2.6s ease-in-out infinite; }
+  .appearance-pet-feed:not(:disabled) .si-kibble-4 { animation: up-kibble 2.6s ease-in 1.3s infinite; }
+  .appearance-pet-feed:not(:disabled) .si-kibble-5 { animation: up-kibble 2.6s ease-in 1.7s infinite; }
+}
+html[data-brand] .app .asa-hut.hut-home .appearance-pet-feed-icon, html[data-brand] .app .asa-hut.hut-home .appearance-pet-feed-icon svg { width: 54px !important; height: 54px !important; }
+
+/* ───────── Внутри инструментов: шапка, вкладки, формы ───────── */
+html[data-brand] .app .asa-hut.hf.hf.hf.hf { --tg: #8fb4ff; }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .fn-tool-top { display: grid; grid-template-columns: 42px minmax(0, 1fr); align-items: center; column-gap: 12px; padding: 8px 16px 10px; border: 0 !important; }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .fn-back, html[data-brand] .app .asa-hut.hf.hf.hf.hf .ah-head > .ah-back { grid-column: 1; width: 42px; height: 42px; min-width: 42px; min-height: 42px; margin: 0; padding: 0; display: grid; place-items: center; border: 0 !important; border-radius: 50% !important; clip-path: none !important;
+  background: linear-gradient(165deg, #1b2342, #0e1328) !important; color: #dce6ff; box-shadow: inset 0 0 0 1px rgba(143, 180, 255, .28), 0 6px 14px rgba(0,0,0,.35) !important; transition: transform .15s var(--r-ease); }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .fn-back:active, html[data-brand] .app .asa-hut.hf.hf.hf.hf .ah-head > .ah-back:active { transform: scale(.92); }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .fn-back svg { width: 18px; height: 18px; }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .fn-measure-heading { grid-column: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 !important; border: 0 !important; min-width: 0; }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .fn-measure-heading::after { display: none !important; }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .fn-measure-heading > div { min-width: 0; }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .fn-measure-heading .ah-kicker { display: block; margin: 0 0 1px; font-size: 11px; letter-spacing: .1em; color: color-mix(in srgb, var(--gc, #8fb4ff) 80%, #fff 20%) !important; }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .fn-measure-heading h1 { margin: 0; font-size: 26px; line-height: 1.1; }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .fn-measure-heading p { margin: 3px 0 0; font-size: 12.5px; line-height: 1.35; color: #9aa7c8; }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .fn-measure-heading .fn-emblem { flex: 0 0 46px; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 16px !important; clip-path: none !important; border: 1px solid color-mix(in srgb, var(--gc, #8fb4ff) 40%, transparent) !important; color: var(--gc, #8fb4ff) !important;
+  background: radial-gradient(circle at 30% 20%, color-mix(in srgb, var(--gc, #8fb4ff) 34%, transparent), color-mix(in srgb, var(--gc, #8fb4ff) 10%, rgba(10,12,20,.85)) 70%) !important; box-shadow: 0 6px 18px color-mix(in srgb, var(--gc, #8fb4ff) 22%, transparent) !important; }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .fn-measure-heading .fn-emblem svg { width: 24px !important; height: 24px !important; }
+/* вкладки */
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .state-tabs { margin: 4px 16px 12px; padding: 4px; gap: 4px; border: 0 !important; border-radius: 999px !important; background: linear-gradient(165deg, #141a30, #0b0f1e) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1) !important; }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .state-tabs button { min-height: 42px; border-radius: 999px !important; font: 700 12.5px var(--a-body, sans-serif); letter-spacing: .02em; text-transform: none; color: #9aa7c8 !important; clip-path: none !important; transition: background .2s, color .2s; }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .state-tabs button::before, html[data-brand] .app .asa-hut.hf.hf.hf.hf .state-tabs button::after { display: none !important; }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .state-tabs button[aria-pressed='true'] { color: #fff !important; background: linear-gradient(165deg, #3a71e7, #1a45c2) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 6px 14px -6px rgba(42,91,224,.9) !important; }
+/* карточки и разделы */
+html[data-brand] .app .asa-hut.hf.hf.hf.hf :is(.sport-section, .health-guide, .state-snapshot, .health-state) { margin-inline: 16px; border: 0 !important; border-radius: 22px !important; clip-path: none !important; background: linear-gradient(165deg, rgba(24,29,50,.97), rgba(12,15,28,.98)) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), 0 10px 26px rgba(0,0,0,.32) !important; }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .sport-section::before, html[data-brand] .app .asa-hut.hf.hf.hf.hf .sport-section::after { display: none !important; }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .state-section-heading h2 { font-size: 20px; letter-spacing: .01em; }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .state-section-heading svg { color: #8fb4ff; }
+/* поля */
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .state-field > span, html[data-brand] .app .asa-hut.hf.hf.hf.hf .state-field label { color: #aebbd9; font-size: 12.5px; }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf :is(.state-field input, .state-field select, .state-field textarea, .health-note textarea, .health-form input:not([type=checkbox]):not([type=radio]), .health-form select, .health-form textarea) {
+  min-height: 48px; border: 0 !important; border-radius: 14px !important; clip-path: none !important; background: linear-gradient(165deg, #131a30, #0a0e1c) !important; color: #fff !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.12) !important; transition: box-shadow .15s; }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf :is(.state-field input, .state-field select, .state-field textarea, .health-note textarea, .health-form input, .health-form select, .health-form textarea):focus { outline: none; box-shadow: inset 0 0 0 1.5px #8fb4ff, 0 0 16px -4px rgba(91,130,255,.7) !important; }
+/* кнопки */
+html[data-brand] .app .asa-hut.hf.hf.hf.hf :is(.state-primary, .ah-btn.primary) { min-height: 50px; border: 0 !important; border-radius: 999px !important; clip-path: none !important; color: #fff !important; text-transform: none; letter-spacing: .02em; background: linear-gradient(165deg, #3a71e7, #1a45c2) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 10px 20px -8px rgba(42,91,224,.9) !important; transition: transform .15s var(--r-ease); }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf :is(.state-primary, .ah-btn):active:not(:disabled) { transform: scale(.97); }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf :is(.health-outline, .ah-btn.line, .state-secondary) { min-height: 50px; border: 0 !important; border-radius: 999px !important; clip-path: none !important; color: #dce6ff !important; background: linear-gradient(165deg, #151c36, #0c1124) !important; box-shadow: inset 0 0 0 1px rgba(143,180,255,.32) !important; }
+/* раскрывающиеся блоки */
+html[data-brand] .app .asa-hut.hf.hf.hf.hf :is(details.health-guide, details.state-note-disclosure) > summary { min-height: 48px; border-radius: 16px; color: #dce6ff; text-transform: none; letter-spacing: .02em; }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf details.state-note-disclosure { border: 0 !important; border-radius: 16px !important; background: rgba(143,180,255,.06) !important; }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf summary svg { color: #8fb4ff; transition: transform .2s var(--r-ease); }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf details[open] > summary svg { transform: rotate(90deg); }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .health-error { border-radius: 14px; }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .fn-measure-heading h1 { font-size: 23px; }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf :is(form.health-form, .health-form > section, .sport-section > .state-section, .sport-section > form) { background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; clip-path: none !important; margin: 0 !important; padding-inline: 0; }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .sport-section { padding: 16px !important; margin-bottom: 12px; }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .fn-measure-heading { padding-left: 0 !important; margin-left: 0 !important; }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .sport-section :is(details.health-guide, .state-snapshot, .sport-section) { margin-inline: 0 !important; }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf input.state-range { min-height: 0 !important; height: 32px !important; padding: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; accent-color: #6d95ff; }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf input.state-range::-webkit-slider-runnable-track { height: 6px; border-radius: 99px; background: linear-gradient(90deg, #2b4fc8, #7ea6ff); }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf input.state-range::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; margin-top: -9px; border-radius: 50%; border: 3px solid #fff; background: #2a5be0; box-shadow: 0 4px 12px rgba(42,91,224,.7); }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .state-scale-heading input { width: 58px; min-height: 40px !important; border-radius: 12px !important; text-align: center; font-weight: 800; }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .state-scale { border-bottom-color: rgba(255,255,255,.07); }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .fn-measure-heading h1 { font-size: 22px; letter-spacing: 0; overflow-wrap: normal; hyphens: none; }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .fn-measure-heading .fn-emblem { flex-basis: 42px; width: 42px; height: 42px; border-radius: 15px !important; }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .health-form button:not(.state-primary):not(.health-outline):not([aria-label^='Шкала']) { border: 0 !important; border-radius: 999px !important; clip-path: none !important; background: linear-gradient(165deg, #151c36, #0c1124) !important; box-shadow: inset 0 0 0 1px rgba(143,180,255,.28) !important; color: #dce6ff !important; min-height: 40px; }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .health-form button[aria-pressed='true'] { background: linear-gradient(165deg, #3a71e7, #1a45c2) !important; color: #fff !important; }
+
+/* ───────── Окна магазина (покупка, история, скидка) ───────── */
+@keyframes sd-up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes sd-fade { from { opacity: 0; } to { opacity: 1; } }
+html[data-brand] dialog.store-dialog.store-dialog { width: min(100%, 520px); max-width: 100%; margin: auto auto 0; padding: 0; border: 0 !important; border-radius: 28px 28px 0 0 !important; clip-path: none !important; overflow: visible;
+  background: radial-gradient(120% 60% at 50% 0%, rgba(80,120,255,.2), transparent 70%), linear-gradient(180deg, #151b33, #0a0d1b) !important; color: #e6ebf8; box-shadow: inset 0 1px 0 rgba(143,180,255,.35), 0 -20px 60px rgba(0,0,0,.6) !important; }
+html[data-brand] dialog.store-dialog.store-dialog::backdrop { background: rgba(4,6,14,.72); backdrop-filter: blur(6px); }
+html[data-brand] dialog.store-dialog.store-dialog .store-dialog-inner { position: relative; padding: 22px 18px calc(20px + env(safe-area-inset-bottom)) !important; display: flex; flex-direction: column; gap: 14px; }
+html[data-brand] dialog.store-dialog.store-dialog .store-dialog-inner::before { content: ''; position: absolute; top: 8px; left: 50%; width: 44px; height: 4px; margin-left: -22px; border-radius: 99px; background: rgba(255,255,255,.22); }
+html[data-brand] dialog.store-dialog.store-dialog header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 6px; }
+html[data-brand] dialog.store-dialog.store-dialog h2 { margin: 0; font-size: 24px; line-height: 1.1; }
+html[data-brand] dialog.store-dialog.store-dialog .hr-x { width: 42px; height: 42px; min-width: 42px; padding: 0; display: grid; place-items: center; border: 0 !important; border-radius: 50% !important; background: linear-gradient(165deg, #1b2342, #0e1328) !important; box-shadow: inset 0 0 0 1px rgba(143,180,255,.28) !important; }
+html[data-brand] dialog.store-dialog.store-dialog .hr-buy-hero { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 20px; background: rgba(143,180,255,.07); box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); }
+html[data-brand] dialog.store-dialog.store-dialog .hr-buy-hero .hr-row-icon { flex: 0 0 52px; width: 52px; height: 52px; border-radius: 18px !important; display: grid; place-items: center; background: radial-gradient(circle at 30% 20%, rgba(143,180,255,.35), rgba(20,26,50,.9) 70%) !important; box-shadow: 0 6px 16px rgba(42,91,224,.3) !important; }
+html[data-brand] dialog.store-dialog.store-dialog .hr-buy-hero p { margin: 0; font-size: 14.5px; line-height: 1.4; color: #c4cee8; }
+html[data-brand] dialog.store-dialog.store-dialog .store-label { display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; letter-spacing: .02em; text-transform: none; color: #aebbd9 !important; }
+html[data-brand] dialog.store-dialog.store-dialog :is(.store-label input, input, textarea, select) { min-height: 50px; padding: 0 16px; border: 0 !important; border-radius: 16px !important; background: linear-gradient(165deg, #131a30, #0a0e1c) !important; color: #fff !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.12) !important; }
+html[data-brand] dialog.store-dialog.store-dialog :is(input, textarea, select):focus { outline: none; box-shadow: inset 0 0 0 1.5px #8fb4ff, 0 0 16px -4px rgba(91,130,255,.7) !important; }
+html[data-brand] dialog.store-dialog.store-dialog .store-receipt { display: grid; grid-template-columns: 1fr auto; gap: 10px 12px; align-items: center; padding: 14px 16px; border: 0 !important; border-radius: 20px !important; background: linear-gradient(165deg, rgba(24,29,50,.95), rgba(12,15,28,.95)) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08) !important; }
+html[data-brand] dialog.store-dialog.store-dialog .store-receipt strong { display: inline-flex; align-items: center; gap: 6px; justify-self: end; font: 600 20px/1 'Oswald', sans-serif; color: #ffe7a8; }
+html[data-brand] dialog.store-dialog.store-dialog .store-receipt strong:last-of-type { color: #fff; }
+html[data-brand] dialog.store-dialog.store-dialog :is(.store-primary, .ah-btn.gold) { min-height: 54px; border: 0 !important; border-radius: 999px !important; clip-path: none !important; text-transform: none; letter-spacing: .02em; font-weight: 700; color: #2a1b00 !important; background: linear-gradient(165deg, #ffe08a, #f1b73b) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 12px 24px -10px rgba(241,183,59,.8) !important; transition: transform .15s var(--r-ease); }
+html[data-brand] dialog.store-dialog.store-dialog :is(.store-primary, .ah-btn):active:not(:disabled) { transform: scale(.97); }
+html[data-brand] dialog.store-dialog.store-dialog :is(.store-primary, .ah-btn):disabled { opacity: .5; }
+html[data-brand] dialog.store-dialog.store-dialog :is(.store-secondary, .ah-btn.line) { min-height: 50px; border: 0 !important; border-radius: 999px !important; background: linear-gradient(165deg, #151c36, #0c1124) !important; box-shadow: inset 0 0 0 1px rgba(143,180,255,.32) !important; color: #dce6ff !important; }
+html[data-brand] dialog.store-dialog.store-dialog .store-error { padding: 10px 14px; border-radius: 14px; background: rgba(255,90,110,.12); color: #ffb4be; }
+@media (prefers-reduced-motion: no-preference) { html[data-brand] dialog.store-dialog.store-dialog[open] { animation: sd-up .3s var(--r-ease); } html[data-brand] dialog.store-dialog.store-dialog[open]::backdrop { animation: sd-fade .25s ease; } }
+html[data-brand] dialog.store-dialog.store-dialog { position: fixed; top: auto !important; bottom: 0 !important; left: 0; right: 0; margin: 0 auto !important; max-height: 92dvh; overflow-y: auto; }
+
+/* ───────── Книги и Фильмы ───────── */
+@keyframes md-float { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-3px) rotate(2deg); } }
+html .media-store.media-store { --media-ice: #8fb4ff; --media-line: rgba(255,255,255,.1); padding-inline: 16px; }
+html .media-store.media-store .media-topbar { min-height: 64px; border: 0; }
+html .media-store.media-store .media-back { width: auto; min-height: 42px; padding: 0 14px 0 10px; border-radius: 999px; color: #dce6ff; background: linear-gradient(165deg, #1b2342, #0e1328); box-shadow: inset 0 0 0 1px rgba(143,180,255,.28); }
+html .media-store.media-store .media-wallet { padding: 6px 14px 6px 10px; border-radius: 999px; background: linear-gradient(165deg, #3a2a0c, #1a1306); box-shadow: inset 0 0 0 1px rgba(241,199,91,.4); flex-direction: row; }
+html .media-store.media-store .media-wallet b { font: 600 18px/1 'Oswald', sans-serif; }
+html .media-store.media-store .media-wallet small { font-size: 10px; }
+html .media-store.media-store .media-heading { padding: 14px 0 18px; }
+html .media-store.media-store .media-heading h1 { font: 700 34px/1.05 'Oswald', sans-serif; text-transform: uppercase; }
+html .media-store.media-store .media-category-mark { width: 64px; height: 64px; clip-path: none; border-radius: 22px; color: #fff; background: radial-gradient(circle at 30% 20%, rgba(143,180,255,.5), rgba(30,50,120,.9) 75%); box-shadow: 0 8px 22px rgba(42,91,224,.45), inset 0 0 0 1px rgba(143,180,255,.4); }
+html .media-store-films.media-store .media-category-mark { background: radial-gradient(circle at 30% 20%, rgba(255,220,120,.5), rgba(110,70,10,.9) 75%); box-shadow: 0 8px 22px rgba(241,183,59,.35), inset 0 0 0 1px rgba(241,199,91,.45); }
+html .media-store.media-store .media-category-mark svg { animation: md-float 3.4s ease-in-out infinite; }
+html .media-store.media-store .media-brand { display: none; }
+html .media-store.media-store .media-toolbar { border: 0; margin-bottom: 4px; }
+html .media-store.media-store .media-views { gap: 4px; padding: 4px; border-radius: 999px; background: linear-gradient(165deg, #141a30, #0b0f1e); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
+html .media-store.media-store .media-views button { flex: 1; min-height: 42px; border-radius: 999px; }
+html .media-store.media-store .media-views button::after { display: none; }
+html .media-store.media-store .media-views button[aria-pressed='true'] { color: #fff; background: linear-gradient(165deg, #3a71e7, #1a45c2); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 6px 14px -6px rgba(42,91,224,.9); }
+html .media-store.media-store .media-views button[aria-pressed='true'] > span { color: #dce6ff; }
+html .media-store.media-store .media-tools { border: 0; padding: 12px 0; gap: 10px; flex-wrap: wrap; }
+html .media-store.media-store .media-search { min-height: 48px; border: 0; border-radius: 999px; background: linear-gradient(165deg, #131a30, #0a0e1c); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); padding-inline: 16px; }
+html .media-store.media-store .media-search:focus-within { box-shadow: inset 0 0 0 1.5px #8fb4ff, 0 0 16px -4px rgba(91,130,255,.7); }
+html .media-store.media-store .media-icon { width: 48px; height: 48px; border: 0; border-radius: 50%; color: #dce6ff; background: linear-gradient(165deg, #1b2342, #0e1328); box-shadow: inset 0 0 0 1px rgba(143,180,255,.28); }
+html .media-store.media-store .media-icon:active:not(:disabled) svg { transform: rotate(180deg); transition: transform .3s; }
+html .media-store.media-store .media-results-heading h2 { font: 700 22px/1.1 'Oswald', sans-serif; text-transform: uppercase; }
+html .media-store.media-store .media-grid { gap: 14px; }
+html .media-store.media-store .media-item { position: relative; overflow: hidden; border: 0; border-radius: 24px; background: radial-gradient(120% 80% at 0% 0%, rgba(80,120,255,.16), transparent 60%), linear-gradient(165deg, rgba(24,29,50,.97), rgba(12,15,28,.98)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), 0 10px 26px rgba(0,0,0,.32); padding: 18px; }
+html .media-store-films.media-store .media-item { background: radial-gradient(120% 80% at 0% 0%, rgba(241,183,59,.14), transparent 60%), linear-gradient(165deg, rgba(24,29,50,.97), rgba(12,15,28,.98)); }
+html .media-store.media-store .media-item::before { display: none; }
+html .media-store.media-store .media-item.is-owned { box-shadow: inset 0 0 0 1px rgba(60,207,140,.4), 0 10px 26px rgba(0,0,0,.32); }
+html .media-store.media-store .media-format-icon { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 16px; background: rgba(143,180,255,.12); box-shadow: inset 0 0 0 1px rgba(143,180,255,.3); }
+html .media-store.media-store .media-tag { padding: 5px 12px; border-radius: 999px; background: rgba(143,180,255,.14); color: #bcd0ff; font-size: 12px; }
+html .media-store.media-store .media-tag-owned { background: rgba(60,207,140,.16); color: #7df0b8; }
+html .media-store.media-store .media-item h2, html .media-store.media-store .media-item h3 { font: 600 20px/1.2 'Oswald', sans-serif; }
+html .media-store.media-store .media-price { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; background: linear-gradient(165deg, #3a2a0c, #1a1306); box-shadow: inset 0 0 0 1px rgba(241,199,91,.4); color: #ffe7a8; font: 600 20px/1 'Oswald', sans-serif; }
+html .media-store.media-store .media-item-bottom { border-top-color: rgba(255,255,255,.07); }
+html .media-store.media-store .media-button { min-height: 48px; padding-inline: 20px; border: 0; border-radius: 999px; font-weight: 700; transition: transform .15s var(--r-ease); }
+html .media-store.media-store .media-button:active:not(:disabled) { transform: scale(.96); }
+html .media-store.media-store .media-primary, html .media-confirm.media-confirm .media-primary { color: #fff; background: linear-gradient(165deg, #3a71e7, #1a45c2); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 10px 20px -8px rgba(42,91,224,.9); }
+html .media-store.media-store .media-secondary, html .media-confirm.media-confirm .media-secondary { color: #dce6ff; background: linear-gradient(165deg, #151c36, #0c1124); box-shadow: inset 0 0 0 1px rgba(143,180,255,.32); }
+html .media-store.media-store .media-audio, html .media-store.media-store label:has(input[type=checkbox]) { border-radius: 999px; }
+html .media-store.media-store input[type=checkbox] { width: 22px; height: 22px; accent-color: #4b7cf0; border-radius: 8px; }
+html dialog.media-confirm.media-confirm { position: fixed; top: auto; bottom: 0; left: 0; right: 0; width: min(100%, 520px); max-width: 100%; margin: 0 auto; padding: 22px 18px calc(20px + env(safe-area-inset-bottom)); border: 0; border-radius: 28px 28px 0 0; clip-path: none;
+  background: radial-gradient(120% 60% at 50% 0%, rgba(80,120,255,.2), transparent 70%), linear-gradient(180deg, #151b33, #0a0d1b); box-shadow: inset 0 1px 0 rgba(143,180,255,.35), 0 -20px 60px rgba(0,0,0,.6); }
+html dialog.media-confirm.media-confirm::backdrop { background: rgba(4,6,14,.72); backdrop-filter: blur(6px); }
+html dialog.media-confirm.media-confirm::before { content: ''; position: absolute; top: 8px; left: 50%; width: 44px; height: 4px; margin-left: -22px; border-radius: 99px; background: rgba(255,255,255,.22); }
+html dialog.media-confirm.media-confirm .media-confirm-name { font: 700 26px/1.15 'Oswald', sans-serif; text-transform: uppercase; }
+html dialog.media-confirm.media-confirm .media-receipt { padding: 14px 16px; border: 0; border-radius: 20px; background: linear-gradient(165deg, rgba(24,29,50,.95), rgba(12,15,28,.95)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
+html dialog.media-confirm.media-confirm .media-button { min-height: 52px; border: 0; border-radius: 999px; }
+html dialog.media-confirm.media-confirm :is(button[aria-label='Закрыть'], .media-close) { border: 0; border-radius: 50%; background: linear-gradient(165deg, #1b2342, #0e1328); box-shadow: inset 0 0 0 1px rgba(143,180,255,.28); }
+@media (prefers-reduced-motion: no-preference) { html dialog.media-confirm.media-confirm[open] { animation: sd-up .3s var(--r-ease); } html dialog.media-confirm.media-confirm[open]::backdrop { animation: sd-fade .25s ease; } }
+
+/* ───────── Играть: кнопка «Кейсы» ───────── */
+@keyframes hc-float { 0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); } 50% { transform: translateY(-6px) rotate(calc(var(--r, 0deg) + 1.5deg)); } }
+@keyframes hc-sheen { 0%, 60% { transform: translateX(-140%) skewX(-18deg); } 100% { transform: translateX(380%) skewX(-18deg); } }
+@keyframes hc-glow { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+html[data-brand] .app .asa-hut.hut-play .hp-cases.hp-cases { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px; min-height: 132px; padding: 16px 16px 16px 18px; border: 0 !important; border-radius: 28px !important; clip-path: none !important; overflow: hidden; isolation: isolate;
+  background: radial-gradient(70% 100% at 100% 50%, rgba(241,183,59,.3), transparent 70%), radial-gradient(60% 90% at 0% 0%, rgba(80,120,255,.35), transparent 65%), linear-gradient(150deg, #17224a, #0b1022 80%) !important; box-shadow: inset 0 0 0 1px rgba(241,199,91,.45), 0 16px 34px -12px rgba(241,183,59,.4) !important; }
+html[data-brand] .app .asa-hut.hut-play .hp-cases.hp-cases::before { content: ''; position: absolute; inset: 0; z-index: -1; background: none; border: 0; }
+html[data-brand] .app .asa-hut.hut-play .hp-cases.hp-cases::after { content: ''; position: absolute; top: -10%; bottom: -10%; left: 0; width: 26%; z-index: 0; pointer-events: none; background: linear-gradient(90deg, transparent, rgba(255,255,255,.22), transparent); transform: translateX(-140%) skewX(-18deg); }
+html[data-brand] .app .asa-hut.hut-play .hp-cases-copy { gap: 8px; }
+html[data-brand] .app .asa-hut.hut-play .hp-cases-copy > strong { font-size: 40px; text-shadow: 0 2px 18px rgba(241,183,59,.5); }
+html[data-brand] .app .asa-hut.hut-play .hp-cases-kicker { color: #ffe08a; }
+html[data-brand] .app .asa-hut.hut-play .hp-cases-tiers i { padding: 5px 10px; border-radius: 999px !important; clip-path: none !important; background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
+html[data-brand] .app .asa-hut.hut-play .hp-cases-trio { width: 150px; height: 108px; justify-self: end; }
+html[data-brand] .app .asa-hut.hut-play .hp-cases-trio > * { position: absolute; filter: drop-shadow(0 10px 14px rgba(0,0,0,.5)); }
+html[data-brand] .app .asa-hut.hut-play .hp-cases-trio > *:nth-child(1) { --r: -10deg; left: 0; top: 14px; width: 64px; transform: rotate(-10deg); }
+html[data-brand] .app .asa-hut.hut-play .hp-cases-trio > *:nth-child(2) { --r: 8deg; left: 44px; top: 4px; width: 64px; transform: rotate(8deg); }
+html[data-brand] .app .asa-hut.hut-play .hp-cases-trio > *:nth-child(3) { --r: 0deg; left: 70px; top: 30px; width: 78px; z-index: 2; }
+html[data-brand] .app .asa-hut.hut-play .hp-cases-go { position: absolute; right: 14px; bottom: 12px; z-index: 3; display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 12px 0 14px; border-radius: 999px; color: #2a1b00; font: 700 12px/1 var(--a-body, sans-serif); background: linear-gradient(165deg, #ffe08a, #f1b73b); box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 8px 16px -6px rgba(241,183,59,.8); }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-brand] .app .asa-hut.hut-play .hp-cases.hp-cases::after { animation: hc-sheen 4.2s ease-in-out infinite; }
+  html[data-brand] .app .asa-hut.hut-play .hp-cases-trio > * { animation: hc-float 3.6s ease-in-out infinite; }
+  html[data-brand] .app .asa-hut.hut-play .hp-cases-trio > *:nth-child(2) { animation-delay: -1.2s; }
+  html[data-brand] .app .asa-hut.hut-play .hp-cases-trio > *:nth-child(3) { animation-delay: -2.4s; }
+}
+
+/* ───────── Командные и игровые страницы: общий слой ───────── */
+html[data-brand] .app .asa-hut.hut-zone.hut-zone .ah-head > .ah-back { width: 42px; height: 42px; min-width: 42px; border: 0 !important; border-radius: 50% !important; clip-path: none !important; background: linear-gradient(165deg, #1b2342, #0e1328) !important; color: #dce6ff; box-shadow: inset 0 0 0 1px rgba(143,180,255,.28), 0 6px 14px rgba(0,0,0,.35) !important; }
+html[data-brand] .app .asa-hut.hut-zone.hut-zone .ah-seg { padding: 4px; gap: 4px; border: 0 !important; border-radius: 999px !important; clip-path: none !important; background: linear-gradient(165deg, #141a30, #0b0f1e) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1) !important; }
+html[data-brand] .app .asa-hut.hut-zone.hut-zone .ah-seg > button, html[data-brand] .app .asa-hut.hut-zone.hut-zone .ah-seg > a { border: 0 !important; border-radius: 999px !important; clip-path: none !important; background: transparent; color: #9aa7c8; text-transform: none; letter-spacing: .02em; transition: background .2s, color .2s; }
+html[data-brand] .app .asa-hut.hut-zone.hut-zone .ah-seg > button::before, html[data-brand] .app .asa-hut.hut-zone.hut-zone .ah-seg > button::after { display: none !important; }
+html[data-brand] .app .asa-hut.hut-zone.hut-zone .ah-seg > :is([aria-selected='true'], [aria-pressed='true'], .on, .active, .is-on) { color: #fff !important; background: linear-gradient(165deg, #3a71e7, #1a45c2) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 6px 14px -6px rgba(42,91,224,.9) !important; }
+html[data-brand] .app .asa-hut.hut-zone.hut-zone :is(.ah-tile, .card, .ht-banner, .ht-empty-hero, .ht-club-card, .error-box) { border: 0 !important; border-radius: 22px !important; clip-path: none !important; background: linear-gradient(165deg, rgba(24,29,50,.97), rgba(12,15,28,.98)) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), 0 10px 26px rgba(0,0,0,.32) !important; }
+html[data-brand] .app .asa-hut.hut-zone.hut-zone .ah-tile.gold { background: radial-gradient(100% 120% at 0% 0%, rgba(241,183,59,.2), transparent 60%), linear-gradient(165deg, rgba(34,29,18,.97), rgba(14,12,8,.98)) !important; box-shadow: inset 0 0 0 1px rgba(241,199,91,.4), 0 10px 26px rgba(0,0,0,.32) !important; }
+html[data-brand] .app .asa-hut.hut-zone.hut-zone :is(.ah-tile.lit, .ht-banner.violet, .ht-banner.red) { background: radial-gradient(100% 120% at 0% 0%, rgba(80,120,255,.3), transparent 62%), linear-gradient(165deg, #16224a, #0b1022) !important; box-shadow: inset 0 0 0 1px rgba(110,150,255,.35), 0 10px 26px rgba(0,0,0,.32) !important; }
+html[data-brand] .app .asa-hut.hut-zone.hut-zone :is(.btn, .ah-btn) { min-height: 46px; border: 0 !important; border-radius: 999px !important; clip-path: none !important; text-transform: none; letter-spacing: .02em; font-weight: 700; transition: transform .15s var(--r-ease); }
+html[data-brand] .app .asa-hut.hut-zone.hut-zone :is(.btn, .ah-btn):active:not(:disabled) { transform: scale(.97); }
+html[data-brand] .app .asa-hut.hut-zone.hut-zone :is(.btn-cyan, .ah-btn.primary) { color: #fff !important; background: linear-gradient(165deg, #3a71e7, #1a45c2) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 10px 20px -8px rgba(42,91,224,.9) !important; }
+html[data-brand] .app .asa-hut.hut-zone.hut-zone :is(.btn-gold, .ah-btn.gold) { color: #2a1b00 !important; background: linear-gradient(165deg, #ffe08a, #f1b73b) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 10px 20px -8px rgba(241,183,59,.8) !important; }
+html[data-brand] .app .asa-hut.hut-zone.hut-zone :is(.btn-ghost, .ah-btn.line) { color: #dce6ff !important; background: linear-gradient(165deg, #151c36, #0c1124) !important; box-shadow: inset 0 0 0 1px rgba(143,180,255,.32) !important; }
+html[data-brand] .app .asa-hut.hut-zone.hut-zone :is(.btn-sm, .ah-btn.sm) { min-height: 38px; }
+html[data-brand] .app .asa-hut.hut-zone.hut-zone .badge { padding: 4px 10px; border: 0 !important; border-radius: 999px !important; clip-path: none !important; }
+html[data-brand] .app .asa-hut.hut-zone.hut-zone :is(input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea) { min-height: 48px; border: 0 !important; border-radius: 14px !important; clip-path: none !important; background: linear-gradient(165deg, #131a30, #0a0e1c) !important; color: #fff !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.12) !important; }
+html[data-brand] .app .asa-hut.hut-zone.hut-zone :is(input, select, textarea):focus { outline: none; box-shadow: inset 0 0 0 1.5px #8fb4ff, 0 0 16px -4px rgba(91,130,255,.7) !important; }
+html[data-brand] .app .asa-hut.hut-zone.hut-zone .ht-crest { display: grid; place-items: center; flex: none; width: 54px; height: 54px; border: 0 !important; border-radius: 18px !important; clip-path: none !important; background: radial-gradient(circle at 30% 20%, rgba(143,180,255,.35), rgba(20,26,50,.9) 70%) !important; box-shadow: inset 0 0 0 1px rgba(143,180,255,.35), 0 6px 16px rgba(42,91,224,.3) !important; }
+html[data-brand] .app .asa-hut.hut-zone.hut-zone :is(.ht-prize, .ht-chip, .ht-chip-ovr, .ht-flag) { padding: 4px 11px; border: 0 !important; border-radius: 999px !important; clip-path: none !important; background: linear-gradient(165deg, #3a2a0c, #1a1306) !important; box-shadow: inset 0 0 0 1px rgba(241,199,91,.4) !important; color: #ffe7a8 !important; }
+html[data-brand] .app .asa-hut.hut-zone.hut-zone .ht-fold { min-height: 52px; border: 0 !important; border-radius: 20px !important; clip-path: none !important; background: linear-gradient(165deg, rgba(24,29,50,.97), rgba(12,15,28,.98)) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08) !important; }
+html[data-brand] .app .asa-hut.hut-zone.hut-zone .empty-state { border: 0 !important; border-radius: 22px !important; clip-path: none !important; background: linear-gradient(165deg, rgba(20,25,44,.9), rgba(10,13,24,.95)) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07) !important; }
+html[data-brand] .app .asa-hut.hut-zone.hut-zone .empty-state-icon { display: grid; place-items: center; width: 64px; height: 64px; margin-inline: auto; border-radius: 22px; background: radial-gradient(circle at 30% 20%, rgba(143,180,255,.3), rgba(20,26,50,.9) 70%); box-shadow: inset 0 0 0 1px rgba(143,180,255,.3); }
+html[data-brand] .app .asa-hut.hut-zone.hut-zone .empty-state-title { font: 700 22px/1.1 'Oswald', sans-serif; text-transform: uppercase; }
+html[data-brand] .app .asa-hut.hut-zone.hut-zone .ht-empty-hero { display: flex; align-items: center; gap: 14px; }
+
+/* ───────── Кейсы: общий слой ───────── */
+html[data-brand] .app .asa-hut.hr-cases.hr-cases .ah-back { width: 42px; height: 42px; min-width: 42px; border: 0 !important; border-radius: 50% !important; clip-path: none !important; background: linear-gradient(165deg, #1b2342, #0e1328) !important; color: #dce6ff; box-shadow: inset 0 0 0 1px rgba(143,180,255,.28), 0 6px 14px rgba(0,0,0,.35) !important; }
+html[data-brand] .app .asa-hut.hr-cases.hr-cases .ah-seg { padding: 4px; gap: 4px; border: 0 !important; border-radius: 999px !important; clip-path: none !important; background: linear-gradient(165deg, #141a30, #0b0f1e) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1) !important; }
+html[data-brand] .app .asa-hut.hr-cases.hr-cases .ah-seg > button, html[data-brand] .app .asa-hut.hr-cases.hr-cases .ah-seg > a { border: 0 !important; border-radius: 999px !important; clip-path: none !important; background: transparent; color: #9aa7c8; text-transform: none; letter-spacing: .02em; transition: background .2s, color .2s; }
+html[data-brand] .app .asa-hut.hr-cases.hr-cases .ah-seg > button::before, html[data-brand] .app .asa-hut.hr-cases.hr-cases .ah-seg > button::after { display: none !important; }
+html[data-brand] .app .asa-hut.hr-cases.hr-cases .ah-seg > :is([aria-selected='true'], [aria-pressed='true'], .on, .active, .is-on) { color: #fff !important; background: linear-gradient(165deg, #3a71e7, #1a45c2) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 6px 14px -6px rgba(42,91,224,.9) !important; }
+html[data-brand] .app .asa-hut.hr-cases.hr-cases :is(.ah-tile, .card, .ht-banner, .ht-empty-hero, .ht-club-card, .error-box) { border: 0 !important; border-radius: 22px !important; clip-path: none !important; background: linear-gradient(165deg, rgba(24,29,50,.97), rgba(12,15,28,.98)) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), 0 10px 26px rgba(0,0,0,.32) !important; }
+html[data-brand] .app .asa-hut.hr-cases.hr-cases .ah-tile.gold { background: radial-gradient(100% 120% at 0% 0%, rgba(241,183,59,.2), transparent 60%), linear-gradient(165deg, rgba(34,29,18,.97), rgba(14,12,8,.98)) !important; box-shadow: inset 0 0 0 1px rgba(241,199,91,.4), 0 10px 26px rgba(0,0,0,.32) !important; }
+html[data-brand] .app .asa-hut.hr-cases.hr-cases :is(.ah-tile.lit, .ht-banner.violet, .ht-banner.red) { background: radial-gradient(100% 120% at 0% 0%, rgba(80,120,255,.3), transparent 62%), linear-gradient(165deg, #16224a, #0b1022) !important; box-shadow: inset 0 0 0 1px rgba(110,150,255,.35), 0 10px 26px rgba(0,0,0,.32) !important; }
+html[data-brand] .app .asa-hut.hr-cases.hr-cases :is(.btn, .ah-btn) { min-height: 46px; border: 0 !important; border-radius: 999px !important; clip-path: none !important; text-transform: none; letter-spacing: .02em; font-weight: 700; transition: transform .15s var(--r-ease); }
+html[data-brand] .app .asa-hut.hr-cases.hr-cases :is(.btn, .ah-btn):active:not(:disabled) { transform: scale(.97); }
+html[data-brand] .app .asa-hut.hr-cases.hr-cases :is(.btn-cyan, .ah-btn.primary) { color: #fff !important; background: linear-gradient(165deg, #3a71e7, #1a45c2) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 10px 20px -8px rgba(42,91,224,.9) !important; }
+html[data-brand] .app .asa-hut.hr-cases.hr-cases :is(.btn-gold, .ah-btn.gold) { color: #2a1b00 !important; background: linear-gradient(165deg, #ffe08a, #f1b73b) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 10px 20px -8px rgba(241,183,59,.8) !important; }
+html[data-brand] .app .asa-hut.hr-cases.hr-cases :is(.btn-ghost, .ah-btn.line) { color: #dce6ff !important; background: linear-gradient(165deg, #151c36, #0c1124) !important; box-shadow: inset 0 0 0 1px rgba(143,180,255,.32) !important; }
+html[data-brand] .app .asa-hut.hr-cases.hr-cases :is(.btn-sm, .ah-btn.sm) { min-height: 38px; }
+html[data-brand] .app .asa-hut.hr-cases.hr-cases .badge { padding: 4px 10px; border: 0 !important; border-radius: 999px !important; clip-path: none !important; }
+html[data-brand] .app .asa-hut.hr-cases.hr-cases :is(input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea) { min-height: 48px; border: 0 !important; border-radius: 14px !important; clip-path: none !important; background: linear-gradient(165deg, #131a30, #0a0e1c) !important; color: #fff !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.12) !important; }
+html[data-brand] .app .asa-hut.hr-cases.hr-cases :is(input, select, textarea):focus { outline: none; box-shadow: inset 0 0 0 1.5px #8fb4ff, 0 0 16px -4px rgba(91,130,255,.7) !important; }
+html[data-brand] .app .asa-hut.hr-cases.hr-cases .ht-crest { display: grid; place-items: center; flex: none; width: 54px; height: 54px; border: 0 !important; border-radius: 18px !important; clip-path: none !important; background: radial-gradient(circle at 30% 20%, rgba(143,180,255,.35), rgba(20,26,50,.9) 70%) !important; box-shadow: inset 0 0 0 1px rgba(143,180,255,.35), 0 6px 16px rgba(42,91,224,.3) !important; }
+html[data-brand] .app .asa-hut.hr-cases.hr-cases :is(.ht-prize, .ht-chip, .ht-chip-ovr, .ht-flag) { padding: 4px 11px; border: 0 !important; border-radius: 999px !important; clip-path: none !important; background: linear-gradient(165deg, #3a2a0c, #1a1306) !important; box-shadow: inset 0 0 0 1px rgba(241,199,91,.4) !important; color: #ffe7a8 !important; }
+html[data-brand] .app .asa-hut.hr-cases.hr-cases .ht-fold { min-height: 52px; border: 0 !important; border-radius: 20px !important; clip-path: none !important; background: linear-gradient(165deg, rgba(24,29,50,.97), rgba(12,15,28,.98)) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08) !important; }
+html[data-brand] .app .asa-hut.hr-cases.hr-cases .empty-state { border: 0 !important; border-radius: 22px !important; clip-path: none !important; background: linear-gradient(165deg, rgba(20,25,44,.9), rgba(10,13,24,.95)) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07) !important; }
+html[data-brand] .app .asa-hut.hr-cases.hr-cases .empty-state-icon { display: grid; place-items: center; width: 64px; height: 64px; margin-inline: auto; border-radius: 22px; background: radial-gradient(circle at 30% 20%, rgba(143,180,255,.3), rgba(20,26,50,.9) 70%); box-shadow: inset 0 0 0 1px rgba(143,180,255,.3); }
+html[data-brand] .app .asa-hut.hr-cases.hr-cases .empty-state-title { font: 700 22px/1.1 'Oswald', sans-serif; text-transform: uppercase; }
+html[data-brand] .app .asa-hut.hr-cases.hr-cases .ht-empty-hero { display: flex; align-items: center; gap: 14px; }
+
+html[data-brand] .app .asa-hut.hr-cases.hr-cases .hr-rarity { border: 0 !important; border-radius: 16px !important; clip-path: none !important; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); }
+html[data-brand] .app .asa-hut.hr-cases.hr-cases .hr-rarity-bar i { border-radius: 99px; }
+html[data-brand] .app .asa-hut.hr-cases.hr-cases .case-balance { border-radius: 999px !important; clip-path: none !important; background: linear-gradient(165deg, #3a2a0c, #1a1306) !important; box-shadow: inset 0 0 0 1px rgba(241,199,91,.4) !important; }
+html[data-brand] .app .asa-hut.hr-cases.hr-cases :is(.hr-case-grid > *, .hr-pity, .hr-funds-note) { border: 0 !important; border-radius: 22px !important; clip-path: none !important; }
+html[data-brand] .app .asa-hut.hr-cases.hr-cases .hr-claim ~ *, html[data-brand] .app .asa-hut.hr-cases.hr-cases .hr-panel > section { border-radius: 22px; }
+html[data-brand] .app .asa-hut.hr-cases.hr-cases :is(.hr-case-strip, .hr-case-podium, .hr-case-stock, .hr-case-tier) { border: 0 !important; border-radius: 22px !important; clip-path: none !important; background: linear-gradient(165deg, rgba(24,29,50,.97), rgba(12,15,28,.98)) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), 0 10px 26px rgba(0,0,0,.32) !important; }
+html[data-brand] .app .asa-hut.hr-cases.hr-cases .hr-rarity { border-left-width: 0 !important; border-radius: 16px !important; margin-bottom: 8px; }
+html[data-brand] .app .asa-hut.hr-cases.hr-cases :is(.case-open, .hr-claim) { border-radius: 999px !important; }
+html[data-brand] .app .asa-hut.hr-cases.hr-cases .hr-case-strip button, html[data-brand] .app .asa-hut.hr-cases.hr-cases .hr-case-strip [class*='lock'] { border-radius: 16px !important; clip-path: none !important; }
+html[data-brand] .app .asa-ai.asa-ai input[type=checkbox] { width: 22px; height: 22px; border-radius: 8px; accent-color: #4b7cf0; }
+
+/* ── Paywall: только для подписчиков Академии ── */
+.member-gate { position: fixed; inset: 0; z-index: 9000; display: flex; align-items: flex-end; justify-content: center;
+  background: rgba(6, 8, 14, .72); backdrop-filter: blur(6px); padding: 16px; }
+.member-gate .member-gate-card { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 12px; text-align: center;
+  padding: 24px 20px 18px; border-radius: 22px; background: linear-gradient(180deg, #151b2c, #0e1220); color: #e6ebf8;
+  box-shadow: inset 0 0 0 1px rgba(187, 196, 218, .16), 0 24px 60px rgba(0, 0, 0, .5); }
+.member-gate .member-gate-lock { margin: 0 auto; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center;
+  color: #f2c14e; background: rgba(242, 193, 78, .12); box-shadow: inset 0 0 0 1px rgba(242, 193, 78, .35); }
+.member-gate h2 { margin: 0; font-family: Oswald, sans-serif; font-size: 22px; color: #fff; }
+.member-gate p { margin: 0; font-size: 14px; line-height: 1.45; color: #aab6d6; }
+.member-gate .member-gate-primary, .member-gate .member-gate-secondary { min-height: 46px; display: grid; place-items: center;
+  border-radius: 14px; font-weight: 600; text-decoration: none; border: 0; cursor: pointer; font-size: 15px; }
+.member-gate .member-gate-primary { background: linear-gradient(180deg, #f2c14e, #d79a21); color: #1b1303; }
+.member-gate .member-gate-secondary { background: rgba(110, 150, 255, .16); color: #cfe0ff; box-shadow: inset 0 0 0 1px rgba(110, 150, 255, .4); }
+.member-gate .member-gate-hint { font-size: 13px; color: #8a97b8; }
+
+/* Рефералка на странице кристаллов */
+.crystal-ref-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 8px 0; }
+.crystal-ref-stats div { display: flex; flex-direction: column; gap: 2px; padding: 10px; border-radius: 14px; background: rgba(110, 150, 255, .08); }
+.crystal-ref-stats span { font-size: 12px; color: #8a97b8; }
+.crystal-ref-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.member-gate .member-gate-link { min-height: 40px; background: none; border: 0; color: #8f9cc0; font-size: 13px; cursor: pointer; }
+.hp-tile.hp-locked { opacity: .62; filter: saturate(.55); }
+
+/* ── Карточный рум: фон и плитки с синим оттенком вместо серого ── */
+html[data-brand] .hut-page.hut-page { background: #0a1328; }
+html[data-brand] .hut-page.hut-page::before {
+  background:
+    radial-gradient(60% 40% at 50% -6%, rgba(86, 134, 244, .55), transparent 70%),
+    radial-gradient(44% 34% at 6% 52%, rgba(47, 105, 229, .30), transparent 70%),
+    radial-gradient(38% 30% at 94% 28%, rgba(90, 136, 235, .24), transparent 70%),
+    linear-gradient(180deg, #14234a 0%, #0c1632 52%, #070d1f 100%) !important;
+}
+html[data-brand] .hk-root.hut.hut {
+  --hut-tile: rgba(22, 36, 70, .84); --hut-deep: rgba(11, 20, 42, .86); --hut-edge: rgba(150, 178, 235, .24);
+  --hut-mute: #8f9cc4;
+}
+.hut-team-tile.hut-team-tile { background: linear-gradient(180deg, #1a3a82 0%, #101c3c 100%); }
+
+/* ── Заголовок внутренних экранов: буква не обрезается слева ── */
+html[data-brand] .app .sport-header .ins-subpage-title h1 { padding: 2px 4px 2px 3px; overflow: visible; }
+
+/* ── Иконка опыта (зелёный шестиугольник с молнией) ── */
+@media (prefers-reduced-motion: no-preference) { .si-xp .si-glint { animation: si-glint 4.2s ease-in-out infinite; } }
+
+/* ── База: камера кнопками и карточка выбранного здания поверх сцены ── */
+.hut-campus-stage { position: relative; }
+/* the camera: a block along the bottom of the scene, two rows with words: zoom and «Весь клуб», then «Сдвинуть» with the arrows */
+.hut-cam { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 6; display: grid; gap: 6px; padding: 6px; border-radius: 16px;
+  background: rgba(12, 20, 42, .84); box-shadow: inset 0 0 0 1px rgba(150, 178, 235, .3), 0 10px 28px rgba(0, 0, 0, .4); backdrop-filter: blur(8px); }
+.hut-cam-row { display: grid; gap: 6px; align-items: center; }
+.hut-cam-zoom { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.hut-cam-pan { grid-template-columns: auto repeat(4, 44px); justify-content: space-between; }
+.hut-cam button { min-height: 44px; min-width: 44px; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 8px; border: 0; border-radius: 12px;
+  cursor: pointer; color: #e6ebf8; background: rgba(255, 255, 255, .06); box-shadow: inset 0 0 0 1px rgba(150, 178, 235, .3);
+  font: 600 13px/1 Oswald, sans-serif; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
+.hut-cam button:active { background: rgba(47, 105, 229, .7); }
+.hut-cam-cap { font: 600 12px/1 Oswald, sans-serif; letter-spacing: .05em; text-transform: uppercase; color: #aab6d6; white-space: nowrap; }
+.hut-objcard { position: absolute; left: 10px; top: 60px; z-index: 6; width: min(56%, 240px); display: flex; flex-direction: column; gap: 6px; padding: 10px 12px;
+  border-radius: 16px; color: #e6ebf8; background: rgba(12, 20, 42, .86); box-shadow: inset 0 0 0 1px rgba(150, 178, 235, .3), 0 10px 28px rgba(0, 0, 0, .4); backdrop-filter: blur(8px); }
+.hut-objcard-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.hut-objcard-head strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 15px Oswald, sans-serif; letter-spacing: .03em; text-transform: uppercase; }
+.hut-objcard-head .hut-dots { flex: 1 1 0; justify-content: flex-end; }
+.hut-objcard p { margin: 0; font-size: 12px; line-height: 1.35; color: #aab6d6; }
+.hut-objcard .hk-btn { min-height: 44px; }
+.hut-objcard-max { font-size: 12px; color: #f3cd78; }
+.hut-objcard-need { font-size: 11px; color: #ff9a9a; }
+/* the level bar: as many segments as fit, never past the card or the panel */
+.hut-objcard .hut-dots, .hut-obj-head .hut-dots { flex: 0 1 auto; min-width: 0; max-width: 100%; gap: 3px; padding: 0; background: none; }
+.hut-objcard .hut-dots i, .hut-obj-head .hut-dots i { flex: 0 1 18px; width: auto; min-width: 3px; }
+
+/* ── Монеты летят в счётчик ── */
+.coin-flight { position: fixed; inset: 0; z-index: 9500; pointer-events: none; overflow: hidden; }
+.coin-flight-group { position: absolute; width: 0; height: 0; }
+.coin-flight-amount { position: absolute; left: 0; top: -34px; transform: translateX(-50%); white-space: nowrap; font: 700 20px Oswald, sans-serif; color: #f3cd78;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, .6); animation: cfAmount 1.1s ease-out both; }
+.coin-flight-coin { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff3c4 0 18%, #f3cd78 40%, #b9821c 100%); box-shadow: 0 0 0 1.5px #8a5a10, 0 2px 8px rgba(243, 205, 120, .6);
+  animation: cfFly 1.15s cubic-bezier(.5, 0, .3, 1) var(--d) both; }
+@keyframes cfFly {
+  0% { transform: translate(0, 0) scale(.4); opacity: 0; }
+  18% { transform: translate(var(--sx), var(--sy)) scale(1); opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(.55); opacity: .9; }
+}
+@keyframes cfAmount { 0% { opacity: 0; transform: translate(-50%, 8px); } 20% { opacity: 1; transform: translate(-50%, 0); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -14px); } }
+.coin-pop { animation: cfPop .6s ease-out; }
+@keyframes cfPop { 30% { transform: scale(1.18); filter: brightness(1.4); } }
+@media (prefers-reduced-motion: reduce) { .coin-flight { display: none; } .coin-pop { animation: none; } }
+
+/* ---------- case / wheel opening: an immersive dark stage instead of the page showing through ---------- */
+.prize-overlay.asa-hut.hr-overlay.prize-overlay--case,
+.prize-overlay.asa-hut.hr-overlay.prize-overlay--wheel {
+  background: radial-gradient(ellipse 120% 70% at 50% 38%, rgba(36, 78, 190, 0.5), rgba(5, 9, 24, 0.96) 62%), rgba(3, 5, 14, 0.9);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+}
+.prize-overlay.hr-overlay.prize-overlay--case .prize-dialog-header { justify-content: center; position: relative; }
+.prize-overlay.hr-overlay.prize-overlay--case .prize-dialog-header h2 { font-size: 15px; letter-spacing: 0.22em; color: #9db6ff; text-align: center; }
+.prize-overlay.hr-overlay.prize-overlay--case .prize-icon-button { position: absolute; right: 0; top: -2px; border-radius: 50%; background: rgba(255, 255, 255, 0.1); }
+
+/* ---------- profile: the same soft cards as the rest of the app ---------- */
+.app .asa-hut.hut-home.insignia-profile .player-showcase .ip-profile-identity,
+.app .asa-hut.hut-home .player-showcase .ip-profile-identity { border-radius: 22px; padding: 16px 14px;
+  background: radial-gradient(120% 140% at 0% 0%, rgba(56, 104, 224, 0.42), rgba(18, 24, 44, 0.96) 62%), #10141f;
+  box-shadow: inset 0 0 0 1px rgba(150, 175, 255, 0.22), 0 14px 34px rgba(0, 0, 0, 0.38); }
+.app .asa-hut.hut-home .player-showcase .ip-avatar { width: 76px; height: 76px; flex: 0 0 76px; border-radius: 22px; overflow: hidden;
+  background: linear-gradient(145deg, #3a73ff, #1c3b9a); box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.14), 0 8px 20px rgba(20, 50, 140, 0.5); }
+.app .asa-hut.hut-home .player-showcase .ip-avatar img { border-radius: 0; }
+.app .asa-hut.hut-home .player-showcase .ip-avatar-camera { border-radius: 50%; right: 4px; bottom: 4px; padding: 3px; box-sizing: content-box; }
+.app .asa-hut.hut-home .player-showcase .ip-profile-stats > :is(a, button) { border-radius: 16px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02)); box-shadow: inset 0 0 0 1px rgba(170, 190, 255, 0.16); }
+.app .asa-hut.hut-home .player-showcase .player-edit-button { border-radius: 999px; }
+.app .asa-hut.hut-home .player-details .player-tabs { border-radius: 999px; }
+
+/* ---------- decoration sets: a crisp themed preview instead of a hazy stretched arena photo ---------- */
+.app .asa-hut.hr-page.hr-shop .hr-pack-art { border-radius: 16px 0 0 16px; min-height: 128px; gap: 6px;
+  background: radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--pack-accent) 46%, #0b1020), #090b14 78%); }
+.app .asa-hut.hr-page.hr-shop .hr-pack-art::before { background: linear-gradient(180deg, transparent 40%, rgba(5, 7, 14, 0.55)); }
+.app .asa-hut.hr-page.hr-shop .hr-pack-frame { width: 58px; height: 72px; padding: 0; border-radius: 12px; overflow: hidden; background: #0b0e18;
+  box-shadow: 0 0 0 2px var(--pack-accent), 0 8px 18px rgba(0, 0, 0, 0.5); }
+.app .asa-hut.hr-page.hr-shop .hr-pack-frame img { object-position: 50% 18%; image-rendering: auto; }
+.app .asa-hut.hr-page.hr-shop .hr-pack-badge { border-radius: 50%; right: -6px; bottom: -6px; }
+.app .asa-hut.hr-page.hr-shop .store-product.hr-pack { border-radius: 16px; overflow: hidden; }
+
+/* the title's blue plate is gone, so its cut corner must go too: it was shaving the first letter (the "М" of "Магазин") */
+html[data-brand] .asa-hut:not(.hk-root) h1.ah-title { clip-path: none !important; }
+
+/* ---------- rating: soft podium, round avatars, violet experience ---------- */
+html[data-brand] .app .insignia-leaderboard .ip-tabs > button { border-radius: 999px !important; }
+html[data-brand] .app .insignia-leaderboard .ip-my-position { border-radius: 20px !important; border: 0 !important;
+  background: radial-gradient(120% 140% at 0% 0%, rgba(90, 70, 220, 0.4), rgba(16, 19, 32, 0.96) 64%) !important; box-shadow: inset 0 0 0 1px rgba(160, 150, 255, 0.34) !important; }
+html[data-brand] .app .insignia-leaderboard .ip-my-position * { color: #e7e2ff !important; }
+html[data-brand] .app .insignia-leaderboard .ip-podium-step { border-radius: 16px 16px 0 0 !important; border: 0 !important; color: #fff;
+  background: linear-gradient(180deg, rgba(207, 216, 234, 0.4), rgba(207, 216, 234, 0.04)) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3); }
+html[data-brand] .app .insignia-leaderboard .ip-podium-place[data-place='1'] .ip-podium-step { background: linear-gradient(180deg, rgba(243, 205, 120, 0.55), rgba(243, 205, 120, 0.05)) !important; color: #ffe29a; }
+html[data-brand] .app .insignia-leaderboard .ip-podium-place[data-place='3'] .ip-podium-step { background: linear-gradient(180deg, rgba(208, 138, 82, 0.45), rgba(208, 138, 82, 0.05)) !important; color: #f0c39d; }
+html[data-brand] .app .insignia-leaderboard .ip-podium-place strong { color: #b9acff; }
+html[data-brand] .app .insignia-leaderboard .ip-podium-place svg { filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.5)); }
+html[data-brand] .app .insignia-leaderboard .ip-flat { background: none !important; border: 0 !important; display: grid; gap: 8px; }
+html[data-brand] .app .insignia-leaderboard .lb-row { border-radius: 16px !important; border: 0 !important; margin: 0; padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.045) !important; box-shadow: inset 0 0 0 1px rgba(170, 190, 255, 0.12); }
+html[data-brand] .app .insignia-leaderboard .lb-row[style*='0.06'] { background: rgba(90, 70, 220, 0.22) !important; box-shadow: inset 0 0 0 1px rgba(169, 155, 255, 0.5); }
+html[data-brand] .app .insignia-leaderboard .lb-avatar { border-radius: 50% !important; clip-path: none !important; background: rgba(127, 156, 255, 0.22) !important; color: #cfdcff !important; }
+html[data-brand] .app .insignia-leaderboard .lb-row > div:last-child > div:first-child { color: #b9acff !important; }
+
+/* ---------- Game Manager hero: arena + player cards ---------- */
+html[data-brand] .app .asa-hut.hut-play .hp-feature { min-height: 200px; background: radial-gradient(120% 120% at 100% 100%, rgba(63, 111, 240, 0.5), rgba(14, 18, 36, 0.98) 60%) !important; }
+html[data-brand] .app .asa-hut.hut-play .hp-feature-art.hp-mgr-art { display: block; right: -6px; left: auto; width: 56%; top: auto; bottom: 0; height: 100%; }
+html[data-brand] .app .asa-hut.hut-play .hp-mgr-art svg { filter: none; display: block; }
+html[data-brand] .app .asa-hut.hut-play .hp-feature-copy { width: 50%; }
+
+/* ---------- Club base link icon ---------- */
+.hut-team .ht-base-link .ht-icon-box { border-radius: 14px; background: linear-gradient(145deg, #3f6ff0, #1a2a6e); box-shadow: inset 0 0 0 1px rgba(160, 190, 255, 0.4); }
+html[data-brand] .app .asa-hut.hut-play .hp-feature-art.hp-mgr-art { width: 50%; height: 62%; bottom: 6px; right: 0; top: auto; }
+html[data-brand] .app .asa-hut.hut-play .hp-feature-copy > strong { font-size: 27px; }
+
+/* ---------- companion tabs: icon over label, never overflow ---------- */
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .pc-tabs { overflow: hidden !important; border-radius: 22px !important; }
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .pc-tabs > button { flex-direction: column; gap: 3px !important; min-width: 0; min-height: 52px; padding: 6px 2px !important; border-radius: 18px !important; font-size: 11px !important; white-space: nowrap; }
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .pc-tabs > button > svg { width: 18px; height: 18px; flex: none; }
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .pc-equipped { max-width: calc(100% - 16px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .pc-equipped { z-index: 3; }
+
+/* ---------- achievements: medal cards, round pin slots ---------- */
+html[data-brand] .app .achievement-board .player-awards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+html[data-brand] .app .achievement-board .player-awards article { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px 12px 12px; border: 0 !important; border-radius: 22px !important; clip-path: none !important; text-align: center;
+  background: radial-gradient(120% 90% at 50% 0%, rgba(90, 120, 255, 0.28), rgba(14, 18, 36, 0.96) 70%) !important; box-shadow: inset 0 0 0 1px rgba(150, 175, 255, 0.28); }
+html[data-brand] .app .achievement-board .player-awards article[data-level='2'] { background: radial-gradient(120% 90% at 50% 0%, rgba(160, 120, 255, 0.34), rgba(14, 18, 36, 0.96) 70%) !important; box-shadow: inset 0 0 0 1px rgba(190, 160, 255, 0.4); }
+html[data-brand] .app .achievement-board .player-awards article[data-level='3'] { background: radial-gradient(120% 90% at 50% 0%, rgba(243, 200, 100, 0.34), rgba(14, 18, 36, 0.96) 70%) !important; box-shadow: inset 0 0 0 1px rgba(243, 205, 120, 0.5); }
+html[data-brand] .app .achievement-board .player-awards article[data-earned='false'] { filter: saturate(0.25); opacity: 0.78; }
+html[data-brand] .app .achievement-board .player-awards article[data-pinned='true'] { box-shadow: inset 0 0 0 2px #a99bff, 0 0 24px rgba(120, 100, 255, 0.35); }
+html[data-brand] .app .achievement-board .achievement-tier { border-radius: 999px !important; padding: 3px 9px; font: 700 10px/1 'Oswald', sans-serif; background: rgba(255, 255, 255, 0.08); color: #cfd8ff; }
+html[data-brand] .app .achievement-board .achievement-open { display: grid; justify-items: center; gap: 8px; background: none; border: 0; color: #fff; }
+html[data-brand] .app .achievement-board .achievement-open h3 { margin: 0; font: 700 15px/1.15 'Oswald', sans-serif; letter-spacing: 0.02em; }
+html[data-brand] .app .achievement-board .achievement-reward { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+html[data-brand] .app .achievement-board .achievement-reward span { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.07); font-size: 12px; font-weight: 700; }
+html[data-brand] .app .achievement-board .achievement-pin, html[data-brand] .app .achievement-board .achievement-filters button { border-radius: 999px !important; clip-path: none !important; }
+html[data-brand] .app .achievement-board .award-slot, html[data-brand] .app .achievement-board .achievement-slots > * { border-radius: 20px !important; clip-path: none !important; }
+html[data-brand] .app .award-slot { border: 0 !important; border-radius: 20px !important; clip-path: none !important; background: radial-gradient(120% 140% at 0% 0%, rgba(90, 110, 255, 0.22), rgba(14, 18, 36, 0.96) 70%) !important; box-shadow: inset 0 0 0 1px rgba(150, 175, 255, 0.25); }
+html[data-brand] .app .award-slot select { border-radius: 12px !important; }
+
+/* ---------- case opening: soft spring entrance + confetti ---------- */
+.hr-reveal-stage { position: relative; }
+.hr-confetti { position: absolute; left: 50%; top: 50%; width: 8px; height: 12px; margin: -6px 0 0 -4px; border-radius: 2px; background: var(--c, #f1c75b); opacity: 0; pointer-events: none;
+  animation: hr-confetti var(--d, 1.2s) cubic-bezier(0.2, 0.8, 0.3, 1) 0.35s both; }
+@keyframes hr-confetti {
+  0% { opacity: 0; transform: translate(0, 0) rotate(0) scale(0.4); }
+  12% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--x), calc(var(--y) + 70px)) rotate(var(--r)) scale(1); }
+}
+.hr-reveal-glyph { animation: hr-glyph-in 0.8s cubic-bezier(0.34, 1.4, 0.5, 1) 0.15s both; }
+@keyframes hr-glyph-in { 0% { opacity: 0; transform: translateY(28px) scale(0.6); filter: blur(6px); } 100% { opacity: 1; transform: none; filter: none; } }
+.hr-reveal-tier, .hr-reveal h3, .hr-reveal .prize-amounts { animation: hr-rise 0.6s cubic-bezier(0.2, 0.8, 0.3, 1) 0.55s both; }
+@keyframes hr-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.hr-charge-case { animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1) !important; }
+@media (prefers-reduced-motion: reduce) { .hr-confetti { display: none; } .hr-reveal-glyph, .hr-reveal-tier, .hr-reveal h3, .hr-reveal .prize-amounts { animation: none; } }
+html[data-brand] .app .pc-name-hint { display: block; margin-top: 2px; font-size: 11px; font-weight: 700; color: #f1c75b; }
+html[data-brand] .app .pc-name small { display: block; margin-top: 6px; font-size: 11px; opacity: 0.65; }
+html[data-brand] .app .pc-name input { border-radius: 14px !important; }
+
+/* Состояние атлета: компактнее и без наложений — заголовок не рвётся по слогам, страница не прячет кнопки под нижней навигацией */
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .fn-measure-heading h1 { font: 600 clamp(17px, 5.2vw, 22px)/1.05 var(--a-display) !important; overflow-wrap: normal; hyphens: manual; }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .fn-measure-heading .fn-emblem { flex-basis: 40px; width: 40px; height: 40px; }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .fn-measure-heading .fn-emblem svg { width: 20px !important; height: 20px !important; }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .state-tabs { margin: 2px 16px 10px; }
+html[data-brand] .app .asa-hut.hf.hf.hf.hf .state-tabs button { min-height: 38px; font-size: 12px; }
+html[data-brand] .app .asa-hut.hf .athlete-state-page, html[data-brand] .app .asa-hut.hf .health-workspace { padding-bottom: calc(var(--nav-h, 72px) + 28px + env(safe-area-inset-bottom)) !important; }
+html[data-brand] .app .asa-hut.hf .state-fields { gap: 8px 10px; }
+html[data-brand] .app .asa-hut.hf .state-fields label { font-size: 12px; }
+html[data-brand] .app .asa-hut.hf .state-fields input:not([type='range']), html[data-brand] .app .asa-hut.hf .health-record input:not([type='range']) { min-height: 44px; }
+html[data-brand] .app .asa-hut.hf .state-next-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+html[data-brand] .app .asa-hut.hf .state-next-actions .health-outline { min-height: 44px; padding: 0 10px; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html[data-brand] .app .asa-hut.hf .state-return { min-height: 44px; margin-top: 8px; }
+
+/* ---- Shop rows: one size for every row, icon in its own column, one-line copy, same price pill ---- */
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop :is(.store-service.hr-svc, .hr-link-row) { grid-template-columns: 46px minmax(0, 1fr) auto !important; gap: 12px !important; min-height: 70px; padding: 10px 12px 10px 12px !important; }
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .hr-svc-copy { gap: 2px; }
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .hr-svc-copy :is(b, h3) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .hr-svc-copy :is(p, small) { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.3; }
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .store-price.hr-price-btn { min-width: 86px !important; width: 86px; height: 40px !important; padding: 0 10px !important; justify-content: center; font-size: 15px; }
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .hr-link-row > svg:last-child { width: 18px; height: 18px; margin-right: 2px; }
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .hr-group-title { margin: 18px 0 10px; }
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .hr-shop-section:first-of-type .hr-group-title { margin-top: 6px; }
+
+/* Магазин: «Донат», монеты и история стоят в один ряд одной высоты (у «Доната» был лишний margin-top: 12px от карточки доната) */
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .hr-shop-wallet { gap: 8px; align-items: center; }
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .hr-shop-wallet > * { margin: 0 !important; height: 40px !important; box-sizing: border-box; align-self: center; }
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .hr-shop-wallet .hr-donate { padding: 0 14px; }
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .hr-shop-wallet .hr-history { width: 40px !important; padding: 0; display: grid; place-items: center; }
+
+/* «Куплено / Активно» после покупки: компактный значок, а не такая же большая кнопка, как у цены */
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .store-price.hr-price-btn:is(.is-active, .is-owned, .is-done):disabled { min-width: 0; height: 28px; padding: 0 10px; gap: 4px; font: 600 11.5px/1 'Oswald', sans-serif; letter-spacing: .07em; text-transform: uppercase; }
+html[data-brand] .app .asa-hut.hr-page.hr-shop.hr-shop .store-price.hr-price-btn:is(.is-active, .is-owned, .is-done):disabled svg { width: 12px; height: 12px; }

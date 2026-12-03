@@ -1,0 +1,66 @@
+.charity-section { color: var(--text, #eceff5); padding: 16px 0 24px; letter-spacing: 0; min-width: 0; }
+.charity-section *, .charity-dialog * { box-sizing: border-box; letter-spacing: 0; }
+.charity-section h2 { margin: 0; font-size: 20px; display: flex; align-items: center; gap: 8px; }
+.charity-section h3 { margin: 0 0 8px; font-size: 16px; overflow-wrap: anywhere; }
+.charity-section p { margin: 8px 0; font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
+.charity-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 14px; }
+.charity-heading h2 { min-width: 0; overflow-wrap: anywhere; }
+.charity-section svg { flex-shrink: 0; }
+.charity-section button { display: inline-flex; justify-content: center; align-items: center; gap: 7px; min-height: 42px; padding: 9px 12px; max-width: 100%; border-radius: 8px; border: 1px solid var(--border, #3c3f46); background: var(--surface2, #1c1d20); color: var(--text, #eceff5); font: inherit; font-size: 13px; cursor: pointer; white-space: normal; overflow-wrap: anywhere; }
+.charity-section button:disabled { opacity: .5; cursor: default; }
+.charity-section .charity-primary { background: var(--cyan, #5383ea); color: #0b0c0d; border-color: transparent; font-weight: 700; }
+.charity-section .charity-icon { width: 42px; height: 42px; flex-shrink: 0; padding: 0; }
+.charity-muted, .charity-section small { color: var(--text2, #acafb7); }
+.charity-balance { font-size: 14px; padding: 14px 0; border-block: 1px solid var(--border, #3c3f46); margin: 16px 0; }
+.charity-tabs, .charity-actions, .charity-admin-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.charity-tabs { margin-bottom: 18px; }
+.charity-tabs button { flex: 1 1 110px; }
+.charity-tabs button[aria-pressed=true] { border-color: var(--cyan, #5383ea); color: var(--cyan, #5383ea); }
+.charity-campaigns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; align-items: start; }
+.charity-campaign { min-width: 0; border: 1px solid var(--border, #3c3f46); border-radius: 8px; padding: 16px; background: var(--surface, #121214); }
+.charity-campaign header { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px; }
+.charity-campaign header > div { display: grid; justify-items: start; gap: 5px; min-width: 0; }
+.charity-campaign header h3 { margin: 0; }
+.charity-plate { display: block; line-height: 0; }
+.charity-meter-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px; margin-top: 10px; }
+.charity-meter-head strong { font-size: 20px; }
+.charity-meter-head span { font-size: 12px; color: var(--text2, #acafb7); }
+.charity-meter { position: relative; height: 8px; margin: 6px 0 8px; overflow: hidden; background: #ffffff12; }
+.charity-meter > i { position: absolute; inset: 0; transform-origin: 0 50%; background: var(--cyan, #5383ea); transition: transform 0.7s cubic-bezier(.2, .8, .2, 1); }
+.charity-quick { display: flex; flex-wrap: wrap; gap: 6px; flex: 1 1 100%; }
+.charity-section .charity-quick button { min-height: 32px; padding: 4px 10px; }
+.charity-balance { display: flex; align-items: center; gap: 8px; }
+.charity-status { font-size: 11px; color: var(--text2, #acafb7); }
+.charity-status-active { color: #75dab5; }
+.charity-status-closed { color: #e6c074; }
+.charity-description { white-space: pre-wrap; }
+.charity-totals { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 18px 0 12px; }
+.charity-totals div { min-width: 0; }
+.charity-totals dt { color: var(--text2, #acafb7); font-size: 12px; }
+.charity-totals dd { margin: 3px 0 0; font-size: 16px; font-weight: 700; overflow-wrap: anywhere; }
+.charity-section progress { width: 100%; height: 7px; accent-color: var(--cyan, #5383ea); }
+.charity-section label { display: grid; gap: 6px; min-width: 0; font-size: 13px; line-height: 1.4; }
+.charity-section input, .charity-section select, .charity-section textarea { display: block; width: 100%; min-width: 0; min-height: 42px; padding: 10px; border: 1px solid var(--border, #3c3f46); border-radius: 6px; font: inherit; font-size: 16px; color: var(--text, #eceff5); background: var(--surface2, #1c1d20); }
+.charity-section textarea { resize: vertical; }
+.charity-section fieldset { padding: 0; margin: 0; min-width: 0; border: 0; display: grid; gap: 14px; }
+.charity-donate { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; padding: 12px 0; }
+.charity-donate label { flex: 1 1 100px; }
+.charity-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 12px; }
+.charity-editor { border-block: 1px solid var(--border, #3c3f46); padding: 20px 0; margin-bottom: 20px; }
+.charity-section .charity-create { margin-bottom: 16px; }
+.charity-payment { display: grid; gap: 12px; margin-top: 16px; border-top: 1px solid var(--border, #3c3f46); padding-top: 16px; }
+.charity-admin-actions { margin-top: 14px; }
+.charity-admin-actions button { flex: 1 1 110px; }
+.charity-section .charity-text-button { padding-inline: 0; border: 0; background: transparent; color: var(--cyan, #5383ea); }
+.charity-entry { padding: 14px 0; border-bottom: 1px solid var(--border, #3c3f46); font-size: 13px; overflow-wrap: anywhere; }
+.charity-entry strong, .charity-entry small { display: block; }
+.charity-entry a { display: inline-flex; align-items: center; gap: 6px; color: var(--cyan, #5383ea); min-height: 40px; }
+.charity-entry summary { cursor: pointer; padding: 10px 0; }
+.charity-empty { padding: 20px 0; color: var(--text2, #acafb7); }
+.charity-error, .charity-retry { border-left: 3px solid #ef8790; padding: 10px 12px; margin: 12px 0; background: #ef879010; font-size: 13px; overflow-wrap: anywhere; }
+.charity-success { color: #75dab5; }
+.charity-dialog { position: fixed; inset: 50% auto auto 50%; transform: translate(-50%, -50%); margin: 0; width: min(440px, calc(100% - 32px)); max-height: calc(100dvh - 40px); overflow: auto; padding: 20px; border-radius: 8px; border: 1px solid var(--border, #3c3f46); color: var(--text, #eceff5); background: var(--surface, #121214); }
+.charity-dialog::backdrop { background: #020810c9; }
+.charity-section :focus-visible { outline: 2px solid var(--cyan, #5383ea); outline-offset: 3px; }
+@media (max-width: 360px) { .charity-campaign { padding: 12px; } .charity-heading h2 { font-size: 18px; } }
+@media (prefers-reduced-motion: reduce) { .charity-meter > i { transition: none; } }

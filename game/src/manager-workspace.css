@@ -1,0 +1,50 @@
+.asa-classic.insignia .manager-page { --estate-line: #3e4047; }
+.manager-page .manager-header { padding-block: 14px; }
+.manager-page .manager-scene { background: #141517; border-block: 1px solid #35373c; }
+.manager-page .empire-scene { position: relative; width: 100%; max-width: 700px; aspect-ratio: 640 / 340; margin-inline: auto; overflow: hidden; }
+.empire-ground { position: absolute; width: 100%; height: 100%; }
+.empire-arena, .empire-home, .empire-car { position: absolute; width: 52%; }
+.empire-arena { left: 26%; top: -1%; }
+.empire-home { left: 1%; top: 20%; }
+.empire-car { left: 51%; top: 36%; width: 42%; }
+.estate-art { display: block; width: 100%; height: auto; overflow: visible; }
+.manager-page .manager-scene figcaption { padding-block: 8px; font-size: 11px; }
+.manager-page .manager-summary { padding: 14px 0; gap: 8px; }
+.manager-page .manager-summary strong { font-size: 24px; line-height: 1.15; font-family: inherit; font-weight: 900; }
+.manager-page .manager-summary > div { gap: 3px; }
+.manager-page .manager-tabs { padding-block: 12px; }
+.asa-classic.insignia .manager-page .manager-item { padding: 12px; background: #18191c; border-color: var(--estate-line); border-radius: 8px; }
+.manager-page .manager-item-top { margin-bottom: 6px; min-height: 22px; }
+.manager-page .manager-item-top > svg { width: 18px; height: 18px; }
+.manager-page .manager-item h3 { font-size: 16px; margin-bottom: 5px; }
+.manager-page .manager-item p { font-size: 11px; line-height: 1.45; margin-bottom: 12px; }
+.manager-page .manager-asset-visual { position: relative; margin: 0 -4px 6px; }
+.manager-page .manager-asset-visual .estate-art { max-height: 210px; }
+.manager-asset-preview { position: absolute; top: 0; right: 2px; color: #a4a7b0; font-size: 9px; }
+.manager-page .manager-arena-level { gap: 5px; margin-bottom: 12px; }
+.manager-page .manager-buy { background: linear-gradient(110deg, #2f69e5, #1950c6); color: #fff; font-weight: 800; }
+.manager-page .manager-buy:disabled { background: #26282c; color: #90939e; }
+.manager-page .manager-dialog .estate-art { width: 100%; max-height: 170px; margin-block: 4px; }
+.manager-page .manager-dialog h2 { font-size: 20px; margin-block: 10px; }
+.manager-page .manager-confirm-level { display: flex; justify-content: space-between; align-items: center; color: #c3cbdf; font-size: 12px; }
+.manager-confirm-level b { color: #769cee; }
+.manager-page .manager-message { border-left: 2px solid #4de4b2; padding: 9px; margin-bottom: 10px; background: #112b2b; font-size: 12px; }
+.estate-reveal .estate-model { transform-box: fill-box; transform-origin: center bottom; animation: estate-build .85s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes estate-build { from { opacity: .2; transform: translateY(16px) scaleY(.75); filter: brightness(2); } 65% { opacity: 1; filter: brightness(1.4); } to { transform: none; filter: none; } }
+@media (max-width: 560px) {
+  .manager-page .manager-grid { grid-template-columns: 1fr; }
+  .manager-page .manager-asset-visual .estate-art { max-height: 190px; }
+  .manager-page .manager-buy { flex-wrap: nowrap; justify-content: space-between; }
+  .manager-page .manager-item h3 { font-size: 17px; }
+}
+@media (prefers-reduced-motion: reduce) { .estate-reveal .estate-model { animation: none; } }
+.asa-classic.insignia .cg-page .manager-embedded { padding: 0; margin: 0; max-width: none; }
+.cg-page .manager-embedded > .manager-scene { margin: 0; }
+.manager-embedded .empire-scene { max-width: 420px; }
+.cg-page .manager-embedded .manager-tabs { margin-block: 0 12px; padding-block: 8px; border-radius: 8px; }
+.cg-page .manager-embedded .manager-tabs button { min-width: 0; min-height: 44px; padding: 8px 2px; font-size: 11px; border-radius: 5px; }
+.manager-embedded .manager-empty { padding-block: 20px; }
+.manager-embedded .manager-empty h2 { font-size: 18px; }
+.manager-embedded .manager-summary strong { font-size: 20px; }
+.manager-embedded .manager-summary { border-bottom: 1px solid #383a41; }
+.manager-embedded .manager-disclaimer { font-size: 11px; }

@@ -1,0 +1,124 @@
+/* ==== Hockey mini-game «Кто быстрее» (pages/Reaction.tsx) ====
+   «Буллиты» and «Вратарь» moved to components/goalie + hm8-goalie.css in round 8; their rules were removed here.
+   Everything is prefixed hmg- and scoped to .hmg-page.
+   Button rules start with `.hut-game.hmg-page` so they outrank `.asa-hut.hut-game button { font: inherit }`.
+   Reduced motion: the app may force `animation: none; transition: none`, so every animated element's base style is
+   its final, readable state (flashes and sprays rest invisible, pop-ups rest visible). */
+.hmg-page {
+  --hmg-gold: #f2c14e; --hmg-ice: #8fb4ff; --hmg-panel: #121b33; --hmg-sub: #9fb0d6; --hmg-ink: #0c1222;
+  --hmg-orange: #e8792b; --hmg-hot: #ff8a3d; --hmg-blue: #3f6ff0; --hmg-text: #f3f6ff;
+}
+.hmg-page .hmg-ui { font-family: Manrope, 'Golos Text', system-ui, sans-serif; color: var(--hmg-text); user-select: none; -webkit-user-select: none; overflow-wrap: normal; }
+.hmg-page .hmg-a { position: absolute; display: block; }
+.hmg-page .hmg-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+/* ---- head extras ---- */
+/* ---- HUD ---- */
+.hmg-page .hmg-seg { display: grid; gap: 6px; padding: 4px; border-radius: 14px; background: var(--hmg-panel); }
+.hmg-page .hmg-seg[data-n='3'] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.hmg-page .hmg-seg[data-n='4'] { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.hut-game.hmg-page .hmg-chip { height: 34px; min-width: 0; padding: 0 4px; border: 0; border-radius: 10px; background: transparent; color: #c7d2ff;
+  font: 800 13px/1 Manrope, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: background 150ms, color 150ms; }
+.hut-game.hmg-page .hmg-seg[data-n='4'] .hmg-chip { font-size: 12px; }
+.hut-game.hmg-page .hmg-chip[aria-pressed='true'] { background: var(--hmg-ice); color: var(--hmg-ink); }
+.hut-game.hmg-page .hmg-chip:disabled:not([aria-pressed='true']) { opacity: .5; }
+/* ---- play area: scaled stage + fluid controls; the final card covers both ---- */
+.hut-game.hmg-page .hmg-cta { height: 52px; border: 0; border-radius: 16px; background: var(--hmg-gold); color: var(--hmg-ink); font: 600 21px/1 'Oswald', sans-serif; }
+.hut-game.hmg-page .hmg-cta:disabled { background: #1d2742; color: #8a97b8; }
+.hut-game.hmg-page :is(.hmg-chip, .hmg-cta, .hmg-rx-btn, .hg-icon):focus-visible { outline: 3px solid var(--hmg-ice); outline-offset: 2px; }
+.hmg-page .hmg-final { position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  box-sizing: border-box; padding: 0 24px; border-radius: 18px; text-align: center; background: rgba(7, 12, 26, .92); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.hmg-page .hmg-final-kicker { font-size: 14px; font-weight: 800; color: var(--hmg-ice); }
+.hmg-page .hmg-final-big { font: 700 96px/1 'Oswald', sans-serif; color: var(--hmg-gold); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.hmg-page .hmg-final-big.is-mid { font-size: 88px; }
+.hmg-page .hmg-final-title { font: 500 26px/1.15 'Oswald', sans-serif; }
+.hmg-page .hmg-final-title.is-big { font-size: 40px; font-weight: 700; line-height: 1.05; }
+.hmg-page .hmg-final-sub { font-size: 14px; line-height: 1.4; color: var(--hmg-sub); }
+.hut-game.hmg-page .hmg-final .hmg-cta { width: 100%; max-width: 340px; margin-top: 12px; }
+.hmg-page .hmg-rise { animation: hmg-rise 420ms cubic-bezier(.2, .8, .2, 1) both; }
+/* ---- shared arena pieces ---- */
+/* the net with depth: back, top and side panels with mesh */
+/* ---- «Буллиты» scene (390 × 550) ---- */
+/* ---- «Кто быстрее»: two compact player cards and a jumbotron between them ---- */
+.hmg-rx .hmg-seg { margin-bottom: 6px; }
+.hmg-rx .hmg-rx-fit { display: flex; flex-direction: column; justify-content: center; }
+.hmg-rx .hmg-rx-stack { position: relative; display: flex; flex-direction: column; gap: 12px; --rx-card: 166px; --rx-btn: 144px; --rx-board: 146px; }
+.hmg-rx .hmg-rx-card { position: relative; height: var(--rx-card); flex: none; box-sizing: border-box; border-radius: 26px; overflow: hidden; transition: background 200ms, box-shadow 200ms; }
+.hmg-rx .hmg-rx-card.is-top { background: #1a1410; box-shadow: inset 0 0 0 2px #5a3518; --team: #e8792b; --team-rgb: 232, 121, 43; --team-ink: #ffd7b8; --team-sub: #f0a26a; --card-bg: #1a1410; }
+.hmg-rx .hmg-rx-card.is-bottom { background: #0f1630; box-shadow: inset 0 0 0 2px #2a4590; --team: #3f6ff0; --team-rgb: 63, 111, 240; --team-ink: #dbe6ff; --team-sub: #9fbaff; --card-bg: #0f1630; }
+.hmg-rx .hmg-rx-card-in { display: grid; grid-template-columns: var(--rx-btn) minmax(0, 1fr); align-items: center; gap: 18px; height: 100%; box-sizing: border-box; padding: 0 16px 0 20px; }
+.hmg-rx .hmg-rx-card.is-flipped .hmg-rx-card-in { transform: rotate(180deg); }
+.hut-game.hmg-page .hmg-rx-btn { position: relative; flex: none; width: var(--rx-btn); height: var(--rx-btn); padding: 0; border: 0; border-radius: 50%;
+  background: radial-gradient(circle at 42% 34%, #3b3f4a, #111318 68%);
+  box-shadow: inset 0 0 0 7px rgba(var(--team-rgb), .55), inset 0 0 0 11px var(--card-bg), 0 6px 18px rgba(0, 0, 0, .45);
+  touch-action: manipulation; -webkit-touch-callout: none; transition: box-shadow 120ms, transform 80ms; }
+.hut-game.hmg-page .hmg-rx-btn:active:not(:disabled) { transform: scale(.97); }
+.hut-game.hmg-page .hmg-rx-btn:disabled { cursor: default; }
+.hmg-rx .hmg-rx-btn-face { display: block; font: 700 34px/1 'Oswald', sans-serif; color: var(--team-ink); white-space: nowrap; }
+.hmg-rx .hmg-rx-copy { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.hmg-rx .hmg-rx-name { font-size: 12px; font-weight: 800; color: var(--team-sub); }
+.hmg-rx .hmg-rx-line { font: 500 20px/1.15 'Oswald', sans-serif; color: var(--team-ink); }
+.hmg-rx .hmg-rx-sub { font-size: 12px; font-weight: 700; line-height: 1.3; color: var(--hmg-sub); }
+/* states */
+.hut-game.hmg-page .hmg-rx-card[data-state='idle'] .hmg-rx-btn:not(:disabled) { box-shadow: inset 0 0 0 7px var(--team), inset 0 0 0 11px var(--card-bg), 0 0 18px 2px rgba(var(--team-rgb), .35); }
+.hmg-rx .hmg-rx-card[data-state='wait'] .hmg-rx-btn-face { font-size: 30px; opacity: .85; }
+.hut-game.hmg-page .hmg-rx-card[data-state='wait'] .hmg-rx-btn { animation: hmg-btn-wait 1.6s ease-in-out infinite; }
+.hut-game.hmg-page .hmg-rx-card[data-state='go'] .hmg-rx-btn { box-shadow: inset 0 0 0 7px var(--team), inset 0 0 0 11px var(--card-bg), 0 0 34px 10px rgba(var(--team-rgb), .7); }
+.hmg-rx .hmg-rx-card[data-state='go'] .hmg-rx-btn-face { font-size: 40px; color: #fff; animation: hmg-go 240ms cubic-bezier(.2, .9, .3, 1.4) both; }
+.hut-game.hmg-page .hmg-rx-card[data-state='go'] .hmg-rx-btn:disabled { box-shadow: inset 0 0 0 7px rgba(var(--team-rgb), .55), inset 0 0 0 11px var(--card-bg), 0 6px 18px rgba(0, 0, 0, .45); }
+.hmg-rx .hmg-rx-card[data-state='win'] { background: color-mix(in srgb, var(--team) 26%, var(--card-bg)); box-shadow: inset 0 0 0 3px var(--team), 0 0 26px rgba(var(--team-rgb), .45); }
+.hmg-rx .hmg-rx-card[data-state='win'] .hmg-rx-card-in { animation: hmg-card-win 700ms ease-out; }
+.hut-game.hmg-page .hmg-rx-card[data-state='win'] .hmg-rx-btn { box-shadow: inset 0 0 0 7px var(--team), inset 0 0 0 11px var(--card-bg), 0 0 30px 8px rgba(var(--team-rgb), .6); }
+.hmg-rx .hmg-rx-card[data-state='win'] .hmg-rx-btn-face { font-size: 54px; color: var(--hmg-gold); animation: hmg-go 300ms cubic-bezier(.2, .9, .3, 1.4) both; }
+.hmg-rx .hmg-rx-card[data-state='win'] .hmg-rx-line { font-size: 28px; color: #fff; }
+.hmg-rx .hmg-rx-card[data-state='lose'] { opacity: .78; }
+.hmg-rx .hmg-rx-card[data-state='false'] { box-shadow: inset 0 0 0 3px #ff5a4e; }
+.hmg-rx .hmg-rx-card[data-state='false'] .hmg-rx-btn-face { font-size: 30px; color: #ffb3a8; }
+.hmg-rx .hmg-rx-card[data-state='false'] .hmg-rx-line { color: #ffb3a8; font-size: 24px; }
+.hmg-rx .hmg-rx-card[data-state='false'] .hmg-rx-card-in > * { animation: hmg-shake 420ms ease-in-out; }
+/* jumbotron */
+.hmg-rx .hmg-rx-board { position: relative; height: var(--rx-board); flex: none; box-sizing: border-box; display: grid; grid-template-columns: 1fr 120px 1fr; align-items: center;
+  padding: 10px 12px; border-radius: 22px; overflow: hidden; isolation: isolate; background-color: #05070d;
+  background-image: radial-gradient(circle, rgba(143, 180, 255, .07) 1px, transparent 1.4px); background-size: 5px 5px;
+  box-shadow: inset 0 0 0 3px #2a3354, 0 18px 40px rgba(0, 0, 0, .5); }
+.hmg-rx .hmg-rx-beam { left: 50%; top: 40%; width: 300px; height: 300px; z-index: -1; border-radius: 50%; pointer-events: none; transform: translate(-50%, -50%) rotate(28deg);
+  background: conic-gradient(from 0deg, rgba(255, 70, 50, 0) 0deg, rgba(255, 70, 50, .38) 16deg, rgba(255, 70, 50, 0) 38deg, rgba(255, 70, 50, 0) 180deg, rgba(255, 70, 50, .38) 196deg, rgba(255, 70, 50, 0) 218deg);
+  animation: hmg-beam .8s linear infinite; }
+.hmg-rx .hmg-rx-score { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.hmg-rx .hmg-rx-score small { font-size: 11px; font-weight: 800; letter-spacing: .08em; white-space: nowrap; }
+.hmg-rx .hmg-rx-score b { font: 700 64px/1 'Oswald', sans-serif; font-variant-numeric: tabular-nums; }
+.hmg-rx .hmg-rx-score.is-p2 small { color: #f0a26a; }
+.hmg-rx .hmg-rx-score.is-p2 b { color: #ff9a52; text-shadow: 0 0 14px rgba(255, 140, 60, .7); }
+.hmg-rx .hmg-rx-score.is-p1 small { color: #9fbaff; }
+.hmg-rx .hmg-rx-score.is-p1 b { color: #7aa2ff; text-shadow: 0 0 14px rgba(90, 140, 255, .7); }
+.hmg-rx .hmg-rx-mid { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.hmg-rx .hmg-rx-lamp { position: relative; display: block; width: 72px; height: 76px; }
+.hmg-rx .hmg-rx-lamp i { position: absolute; display: block; }
+.hmg-rx .hmg-rx-lamp .dome { left: 8px; top: 0; width: 56px; height: 58px; border-radius: 28px 28px 8px 8px; background: radial-gradient(circle at 40% 30%, #7a2a2f, #3a0f12 72%); box-shadow: inset 0 -6px 10px rgba(0, 0, 0, .45); }
+.hmg-rx .hmg-rx-lamp.is-on .dome { background: radial-gradient(circle at 40% 30%, #ffe0d8, #ff3b30 42%, #a8120b 100%); box-shadow: 0 0 34px 14px rgba(255, 59, 48, .8); }
+.hmg-rx .hmg-rx-lamp .glint { left: 16px; top: 6px; width: 14px; height: 22px; border-radius: 8px; background: rgba(255, 255, 255, .3); }
+.hmg-rx .hmg-rx-lamp .base { left: 0; top: 58px; width: 72px; height: 16px; box-sizing: border-box; border-radius: 4px; background: #1d2233; border-top: 2px solid #3a4360; }
+.hmg-rx .hmg-rx-status { font-size: 12px; font-weight: 800; color: #ffb3a8; white-space: nowrap; }
+.hmg-rx .hmg-breathe { animation: hmg-breathe 1.4s ease-in-out infinite; }
+.hmg-rx .hmg-final { border-radius: 26px; }
+@media (max-height: 760px) {
+  .hmg-rx .hmg-rx-stack { gap: 10px; --rx-card: 146px; --rx-btn: 124px; --rx-board: 128px; }
+  .hmg-rx .hmg-rx-score b { font-size: 54px; }
+  .hmg-rx .hmg-rx-lamp { transform: scale(.85); margin: -6px 0; }
+}
+@media (max-width: 370px) {
+  .hmg-rx .hmg-rx-card-in { gap: 12px; padding: 0 12px 0 14px; }
+  .hmg-rx .hmg-rx-line { font-size: 18px; }
+}
+/* ---- «Вратарь» scene (390 × 520): our net, front view ---- */
+/* ---- keyframes ---- */
+@keyframes hmg-rise { 0% { opacity: 0; transform: translateY(16px); } 100% { opacity: 1; transform: translateY(0); } }
+@keyframes hmg-beam { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
+@keyframes hmg-card-win { 0% { filter: brightness(1.8); } 100% { filter: brightness(1); } }
+@keyframes hmg-btn-wait { 0%, 100% { box-shadow: inset 0 0 0 7px rgba(var(--team-rgb), .35), inset 0 0 0 11px var(--card-bg), 0 0 0 0 rgba(var(--team-rgb), 0); }
+  50% { box-shadow: inset 0 0 0 7px rgba(var(--team-rgb), .6), inset 0 0 0 11px var(--card-bg), 0 0 14px 2px rgba(var(--team-rgb), .25); } }
+@keyframes hmg-shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-9px); } 40% { transform: translateX(9px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(5px); } }
+@keyframes hmg-go { 0% { transform: scale(.5); opacity: 0; } 60% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes hmg-breathe { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .hmg-page .hmg-ui, .hmg-page .hmg-ui * { animation: none !important; transition-duration: 1ms !important; }
+}

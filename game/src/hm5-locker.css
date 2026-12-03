@@ -1,0 +1,142 @@
+/* Round 5, the locker room and the house: the first-step hint of a new room, and the house's room tabs fitted to a phone. */
+
+/* The first step, said once in a new room; it can be closed. */
+.lkb-page .lkb-hint.lkb-hint-step{ pointer-events: auto; display: flex; align-items: center; gap: 6px; width: auto; left: 16px; right: 16px; transform: none; max-width: 528px; margin: 0 auto;
+  padding: 10px 6px 10px 14px; text-align: left; font-weight: 600; line-height: 1.35; background: rgba(20, 33, 61, .9); animation: lkb5-rise .32s cubic-bezier(.2, .8, .2, 1) both; }
+.lkb-page .lkb-hint-step b{ color: #9cc0ff; font-weight: 800; }
+.lkb-page .lkb-hint-step span{ flex: 1; min-width: 0; }
+.lkb-page .lkb-hint-step button{ flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 12px; background: transparent; color: #fff; cursor: pointer; }
+.lkb-page .lkb-hint-step button:active{ background: rgba(255, 255, 255, .14); }
+.lkb-page .lkb-hint-step button:focus-visible{ outline: 3px solid rgba(156, 192, 255, .7); outline-offset: -3px; }
+@keyframes lkb5-rise{ from{ opacity: 0; translate: 0 8px; } to{ opacity: 1; translate: 0 0; } }
+
+/* The six rooms of the house in one row that always fits: equal parts of one bar, nothing cut off at 390 px or 360 px. */
+.lkb-page .lkb-room-tabs{ gap: 0; overflow: hidden; padding: 3px; margin: 0; border-radius: 16px; background: rgba(255, 255, 255, .94); box-shadow: var(--lkb-shadow);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.lkb-page .lkb-room-tabs button{ flex: 1 1 0; min-width: 0; height: 44px; min-height: 44px; padding: 0 1px; border-radius: 13px; background: transparent; box-shadow: none;
+  font-size: clamp(10.5px, 2.95vw, 13px); letter-spacing: -.015em; overflow: hidden; text-overflow: ellipsis; transition: background-color .18s ease, color .18s ease; }
+.lkb-page .lkb-room-tabs button[aria-current='page']{ background: var(--lkb-blue); color: #fff; }
+.lkb-page .lkb-room-tabs button:active{ background: var(--lkb-blue-soft); }
+.lkb-page .lkb-room-tabs button[aria-current='page']:active{ background: var(--lkb-blue); }
+@media (max-width: 380px){ .lkb-page .lkb-room-tabs button{ padding: 0; font-size: clamp(10px, 2.95vw, 13px); } }
+
+@media (prefers-reduced-motion: reduce){
+  .lkb-page .lkb-hint.lkb-hint-step{ animation: none; }
+  .lkb-page .lkb-room-tabs button{ transition: none; }
+}
+
+/* Hockey manager: a quiet, professional clubhouse with controls that leave the room in view. */
+.lkb-page.lk7-dark.lkb-pro {
+  --lkb-card: #111e2e; --lkb-glass: rgba(13, 24, 38, .96); --lkb-line: rgba(166, 194, 222, .16);
+  --lk7-tile: #192b3e; --lk7-tile2: #22394f; --lkb-mute: #9daec2;
+  --lkb-blue: #4b8fd1; --lkb-blue-soft: rgba(102, 176, 229, .14); --lkb-gold: #e3c58f;
+  --lkb-shadow: 0 12px 36px rgba(0, 0, 0, .24), inset 0 1px 0 rgba(214, 231, 245, .06);
+  background: #080f19;
+}
+.lkb-pro.kit-covered { visibility: hidden; pointer-events: none; }
+.lkb-page.lk7-dark.lkb-pro .lkb-scene .lk-scene {
+  background: radial-gradient(ellipse at 48% 42%, #2d4054 0%, #182636 43%, #0b1420 76%) !important;
+}
+.lkb-pro .lkb-top { border: 1px solid var(--lkb-line); border-radius: 18px; padding: 8px; gap: 10px; }
+.lkb-pro .lkb-title h1 { font-size: 20px; letter-spacing: .04em; }
+.lkb-pro .lkb-title small { margin-top: 4px; font-size: 11px; }
+.lkb-pro .lkb-wallet { gap: 4px; flex-direction: column; align-items: stretch; }
+.lkb-pro .lkb-wallet div { height: 24px; padding: 0 8px; justify-content: flex-end; border-radius: 6px; background: transparent !important; box-shadow: none; }
+.lkb-pro .lkb-wallet dd { font-size: 11px; }
+.lkb-pro .lkb-comfort-chip { top: calc(92px + var(--lkb-safe-t)); border: 1px solid var(--lkb-line); border-radius: 12px; padding: 0 10px; font-size: 12px; box-shadow: none; }
+.lkb-pro .lkb-comfort-chip i { border-radius: 7px; font-size: 11px; }
+.lkb-pro .lkb-comfort-chip > span { display: inline-flex; align-items: center; gap: 5px; }
+.lkb-pro .lkb-cam { top: calc(92px + var(--lkb-safe-t)); border: 1px solid var(--lkb-line); padding: 3px; gap: 2px; border-radius: 14px; }
+.lkb-pro .lkb-cam button { width: 42px; height: 44px; }
+.lkb-pro .lkb-room-caption { position: absolute; z-index: 2; top: calc(151px + var(--lkb-safe-t)); left: 20px; right: 80px; display: grid; gap: 5px; pointer-events: none; }
+.lkb-pro .lkb-room-caption span { color: #b8cfdf; font-size: 9px; font-weight: 800; letter-spacing: .16em; }
+.lkb-pro .lkb-room-caption strong { font: 500 clamp(18px, 4.7vw, 25px)/1.2 Oswald, sans-serif; letter-spacing: .015em; color: #f0f4f7; }
+.lkb-pro .lkb-room-caption small { color: #93a8bd; font-size: 10px; line-height: 1.4; }
+.lkb-pro .lk7-quick { left: 16px; right: 16px; top: auto; bottom: calc(112px + var(--lkb-safe-b)); max-width: 540px; margin: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.lkb-pro .lk7-quick button { min-width: 0; height: 56px; padding: 8px; font-size: 12px; border: 1px solid var(--lkb-line); border-radius: 14px; background: var(--lkb-glass); }
+.lkb-pro .lk7-quick button > svg { background: rgba(157, 196, 224, .1); border: 1px solid rgba(157, 196, 224, .12); color: #9dc4e0; width: 32px; height: 34px; padding: 7px; border-radius: 9px; }
+.lkb-pro .lk7-quick button small { color: #aebbd0; font-weight: 600; font-size: 10px; }
+.lkb-pro .lk7-quick button:disabled { opacity: .55; cursor: default; }
+.lkb-pro .lkb-bar { gap: 4px; padding: 6px; border: 1px solid var(--lkb-line); border-radius: 19px; background: #101d2c; }
+.lkb-pro .lkb-bar button { min-height: 72px; gap: 6px; color: #a9bace; border: 1px solid transparent; border-radius: 13px; transition: background-color .18s, border-color .18s, transform .18s; }
+.lkb-pro .lkb-bar button span { font-size: 12px; font-weight: 800; }
+.lkb-pro .lkb-bar button small { font-size: 9px; font-weight: 500; letter-spacing: -.01em; color: #8da4b9; white-space: nowrap; }
+.lkb-pro .lkb-bar button[aria-pressed='true'] { border-color: rgba(108, 176, 227, .4); background: #1c3851; color: #e2f1ff; }
+.lkb-pro .lkb-bar .lkb-kit-entry { background: linear-gradient(145deg, #2d3b43, #1b2a39); border-color: rgba(227, 197, 143, .24); color: #e3c58f; }
+.lkb-pro .lkb-bar .lkb-kit-entry small { color: #c3b79e; }
+.lkb-pro .lkb-hint, .lkb-pro .lkb-hint.lkb-hint-step { bottom: calc(182px + var(--lkb-safe-b)); background: rgba(12, 22, 35, .94); border: 1px solid var(--lkb-line); font-size: 11px; color: #b8c7d7; }
+.lkb-pro .lkb-hint.lkb-hint-step { padding: 7px 4px 7px 12px; border-radius: 12px; box-shadow: none; }
+.lkb-pro .lkb-hint-step b { color: #e0eaf4; }
+.lkb-pro .lkb-toast { top: calc(143px + var(--lkb-safe-t)); max-width: min(540px, calc(100% - 32px)); font-size: 12px; }
+.lkb-pro .lkb-toast .lkb-btn { flex-shrink: 0; font-size: 12px; padding: 0 10px; }
+.lkb-pro .lkb-sheet { border: 1px solid var(--lkb-line); border-bottom: 0; border-radius: 22px 22px 0 0; padding-bottom: calc(108px + var(--lkb-safe-b)); }
+.lkb-pro .lkb-sheet.tall { max-height: min(76dvh, 750px); }
+.lkb-pro .lkb-sheet-head { padding: 12px 18px; }
+.lkb-pro .lkb-sheet-head h2 { font-size: 24px; letter-spacing: .025em; }
+.lkb-pro .lkb-sheet-head p { max-width: 44ch; line-height: 1.5; }
+.lkb-pro .lkb-sheet-top { padding: 0 14px 12px; }
+.lkb-pro .lkb-sheet-body { padding: 0 14px 16px; gap: 12px; }
+.lkb-pro .lkb-tabs { padding-bottom: 4px; gap: 5px; }
+.lkb-pro .lkb-tabs button { min-height: 44px; padding: 0 14px; border-radius: 10px; font-size: 12px; border: 1px solid var(--lkb-line); }
+.lkb-pro .lkb-rows { gap: 9px; }
+.lkb-pro .lkb-row { border-radius: 13px; padding: 12px 10px; }
+.lkb-pro .lkb-row-icon { border: 1px solid rgba(143, 187, 221, .14); border-radius: 10px; }
+.lkb-pro .lkb-row-copy strong { font-size: 13px; }
+.lkb-pro .lkb-row-copy small { font-size: 11px; line-height: 1.45; }
+.lkb-pro .lkb-price { border-radius: 9px; padding: 0 9px; font-size: 12px; background: #2e5779; }
+.lkb-pro .lkb-floors, .lkb-pro .lkb-styles { grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 9px; }
+.lkb-pro .lkb-floor, .lkb-pro .lkb-style { padding: 9px; gap: 5px; border-radius: 12px; border: 1px solid var(--lkb-line); }
+.lkb-pro .lkb-floor-art, .lkb-pro .lkb-style-art { height: 58px; border-radius: 7px; }
+.lkb-pro .lkb-style-classic .lkb-style-art { background: linear-gradient(#b3bdc6 0 48%, #785c46 48% 82%, #303944 82%); }
+.lkb-pro .lkb-btn { border-radius: 10px; font-size: 13px; }
+.lkb-page.lk7-dark.lkb-pro .lkb-btn.primary { background: linear-gradient(145deg, #3974a6, #285d8c); box-shadow: none; }
+.lkb-pro .lkb-card { border: 1px solid var(--lkb-line); border-radius: 18px; }
+.lkb-pro .lkb-tools { gap: 7px; }
+.lkb-pro .lkb-tool { border: 1px solid var(--lkb-line); border-radius: 11px; min-height: 62px; }
+.lkb-pro .lkb-banner { top: calc(92px + var(--lkb-safe-t)); right: 12px; padding: 13px 16px; border-radius: 14px; gap: 6px; }
+.lkb-pro .lkb-build-step { color: #a0b4c8; font-size: 9px; font-weight: 800; letter-spacing: .12em; }
+.lkb-pro .lkb-banner strong { font-size: 20px; }
+.lkb-page.lkb-pro .lkb-banner .lkb-build-payment { color: #aabace; font-size: 10px; }
+.lkb-pro.building .lkb-cam { top: calc(242px + var(--lkb-safe-t)); }
+.lkb-pro.building .lkb-toast { top: calc(222px + var(--lkb-safe-t)); right: 70px; left: 12px; transform: none; width: auto; }
+.lkb-pro .lkb-placement { position: absolute; z-index: 4; bottom: calc(132px + var(--lkb-safe-b)); left: 16px; right: 16px; max-width: 540px; margin: auto; display: flex; align-items: center; gap: 5px; background: var(--lkb-glass); padding: 6px; border: 1px solid var(--lkb-line); border-radius: 12px; }
+.lkb-pro .lkb-placement > span { flex: 1; padding: 0 6px; font-size: 11px; color: #c4d2e1; }
+.lkb-pro .lkb-placement button { flex: none; width: 40px; height: 44px; display: grid; place-items: center; border-radius: 8px; color: #c5d9eb; border: 1px solid var(--lkb-line); background: #1c3045; cursor: pointer; }
+.lkb-pro .lkb-placement button:focus-visible { outline: 2px solid #9dc4e0; outline-offset: 2px; }
+.lkb-pro .lkb-placement button:disabled { opacity: .45; }
+.lkb-pro .lkb-buildbar { flex-wrap: wrap; padding: 8px; border: 1px solid var(--lkb-line); border-radius: 16px; gap: 7px; }
+.lkb-pro .lkb-buildbar .lkb-btn { flex: 1 1 40%; min-height: 42px; }
+.lkb-pro .lkb-buildbar .lkb-btn.grow { flex: 1 1 100%; min-height: 46px; font-size: 14px; }
+.lk-scene .lk-scene-unavailable { display: none; }
+.lk-scene[data-webgl='fallback'] .lk-scene-unavailable, .lk-scene[data-webgl='recovering'] .lk-scene-unavailable { display: block; position: absolute; top: 45%; left: 16%; right: 16%; text-align: center; font: 500 13px/1.6 Manrope, sans-serif; color: #aec1d6; }
+@media (hover: hover) {
+  .lkb-pro .lkb-bar button:hover, .lkb-pro .lk7-quick button:hover { border-color: #7098b7; transform: translateY(-2px); }
+  .lkb-pro .lkb-row-main:hover .lkb-row-copy strong { color: #aed7f5; }
+}
+@media (pointer: coarse) {
+  .lkb-pro .lkb-top, .lkb-pro .lkb-comfort-chip, .lkb-pro .lkb-cam, .lkb-pro .lk7-quick button { backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
+@media (max-width: 380px) {
+  .lkb-pro .lkb-top { gap: 7px; }
+  .lkb-pro .lkb-title h1 { font-size: 18px; }
+  .lkb-pro .lkb-wallet div:first-child { display: flex; }
+  .lkb-pro .lkb-bar button span { font-size: 11px; }
+  .lkb-pro .lkb-bar button small { font-size: 8px; }
+  .lkb-pro .lk7-quick { left: 12px; right: 12px; gap: 6px; }
+  .lkb-pro .lk7-quick button { gap: 5px; font-size: 10px; }
+  .lkb-pro .lk7-quick button small { font-size: 9px; }
+}
+@media (max-height: 670px) {
+  .lkb-pro .lkb-room-caption, .lkb-pro .lkb-hint { display: none; }
+  .lkb-pro .lkb-cam { grid-template-columns: repeat(2, 1fr); }
+  .lkb-pro .lk7-quick { bottom: calc(104px + var(--lkb-safe-b)); }
+  .lkb-pro .lkb-bar button { min-height: 64px; }
+}
+@media (min-width: 900px) {
+  .lkb-pro .lkb-top { max-width: 650px; margin: auto; }
+  .lkb-pro .lkb-room-caption { left: 32px; }
+  .lkb-pro .lkb-sheet { left: auto; right: 24px; width: 440px; bottom: 114px; max-height: calc(100dvh - 220px); padding-bottom: 0; border-radius: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lkb-pro .lkb-bar button, .lkb-pro .lk7-quick button { transition: none; }
+}

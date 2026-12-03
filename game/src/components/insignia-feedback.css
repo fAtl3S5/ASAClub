@@ -1,0 +1,25 @@
+.insignia-sound-setting { position: relative; display: flex; align-items: center; gap: 12px; min-height: 54px; width: 100%; padding: 5px 0; border-block: 1px solid rgba(140,170,235,.12); color: #eef0f6; cursor: pointer; font: 700 14px/1.4 Manrope, sans-serif; letter-spacing: 0; }
+.insignia-sound-setting > svg { color: #6992ec; flex: 0 0 22px; }
+.insignia-sound-setting > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.insignia-sound-setting input { position: absolute; right: 0; top: 50%; transform: translateY(-50%); margin: 0; width: 48px; height: 44px; opacity: 0; cursor: pointer; }
+.insignia-sound-setting i { flex: 0 0 44px; width: 44px; height: 24px; border: 1px solid #8d909b; border-radius: 20px; background: #1c1d20; pointer-events: none; }
+.insignia-sound-setting i::after { content: ''; display: block; width: 18px; height: 18px; margin: 2px; border-radius: 50%; background: #eef0f6; transition: transform .15s; }
+.insignia-sound-setting input:checked + i { background: #6992ec; border-color: #6992ec; }
+.insignia-sound-setting input:checked + i::after { transform: translateX(20px); background: #070708; }
+.insignia-sound-setting input:focus-visible + i { outline: 3px solid #f2b92b; outline-offset: 4px; }
+.insignia-xp-float { position: fixed; z-index: 1100; width: 128px; margin-left: -64px; text-align: center; pointer-events: none; color: #6992ec; font: 400 18px/1.2 'Russo One', sans-serif; font-variant-numeric: tabular-nums; text-shadow: 0 2px 4px #000; animation: insignia-xp-rise 1.1s ease-out both; }
+.insignia-rank-reward { position: relative; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 12px 0 24px; }
+.insignia-rank-emblem { position: relative; isolation: isolate; display: grid; place-items: center; width: 200px; height: 200px; }
+.insignia-rank-emblem::before { content: ''; position: absolute; z-index: -1; inset: -100px; pointer-events: none; background: repeating-conic-gradient(from 0deg, rgba(187,196,218,.26) 0deg 6deg, transparent 6deg 20deg); mask-image: radial-gradient(circle, #000 6%, transparent 62%); animation: insignia-rank-rays 20s linear infinite; }
+.insignia-rank-emblem svg { filter: drop-shadow(0 0 24px #56d0ff66); animation: insignia-rank-enter .6s ease-out both; }
+.insignia-rank-reward h3 { max-width: 100%; margin: 0; color: #eef0f6; font-size: 28px; line-height: 1.15; overflow-wrap: anywhere; }
+.insignia-rank-reward .btn { min-width: min(220px, 100%); min-height: 54px; margin-top: 8px; }
+.prize-overlay--rank .prize-dialog-header h2 { font-size: 12px; color: #6992ec; text-transform: uppercase; }
+@keyframes insignia-xp-rise { from { opacity: 1; transform: translateY(-8px); } to { opacity: 0; transform: translateY(-65px); } }
+@keyframes insignia-rank-rays { to { transform: rotate(360deg); } }
+@keyframes insignia-rank-enter { from { opacity: .3; transform: scale(.85); } to { opacity: 1; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .insignia-xp-float { display: none; }
+  .insignia-rank-emblem::before, .insignia-rank-emblem svg { animation: none; }
+  .insignia-sound-setting i::after { transition: none; }
+}

@@ -1,0 +1,30 @@
+/* The rank card is a two-sheet carousel: the rank, then the academy's top-5 by XP. Swipe or the dots move between them. */
+.app .asa-hut.hut-home .hm-cards { display: grid; grid-auto-flow: column; grid-auto-columns: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; border-radius: 26px; }
+.app .asa-hut.hut-home .hm-cards::-webkit-scrollbar { display: none; }
+.app .asa-hut.hut-home .hm-cards > * { scroll-snap-align: start; scroll-snap-stop: always; min-width: 0; }
+.app .asa-hut.hut-home .hm-dots { display: flex; justify-content: center; gap: 6px; margin-top: -2px; }
+.app .asa-hut.hut-home .hm-dots button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 4px; background: rgba(255, 255, 255, 0.28); transition: width .25s, background .25s; min-width: 0; min-height: 0; }
+.app .asa-hut.hut-home .hm-dots button::after { content: ''; position: absolute; inset: -14px; }
+.app .asa-hut.hut-home .hm-dots button { position: relative; }
+.app .asa-hut.hut-home .hm-dots button.on { width: 22px; background: #fff; }
+/* the second sheet: same cobalt card, the Atlant dimmed behind the list */
+html[data-brand] .app .asa-hut.hut-home .hm-athlete.hm-top5 { display: flex !important; flex-direction: column; align-items: stretch !important; justify-content: flex-start; gap: 6px; padding: 16px 18px !important; }
+html[data-brand] .app .asa-hut.hut-home .hm-athlete.hm-top5::before { opacity: 0.22; }
+.app .asa-hut.hut-home .hm-top5-head { width: 100%; display: flex; justify-content: space-between; gap: 10px; align-items: baseline; font: 700 11px/1 var(--a-body, inherit); letter-spacing: 0.18em; text-transform: uppercase; color: rgba(255, 255, 255, 0.75); margin-bottom: 4px; }
+.app .asa-hut.hut-home .hm-top5-head small { margin-left: auto; letter-spacing: 0.04em; text-transform: none; font-size: 11px; }
+.app .asa-hut.hut-home .hm-top5-note { margin: auto 0; font-size: 13px; color: rgba(255, 255, 255, 0.8); }
+.app .asa-hut.hut-home .hm-top5-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+.app .asa-hut.hut-home .hm-top5-list a { display: grid; grid-template-columns: 18px 30px minmax(0, 1fr) auto; align-items: center; gap: 8px; height: 36px; padding: 0 8px; border-radius: 11px;
+  background: rgba(255, 255, 255, 0.06); color: #fff; text-decoration: none; }
+.app .asa-hut.hut-home .hm-top5-list li.p1 a, .app .asa-hut.hut-home .hm-top5-list li.p2 a, .app .asa-hut.hut-home .hm-top5-list li.p3 a { background: rgba(255, 255, 255, 0.11); }
+.app .asa-hut.hut-home .hm-top5-list li.me a { box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.85); background: rgba(255, 255, 255, 0.16); }
+.app .asa-hut.hut-home .hm-top5-num { font: 700 15px/1 var(--a-display, inherit); text-align: center; color: #c7d2ff; }
+.app .asa-hut.hut-home .hm-top5-list li.p1 .hm-top5-num { color: #f6d27a; } .app .asa-hut.hut-home .hm-top5-list li.p2 .hm-top5-num { color: #e4e9f7; } .app .asa-hut.hut-home .hm-top5-list li.p3 .hm-top5-num { color: #e8a96c; }
+.app .asa-hut.hut-home .hm-top5-ava { width: 30px; height: 30px; display: grid; place-items: center; } .app .asa-hut.hut-home .hm-top5-ava svg { width: 30px; height: 30px; filter: drop-shadow(0 2px 4px rgba(4, 14, 56, 0.6)); }
+.app .asa-hut.hut-home .hm-top5-who { display: grid; min-width: 0; line-height: 1.1; }
+.app .asa-hut.hut-home .hm-top5-name { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app .asa-hut.hut-home .hm-top5-rank { font-size: 10.5px; font-weight: 700; color: rgba(255, 255, 255, 0.7); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app .asa-hut.hut-home .hm-top5-xp { font: 700 15px/1 var(--a-display, inherit); min-width: 52px; text-align: right; }
+.app .asa-hut.hut-home .hm-top5-foot { margin-top: auto; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 12px; font-weight: 700; color: rgba(255, 255, 255, 0.85); text-decoration: none; white-space: nowrap; }
+.app .asa-hut.hut-home .hm-top5-foot b { color: #fff; overflow: hidden; text-overflow: ellipsis; }
+@media (prefers-reduced-motion: reduce) { .app .asa-hut.hut-home .hm-cards { scroll-behavior: auto; } }

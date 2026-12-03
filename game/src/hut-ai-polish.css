@@ -1,0 +1,64 @@
+/* ASA AI, the visual pass: the chat clears the bottom bar, bubbles read as a conversation, the first screen is a hero
+   with prompt chips, the composer is one rounded field with a round send button. Loaded after hut-ai.css. */
+html[data-brand] main.main-content:has(.asa-ai.hut-ai) { padding-bottom: calc(var(--nav-h, 68px) + 26px + env(safe-area-inset-bottom)); }
+html[data-brand] .app.insignia .asa-hut.hut-ai.asa-ai { --aip-card: #131a33; --aip-edge: #2b3a6b; --aip-blue: #2b5fe0; --aip-sub: #c7d2ff; --aip-mute: #8e9bc4; }
+
+/* header and meta */
+html[data-brand] .app.insignia .asa-hut.hut-ai.asa-ai .asa-ai-header { padding: 10px 14px 8px; border: 0; box-shadow: none; }
+html[data-brand] .app.insignia .asa-hut.hut-ai.asa-ai .asa-ai-meta { padding: 6px 14px 10px; border: 0; box-shadow: none; }
+html[data-brand] .app.insignia .asa-hut.hut-ai.asa-ai .asa-ai-title { font: 700 13px/1.2 var(--a-body, 'Manrope', system-ui, sans-serif); color: var(--aip-sub); }
+html[data-brand] .app.insignia .asa-hut.hut-ai.asa-ai .asa-ai-budget { padding: 0 10px; height: 30px; display: inline-flex; align-items: center; gap: 6px; border-radius: 99px; background: rgba(43, 95, 224, .18); box-shadow: inset 0 0 0 1px rgba(90, 136, 235, .45); color: #fff; font: 700 12px/1 var(--a-body, 'Manrope', system-ui, sans-serif); }
+html[data-brand] .app.insignia .asa-hut.hut-ai.asa-ai .asa-ai-budget[data-low='true'] { color: #ffd98a; }
+html[data-brand] .app.insignia .asa-hut.hut-ai.asa-ai .asa-ai-icon { width: 40px; height: 40px; border-radius: 50% !important; background: rgba(255, 255, 255, .06); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); }
+
+/* the first screen: hero + chips + tools */
+html[data-brand] .app.insignia .asa-hut.hut-ai.asa-ai .asa-ai-transcript { padding: 4px 14px 14px; }
+html[data-brand] .app.insignia .asa-hut.hut-ai.asa-ai .asa-ai-empty { gap: 12px; justify-content: flex-start; min-height: 0; padding: 6px 0 12px; }
+html[data-brand] .app.insignia .asa-hut.hut-ai.asa-ai .asa-ai-welcome { position: relative; overflow: hidden; width: 100%; gap: 14px; padding: 18px 16px; border-radius: 22px;
+  background: radial-gradient(90% 120% at 100% 0%, rgba(90, 136, 235, .38), transparent 60%), linear-gradient(160deg, #18245a, #0f1526); box-shadow: inset 0 0 0 1px rgba(143, 180, 255, .35), 0 16px 32px -18px rgba(43, 95, 224, .9); }
+html[data-brand] .app.insignia .asa-hut.hut-ai.asa-ai .asa-ai-welcome h2 { font: 600 20px/1.05 'Unbounded', 'Oswald', sans-serif; text-transform: uppercase; color: #fff; }
+html[data-brand] .app.insignia .asa-hut.hut-ai.asa-ai .asa-ai-welcome small { color: var(--aip-sub); }
+html[data-brand] .app.insignia .asa-hut.hut-ai.asa-ai .asa-ai-prompts { display: flex; flex-wrap: wrap; gap: 8px; }
+html[data-brand] .app.insignia .asa-hut.hut-ai.asa-ai .asa-ai-prompts button { width: auto; min-height: 40px; padding: 8px 12px 8px 8px; gap: 8px; border-radius: 99px !important; background: var(--aip-card); box-shadow: inset 0 0 0 1px var(--aip-edge); font: 700 12.5px/1.2 var(--a-body, 'Manrope', system-ui, sans-serif); color: #fff; }
+html[data-brand] .app.insignia .asa-hut.hut-ai.asa-ai .asa-ai-prompts button { max-width: 100%; }
+html[data-brand] .app.insignia .asa-hut.hut-ai.asa-ai .asa-ai-prompts button > span { flex: 0 1 auto; min-width: 0; white-space: normal; }
+html[data-brand] .app.insignia .asa-hut.hut-ai.asa-ai .asa-ai-prompts button > :last-child:not(span) { display: none; }
+html[data-brand] .app.insignia .asa-hut.hut-ai.asa-ai .asa-ai-prompts button .ai-emblem { width: 26px; height: 26px; }
+html[data-brand] .app.insignia .asa-hut.hut-ai.asa-ai .hai-tools-title { margin: 6px 0 -4px; font: 800 11px/1 var(--a-body, 'Manrope', system-ui, sans-serif); letter-spacing: .14em; text-transform: uppercase; color: var(--aip-mute); }
+
+/* bubbles */
+html[data-brand] .app.insignia .asa-hut.hut-ai.asa-ai .asa-ai-turn { margin-bottom: 18px; }
+html[data-brand] .app.insignia .asa-hut.hut-ai.asa-ai .asa-ai-user { margin: 0 0 10px 44px; padding: 10px 14px 11px; border-radius: 18px 18px 4px 18px !important;
+  background: linear-gradient(160deg, #3b74f2, #2149c4) !important; box-shadow: 0 10px 20px -14px rgba(43, 95, 224, .9); }
+html[data-brand] .app.insignia .asa-hut.hut-ai.asa-ai .asa-ai-user .asa-ai-speaker { display: none; }
+html[data-brand] .app.insignia .asa-hut.hut-ai.asa-ai .asa-ai-user p { margin: 0; font-size: 14.5px; }
+html[data-brand] .app.insignia .asa-hut.hut-ai.asa-ai .asa-ai-reply { margin: 0 24px 0 0; padding: 6px 14px 12px; border-radius: 4px 18px 18px 18px !important; background: var(--aip-card) !important; box-shadow: inset 0 0 0 1px var(--aip-edge) !important; }
+html[data-brand] .app.insignia .asa-hut.hut-ai.asa-ai .asa-ai-reply-heading { min-height: 34px; margin-bottom: 0; }
+html[data-brand] .app.insignia .asa-hut.hut-ai.asa-ai .asa-ai-reply-heading .asa-ai-speaker { font: 800 10.5px/1 var(--a-body, 'Manrope', system-ui, sans-serif); letter-spacing: .12em; text-transform: uppercase; color: var(--aip-mute); }
+html[data-brand] .app.insignia .asa-hut.hut-ai.asa-ai .asa-ai-reply-heading .asa-ai-icon { width: 32px; height: 32px; background: none; box-shadow: none; }
+html[data-brand] .app.insignia .asa-hut.hut-ai.asa-ai .asa-ai-reply p { font-size: 14.5px; line-height: 1.55; }
+html[data-brand] .app.insignia .asa-hut.hut-ai.asa-ai .asa-ai-reply[data-pending='true']::after { height: 2px; background: linear-gradient(90deg, transparent, #5a88eb, transparent); }
+html[data-brand] .app.insignia .asa-hut.hut-ai.asa-ai .asa-ai-status { padding: 8px 0 2px; color: var(--aip-sub); }
+
+/* composer */
+html[data-brand] .app.insignia .asa-hut.hut-ai.asa-ai .asa-ai-composer { padding: 8px 14px 4px; box-shadow: none; background: linear-gradient(180deg, transparent, rgba(10, 14, 28, .9) 30%); }
+html[data-brand] .app.insignia .asa-hut.hut-ai.asa-ai .asa-ai-consent { align-items: center; gap: 8px; margin-bottom: 8px; padding: 6px 10px; border-radius: 12px; background: rgba(255, 255, 255, .04); font-size: 11px; line-height: 1.35; }
+html[data-brand] .app.insignia .asa-hut.hut-ai.asa-ai .asa-ai-consent input { width: 20px; height: 20px; border-radius: 6px !important; }
+html[data-brand] .app.insignia .asa-hut.hut-ai.asa-ai .asa-ai-input-row { align-items: center; gap: 8px; padding: 5px 5px 5px 14px; border-radius: 24px !important; background: var(--aip-card) !important; box-shadow: inset 0 0 0 1px var(--aip-edge) !important; }
+html[data-brand] .app.insignia .asa-hut.hut-ai.asa-ai .asa-ai-input-row:focus-within { box-shadow: inset 0 0 0 1.5px #5a88eb, 0 0 0 4px rgba(90, 136, 235, .14) !important; }
+html[data-brand] .app.insignia .asa-hut.hut-ai.asa-ai .asa-ai-input-row textarea { height: 40px; min-height: 40px; max-height: 120px; padding: 9px 0; resize: none; font-size: 15px; }
+html[data-brand] .app.insignia .asa-hut.hut-ai.asa-ai .asa-ai-send { width: 40px; height: 40px; min-height: 40px; align-self: center; border-radius: 50% !important; background: var(--aip-blue); box-shadow: 0 8px 16px -8px rgba(43, 95, 224, .9); }
+html[data-brand] .app.insignia .asa-hut.hut-ai.asa-ai .asa-ai-composer-footer { padding: 4px 8px 0; font-size: 10px; color: var(--aip-mute); }
+html[data-brand] .app.insignia .asa-hut.hut-ai.asa-ai .asa-ai-notice { margin: 0 0 6px; padding: 8px 10px; border-radius: 10px; background: rgba(243, 201, 105, .1); color: #ffd98a; }
+
+/* history sheet */
+html[data-brand] .app.insignia .asa-hut.hut-ai.asa-ai .asa-ai-history { padding: 8px 14px 14px; border: 0; background: transparent; }
+html[data-brand] .app.insignia .asa-hut.hut-ai.asa-ai .asa-ai-history ul { display: grid; gap: 6px; }
+html[data-brand] .app.insignia .asa-hut.hut-ai.asa-ai .asa-ai-history li { border: 0; border-radius: 14px; background: var(--aip-card); box-shadow: inset 0 0 0 1px var(--aip-edge); overflow: hidden; }
+html[data-brand] .app.insignia .asa-hut.hut-ai.asa-ai .asa-ai-history-item { padding: 10px 12px; }
+html[data-brand] .app.insignia .asa-hut.hut-ai.asa-ai .asa-ai-history-item span { font-weight: 700; color: #fff; }
+html[data-brand] .app.insignia .asa-hut.hut-ai.asa-ai .asa-ai-history-item[aria-current] { background: rgba(43, 95, 224, .22); }
+html[data-brand] .app.insignia .asa-hut.hut-ai.asa-ai .asa-ai-delete { background: none; box-shadow: none; margin-right: 4px; }
+/* the app bar sits above the chat like on every other page; the chat's own header stays compact under it */
+html[data-brand] .app.insignia .asa-hut.hut-ai.asa-ai > .sport-header { flex: none; margin: 0 -16px 4px; }
+html[data-brand] .app.insignia .asa-hut.hut-ai.asa-ai .asa-ai-header { padding-top: 6px; }

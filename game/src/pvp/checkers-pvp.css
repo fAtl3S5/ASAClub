@@ -1,0 +1,10 @@
+/* Checkers against an athlete: the board itself is the shared 2.5D board (components/checkers-board3d.css);
+   this file only styles the turn line above it. Cyan = your turn. */
+.pvpck .pvpck-status { min-height: 44px; margin: 0 0 4px; justify-content: flex-start; font: 600 14px/1.15 'Oswald', sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: var(--hut-sub); }
+.pvpck .pvpck-status::before { content: ''; flex: none; width: 10px; height: 10px; background: currentColor; transform: rotate(45deg); }
+.pvpck .pvpck-status[data-mine='true'] { color: #fff; background: linear-gradient(90deg, rgba(90, 136, 235, 0.36), rgba(47, 105, 229, 0.3) 60%, rgba(30, 32, 35, 0.85));
+  box-shadow: inset 4px 0 0 #5a88eb, inset 0 0 0 1px rgba(90, 136, 235, 0.5), 0 0 22px rgba(90, 136, 235, 0.18); }
+.pvpck .pvpck-status[data-mine='true']::before { color: #5a88eb; box-shadow: 0 0 10px #5a88eb; animation: pvpck-beat 1.4s ease-in-out infinite; }
+.pvpck .pvpck-status[data-mine='false']:not([data-tone])::before { animation: pvpck-beat 1s ease-in-out infinite; }
+@keyframes pvpck-beat { 50% { transform: rotate(45deg) scale(0.6); opacity: 0.6; } }
+@media (prefers-reduced-motion: reduce) { .pvpck .pvpck-status::before { animation: none; } }

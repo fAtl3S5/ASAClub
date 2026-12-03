@@ -1,0 +1,104 @@
+/* Opt-in measurement layout: keep the shared theme and Mobility independent. */
+.insignia .athlete-state-page.health-workspace {
+  --state-accent: var(--cyan, #5a88eb);
+  width: 100%;
+  max-width: 720px;
+  padding-bottom: 32px;
+}
+
+.app.insignia .health-workspace .fn-emblem {
+  border-radius: 8px;
+  background: #202125;
+  color: var(--state-accent);
+}
+
+.app.insignia .health-workspace .state-tabs {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-radius: 8px;
+}
+
+.app.insignia .athlete-state-page.health-workspace .state-tabs button {
+  min-width: 0;
+  padding: 8px 4px;
+  gap: 5px;
+  border-radius: 6px;
+  line-height: 1.4;
+}
+
+.insignia .health-workspace .state-tabs span { min-width: 0; overflow-wrap: anywhere; }
+.insignia .health-workspace .state-section-heading :is(h2, h3) { margin: 0; }
+.insignia .health-workspace .state-field { justify-content: flex-end; }
+.insignia .health-workspace .state-field > span { line-height: 1.5; overflow-wrap: anywhere; }
+.insignia .health-workspace .state-date-sleep { align-items: stretch; margin-bottom: 12px; }
+.insignia .health-workspace .state-date-sleep .state-field-day { margin-bottom: 0; }
+.insignia .health-workspace .state-fields > :only-child { grid-column: 1 / -1; }
+
+.app.insignia .athlete-state-page.health-workspace :is(input, select, textarea):not([type=range]):not([type=checkbox]) {
+  min-width: 0;
+  border-radius: 6px;
+  scroll-margin-block: 16px calc(var(--classic-nav-height, 76px) + 16px);
+}
+
+/* Native date inputs otherwise grow taller than adjacent number inputs. */
+.app.insignia .health-workspace :is(input, select):not([type=range]):not([type=checkbox]) { height: 46px; }
+
+.insignia .health-workspace :is(.health-actions, .state-next-actions, .state-source-options) {
+  display: grid;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.insignia .health-workspace .health-actions { grid-template-columns: minmax(0, 1fr); }
+.insignia .health-workspace .state-source-options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.app.insignia .athlete-state-page.health-workspace :is(.state-primary, .health-outline, .state-source-options button) {
+  min-width: 0;
+  min-height: 44px;
+  height: auto;
+  border-radius: 8px;
+  line-height: 1.4;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  scroll-margin-block: 16px calc(var(--classic-nav-height, 76px) + 16px);
+}
+
+.insignia .health-workspace :is(button, a) > svg { flex-shrink: 0; }
+.insignia .health-workspace .state-next-actions .health-outline { padding-inline: 6px; }
+.app.insignia .health-workspace .health-record { border-radius: 8px; }
+.insignia .health-workspace .health-record header button { flex-shrink: 0; width: 44px; height: 44px; }
+.insignia .health-workspace .state-saved-heading { color: var(--state-accent); }
+.insignia .health-workspace .nutrition-metrics dd { color: var(--state-accent); }
+
+/* A full-size figure keeps the separate left/right hit areas usable on phones. */
+.insignia .health-workspace .state-pain-figure {
+  grid-template-columns: 224px minmax(0, 1fr);
+  gap: 16px;
+}
+.insignia .health-workspace .state-pain-figure .pain-map {
+  width: 224px;
+  height: auto;
+  max-height: none;
+}
+.insignia .health-workspace .state-pain-figure .pain-map > svg {
+  width: 100%;
+  height: auto;
+  max-height: none;
+  aspect-ratio: 240 / 365;
+  overflow: visible;
+}
+.insignia .health-workspace .pain-hit { pointer-events: all; }
+.insignia .health-workspace .pain-map [aria-disabled=true] { cursor: default; }
+
+@media (max-width: 520px) {
+  .insignia .health-workspace .state-pain-figure { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .insignia .health-workspace .state-pain-figure > div {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    align-items: stretch;
+  }
+}
+
+@media (max-width: 360px) {
+  .app.insignia .athlete-state-page.health-workspace .state-tabs button { font-size: 11px; gap: 4px; }
+  .insignia .health-workspace .state-source-options button { padding-inline: 4px; }
+}

@@ -1,0 +1,23 @@
+/* Text on narrow phones (320–390 px), app-wide.
+
+   1. Words wrap between words, not inside them. Many rules across the app use `overflow-wrap: anywhere` to keep long
+      words from spilling out of a box. It also tells the layout that the box may shrink to the width of one letter,
+      so a title next to an icon or a number got squeezed and split mid-word («Трениро|вка»). `break-word` still breaks
+      a word that cannot fit on a line of its own, but lets the box keep the width of its longest word. */
+body * { overflow-wrap: break-word !important; word-break: normal !important; }
+
+/* …except text that is one long token on purpose (a promo code, a @handle, chat messages with links), which may still
+   break anywhere instead of pushing the page sideways. */
+body :is(.store-promo, .player-handle, .asa-ai-transcript, .asa-ai-turn p, .media-description, .health-record > p) {
+  overflow-wrap: anywhere !important; }
+
+/* 2. Russian words are hyphenated where a line has to break inside one (the page is lang="ru"), so a long word in a
+      narrow tile breaks as «Трени-ровка», not «Трениро|вка». Only headings and tile titles: running text keeps its
+      ragged right edge. */
+body :is(h1, h2, h3, h4, .ah-title, .hk-h2, .ah-h2) { hyphens: auto; -webkit-hyphens: auto; hyphenate-limit-chars: 10 4 4; }
+
+/* 3. Segmented choices (Каталог · Перки · …) in the hockey shop and elsewhere: three across a 320 px screen leave each
+      button ~90 px, so the side padding gives way before the word does. */
+@media (max-width: 374px) {
+  .hk-root.hut .hut-segment .hk-choice { padding: 0 6px; letter-spacing: 0.02em; }
+}

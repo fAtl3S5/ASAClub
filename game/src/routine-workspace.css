@@ -1,0 +1,37 @@
+.insignia .insignia-routine .ip-routine-progress { padding:14px 0; margin:0; border-block:1px solid #36383e; background:transparent; border-radius:0; gap:14px; }
+.insignia .insignia-routine .ip-routine-progress b { font-size:13px; line-height:1.4; }
+.insignia .insignia-routine .ip-routine-progress small { font-size:11px; line-height:1.5; }
+.insignia .insignia-routine .ip-routine-tools { margin:16px 0 10px; }
+.insignia .insignia-routine .ip-routine-tools h2 { font-size:15px; }
+.insignia .insignia-routine .ip-text-button { font:800 12px/1.4 var(--font-body); }
+.insignia .insignia-routine .routine-tabs { gap:8px; }
+.insignia .insignia-routine .routine-tabs button { min-height:66px; padding:10px; border:1px solid #43464e; background:#151619; border-radius:8px; box-shadow:none; }
+.insignia .insignia-routine .routine-tabs button.is-morning.is-active { background:#34363b; border-color:#80a3ee; box-shadow:inset 0 3px #e9c775; }
+.insignia .insignia-routine .routine-tabs button.is-evening.is-active { background:#35373d; border-color:#bcc5db; box-shadow:inset 0 3px #b8a4ff; }
+.insignia .insignia-routine .routine-tabs button b { font-size:13px; }
+.insignia .insignia-routine .routine-tabs button small { font-size:10px; }
+.insignia .insignia-routine .routine-tabs button > i { display:none; }
+.insignia .insignia-routine .routine-stats-link { margin:10px 0; padding:10px 0; border:0; background:transparent; }
+.insignia .insignia-routine .routine-stats-link b { font-size:12px; }
+.insignia .insignia-routine .routine-stats-link small { font-size:10px; }
+.insignia .insignia-routine .ip-routine-block { margin:0; padding:0; border:0; border-radius:0; background:transparent; }
+.insignia .insignia-routine .ip-routine-block::before { display:none; }
+.insignia .insignia-routine .routine-tabs button::after { display:none; }
+.insignia .insignia-routine .ip-routine-block-heading { padding:12px 0; border-bottom:1px solid #43454d; }
+.insignia .insignia-routine .ip-routine-block-heading h2 { font-size:15px; }
+.insignia .insignia-routine .ip-checkin-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:12px; margin:18px 0 6px; color:#eaedf3; }
+.insignia .insignia-routine .ip-checkin-heading span { font-size:10px; color:#a4a7af; font-weight:500; }
+.insignia .insignia-routine .ip-task-line { border-bottom:1px solid #33353b; padding:3px 0; }
+.insignia .insignia-routine .ip-task { min-height:62px; padding:9px 4px; border:0; border-radius:6px; background:transparent; gap:11px; }
+.insignia .insignia-routine .ip-task .ip-row-copy b { font-size:13px; line-height:1.4; }
+.insignia .insignia-routine .ip-task .ip-row-copy small { font-size:11px; line-height:1.5; }
+.insignia .insignia-routine .ip-task-check { display:grid; place-items:center; flex:0 0 28px; width:28px; height:28px; border:1px solid #686c78; border-radius:8px; color:#8da8e3; background:#191a1d; }
+.insignia .insignia-routine .ip-task[data-complete=true] { background:#1d846014; }
+.insignia .insignia-routine .ip-task[data-complete=true] .ip-task-check { background:#53d9aa; color:#062d24; border-color:#8fffd1; box-shadow:0 0 12px #44dfaa26; }
+.insignia .insignia-routine .ip-task[data-complete=true] .ip-task-check svg { animation:routine-check-in .25s ease-out; }
+.routine-saving { animation:routine-saving 1s linear infinite; }
+.routine-metric-sheet { background:#131315; border:1px solid #50535c; border-radius:8px; padding:20px 16px; }
+.routine-metric-sheet .btn { border-radius:6px; }
+@keyframes routine-check-in { from { transform:scale(.5); opacity:0; } to { transform:scale(1); opacity:1; } }
+@keyframes routine-saving { to { transform:rotate(360deg); } }
+@media(prefers-reduced-motion:reduce) { .insignia .insignia-routine .ip-task-check svg { animation:none !important; } }

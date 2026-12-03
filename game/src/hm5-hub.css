@@ -1,0 +1,233 @@
+/* Round 5, «hub»: the manager's main screen, achievements, perk tiles and the league's two modes.
+   One badge language (an icon in a rounded square), fixed heights everywhere: nothing stretches with its text. */
+.hk-root.hut {
+  --hm5-blue: #2f69e5;
+  --hm5-blue-hi: #5a88eb;
+  --hm5-navy: #14213d;
+  --hm5-ink: #c9d6f2;
+  --hm5-card: rgba(20, 33, 61, 0.86);
+  --hm5-edge: rgba(151, 181, 244, 0.22);
+}
+
+/* ── the badge: an icon in a rounded square ── */
+.hm5-ico { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; color: #fff;
+  background: var(--hm5-blue); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 6px 14px -8px rgba(47, 105, 229, 0.9); }
+.hm5-ico.shield { background: linear-gradient(160deg, #6f9bf3 0%, var(--hm5-blue) 55%, #1d4fb8 100%); }
+.hm5-ico.perk.elite { background: linear-gradient(160deg, #8f7af0 0%, #4a3fc4 60%, #2a2a8a 100%); box-shadow: inset 0 0 0 1.5px rgba(243, 205, 120, 0.75), 0 6px 14px -8px rgba(110, 90, 230, 0.9); }
+.hm5-h3 { display: flex; align-items: center; gap: 8px; margin: 0; font: 600 17px/1.15 'Oswald', sans-serif; letter-spacing: 0.04em; text-transform: uppercase; color: #fff; }
+
+/* ── «Играть»: club blue, a soft breathing glow, a puck that slides, a press ── */
+.hm5-playpanel { margin: 8px 0 4px; }
+.hk-root.hut .hm5-play { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr) 24px; align-items: center; gap: 12px;
+  width: 100%; height: 72px; padding: 0 16px 0 18px; overflow: hidden; border: 0; border-radius: 18px; color: #fff; text-align: left; cursor: pointer;
+  background: linear-gradient(180deg, #4b80ee 0%, var(--hm5-blue) 48%, #1f55cf 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38), inset 0 -2px 0 rgba(10, 30, 90, 0.35), 0 10px 24px rgba(47, 105, 229, 0.38);
+  animation: hm5-glow 2.4s ease-in-out infinite; transition: transform 0.12s ease, filter 0.12s ease; -webkit-tap-highlight-color: transparent; }
+.hk-root.hut .hm5-play:active { transform: scale(0.97) translateY(1px); filter: brightness(0.92); }
+.hk-root.hut .hm5-play:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+/* a slow sheen crossing the ice of the button */
+.hm5-play-ice { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.22) 50%, transparent 65%);
+  transform: translateX(-100%); animation: hm5-sheen 4.8s ease-in-out infinite; }
+.hm5-puck { position: relative; justify-self: center; animation: hm5-puck 2.4s ease-in-out infinite; filter: drop-shadow(0 3px 3px rgba(8, 24, 70, 0.45)); }
+.hm5-play-copy { position: relative; display: grid; gap: 4px; min-width: 0; }
+.hm5-play-copy strong { font: 700 27px/1 'Oswald', sans-serif; letter-spacing: 0.06em; text-transform: uppercase; }
+.hm5-play-copy small { font: 500 12px/1.2 'Oswald', sans-serif; letter-spacing: 0.05em; text-transform: uppercase; color: #dbe6ff;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hm5-play-go { position: relative; font: 700 30px/1 'Oswald', sans-serif; text-align: center; opacity: 0.85; animation: hm5-nudge 2.4s ease-in-out infinite; }
+@keyframes hm5-glow { 0%, 100% { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38), inset 0 -2px 0 rgba(10, 30, 90, 0.35), 0 10px 24px rgba(47, 105, 229, 0.38); }
+  50% { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38), inset 0 -2px 0 rgba(10, 30, 90, 0.35), 0 10px 36px rgba(71, 128, 245, 0.72); } }
+@keyframes hm5-puck { 0%, 100% { transform: translateX(-3px); } 50% { transform: translateX(5px); } }
+@keyframes hm5-nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(4px); } }
+@keyframes hm5-sheen { 0%, 55% { transform: translateX(-100%); } 85%, 100% { transform: translateX(100%); } }
+
+.hm5-play-modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+.hk-root.hut .hm5-play-modes > * { display: grid; justify-items: center; align-content: center; gap: 3px; height: 68px; padding: 0 6px; border: 0; border-radius: 14px;
+  color: #fff; text-decoration: none; text-align: center; cursor: pointer; background: var(--hm5-card); box-shadow: inset 0 0 0 1px var(--hm5-edge);
+  transition: transform 0.12s ease, background 0.15s ease; }
+.hk-root.hut .hm5-play-modes > *:active { transform: scale(0.96); background: rgba(47, 105, 229, 0.4); }
+.hm5-play-modes svg { color: var(--hm5-blue-hi); }
+.hm5-play-modes b { font: 600 15px/1 'Oswald', sans-serif; letter-spacing: 0.06em; color: #fff; }
+.hm5-play-modes small { max-width: 100%; font-size: 11px; line-height: 1.2; color: var(--hm5-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ── the tiles of the main screen: one height, a picture, a name, one line about what is inside ── */
+.hm5-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 6px; }
+.hk-root.hut .hm5-tile { position: relative; display: grid; grid-template-rows: 52px 20px 32px; align-content: start; gap: 6px; height: 140px; min-width: 0; padding: 12px;
+  overflow: hidden; border: 0; border-radius: 16px; color: #fff; font: inherit; text-align: left; cursor: pointer;
+  background: var(--hm5-card); box-shadow: inset 0 0 0 1px var(--hm5-edge);
+  animation: hm5-in 0.36s cubic-bezier(0.2, 0.8, 0.3, 1) both; transition: transform 0.12s ease, box-shadow 0.2s ease, background 0.2s ease; }
+.hk-root.hut .hm5-tile:nth-child(2) { animation-delay: 0.04s; }
+.hk-root.hut .hm5-tile:nth-child(3) { animation-delay: 0.08s; }
+.hk-root.hut .hm5-tile:nth-child(4) { animation-delay: 0.12s; }
+.hk-root.hut .hm5-tile:nth-child(5) { animation-delay: 0.16s; }
+.hk-root.hut .hm5-tile:nth-child(6) { animation-delay: 0.2s; }
+.hk-root.hut .hm5-tile:nth-child(7) { animation-delay: 0.24s; }
+.hk-root.hut .hm5-tile:nth-child(8) { animation-delay: 0.28s; }
+.hk-root.hut .hm5-tile:active { transform: scale(0.97); background: rgba(31, 52, 99, 0.95); }
+.hk-root.hut .hm5-tile:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--hm5-blue-hi); }
+@media (hover: hover) { .hk-root.hut .hm5-tile:hover { box-shadow: inset 0 0 0 1px var(--hm5-blue-hi), 0 0 22px rgba(90, 136, 235, 0.22); } }
+.hm5-tile-art { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 52px; min-width: 0; }
+.hm5-tile-art .hk-crest-svg { flex: none; }
+.hm5-tile-title { font: 600 17px/20px 'Oswald', sans-serif; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hm5-tile-sub { font-size: 12px; line-height: 16px; color: var(--hm5-ink); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+/* «create a club»: the one tile that asks for a tap */
+.hk-root.hut .hm5-tile.call { background: linear-gradient(160deg, rgba(47, 105, 229, 0.55), rgba(20, 33, 61, 0.92)); box-shadow: inset 0 0 0 1.5px var(--hm5-blue-hi); }
+.hm5-tile.call .hm5-tile-sub { color: #e6eeff; }
+/* the old pictures, brought down to the tile's fixed art row */
+.hm5-tile .hut-rink-art { width: 70px; height: 52px; margin: 0; }
+.hm5-tile .hut-arena-art { width: 90px; height: 52px; margin: 0; }
+.hm5-tile .hm5-fan { width: 88px; margin: 0; }
+.hm5-tile .hm5-fan { margin-top: 4px; height: 48px; }
+.hm5-tile .hm5-fan .hut-fan-card { width: 30px; height: 40px; transform: translateX(calc(-50% + (var(--i) - 1) * 24px)) rotate(calc((var(--i) - 1) * 10deg)); }
+.hm5-tile .hm5-fan .hut-fan-card:nth-child(2) { width: 34px; height: 46px; }
+.hm5-tile .hm5-fan .hut-fan-card b { font-size: 11px; left: 3px; top: 3px; }
+.hm5-tile .hm5-fan .hut-fan-mono { font-size: 12px; padding-top: 10px; }
+.hk-root.hut .hm5-tile.hut-base-tile .hm5-tile-sub { color: var(--hm5-ink); }
+/* achievements: the shield badge and the earned / total counter */
+.hm5-ach-count { font: 600 15px/1 'Oswald', sans-serif; letter-spacing: 0.02em; color: var(--hm5-ink); white-space: nowrap; }
+.hm5-ach-count b { font-size: 26px; font-weight: 700; color: #fff; }
+.hm5-ach-dot { position: absolute; left: 48px; top: 6px; min-width: 22px; height: 22px; padding: 0 6px; display: grid; place-items: center; border-radius: 11px;
+  font: 700 12px/1 'Oswald', sans-serif; color: var(--hm5-navy); background: #fff; box-shadow: 0 0 0 2px var(--hm5-navy); animation: hm5-pop 0.4s 0.4s cubic-bezier(0.2, 1.5, 0.4, 1) both; }
+@keyframes hm5-in { from { opacity: 0; transform: translateY(12px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes hm5-pop { from { transform: scale(0); } to { transform: scale(1); } }
+
+/* ── achievements: a grid of badges, three states ── */
+.hm5-achs-head { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 6px 12px; padding: 12px; border-radius: 16px;
+  background: var(--hm5-card); box-shadow: inset 0 0 0 1px var(--hm5-edge); }
+.hm5-achs-title { display: grid; gap: 2px; min-width: 0; }
+.hk-root.hut .hm5-achs-title .hk-h2 { margin: 0; }
+.hm5-achs-title span { font-size: 12.5px; color: var(--hm5-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hm5-achs-bar { grid-column: 1 / -1; display: block; height: 6px; border-radius: 3px; overflow: hidden; background: rgba(255, 255, 255, 0.1); }
+.hm5-achs-bar i { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--hm5-blue), #7fa6f5); transition: width 0.5s ease; }
+.hm5-achs .hut-slot-chips { margin-top: 10px; }
+.hm5-legend { display: flex; gap: 14px; margin: 10px 0 0; padding: 0; list-style: none; font-size: 12px; color: var(--hm5-ink); }
+.hm5-legend li { display: inline-flex; align-items: center; gap: 6px; }
+.hm5-legend i { width: 12px; height: 12px; border-radius: 4px; }
+.hm5-legend i.earned { background: var(--hm5-blue); }
+.hm5-legend i.progress { box-shadow: inset 0 0 0 2px var(--hm5-blue-hi); background: rgba(47, 105, 229, 0.18); }
+.hm5-legend i.locked { background: #4a4f5a; }
+
+.hm5-ach-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; }
+.hm5-ach-grid li { min-width: 0; animation: hm5-in 0.32s cubic-bezier(0.2, 0.8, 0.3, 1) both; animation-delay: calc(var(--i, 0) * 0.03s); }
+.hk-root.hut .hm5-ach { display: grid; grid-template-rows: 56px 32px 26px; justify-items: center; align-content: start; gap: 8px; width: 100%; height: 154px; padding: 12px 6px 8px;
+  border: 0; border-radius: 16px; color: #fff; font: inherit; text-align: center; cursor: pointer; background: var(--hm5-card); box-shadow: inset 0 0 0 1px var(--hm5-edge);
+  transition: transform 0.12s ease, background 0.2s ease; }
+.hk-root.hut .hm5-ach:active { transform: scale(0.96); }
+.hk-root.hut .hm5-ach:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--hm5-blue-hi); }
+.hk-root.hut .hm5-ach.locked { background: rgba(30, 32, 35, 0.82); box-shadow: inset 0 0 0 1px rgba(187, 196, 218, 0.12); }
+.hk-root.hut .hm5-ach.ready { background: linear-gradient(180deg, rgba(47, 105, 229, 0.5), rgba(20, 33, 61, 0.92)); box-shadow: inset 0 0 0 1.5px var(--hm5-blue-hi); }
+.hm5-ach-name { align-self: center; width: 100%; font: 600 13px/16px 'Oswald', sans-serif; letter-spacing: 0.03em; text-transform: uppercase;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.hm5-ach.locked .hm5-ach-name { color: #9aa0ac; }
+.hm5-ach-state { display: grid; place-items: center; width: 100%; height: 26px; font-size: 11.5px; font-weight: 700; line-height: 1; color: var(--hm5-ink); white-space: nowrap; overflow: hidden; }
+.hm5-ach.earned .hm5-ach-state { color: #9dbcf8; }
+.hm5-ach.locked .hm5-ach-state { color: #8a8e99; }
+.hm5-ach-claim { display: grid; place-items: center; max-width: 100%; height: 26px; padding: 0 8px; border-radius: 13px; font: 600 12px/1 'Oswald', sans-serif; letter-spacing: 0.03em;
+  color: var(--hm5-navy); background: #fff; animation: hm5-breathe 2s ease-in-out infinite; }
+@keyframes hm5-breathe { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.45); } 50% { box-shadow: 0 0 0 5px rgba(255, 255, 255, 0); } }
+
+.hm5-badge { position: relative; flex: none; display: grid; place-items: center; width: var(--s, 56px); height: var(--s, 56px); border-radius: calc(var(--s, 56px) * 0.29); }
+.hm5-badge.earned { color: #fff; background: linear-gradient(160deg, #6f9bf3 0%, var(--hm5-blue, #2f69e5) 55%, #1d4fb8 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 6px 16px -6px rgba(47, 105, 229, 0.95); }
+.hm5-badge.progress { color: #a9c4fb; background: rgba(47, 105, 229, 0.16); }
+.hm5-badge.locked { color: #7d828d; background: #2c2f36; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06); }
+.hm5-badge-ring { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; }
+.hm5-badge-ring rect { stroke: rgba(151, 181, 244, 0.28); stroke-width: 3; }
+.hm5-badge-ring rect + rect { stroke: var(--hm5-blue-hi, #5a88eb); stroke-linecap: round; }
+.hm5-badge-lock, .hm5-badge-ok { position: absolute; right: -4px; bottom: -4px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; }
+.hm5-badge-lock { color: #b3b8c4; background: #17191d; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14); }
+.hm5-badge-ok { color: var(--hm5-blue, #2f69e5); background: #fff; box-shadow: 0 0 0 2px var(--hm5-navy, #14213d); }
+
+/* one achievement in full */
+.hm5-ach-sheet-top { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px; }
+.hm5-ach-about { margin: 0 0 8px; font-size: 15px; line-height: 1.4; color: #fff; }
+.hm5-ach-tag { display: inline-block; padding: 4px 10px; border-radius: 10px; font-size: 12px; font-weight: 700; color: var(--hm5-ink, #c9d6f2); background: rgba(255, 255, 255, 0.08); }
+.hm5-ach-tag.earned { color: #fff; background: var(--hm5-blue, #2f69e5); }
+.hm5-ach-tag.progress { color: #cfdcfb; box-shadow: inset 0 0 0 1.5px var(--hm5-blue-hi, #5a88eb); background: rgba(47, 105, 229, 0.18); }
+.hm5-ach-progress { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; margin-top: 14px; }
+.hm5-ach-progress .hm5-achs-bar { grid-column: auto; }
+.hm5-ach-progress small { font-size: 13px; color: #c9d6f2; }
+.hm5-ach-sheet-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin-top: 14px; font-size: 14px; color: #c9d6f2; }
+.hm5-ach-sheet-foot b { font-size: 18px; color: #fff; }
+.hm5-ach-got { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: #9dbcf8; }
+.hm5-ach-got.muted { color: #9aa0ac; }
+
+/* ── perks in the shop: the same badge, a name, one line about the effect, one height ── */
+.hm5-perk-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+@media (min-width: 560px) { .hm5-perk-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.hk-root.hut .hm5-perk { display: grid; grid-template-rows: 122px 44px; gap: 8px; height: 194px; min-width: 0; padding: 10px; border-radius: 16px;
+  background: var(--hm5-card); box-shadow: inset 0 0 0 1px var(--hm5-edge); animation: hm5-in 0.32s cubic-bezier(0.2, 0.8, 0.3, 1) both; }
+.hk-root.hut .hm5-perk.elite { background: linear-gradient(160deg, rgba(74, 63, 196, 0.38), rgba(20, 33, 61, 0.92)); box-shadow: inset 0 0 0 1px rgba(243, 205, 120, 0.4); }
+.hk-root.hut .hm5-perk-open { display: grid; grid-template-rows: 48px 32px 26px; align-content: start; gap: 8px; min-width: 0; height: 122px; padding: 0; border: 0; background: none;
+  color: #fff; font: inherit; text-align: left; cursor: pointer; }
+.hk-root.hut .hm5-perk-open:focus-visible { outline: 2px solid var(--hm5-blue-hi); outline-offset: 2px; border-radius: 10px; }
+.hm5-perk-top { display: grid; grid-template-columns: 48px minmax(0, 1fr); align-items: center; gap: 10px; min-width: 0; }
+.hm5-perk-id { display: grid; gap: 3px; min-width: 0; }
+.hm5-perk-name { font: 600 15px/1.1 'Oswald', sans-serif; letter-spacing: 0.03em; text-transform: uppercase; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.hm5-perk-who { font-size: 11px; line-height: 1.2; color: var(--hm5-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hm5-ico.perk { position: relative; }
+.hm5-perk-have { position: absolute; right: -6px; top: -6px; min-width: 22px; height: 20px; padding: 0 5px; display: grid; place-items: center; border-radius: 10px;
+  font: 700 12px/1 'Oswald', sans-serif; font-style: normal; color: #14213d; background: #fff; box-shadow: 0 0 0 2px #14213d; }
+.hm5-perk-about { font-size: 12px; line-height: 16px; color: var(--hm5-ink); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.hm5-perk-levels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; height: 26px; }
+.hm5-perk-levels span { display: flex; align-items: center; justify-content: center; gap: 4px; border-radius: 8px; font: 600 13px/1 'Oswald', sans-serif; color: #dfe9ff; background: rgba(47, 105, 229, 0.2); }
+.hm5-perk-levels i { font-style: normal; font-size: 10px; letter-spacing: 0.04em; color: #9db2de; }
+.hm5-perk.elite .hm5-perk-levels span { background: rgba(243, 205, 120, 0.12); color: #ffe7b0; }
+.hm5-perk.elite .hm5-perk-levels i { color: #cdb87f; }
+.hk-root.hut .hm5-perk .hm5-perk-buy { width: 100%; height: 44px; min-height: 44px; margin: 0; padding: 0 6px; border-radius: 12px; font-size: 14px; white-space: nowrap; }
+
+/* ── the league: two ways to play ── */
+.hm5-league { display: grid; gap: 10px; }
+.hm5-league > .hm5-switch { display: grid; gap: 4px; animation: hm5-in 0.28s ease-out both; }
+.hm5-modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.hk-root.hut .hm5-mode { position: relative; display: grid; grid-template-rows: 30px 20px 32px; align-content: start; gap: 8px; height: 136px; min-width: 0; padding: 14px; border: 0; border-radius: 20px;
+  color: #fff; font: inherit; text-align: left; cursor: pointer; background: var(--hm5-card); box-shadow: inset 0 0 0 1px var(--hm5-edge);
+  animation: hm5-in 0.34s cubic-bezier(0.2, 0.8, 0.3, 1) both; transition: transform 0.12s ease, background 0.2s ease, box-shadow 0.2s ease; }
+.hk-root.hut .hm5-mode:nth-child(2) { animation-delay: 0.06s; }
+.hk-root.hut .hm5-mode:active { transform: scale(0.97); }
+.hk-root.hut .hm5-mode:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.hk-root.hut .hm5-mode[aria-pressed='true'] { background: linear-gradient(165deg, #4b80ee 0%, var(--hm5-blue) 50%, #1d4fb8 100%);
+  box-shadow: inset 0 0 0 2.5px #fff, 0 12px 26px -10px rgba(47, 105, 229, 0.9); }
+.hm5-mode-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--hm5-blue-hi); }
+.hm5-mode[aria-pressed='true'] .hm5-mode-top { color: #fff; }
+.hm5-mode-code { font: 700 30px/1 'Oswald', sans-serif; letter-spacing: 0.02em; color: #fff; }
+.hm5-mode-name { font: 600 16px/20px 'Oswald', sans-serif; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hm5-mode-note { font-size: 12px; line-height: 16px; color: var(--hm5-ink); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.hm5-mode[aria-pressed='true'] .hm5-mode-note { color: #e6eeff; }
+.hm5-mode-on { position: absolute; right: 12px; bottom: 10px; display: none; }
+
+/* no club yet: the gate, and the play button that says why it is off */
+.hm5-gate { display: grid; gap: 12px; padding: 18px; border-radius: 22px; color: #fff; background: linear-gradient(165deg, #1c2f5a 0%, var(--hm5-navy) 70%);
+  box-shadow: inset 0 0 0 1.5px var(--hm5-blue-hi), 0 14px 30px -18px rgba(47, 105, 229, 0.9); animation: hm5-in 0.34s ease-out both; }
+.hm5-gate-title { margin: 0; font: 600 24px/1.15 'Oswald', sans-serif; letter-spacing: 0.03em; text-transform: uppercase; }
+.hm5-gate p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--hm5-ink); }
+.hm5-gate-btn { min-height: 52px; padding: 0 18px; border: 0; border-radius: 16px; color: #fff; cursor: pointer; font: 600 17px/1 'Oswald', sans-serif; letter-spacing: 0.05em; text-transform: uppercase;
+  background: linear-gradient(180deg, #4b80ee 0%, #2f69e5 55%, #1f55cf 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 20px -6px rgba(47, 105, 229, 0.8);
+  transition: transform 0.12s ease, filter 0.12s ease; }
+.hm5-gate-btn:active { transform: scale(0.97); filter: brightness(0.92); }
+.hm5-gate-btn:disabled { opacity: 0.6; }
+.hk-root.hut .hm5-about { display: grid; gap: 12px; padding: 16px; border-radius: 20px; background: var(--hm5-card); box-shadow: inset 0 0 0 1px var(--hm5-edge); }
+.hm5-about ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.hm5-about li { position: relative; padding-left: 18px; font-size: 14px; line-height: 1.35; color: var(--hm5-ink); }
+.hm5-about li::before { content: ''; position: absolute; left: 2px; top: 6px; width: 7px; height: 7px; border-radius: 2px; background: var(--hm5-blue-hi); }
+.hm5-locked { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 56px; padding: 0 12px; border: 0; border-radius: 16px;
+  font: 600 15px/1.15 'Oswald', sans-serif; letter-spacing: 0.04em; text-transform: uppercase; color: #aab1c0; background: rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 0 0 1px rgba(187, 196, 218, 0.2); }
+
+/* PvP: the duel list on the page */
+.hk-root.hut .hm5-duel { display: grid; gap: 10px; padding: 14px; border-radius: 20px; background: var(--hm5-card); box-shadow: inset 0 0 0 1px var(--hm5-edge); }
+.hm5-duel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.hm5-duel-rating { display: grid; justify-items: end; font-size: 24px; line-height: 1; color: #fff; }
+.hm5-duel-rating small { font: 500 11px/1.3 'Golos Text', system-ui, sans-serif; color: var(--hm5-ink); }
+.hm5-duel .hd-rules { color: var(--hm5-ink); }
+.hm5-duel .hd-rules b { color: #fff; }
+.hk-root.hut .hm5-duel-list li { height: 64px; padding: 0 8px 0 10px; border-radius: 14px; background: rgba(255, 255, 255, 0.06); }
+.hk-root.hut .hm5-duel-list .hk-btn { flex: none; min-width: 92px; min-height: 44px; padding: 0 10px; border-radius: 12px; font-size: 14px; }
+.hm5-duel-list .hd-who small b { color: #fff; font-size: 13px; }
+.hm5-retry { min-height: 44px; padding: 0 10px; border: 0; background: none; color: #fff; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hk-root.hut .hm5-play, .hm5-play-ice, .hm5-puck, .hm5-play-go, .hk-root.hut .hm5-tile, .hm5-ach-dot, .hm5-ach-grid li, .hm5-ach-claim,
+  .hk-root.hut .hm5-perk, .hk-root.hut .hm5-mode, .hm5-gate, .hm5-league > .hm5-switch { animation: none; }
+  .hm5-play-ice { display: none; }
+  .hk-root.hut .hm5-play, .hk-root.hut .hm5-tile, .hk-root.hut .hm5-ach, .hk-root.hut .hm5-mode, .hm5-gate-btn, .hk-root.hut .hm5-play-modes > * { transition: none; }
+}

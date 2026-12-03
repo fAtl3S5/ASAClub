@@ -1,0 +1,75 @@
+/* Round 5, «База»: the four tabs under the town (Город, Здания, Раздевалка, Дом), their rows of one fixed height,
+   the residents card and the old-quarter card's danger button. Loaded by HockeyArena. */
+.hb5 { display: grid; gap: 10px; padding: 10px 0 0; }
+.hb5-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.hb5-tabs button { height: 44px; min-width: 0; padding: 0 4px; border: 0; border-radius: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font: 800 12px/1 Manrope, system-ui, sans-serif; letter-spacing: 0.01em; color: var(--hut-sub, #bfc8dd); background: var(--hut-tile, rgba(30, 32, 35, 0.82));
+  box-shadow: inset 0 0 0 1px var(--hut-edge, rgba(187, 196, 218, 0.18)); transition: background 0.16s ease, color 0.16s ease, transform 0.12s ease; }
+.hb5-tabs button[aria-selected='true'] { color: #fff; background: linear-gradient(180deg, #3f78ee, #2f69e5); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 6px 14px rgba(47, 105, 229, 0.28); }
+.hb5-tabs button:active { transform: scale(0.97); }
+.hb5-tabs button:focus-visible, .hb5-cta:focus-visible, .hb5-homes button:focus-visible { outline: 2px solid var(--hut-select, #5a88eb); outline-offset: 2px; }
+
+.hb5-pane { display: grid; gap: 10px; animation: hb5-in 0.2s ease-out backwards; }
+.hb5-pane > :is(.hk-error, .hk-status) { margin: 0; }
+@keyframes hb5-in { from { opacity: 0; transform: translateY(6px); } }
+.hb5-lead { margin: 2px 2px 0; font-size: 13px; line-height: 1.45; color: var(--hut-sub, #bfc8dd); }
+
+.hb5-rows { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.hb5-row { box-sizing: border-box; height: 78px; display: flex; align-items: center; gap: 12px; padding: 0 12px 0 14px; border-radius: 16px;
+  background: var(--hut-tile, rgba(30, 32, 35, 0.82)); box-shadow: inset 0 0 0 1px var(--hut-edge, rgba(187, 196, 218, 0.18)); }
+.hb5-row-ic { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; color: #a9c4ff; background: rgba(47, 105, 229, 0.2); }
+.hb5-row-text { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.hb5-row-text b { font-size: 15px; font-weight: 800; line-height: 1.2; color: var(--hut-text, #f7f8fa); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hb5-row-text span { font-size: 12px; line-height: 1.35; color: var(--hut-sub, #bfc8dd); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.hb5-cta { flex: none; box-sizing: border-box; height: 44px; min-width: 92px; padding: 0 14px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 12px;
+  font: 800 13px/1 Manrope, system-ui, sans-serif; color: #fff; text-decoration: none; background: linear-gradient(180deg, #3f78ee, #2f69e5); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  transition: transform 0.12s ease, filter 0.12s ease; }
+.hb5-cta.line { color: #dbe6ff; background: rgba(47, 105, 229, 0.16); box-shadow: inset 0 0 0 1.5px rgba(109, 150, 237, 0.55); }
+.hb5-cta:active { transform: scale(0.96); filter: brightness(0.94); }
+
+.hb5-card { display: grid; gap: 12px; padding: 14px; border-radius: 18px; background: var(--hut-tile, rgba(30, 32, 35, 0.82)); box-shadow: inset 0 0 0 1px var(--hut-edge, rgba(187, 196, 218, 0.18)); }
+.hb5-h { margin: 0; font-size: 15px; font-weight: 800; line-height: 1.3; color: var(--hut-text, #f7f8fa); }
+.hb5-homes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.hb5-homes button { box-sizing: border-box; height: 116px; min-width: 0; padding: 8px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  border: 0; border-radius: 16px; color: var(--hut-text, #f7f8fa); background: rgba(47, 105, 229, 0.14); box-shadow: inset 0 0 0 1px rgba(109, 150, 237, 0.4);
+  font-family: Manrope, system-ui, sans-serif; transition: transform 0.12s ease, background 0.16s ease; }
+.hb5-homes button:active:not(:disabled) { transform: scale(0.97); background: rgba(47, 105, 229, 0.26); }
+.hb5-homes button:disabled { opacity: 0.5; }
+.hb5-homes svg { color: #a9c4ff; }
+.hb5-homes b { max-width: 100%; font-size: 12.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hb5-homes b i { font-style: normal; color: #a9c4ff; }
+.hb5-homes span { font-size: 12px; font-weight: 700; color: #9fe0b4; white-space: nowrap; }
+.hb5-homes small { font-size: 11.5px; font-weight: 700; color: #f6d58a; }
+
+.hb5-people { display: grid; gap: 8px; }
+.hb5-people-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 700; color: var(--hut-sub, #bfc8dd); }
+.hb5-people-head span { display: inline-flex; align-items: center; gap: 6px; }
+.hb5-people-head b { font-size: 16px; color: var(--hut-text, #f7f8fa); }
+.hb5-people-head b small { font-size: 12px; font-weight: 600; color: var(--hut-sub, #bfc8dd); }
+.hb5-meter { display: block; height: 10px; border-radius: 5px; overflow: hidden; background: rgba(187, 196, 218, 0.16); }
+.hb5-meter i { display: block; height: 100%; border-radius: 5px; background: linear-gradient(90deg, #2f69e5, #6d96ed); transition: width 0.5s ease; }
+.hb5-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0; }
+.hb5-stats div { box-sizing: border-box; height: 58px; padding: 8px 6px; border-radius: 12px; display: grid; align-content: center; justify-items: center; gap: 3px; background: rgba(255, 255, 255, 0.05); }
+.hb5-stats dt { font-size: 11px; line-height: 1.1; color: var(--hut-sub, #bfc8dd); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.hb5-stats dd { margin: 0; font-size: 16px; font-weight: 800; color: var(--hut-text, #f7f8fa); }
+.hb5-why { margin: 0; font-size: 13px; line-height: 1.45; color: var(--hut-sub, #bfc8dd); }
+
+/* the tabs replace the long panel: the prestige tiles sit at the end of «Город» */
+.hb5 .hut-hud { margin: 0; }
+
+/* the old quarter's card in the opened town */
+.hcity-btn.hb5-danger { color: #fff; background: linear-gradient(180deg, #e2574c, #c93a30); box-shadow: 0 6px 16px rgba(201, 58, 48, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.25); }
+.hcity-btn.hb5-danger svg { color: #fff; }
+.hcity-btn.hb5-danger:active:not(:disabled) { background: linear-gradient(180deg, #cf4a40, #b53229); }
+/* the new chip of what a home gives */
+.hut-give.residents { color: #9fe0b4; background: rgba(95, 200, 130, 0.16); }
+.hcity-gives .hut-give.residents { color: #17713d; background: #e5f6ec; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hb5-pane { animation: none; }
+  .hb5-tabs button, .hb5-cta, .hb5-homes button, .hb5-meter i { transition: none; }
+}
+
+/* the build panel's row of shelves is a sideways scroller inside a height-limited grid: without a minimum it
+   collapsed to nothing in the opened town and the categories could not be switched */
+.hut-build .hut-build-shelves { min-height: 46px; align-items: center; }

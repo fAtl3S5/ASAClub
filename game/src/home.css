@@ -1,0 +1,259 @@
+/* Главная: читаемая структура на палитре production.
+   Порядок: приветствие → карточка игрока → баланс → рейтинг → «Сегодня»
+   (рутина + сундук) → «Моя форма» → разделы → достижения → путь → активность. */
+.hm {
+  --hm-pad: 16px;
+  --hm-gap: 12px;
+  --hm-muted: #b6b9c0;
+  --hm-faint: #9295a0;
+  --hm-card: var(--surface);
+  --hm-line: #3c3e44;
+  --hm-radius: 16px;
+  padding-bottom: 32px;
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.4;
+}
+.hm a { color: inherit; text-decoration: none; }
+.hm :is(h1, h2, p) { margin: 0; }
+.hm b, .hm strong { font-weight: 800; }
+
+/* Общие элементы */
+.hm-card { background: var(--hm-card); border: 1px solid var(--hm-line); border-radius: var(--hm-radius); }
+.hm-section { padding: 28px var(--hm-pad) 0; display: flex; flex-direction: column; gap: var(--hm-gap); min-width: 0; }
+.hm-section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.hm-title { font-size: 20px; line-height: 1.2; font-weight: 900; letter-spacing: 0; overflow-wrap: anywhere; }
+.hm-meta { flex-shrink: 0; color: var(--hm-muted); font-size: 13px; font-weight: 600; }
+.hm-link { display: inline-flex; align-items: center; gap: 5px; min-height: 40px; padding: 0; border: 0; background: none; color: var(--cyan) !important; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; flex-shrink: 0; }
+.hm-state { padding: 16px; color: var(--hm-muted); font-size: 14px; line-height: 1.5; }
+.hm-alert { margin: 12px var(--hm-pad) 0; padding: 12px 14px; border-radius: 12px; background: #ff4c6b1f; border: 1px solid #ff4c6b55; color: #ff9aac; font-size: 14px; }
+.hm-button { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 0 18px; border-radius: 14px; background: var(--blue); color: #fff !important; font-size: 16px; font-weight: 800; }
+.hm-button:hover { background: var(--blue2); }
+.hm :is(a, button):focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+/* Приветствие */
+.hm-top { display: flex; flex-direction: column; gap: var(--hm-gap); padding: 20px var(--hm-pad) 0; }
+.hm-greeting { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding-bottom: 4px; }
+.hm-date { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 99px; background: var(--surface); border: 1px solid var(--hm-line); color: var(--hm-muted); font-size: 14px; font-weight: 600; }
+.hm-date svg { color: var(--cyan); }
+.hm-date span { color: var(--text); font-weight: 800; }
+.hm-date span::first-letter { text-transform: uppercase; }
+.hm-date span::after { content: ','; }
+.hm-greeting h1 { margin-top: 6px; font-size: 30px; line-height: 1.12; font-weight: 900; letter-spacing: 0; overflow-wrap: anywhere; }
+.hm-name { background: linear-gradient(95deg, #fff 0%, #c1c9dd 45%, var(--cyan) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* Карточка игрока (перекрывает общие стили .player-card) */
+.hm .player-card.hm-athlete { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 14px; padding: 16px; border-radius: var(--hm-radius); background: linear-gradient(140deg, #16265099, var(--surface) 60%); border: 1px solid #244791; box-shadow: none; }
+.hm .player-card.hm-athlete::before { display: none; }
+.hm-athlete-head { display: flex; align-items: center; gap: 12px; min-width: 0; border-radius: 12px; }
+.hm-athlete-head > svg { color: var(--hm-faint); flex-shrink: 0; }
+.hm-avatar { display: grid; place-items: center; width: 52px; height: 52px; flex: 0 0 52px; border-radius: 50%; overflow: hidden; background: linear-gradient(135deg, var(--blue), var(--cyan)); border: 2px solid var(--cyan); color: #fff; font-size: 18px; font-weight: 900; }
+.hm-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.hm-athlete-name { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.hm-athlete-name b { font-size: 18px; line-height: 1.25; font-weight: 900; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.hm-athlete-name small { color: var(--hm-muted); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hm-rank { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border: 1px solid #2f4a8680; border-radius: 14px; background: #070b1673; color: var(--text); font: inherit; text-align: left; cursor: pointer; transition: border-color .16s, background .16s; }
+.hm-rank:hover { border-color: var(--cyan); background: #070b16a6; }
+.hm-rank .rank-badge { flex-shrink: 0; filter: drop-shadow(0 4px 10px #0009); }
+.hm-rank-more { display: inline-flex; align-items: center; gap: 2px; margin-left: auto; flex-shrink: 0; color: var(--cyan); font-size: 13px; font-weight: 700; }
+.hm-rank .rank-emblem { flex-shrink: 0; filter: none; }
+.hm-rank-copy { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.hm-rank-copy small { color: var(--hm-muted); font-size: 13px; font-weight: 600; }
+.hm-rank-copy b { font-size: 17px; font-weight: 900; overflow-wrap: anywhere; }
+.hm-xp-track { display: block; height: 10px; border-radius: 99px; background: var(--surface2); overflow: hidden; }
+.hm-xp-track i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--blue), var(--cyan)); }
+.hm-next { color: var(--hm-muted); font-size: 14px; line-height: 1.4; }
+.hm-next b { color: var(--text); }
+
+/* Баланс */
+.hm-wallet { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.hm-stat { --tone: #3a71e7; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0; min-height: 112px; padding: 12px 6px 10px; border-radius: 16px; text-align: center; overflow: hidden;
+  background: radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--tone) 20%, transparent), transparent 70%), var(--hm-card);
+  border: 1px solid color-mix(in srgb, var(--tone) 45%, var(--hm-line)); animation: hm-glow 5s ease-in-out infinite; transition: transform .16s; }
+.hm-stat:active { transform: scale(.98); }
+.hm-stat.tone-xp { --tone: #3a71e7; }
+.hm-stat.tone-coin { --tone: #ffcc00; animation-delay: 1.6s; }
+.hm-stat.tone-streak { --tone: #ff7038; animation-delay: 3.2s; }
+.hm-stat-icon { display: grid; place-items: center; width: 32px; height: 32px; margin-bottom: 2px; border-radius: 50%; background: color-mix(in srgb, var(--tone) 18%, transparent); color: var(--tone); }
+.hm-stat strong { color: var(--tone); font-size: 24px; line-height: 1.1; font-weight: 900; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.hm-stat .player-amount-compact { font-size: 20px; white-space: nowrap; }
+.hm-stat strong small { margin-left: 3px; color: var(--hm-muted); font-size: 13px; font-weight: 700; }
+.hm-stat-label { color: #cfd0d5; font-size: 12px; font-weight: 800; letter-spacing: 0; text-transform: uppercase; }
+.hm-stat::after { content: ''; position: absolute; top: 9px; right: 9px; width: 6px; height: 6px; border-top: 2px solid var(--hm-faint); border-right: 2px solid var(--hm-faint); transform: rotate(45deg); }
+
+/* Рейтинг */
+.hm-rating { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 14px; border-radius: 14px; background: var(--hm-card); border: 1px solid #ffb80066; animation: hm-glow-gold 5s ease-in-out infinite; }
+.hm-rating-icon { display: grid; place-items: center; width: 40px; height: 40px; flex-shrink: 0; border-radius: 12px; background: #ffb8001f; color: var(--gold); }
+.hm-rating-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.hm-rating-copy b { font-size: 16px; }
+.hm-rating-copy small { color: var(--hm-muted); font-size: 14px; }
+.hm-rating-place { color: var(--gold); font-size: 22px; font-weight: 900; flex-shrink: 0; }
+.hm-rating > svg:last-child { color: var(--hm-faint); flex-shrink: 0; }
+
+/* Рутина */
+.hm-routine { overflow: hidden; }
+.hm-routine-head { display: flex; align-items: center; gap: 12px; padding: 16px; background: linear-gradient(110deg, #1d56d0, #1648b3); color: #fff !important; }
+.hm-routine-icon { display: grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0; border-radius: 12px; background: #ffffff26; }
+.hm-routine-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.hm-routine-copy b { font-size: 19px; font-weight: 900; line-height: 1.2; }
+.hm-routine-copy small { color: #edf0f6; font-size: 14px; font-weight: 600; }
+.hm-routine-head strong { font-size: 26px; font-weight: 900; flex-shrink: 0; }
+.hm-segments { display: flex; gap: 3px; height: 6px; padding: 0; background: #1648b3; }
+.hm-segments i { flex: 1; background: #ffffff33; }
+.hm-segments i.is-done { background: #c1c9dd; }
+.hm-blocks { list-style: none; margin: 0; padding: 6px 0; }
+.hm-block { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 16px; }
+.hm-blocks li + li .hm-block { border-top: 1px solid var(--hm-line); }
+.hm-block:hover { background: var(--surface2); }
+.hm-block-mark { display: grid; place-items: center; width: 32px; height: 32px; flex-shrink: 0; border-radius: 10px; border: 1px solid var(--hm-line); color: var(--hm-muted); font-size: 14px; font-weight: 800; }
+.hm-block.is-done .hm-block-mark { background: var(--green); border-color: var(--green); color: #04130c; }
+.hm-block.is-active .hm-block-mark { border-color: var(--cyan); color: var(--cyan); }
+.hm-block-copy { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; }
+.hm-block-copy b { font-size: 16px; font-weight: 700; overflow-wrap: anywhere; }
+.hm-block-copy small { padding: 2px 8px; border-radius: 99px; background: #46c8ff22; color: var(--cyan); font-size: 12px; font-weight: 700; }
+.hm-block-count { color: var(--hm-muted); font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; flex-shrink: 0; }
+.hm-block.is-done .hm-block-count { color: var(--green); }
+.hm-routine-foot { display: flex; flex-direction: column; gap: 10px; padding: 4px 16px 16px; }
+.hm-chest-note { display: flex; align-items: center; gap: 8px; color: var(--hm-muted); font-size: 14px; }
+.hm-chest-note svg { color: var(--gold); flex-shrink: 0; }
+.hm-chest-note.is-ready { color: var(--gold); font-weight: 700; }
+
+/* Ежедневный сундук */
+.hm-loot { display: flex; align-items: center; gap: 12px; min-height: 72px; padding: 12px 14px; border-color: #ffb80080; background: linear-gradient(110deg, #ffb80026, var(--surface) 70%); }
+.hm-loot-icon { display: grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0; border-radius: 12px; background: var(--gold); color: #1d1500; }
+.hm-loot-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.hm-loot-copy b { font-size: 16px; }
+.hm-loot-copy small { color: var(--hm-muted); font-size: 14px; }
+.hm-loot > svg:last-child { color: var(--hm-faint); flex-shrink: 0; }
+.hm-loot.is-opened { border-color: var(--hm-line); background: var(--hm-card); }
+.hm-loot.is-opened .hm-loot-icon { background: var(--surface2); color: var(--gold); }
+
+/* Моя форма */
+.hm-form { display: grid; gap: var(--hm-gap); min-width: 0; }
+.hm-dials { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 16px 8px 14px; }
+.hm .metric-dial { display: flex; flex-direction: column; align-items: center; min-width: 0; text-align: center; color: var(--text); }
+.hm .metric-dial-face { position: relative; width: 100%; max-width: 120px; aspect-ratio: 1; }
+.hm .metric-dial-face > svg { width: 100%; height: 100%; display: block; }
+.hm .metric-dial-face circle:first-child { stroke: var(--surface2); }
+.hm .metric-dial-value { position: absolute; inset: 50% 0 auto; transform: translateY(-56%); font-size: 30px; font-weight: 900; line-height: 1; font-family: inherit; color: var(--text); }
+.hm .metric-dial-value small { font-size: 14px; font-weight: 700; color: var(--hm-muted); }
+.hm .metric-dial-icon { position: absolute; bottom: 4%; left: 50%; transform: translateX(-50%); color: var(--dial-color); }
+.hm .metric-dial > b { margin-top: 8px; font-size: 15px; font-weight: 800; }
+.hm .metric-dial > small { margin-top: 2px; color: var(--hm-muted); font-size: 13px; }
+.hm-chart { padding: 16px; min-width: 0; }
+.hm-chart .metric-section { padding: 0; border: 0; }
+.hm-chart .sport-section-head { margin-bottom: 12px; }
+.hm-chart .sport-section-head h2 { font-size: 17px; font-weight: 800; }
+.hm-chart .sport-section-head > svg { color: var(--hm-faint); }
+.hm-chart .sport-tabs { display: flex; width: 100%; padding: 3px; border-radius: 12px; background: var(--surface2); border: 0; }
+.hm-chart .sport-tabs button { flex: 1; min-height: 40px; border-radius: 10px; font-size: 14px; font-weight: 700; color: var(--hm-muted); }
+.hm-chart .sport-tabs button[aria-pressed=true] { background: var(--blue); color: #fff; }
+.hm-chart .metric-reading strong { font-family: inherit; font-size: 36px; font-weight: 900; text-shadow: none; }
+.hm-chart .metric-reading span, .hm-chart .metric-reading-date span { color: var(--hm-muted); font-size: 14px; }
+.hm-chart .metric-reading-date b { font-size: 14px; }
+.hm-chart .sport-chart .chart-line { filter: none !important; }
+.hm-chart .metric-dates { margin: 4px -4px 0; -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); }
+.hm-chart .metric-dates button { min-height: 36px; font-size: 13px; color: var(--hm-muted); }
+.hm-chart .metric-dates button[aria-pressed=true] { background: var(--surface2); color: var(--cyan); }
+.hm-chart :is(.sport-text-link) { font-size: 14px !important; color: var(--cyan) !important; }
+.hm-chart .sport-chart-state { min-height: 160px; padding: 12px; font-size: 14px; color: var(--hm-muted); }
+
+/* Разделы */
+.hm-modules { display: grid; gap: 10px; }
+.hm-module { --mod: var(--gold); position: relative; isolation: isolate; display: flex; align-items: center; min-height: 92px; padding: 14px 16px; overflow: hidden; border-radius: var(--hm-radius); background: var(--mod); color: #111214 !important; }
+.module-strength.hm-module { --mod: #ffc21a; }
+.module-nutrition.hm-module { --mod: #2fd47a; }
+.module-recovery.hm-module { --mod: #ff5a6a; }
+.hm-module-copy { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 4px; max-width: 62%; }
+.hm-module-copy b { font-size: 19px; font-weight: 900; line-height: 1.15; overflow-wrap: normal; hyphens: manual; }
+.hm-module-copy small { font-size: 14px; font-weight: 600; opacity: .85; }
+.hm-module img { position: absolute; z-index: -1; right: 0; top: 0; width: 42%; height: 100%; object-fit: cover; object-position: center 72%; -webkit-mask-image: linear-gradient(90deg, transparent, #000 35%); mask-image: linear-gradient(90deg, transparent, #000 35%); }
+.hm-module-arrow { position: relative; z-index: 1; display: grid; place-items: center; width: 36px; height: 36px; margin-left: auto; flex-shrink: 0; border-radius: 50%; background: #111214; color: #fff; }
+
+/* Достижения */
+.hm-awards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 16px 8px; }
+.hm-award { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; text-align: center; }
+.hm-award .achievement-emblem { width: min(56px, 100%) !important; height: auto !important; aspect-ratio: 100 / 110; }
+.hm-award b { font-size: 13px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.hm-empty { display: flex; align-items: center; gap: 14px; padding: 16px; color: var(--hm-muted); font-size: 14px; line-height: 1.5; }
+
+/* Путь игрока */
+.hm-career { padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+.hm-career .hm-state { padding: 0; }
+.hm-path { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; }
+.hm-path-node { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; text-align: center; }
+.hm-path-node + .hm-path-node::before { content: ''; position: absolute; z-index: 0; top: 17px; right: 50%; width: calc(100% + 4px); height: 2px; background: var(--hm-line); }
+.hm-path-node.is-done::before, .hm-path-node.is-current::before { background: var(--cyan); }
+.hm-path-dot { position: relative; z-index: 1; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--surface); border: 2px solid var(--hm-line); color: var(--hm-muted); font-size: 14px; font-weight: 800; }
+.hm-path-node.is-done .hm-path-dot { background: var(--cyan); border-color: var(--cyan); color: #0d0d0f; }
+.hm-path-node.is-current .hm-path-dot { border-color: var(--cyan); color: #fff; box-shadow: 0 0 0 4px #46c8ff2e; }
+.hm-path-node b { font-size: 12px; font-weight: 700; line-height: 1.25; color: var(--hm-muted); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.hm-path-node.is-current b, .hm-path-node.is-done b { color: var(--text); }
+.hm-path-current { display: none; margin-top: -4px; color: var(--text); font-size: 14px; font-weight: 700; text-align: center; }
+.hm-path-next { display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 10px 14px; border-radius: 12px; background: var(--surface2); }
+.hm-path-next > span:first-child { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.hm-path-next small { color: var(--hm-muted); font-size: 13px; font-weight: 600; }
+.hm-path-next.is-ready small { color: var(--gold); }
+.hm-path-next b { font-size: 15px; overflow-wrap: anywhere; }
+.hm-path-progress { color: var(--hm-muted); font-size: 14px; font-weight: 700; flex-shrink: 0; }
+.hm-path-reward { flex-shrink: 0; padding: 4px 9px; border-radius: 99px; background: #ffb80024; color: var(--gold); font-size: 13px; font-weight: 800; }
+.hm-path-next > svg:last-child { color: var(--hm-faint); flex-shrink: 0; }
+
+/* Активность */
+.hm-activity { padding: 4px 0; }
+.hm-activity-row { display: flex; align-items: center; gap: 12px; min-height: 62px; padding: 10px 14px; }
+.hm-activity-row + .hm-activity-row { border-top: 1px solid var(--hm-line); }
+.hm-activity-icon { display: grid; place-items: center; width: 36px; height: 36px; flex-shrink: 0; border-radius: 10px; background: #ffb8001f; color: var(--gold); }
+.hm-activity-icon.is-xp { background: #46c8ff1f; color: var(--cyan); }
+.hm-activity-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.hm-activity-copy b { font-size: 15px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.hm-activity-copy small { color: var(--hm-muted); font-size: 13px; }
+.hm-activity-values { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; flex-shrink: 0; }
+.hm-activity-values b { color: var(--green); font-size: 15px; }
+.hm-activity-values small { color: var(--hm-muted); font-size: 13px; font-weight: 600; }
+.hm-activity-values small.is-minus { color: #ff8a9c; }
+
+@keyframes hm-glow { 0%, 100% { box-shadow: none; } 50% { box-shadow: 0 0 14px color-mix(in srgb, var(--tone) 22%, transparent); } }
+@keyframes hm-glow-gold { 0%, 100% { box-shadow: none; } 50% { box-shadow: 0 0 16px #ffb80024; } }
+
+@media (max-width: 359px) {
+  .hm { --hm-pad: 12px; }
+  .hm-greeting h1 { font-size: 24px; }
+  .hm-wallet { gap: 6px; }
+  .hm-stat { min-height: 104px; padding: 10px 4px; }
+  .hm-stat strong { font-size: 20px; }
+  .hm-greeting h1 { font-size: 26px; }
+  .hm-rank-more { display: none; }
+  .hm-module-copy { max-width: 66%; }
+  .hm-module-copy b { font-size: 17px; }
+  .hm-awards b { font-size: 12px; }
+  .hm-path-node b { display: none; }
+  .hm-path-current { display: block; }
+  .hm-path-dot { width: 32px; height: 32px; }
+  .hm-path-node + .hm-path-node::before { top: 15px; }
+}
+@media (min-width: 740px) {
+  .hm { --hm-pad: 24px; max-width: 980px; }
+  .hm-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: 'greet greet' 'card wallet' 'card rating'; align-items: stretch; column-gap: 16px; padding-top: 28px; }
+  .hm-greeting { grid-area: greet; }
+  .hm-greeting h1 { font-size: 34px; }
+  .hm-top > .profile-appearance { grid-area: card; }
+  .hm-wallet { grid-area: wallet; }
+  .hm-rating { grid-area: rating; }
+  .hm-stat { min-height: 120px; }
+  .hm-modules { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .hm-module { min-height: 150px; align-items: flex-start; flex-direction: column; justify-content: space-between; }
+  .hm-module-copy { max-width: 60%; }
+  .hm-module img { width: 55%; }
+  .hm-module-arrow { margin-left: 0; }
+  .hm-form { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); align-items: start; }
+  .hm-dials { grid-template-columns: 1fr; gap: 18px; padding: 20px 16px; }
+  .hm .hm-dials .metric-dial-face { max-width: 130px; }
+}
+@media (min-width: 1000px) {
+  .hm-section:has(.hm-routine) { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: start; }
+  .hm-section:has(.hm-routine) .hm-title { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hm-stat, .hm-rating { animation: none; }
+}

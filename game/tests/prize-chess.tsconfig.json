@@ -1,0 +1,15 @@
+{
+  "extends": "../tsconfig.json",
+  "include": [
+    "../src/pages/Cases.tsx",
+    "../src/components/WheelOfFortune.tsx",
+    "../src/components/LootReel.tsx",
+    "../src/components/PrizeExperience.tsx",
+    "../src/components/ChessBoard.tsx",
+    "../src/pages/ChessLobby.tsx",
+    "../src/pages/ChessBot.tsx",
+    "../src/pages/ChessGame.tsx",
+    "prize-chess-harness.tsx",
+    "../src/vite-env.d.ts"
+  ]
+}

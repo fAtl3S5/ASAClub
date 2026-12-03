@@ -1,0 +1,101 @@
+/* Game surfaces share the approved ASA palette; rules and board coordinates stay local.
+   Chess, checkers, durak, air hockey and sea battle moved to the arena look: see hut-games.css. */
+
+.asa-classic.insignia :is(.cg-page, .cases-page) {
+  --game-line: #3c3e45; --game-muted: #aaadb6; --game-accent: #5a88eb;
+  color: #fff; letter-spacing: 0; width: 100%; padding: 14px 14px 24px; margin: 0 auto;
+}
+.asa-classic.insignia :is(.cg-page, .cases-page) { max-width: 960px; }
+.asa-classic.insignia .game-heading h1 { font-size: 21px; font-weight: 900; line-height: 1.2; }
+.asa-classic.insignia :is(.game-heading .sport-icon-button, .game-heading .cm-icon-btn) {
+  display: inline-grid; place-items: center; width: 40px; height: 40px; flex: 0 0 40px;
+  background: #202225; color: #e8ebf3; border: 1px solid var(--game-line); border-radius: 12px;
+}
+.asa-classic.insignia :is(.cg-page, .cases-page) :is(button, a, summary):focus-visible { outline: 2px solid #5a88eb; outline-offset: 3px; }
+.asa-classic.insignia :is(.cg-page, .cases-page) .btn { min-height: 44px; border-radius: 12px; font-weight: 800; font-size: 13px; }
+.asa-classic.insignia :is(.cg-page, .cases-page) .btn-cyan,
+.asa-classic.insignia :is(.cm-primary) {
+  background: linear-gradient(115deg, #2f69e5, #1b58db); border: 1px solid #5987eb; color: #fff; border-radius: 12px; min-height: 44px; font-size: 13px; font-weight: 800;
+  box-shadow: inset 0 1px #ffffff25, 0 5px 14px #1b58de24;
+}
+.asa-classic.insignia :is(.cg-page) .btn-ghost { background: #202225; border: 1px solid var(--game-line); color: #eaedf3; }
+
+/* Ultimate Team: every tab uses the same controls and collectible card frames. */
+.asa-classic.insignia .cg-clubbar { padding: 0 0 14px; }
+.asa-classic.insignia .cg-tab-panel { padding: 4px 0 16px; }
+.asa-classic.insignia .cg-clubbar a { min-height: 36px; font-size: 12px; }
+.asa-classic.insignia .cg-wallet, .asa-classic.insignia .cm-energy { padding: 7px 10px; background: #2b2519; border: 1px solid #5c4927; border-radius: 9px; font-size: 13px; }
+.asa-classic.insignia .cg-page .cg-tabs { margin: 0 0 16px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); padding: 4px; gap: 3px; overflow: visible; }
+.asa-classic.insignia .cg-page .cg-tabs button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; padding: 8px 2px; font-size: 10px; min-width: 0; min-height: 54px; }
+.asa-classic.insignia .cg-tabs button[aria-current] { color: #d4dae8; box-shadow: inset 0 1px #3b6ace; }
+.asa-classic.insignia .cg-player-card { border-radius: 10px; border-color: color-mix(in srgb, var(--card-rarity) 50%, #3c3e45); background: linear-gradient(150deg, color-mix(in srgb, var(--card-rarity) 16%, #161719), #161719 70%); box-shadow: 0 4px 8px #0003; }
+.asa-classic.insignia .cg-card-portrait { border-radius: 6px; background: linear-gradient(150deg, #43464e, #202124); box-shadow: inset 0 0 0 1px #ffffff10; }
+.asa-classic.insignia .cg-card-name { font-weight: 800; }
+.asa-classic.insignia .cg-card-rarity { font-weight: 700; }
+.asa-classic.insignia .cm-heading h2 { font-size: 18px; }
+.asa-classic.insignia .cm-scoreboard { padding: 12px 8px; border: 1px solid var(--game-line); border-radius: 14px; background: #161719; }
+.asa-classic.insignia .cm-scoreboard > b { color: #fff; text-shadow: 0 2px 10px #46c8ff25; }
+.asa-classic.insignia .cm-period-strip { border: 1px solid var(--game-line); border-radius: 10px; overflow: hidden; background: #161719; }
+.asa-classic.insignia .cm-period-strip .is-next { background: #3b3d44; color: #d5dbe9; }
+.asa-classic.insignia .cm-rink { background: #eaedf4; border-color: #4975d2; box-shadow: inset 0 0 0 7px #f9f9fc, 0 6px 0 #28292d; }
+.asa-classic.insignia .cm-player { box-shadow: 0 3px 5px #15334e66; }
+.asa-classic.insignia .cm-rink-caption { padding-top: 13px; }
+.asa-classic.insignia .cm-tactics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.asa-classic.insignia :is(.cm-tactics, .cm-tempos) button { min-height: 44px; padding: 9px 5px; border-radius: 10px; background: #202225; border: 1px solid var(--game-line); font-size: 11px; line-height: 1.4; }
+.asa-classic.insignia :is(.cm-tactics, .cm-tempos) button[aria-pressed=true] { border-color: #5a88eb; background: #3a3c43; color: #fff; }
+.asa-classic.insignia .cm-result { padding: 14px; border: 1px solid #70602c; border-radius: 14px; background: linear-gradient(115deg, #2a271e, #161719); }
+.asa-classic.insignia .cm-events button { grid-template-columns: 28px 1fr 1fr; font-size: 11px; line-height: 1.4; padding: 10px 4px; }
+.asa-classic.insignia .cg-page .modal-sheet { border: 1px solid var(--game-line); background: #161719; border-radius: 18px 18px 0 0; }
+
+/* Rewards keep their server-selected result and existing spin timing. */
+.asa-classic.insignia .case-balance { border-radius: 10px; min-height: 36px; padding: 6px 8px; font-size: 13px; }
+.asa-classic.insignia .case-balance b { font-size: 13px; }
+.asa-classic.insignia .case-tabs { padding: 4px; gap: 4px; margin: 0 0 18px; border: 1px solid var(--game-line); border-radius: 12px; background: #161719; }
+.asa-classic.insignia .case-tabs button { min-height: 42px; border-radius: 9px; color: var(--game-muted); }
+.asa-classic.insignia .case-tabs button[aria-selected=true] { background: #484a52; color: #fff; }
+.asa-classic.insignia .case-tabs button::after { display: none; }
+.asa-classic.insignia .case-section-title h2 { font-size: 17px; margin-top: 5px; }
+.asa-classic.insignia .case-section-title span { font-size: 9px; color: #7999dd; }
+.asa-classic.insignia .cases-page .case-card { width: 100%; border: 1px solid var(--game-line); border-radius: 12px; margin: 8px 0; padding: 10px; background: #161719; min-height: 72px; }
+.asa-classic.insignia .cases-page .case-icon-wrap { width: 46px; height: 46px; flex-basis: 46px; border: 0; border-radius: 12px; background: #28292e; }
+.asa-classic.insignia .cases-page .case-card.available { border-color: #254893; }
+.asa-classic.insignia .case-pity { margin: 0 0 12px; border-radius: 8px; color: #e2c77c; font-size: 11px; }
+.asa-classic.insignia .case-rarity-list { margin: 8px 0 0; }
+.asa-classic.insignia .case-product { border-color: color-mix(in srgb, var(--case-tone) 35%, #27282d); }
+.asa-classic.insignia .case-product-art > svg { filter: drop-shadow(0 7px 7px #0007); }
+.asa-classic.insignia .case-product-art i { display: none; }
+.asa-classic.insignia .case-product-art { background: linear-gradient(145deg, color-mix(in srgb, var(--case-tone) 12%, transparent), transparent 70%); }
+.asa-classic.insignia .case-product-copy h3 { font-size: 17px; }
+.asa-classic.insignia .case-product-copy p { color: var(--game-muted); }
+.asa-classic.insignia .case-product::before { opacity: .35; }
+.asa-classic.insignia .prize-overlay:not(.prize-overlay--rank) { background: #040916ed; padding: 16px 12px; }
+.asa-classic.insignia .prize-overlay:not(.prize-overlay--rank) .prize-dialog { border: 1px solid #3e4148; border-radius: 18px; padding: 16px; background: #161719; color: #fff; box-shadow: 0 18px 60px #0008; }
+.asa-classic.insignia .prize-dialog-header h2 { font-size: 19px; font-weight: 900; }
+.asa-classic.insignia .prize-icon-button { border-radius: 11px; background: #202225; border-color: #3c3e45; }
+.asa-classic.insignia .prize-dialog .btn { min-height: 44px; border-radius: 12px; font-size: 13px; }
+.asa-classic.insignia .prize-dialog .btn-cyan { background: linear-gradient(115deg, #2f69e5, #1b58db); color: #fff; border: 1px solid #5987eb; }
+.asa-classic.insignia .prize-overlay--case .prize-dialog { width: min(100%, 520px); }
+.asa-classic.insignia .loot-window { border-radius: 12px; border-color: #494c54; background: #0b0c0d; }
+.asa-classic.insignia .loot-item { background: linear-gradient(165deg, #36383f, #161719); }
+.asa-classic.insignia .wheel-stage { width: min(100%, 288px); margin: 14px auto 20px; filter: drop-shadow(0 8px 0 #0a0a0b) drop-shadow(0 15px 16px #0008); }
+.asa-classic.insignia .wheel-prizes { gap: 6px; }
+.asa-classic.insignia .wheel-prizes li { min-height: 36px; padding: 8px; border: 1px solid #3b3d43; border-radius: 8px; background: #1d1e21; font-size: 11px; }
+.asa-classic.insignia .wheel-prizes li[aria-current=true] { border-color: #e3b348; background: #302919; color: #ffdc80; }
+.asa-classic.insignia .wheel-result { border: 1px solid #746133; border-radius: 12px; background: #28251d; padding: 12px; }
+.asa-classic.insignia .wheel-pointer { border-top-color: #ffe194; filter: drop-shadow(0 2px 3px #000a); }
+.asa-classic.insignia .prize-overlay--wheel .prize-muted { font-size: 12px; }
+
+@media (hover: hover) {
+  .asa-classic.insignia :is(.game-icon-button, .cm-icon-btn):hover { background: #3e4148; border-color: #4672d1; }
+  .asa-classic.insignia button.cg-player-card:hover { transform: translateY(-3px); }
+}
+.asa-classic.insignia :is(.cg-player-card, .game-icon-button) { transition: transform .16s ease, box-shadow .16s ease, background .16s ease; }
+@media (max-width: 360px) {
+  .asa-classic.insignia .game-heading { gap: 8px; }
+  .asa-classic.insignia .game-heading h1 { font-size: 18px; }
+  .asa-classic.insignia .cg-page .cg-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .asa-classic.insignia .cg-page .cg-tabs button { flex-direction: row; min-height: 40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .asa-classic.insignia :is(.cg-player-card, .game-icon-button, .case-product, .case-product-art > svg) { transition: none; animation: none; }
+}

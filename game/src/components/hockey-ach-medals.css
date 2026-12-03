@@ -1,0 +1,49 @@
+/* Medals use bevel geometry instead of expensive per-card SVG filters. */
+.hm7-medal.hm7-medal-detailed {
+  display: block;
+  flex: 0 0 auto;
+  overflow: visible;
+  filter: none;
+  isolation: isolate;
+}
+.hm7-medal-detailed .hm7-medal-core {
+  transform-origin: 32px 37px;
+}
+.hm7-medal-detailed .hm7-medal-glint {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* A single highlight for the medal the player interacts with; the whole gallery stays idle. */
+@media (prefers-reduced-motion: no-preference) {
+  .hm7-ach-big .hm7-medal-detailed .hm7-medal-core {
+    animation: hm-medal-present 520ms cubic-bezier(.2, .8, .25, 1) both;
+  }
+  .hm7-ach-big .hm7-medal-detailed.earned .hm7-medal-glint,
+  .hm7-ach:focus-visible .hm7-medal-detailed.earned .hm7-medal-glint {
+    animation: hm-medal-glint 1100ms 120ms ease-out both;
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .hm7-ach:hover .hm7-medal-detailed.earned .hm7-medal-glint {
+    animation: hm-medal-glint 1000ms ease-out both;
+  }
+}
+@keyframes hm-medal-present {
+  from { opacity: .4; transform: translateY(5px) scale(.92) rotate(-3deg); }
+  to { opacity: 1; transform: translateY(0) scale(1) rotate(0); }
+}
+@keyframes hm-medal-glint {
+  0% { opacity: 0; translate: 0 0; }
+  20% { opacity: .8; }
+  70% { opacity: .65; }
+  100% { opacity: 0; translate: 108px 0; }
+}
+html:is([data-lite='1'], [data-low-power='1']) .hm7-medal.hm7-medal-detailed .hm7-medal-core,
+html:is([data-lite='1'], [data-low-power='1']) .hm7-medal.hm7-medal-detailed .hm7-medal-glint {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hm7-medal-detailed .hm7-medal-core,
+  .hm7-medal-detailed .hm7-medal-glint { animation: none; }
+}

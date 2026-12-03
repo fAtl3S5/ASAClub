@@ -1,0 +1,28 @@
+.team-diplomacy { padding: 4px 0 20px; color: var(--text); letter-spacing: 0; }
+.team-diplomacy h2 { font-size: 18px; margin: 0; display: flex; align-items: center; gap: 8px; }
+.team-diplomacy h3 { font-size: 15px; margin: 0; overflow-wrap: anywhere; }
+.team-diplomacy p { font-size: 13px; line-height: 1.5; margin: 6px 0; overflow-wrap: anywhere; }
+.team-diplomacy-heading, .team-diplomacy-row { display: flex; align-items: center; gap: 10px; }
+.team-diplomacy-heading { justify-content: space-between; margin-bottom: 12px; }
+.team-icon-button { width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 8px; background: var(--surface2); color: var(--cyan); cursor: pointer; }
+.team-diplomacy-summary { display: flex; flex-wrap: wrap; gap: 10px 20px; padding: 12px 0; border-block: 1px solid var(--border); }
+.team-diplomacy-summary span { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; }
+.team-diplomacy-note, .team-diplomacy-copy p { color: var(--text2); }
+.team-diplomacy-success, .team-diplomacy-score { color: var(--green, #66dfaa); }
+.team-diplomacy-offer { display: grid; gap: 10px; padding: 18px 0; border-bottom: 1px solid var(--border); }
+.team-diplomacy-offer > label, .team-diplomacy legend { font-size: 13px; font-weight: 600; }
+.team-diplomacy select { width: 100%; min-width: 0; height: 44px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border); color: var(--text); background: var(--surface2); font: inherit; font-size: 14px; }
+.team-diplomacy fieldset { display: flex; flex-wrap: wrap; gap: 8px 18px; min-width: 0; padding: 8px 0; margin: 0; border: 0; }
+.team-diplomacy fieldset label { display: flex; gap: 6px; align-items: center; min-height: 40px; font-size: 13px; cursor: pointer; }
+.team-diplomacy input[type=radio] { accent-color: var(--cyan); }
+.team-diplomacy-relation { padding: 16px 0; border-bottom: 1px solid var(--border); }
+.team-diplomacy-row > svg { color: var(--cyan); flex-shrink: 0; }
+.team-diplomacy-copy { min-width: 0; }
+.team-diplomacy-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.team-diplomacy-actions .btn { flex: 1 1 130px; }
+.team-diplomacy .btn { display: inline-flex; justify-content: center; align-items: center; gap: 6px; min-height: 42px; max-width: 100%; white-space: normal; border-radius: 8px; font-size: 13px; }
+.team-diplomacy .btn svg { flex-shrink: 0; }
+.team-diplomacy-confirm { border-left: 3px solid var(--cyan); padding: 4px 0 4px 12px; margin-top: 12px; }
+.team-diplomacy-battles { width: 100%; margin-top: 18px; }
+.team-diplomacy :focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+.team-diplomacy button:disabled { opacity: .5; cursor: default; }

@@ -1,0 +1,18 @@
+.asa-loading { gap: 18px; background: #0b0b0c; color: #f4f4f2; font-family: Manrope, sans-serif; letter-spacing: 0; }
+.asa-loading .asa-loading__logo { width: 104px; height: 104px; margin: 0; object-fit: contain; }
+.asa-loading__wordmark { font: 800 18px/1 'Unbounded', sans-serif; letter-spacing: 0.02em; }
+.asa-loading__wordmark span { color: #6f95ec; }
+.asa-loading .asa-loading__indicator { width: 120px; height: 3px; background: rgba(255,255,255,.12); border-radius: 0; }
+.asa-loading .asa-loading__indicator::after { background: #f4f4f2; border-radius: 0; }
+.asa-loading .asa-loading__label { color: #b0b3bb; }
+.asa-loading--compact .asa-loading__logo { width: 80px; height: 80px; }
+.asa-loading--compact .asa-loading__wordmark { font-size: 15px; }
+.asa-session-splash { position: fixed; inset: 0; z-index: 2000; display: grid; align-content: center; justify-items: center; gap: 18px; min-height: 0; padding: 24px; pointer-events: none; transition: opacity .2s linear; }
+.asa-session-splash .asa-loading__logo { animation: none; }
+.asa-session-splash .asa-loading__indicator::after { left: 0; width: 100%; transform-origin: left; animation: asa-startup-progress 1.6s ease-in-out both; animation-delay: var(--startup-elapsed, 0ms); }
+.asa-session-splash.is-leaving { opacity: 0; }
+@keyframes asa-startup-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .asa-session-splash { transition: none; }
+  .asa-loading .asa-loading__logo, .asa-loading .asa-loading__indicator::after { animation: none; }
+}

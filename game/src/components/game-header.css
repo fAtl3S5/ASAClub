@@ -1,0 +1,8 @@
+.game-heading { display: flex; align-items: center; gap: 10px; padding: 2px 0 16px; }
+.game-heading-copy { flex: 1; min-width: 0; }
+.game-heading-copy h1 { margin: 0; font-size: 21px; line-height: 1.2; font-weight: 900; letter-spacing: 0; overflow-wrap: anywhere; }
+.game-heading-copy p { margin: 5px 0 0; color: #a1a4ae; font-size: 11px; line-height: 1.4; }
+.game-heading-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.game-icon-button { width: 40px; height: 40px; display: inline-grid; place-items: center; flex: 0 0 40px; border: 1px solid #3c3e45; border-radius: 12px; background: #202225; color: #e8ebf3; text-decoration: none; }
+.game-training-note { font-size: 11px; line-height: 1.5; color: #a1a4ae; text-align: center; margin: 12px 0; }
+.game-bank { color: #ffce54; font-size: 12px; max-width: 105px; overflow-wrap: anywhere; }

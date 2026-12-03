@@ -1,0 +1,160 @@
+/* Round 5: the pack opening of the hockey manager. A dark arena, the pack in a spotlight, a beam that builds with
+   the rarity of the top card, then the cards. Everything that moves animates transform and opacity only. */
+
+.p5-overlay { --tone: #bfe2f5; --beam: 0.24; position: fixed; inset: 0; z-index: 2000; display: flex; flex-direction: column; gap: 12px; box-sizing: border-box;
+  padding: max(14px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); overflow: hidden auto; overscroll-behavior: contain;
+  background: #0d1730; color: #fff; font-family: 'Manrope', system-ui, sans-serif; text-align: left; -webkit-tap-highlight-color: transparent; user-select: none; }
+.p5-overlay.p5-rank-1 { --beam: 0.34; }
+.p5-overlay.p5-rank-2 { --tone: #f6d27a; --beam: 0.44; }
+.p5-overlay.p5-rank-3 { --tone: #c9a8ff; --beam: 0.54; }
+.p5-overlay.p5-rank-4 { --tone: #ffe08a; --beam: 0.64; }
+.p5-overlay > * { position: relative; z-index: 1; }
+
+/* the arena: one still drawing, the spotlight on the ice, the beam */
+.p5-overlay > .p5-arena { position: absolute; left: 0; top: 0; z-index: 0; width: 100%; height: 420px; pointer-events: none; }
+.p5-overlay > .p5-ice { position: absolute; left: 0; top: calc(64% - 190px); z-index: 0; width: 100%; height: 380px; overflow: visible; pointer-events: none; }
+.p5-overlay > .p5-spot { position: absolute; z-index: 0; left: 50%; top: 80px; width: 340px; height: calc(66% - 80px); margin-left: -170px; pointer-events: none;
+  background: linear-gradient(180deg, rgba(191, 226, 245, 0.34), rgba(191, 226, 245, 0.05) 80%, rgba(191, 226, 245, 0));
+  clip-path: polygon(45% 0, 55% 0, 100% 100%, 0 100%); opacity: 0.6; transition: opacity 0.5s ease; }
+.p5-at-charge > .p5-spot { opacity: 0.25; }
+.p5-at-reveal > .p5-spot, .p5-at-done > .p5-spot { opacity: 0.32; }
+.p5-overlay > .p5-beam { position: absolute; z-index: 0; left: 50%; top: 80px; width: 150px; height: calc(68% - 80px); margin-left: -75px; pointer-events: none;
+  transform-origin: 50% 0; opacity: var(--beam); animation: p5-beam-build var(--p5-charge) cubic-bezier(0.5, 0, 0.9, 0.6) both; }
+.p5-beam i { position: absolute; inset: 0; transform-origin: 50% 0; background: linear-gradient(180deg, var(--tone), var(--tone) 55%, transparent); }
+.p5-beam i:nth-child(1) { clip-path: polygon(34% 0, 66% 0, 100% 100%, 0 100%); }
+.p5-beam i:nth-child(2), .p5-beam i:nth-child(3) { display: none; left: 40%; right: 40%; opacity: 0.6; }
+.p5-rank-2 .p5-beam i:nth-child(n + 2), .p5-rank-3 .p5-beam i:nth-child(n + 2), .p5-rank-4 .p5-beam i:nth-child(n + 2) { display: block; }
+.p5-beam i:nth-child(2) { transform: rotate(17deg); animation: p5-sweep-a 1.4s ease-in-out infinite alternate; }
+.p5-beam i:nth-child(3) { transform: rotate(-17deg); animation: p5-sweep-b 1.4s ease-in-out infinite alternate; }
+.p5-at-reveal > .p5-beam, .p5-at-done > .p5-beam { animation: p5-beam-rest 0.9s ease-out both; }
+.p5-at-done > .p5-beam i:nth-child(n + 2) { animation: none; }
+.p5-at-reveal > .p5-beam, .p5-at-done > .p5-beam { opacity: calc(var(--beam) * 0.55); }
+@keyframes p5-beam-build { 0% { opacity: 0; transform: scaleX(0.25) scaleY(0.2); } 22% { opacity: calc(var(--beam) * 0.45); transform: scaleX(0.5) scaleY(1); } 100% { opacity: var(--beam); transform: none; } }
+@keyframes p5-beam-rest { from { opacity: var(--beam); } to { opacity: calc(var(--beam) * 0.55); } }
+@keyframes p5-sweep-a { from { transform: rotate(13deg); } to { transform: rotate(22deg); } }
+@keyframes p5-sweep-b { from { transform: rotate(-13deg); } to { transform: rotate(-22deg); } }
+.p5-overlay > .p5-flash { position: absolute; z-index: 3; inset: 0; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle at 50% 42%, #fff, rgba(255, 255, 255, 0.75) 28%, rgba(255, 255, 255, 0) 68%); animation: p5-flash 0.65s ease-out both; }
+@keyframes p5-flash { 0% { opacity: 0.95; } 100% { opacity: 0; } }
+
+/* the head: what is being opened, the speaker */
+.p5-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: 0 0 auto; min-height: 44px; }
+.p5-top-copy { display: grid; gap: 2px; min-width: 0; }
+.p5-top-copy span { font-size: 12px; font-weight: 800; color: #c9d6f2; }
+.p5-top-copy b { font: 600 24px/1.05 'Oswald', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.p5-sound { flex: 0 0 44px; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 14px; background: #16264c; color: #dbe5f8; cursor: pointer; }
+
+/* the sealed pack */
+.p5-sealed { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 14px; }
+.p5-pack-wrap { position: relative; flex: 1 1 auto; min-height: 330px; display: grid; place-items: center; }
+.p5-pack-move { animation: p5-float 3.2s ease-in-out infinite; will-change: transform; }
+.p5-overlay .po-pack.p5-pack { filter: none; transform: none; transition: none; animation: none; }
+.p5-pack-shadow { position: absolute; left: 50%; top: 50%; width: 190px; height: 26px; margin: 168px 0 0 -95px; border-radius: 50%; background: #0a1226; opacity: 0.75;
+  animation: p5-shadow 3.2s ease-in-out infinite; }
+.p5-pack-glow { position: absolute; left: 50%; top: 50%; width: 380px; height: 380px; margin: -190px 0 0 -190px; border-radius: 50%; opacity: 0; pointer-events: none;
+  background: radial-gradient(closest-side, var(--tone), var(--tone) 40%, transparent); }
+.p5-at-charge .p5-pack-glow { opacity: calc(var(--beam) * 1.3); animation: p5-glow-build var(--p5-charge) cubic-bezier(0.6, 0, 0.9, 0.5) both; }
+@keyframes p5-glow-build { from { opacity: 0; transform: scale(0.6); } to { opacity: calc(var(--beam) * 1.3); transform: scale(1.05); } }
+.p5-at-charge .p5-pack-wrap { animation: p5-swell var(--p5-charge) cubic-bezier(0.6, 0, 0.9, 0.5) both; }
+.p5-at-charge .p5-pack-move { animation: p5-shake 0.42s linear infinite; }
+.p5-at-charge .p5-pack-shadow { animation: none; }
+@keyframes p5-float { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-12px) rotate(2deg); } }
+@keyframes p5-shadow { 0%, 100% { transform: scale(1); opacity: 0.75; } 50% { transform: scale(0.86); opacity: 0.5; } }
+@keyframes p5-shake { 0%, 100% { transform: translateX(0) rotate(0); } 15% { transform: translateX(-4px) rotate(-5deg); } 35% { transform: translateX(4px) rotate(5deg); }
+  55% { transform: translateX(-3px) rotate(-4deg); } 75% { transform: translateX(3px) rotate(4deg); } }
+@keyframes p5-swell { 0% { transform: scale(1); } 80% { transform: scale(1.07); } 100% { transform: scale(1.14); } }
+.p5-hint { flex: 0 0 auto; margin: 0; padding: 12px 14px; border-radius: 16px; background: #16264c; color: #dbe5f8; font-size: 13px; line-height: 1.45; text-align: center; }
+
+/* buttons */
+.p5-btn { flex: 1 1 0; min-width: 0; min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; box-sizing: border-box; padding: 6px 12px;
+  border: 0; border-radius: 16px; font: 600 20px/1.05 'Oswald', sans-serif; color: #fff; cursor: pointer; transition: transform 0.12s ease, opacity 0.2s ease; }
+.p5-sealed > .p5-btn, .p5-error > .p5-btn { flex: 0 0 auto; min-height: 60px; font-size: 22px; }
+.p5-btn.primary { background: #2f69e5; }
+.p5-btn.line { background: #16264c; box-shadow: inset 0 0 0 2px #3b5aa8; }
+.p5-btn small { font: 800 12px/1 'Manrope', sans-serif; color: #c9d6f2; }
+.p5-btn:active:not(:disabled) { transform: scale(0.97); }
+.p5-btn:disabled { opacity: 0.6; cursor: default; }
+.p5-btn.short { font-size: 16px; }
+.p5-btn:focus-visible, .p5-sound:focus-visible { outline: 2px solid #bfe2f5; outline-offset: 2px; }
+
+/* the result: the top card, the others, the buttons */
+.p5-result { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
+.p5-hero { display: grid; justify-items: center; gap: 8px; margin-top: clamp(0px, calc(100dvh - 720px), 26px); }
+.p5-hero-card { width: clamp(150px, calc(40dvh - 128px), 210px); perspective: 900px; container-type: inline-size; }
+.p5-hero-card > .p5-card { animation: p5-card-in 0.75s cubic-bezier(0.2, 0.9, 0.3, 1.12) both; will-change: transform, opacity; }
+.p5-rank-3 .p5-hero-card > .p5-card, .p5-rank-4 .p5-hero-card > .p5-card { animation-duration: 1s; }
+.p5-hero-copy { display: grid; justify-items: center; gap: 6px; width: 100%; min-width: 0; animation: p5-rise 0.4s ease-out 0.45s both; }
+.p5-hero-name { max-width: 100%; font: 600 20px/1.1 'Oswald', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.p5-rest, .p5-perks { display: flex; justify-content: center; gap: 8px; margin: 0; padding: 0; list-style: none; perspective: 700px; }
+.p5-rest li { flex: 0 0 calc((100% - 24px) / 4); max-width: 84px; min-width: 0; display: grid; gap: 6px; align-content: start;
+  animation: p5-deal 0.42s cubic-bezier(0.2, 0.8, 0.3, 1.1) both; animation-delay: calc(var(--p5-hold) + var(--i) * var(--p5-step)); }
+.p5-perks li { flex: 0 0 calc((100% - 16px) / 3); max-width: 112px; min-width: 0; display: grid; gap: 6px; align-content: start;
+  animation: p5-deal 0.42s cubic-bezier(0.2, 0.8, 0.3, 1.1) both; animation-delay: calc(var(--p5-hold) + var(--i) * var(--p5-step)); }
+.p5-result.perks { justify-content: center; }
+.p5-result.perks .p5-end { margin-top: 12px; }
+.p5-end { margin-top: auto; display: grid; gap: 10px; animation: p5-rise 0.35s ease-out both; }
+.p5-sum { margin: 0; padding: 10px 14px; border-radius: 16px; background: #16264c; color: #dbe5f8; font-size: 13px; line-height: 1.45; text-align: center; }
+.p5-sum b { color: #fff; }
+.p5-sum span { display: block; }
+.p5-actions { display: flex; gap: 8px; }
+@keyframes p5-card-in { from { opacity: 0; transform: translateY(70px) rotateY(100deg) scale(0.72); } to { opacity: 1; transform: none; } }
+@keyframes p5-deal { from { opacity: 0; transform: translateY(26px) rotateY(70deg) scale(0.86); } to { opacity: 1; transform: none; } }
+@keyframes p5-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+/* a card of the opening: fixed 3:4, the photo on a light panel with nothing over it */
+.p5-card { --tc: #c58a5a; --tp: #f3e6da; --tt: #7a4a22; display: flex; flex-direction: column; gap: 3px; width: 100%; aspect-ratio: 3 / 4; box-sizing: border-box; padding: 5px;
+  border: 2px solid var(--tc); border-radius: 10px; background: #f6f8fc; color: #14213d; overflow: hidden; backface-visibility: hidden; }
+.p5-card.tier-silver { --tc: #2f69e5; --tp: #e6f3fb; --tt: #1d4fb8; }
+.p5-card.tier-gold { --tc: #e0a93a; --tp: #fbf0cd; --tt: #7a5510; }
+.p5-card.tier-elite { --tc: #8b5cf6; --tp: #ede5ff; --tt: #5a2fc4; }
+.p5-card.icon { --tc: #e0a93a; --tp: #fbf0cd; --tt: #7a5510; background: #fffaf0; }
+.p5-card-head { flex: 0 0 auto; display: flex; align-items: baseline; gap: 4px; min-width: 0; }
+.p5-card-head b { font: 700 17px/1 'Oswald', sans-serif; }
+.p5-card-pos { font: 600 10px/1 'Oswald', sans-serif; color: var(--tt); }
+.p5-card-photo { flex: 1 1 0; min-height: 0; display: grid; place-items: end center; border-radius: 6px; background: var(--tp); overflow: hidden; }
+.p5-card-photo img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; }
+.p5-card-mono { align-self: center; font: 700 22px/1 'Oswald', sans-serif; color: var(--tt); }
+.p5-card-name { flex: 0 0 auto; font: 600 10.5px/1.15 'Oswald', sans-serif; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
+.p5-card.hero { gap: 3.8cqw; padding: 5.7cqw; border-width: 4px; border-radius: 9.5cqw; }
+.p5-card.hero .p5-card-head { gap: 8px; align-items: center; }
+.p5-card.hero .p5-card-head b { font-size: 36px; font-size: 17cqw; }
+.p5-card.hero .p5-card-pos { font-size: 16px; font-size: max(11px, 7.6cqw); }
+.p5-card-flag { margin-left: auto; font-size: 18px; line-height: 1; }
+.p5-card-club { flex: 0 0 26px; width: 26px; height: 26px; display: grid; place-items: center; font: 700 10px/1 'Oswald', sans-serif; color: var(--tt); }
+.p5-card-club img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.p5-card.hero .p5-card-photo { border-radius: 12px; }
+.p5-card.hero .p5-card-mono { font-size: 54px; }
+.p5-card.hero .p5-card-name { font-size: 20px; font-size: 9.5cqw; text-align: left; }
+.p5-card-tier { flex: 0 0 auto; font: 800 12px/1 'Manrope', sans-serif; font-size: max(10px, 5.7cqw); color: var(--tt); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* under a card: new, or a repeat with its coins */
+.p5-note { display: block; min-width: 0; font: 800 11px/1.2 'Manrope', sans-serif; text-align: center; color: #c9d6f2; }
+.p5-note.new { justify-self: center; padding: 4px 9px; border-radius: 999px; background: #1f8f5f; color: #fff; }
+.p5-note.new small { display: block; margin-top: 2px; font-size: 10px; font-weight: 700; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.p5-note.dup b { color: #f6d27a; white-space: nowrap; }
+.p5-hero-copy .p5-note { font-size: 13px; }
+
+/* a perk of a perk pack */
+.p5-perk { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; width: 100%; aspect-ratio: 3 / 4; box-sizing: border-box; padding: 8px 6px;
+  border: 2px solid #2f69e5; border-radius: 14px; background: #16264c; color: #fff; overflow: hidden; text-align: center; }
+.p5-perk.elite { border-color: #e0a93a; }
+.p5-perk-kind { font: 800 10px/1 'Manrope', sans-serif; letter-spacing: 0.04em; text-transform: uppercase; color: #97b5f4; }
+.p5-perk.elite .p5-perk-kind { color: #f6d27a; }
+.p5-perk-name { flex: 0 0 auto; max-width: 100%; font: 600 13px/1.15 'Oswald', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.p5-perk-what { flex: 0 0 auto; max-width: 100%; font-size: 10.5px; line-height: 1.25; color: #c9d6f2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.p5-perk .hut-badge { flex: 0 0 auto; }
+
+.p5-error { margin: auto 0; display: grid; gap: 14px; }
+.p5-error p { margin: 0; padding: 14px; border-radius: 16px; background: #3a1620; color: #ffd9de; font-size: 14px; line-height: 1.45; text-align: center; }
+
+/* skipped by a tap, or reduced motion: everything in its final place at once */
+.p5-still, .p5-still * { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .p5-overlay, .p5-overlay * { animation: none !important; transition: none !important; }
+}
+
+/* a short screen: the full name gives way, the surname is on the card */
+@media (max-height: 700px) {
+  .p5-hero-name { display: none; }
+  .p5-result { gap: 10px; }
+}

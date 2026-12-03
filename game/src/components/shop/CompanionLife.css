@@ -1,0 +1,40 @@
+/* Round 7: the companion feels alive. Mood (happy / calm / wait), eyes that follow the finger, a stroke with hearts,
+   a rim light and a reflection on the ice of the big stage. Everything is CSS on the existing vector art; the
+   separate `translate` / `scale` properties are used so these never fight the species' own transform animations. */
+.companion-art .ca-pupil { translate: calc(var(--gaze-x, 0) * 1px) calc(var(--gaze-y, 0) * 1px); transition: translate .28s ease-out; }
+.companion-art .ca-zzz > * { opacity: 0; }
+
+/* a waiting companion: heavy eyelids, slow breath, the head a little down */
+.companion-art[data-mood='wait'] .ca-eye { scale: 1 .68; }
+.companion-art[data-mood='wait'] .ca-head { translate: 0 1.6px; }
+/* a happy one: wide eyes */
+.companion-art[data-mood='happy'] .ca-eye { scale: 1.06 1.08; }
+.companion-art[data-companion-state='pet'] .ca-eye { scale: 1.1 .42; }
+
+/* the big stage */
+.companion-art--lively svg { filter: drop-shadow(0 10px 12px rgb(0 8 30 / 55%)); }
+.companion-art--lively .ca-pet { filter: drop-shadow(-.9px -.9px .5px rgba(190, 220, 255, .55)); }
+.companion-art--lively .ca-floor use { pointer-events: none; }
+
+@keyframes cl-joy { 0%, 100% { translate: 0 0; } 50% { translate: 0 -2.2px; } }
+@keyframes cl-zzz { 0% { opacity: 0; transform: translate(0, 4px); } 30% { opacity: .9; } 100% { opacity: 0; transform: translate(4px, -8px); } }
+@keyframes cl-heart { 0% { opacity: 0; transform: translateY(10px) scale(.4); } 25% { opacity: 1; transform: translateY(0) scale(1.1); } 100% { opacity: 0; transform: translateY(-16px) scale(.8); } }
+@keyframes cl-nuzzle { 0%, 100% { translate: 0 0; rotate: 0deg; } 30% { translate: 0 1.5px; rotate: -3deg; } 65% { translate: 0 1px; rotate: 3deg; } }
+@keyframes cl-shadow { 0%, 100% { transform: scale(1); opacity: .4; } 50% { transform: scale(.94); opacity: .32; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .companion-art[data-mood='wait'] .ca-pet { animation-duration: 5.4s; }
+  .companion-art[data-mood='wait'][data-companion-state='idle'] .ca-zzz > * { animation: cl-zzz 3.6s ease-out infinite; }
+  .companion-art[data-mood='wait'][data-companion-state='idle'] .ca-zzz > :nth-child(2) { animation-delay: .5s; }
+  .companion-art[data-mood='wait'][data-companion-state='idle'] .ca-zzz > :nth-child(3) { animation-delay: 1s; }
+  .companion-art[data-mood='happy'][data-companion-state='idle'] .ca-pet { animation: ca-breathe 2.8s ease-in-out infinite, cl-joy 1.4s ease-in-out infinite; }
+  .companion-art[data-mood='happy'][data-companion-state='idle'] .ca-shadow { animation: cl-shadow 1.4s ease-in-out infinite; }
+  .companion-art[data-companion-state='pet'] .ca-pet { transform-origin: 60px 110px; animation: ca-breathe 1.2s ease-in-out infinite, cl-nuzzle 1.6s ease-in-out 1; }
+  .companion-art[data-companion-state='pet'] .ca-hearts > * { transform-box: fill-box; transform-origin: center; animation: cl-heart 1.5s ease-out 1; }
+  .companion-art[data-companion-state='pet'] .ca-hearts > :nth-child(2) { animation-delay: .15s; }
+  .companion-art[data-companion-state='pet'] .ca-hearts > :nth-child(3) { animation-delay: .3s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .companion-art .ca-pupil { transition: none; translate: none; }
+  .companion-art[data-companion-state='pet'] .ca-hearts > * { opacity: .9; }
+}

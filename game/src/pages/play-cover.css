@@ -1,0 +1,45 @@
+.hp-cover { display: flex !important; align-items: flex-end; justify-content: center; gap: 0; }
+.hp-cover-card { position: relative; width: 31%; max-width: 92px; aspect-ratio: 3 / 4.4; margin: 0 -3%; border-radius: 10px; overflow: hidden; background: #0f1a3a; border: 2px solid var(--tier, #9db4ff); transform: rotate(var(--tilt, 0deg)) translateY(4px); box-shadow: 0 6px 16px rgba(0, 0, 0, .5); display: block; }
+.hp-cover-card.mid { z-index: 2; width: 34%; max-width: 100px; transform: translateY(-4px); box-shadow: 0 8px 20px rgba(0, 0, 0, .6), 0 0 14px color-mix(in srgb, var(--tier) 55%, transparent); }
+.hp-cover-card img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+.hp-cover-mono { display: grid; place-items: center; width: 100%; height: 100%; font-weight: 800; font-size: 22px; color: var(--tier); }
+.hp-cover-card b { position: absolute; left: 5px; top: 3px; font-size: 15px; line-height: 1; color: var(--tier); text-shadow: 0 1px 3px #000; font-family: Oswald, sans-serif; }
+.hp-cover-card em { position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 3px 3px; font-style: normal; font-size: 9.5px; font-weight: 700; text-align: center; color: #fff; background: linear-gradient(0deg, rgba(5, 8, 20, .92), transparent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* the three cards on the cover slide in as a fan, then take turns catching the light */
+.hp-cover-card { animation: hp-cover-in .7s cubic-bezier(.2,1.2,.4,1) both; }
+.hp-cover-card:nth-child(1) { animation-delay: .05s; } .hp-cover-card:nth-child(2) { animation-delay: .17s; } .hp-cover-card.mid { animation-delay: .3s; }
+@keyframes hp-cover-in { from { opacity: 0; transform: translateY(26px) rotate(0deg) scale(.8); } to { opacity: 1; } }
+.hp-cover-card::after { content: ''; position: absolute; inset: -40% -60%; background: linear-gradient(115deg, transparent 42%, rgba(255,255,255,.35) 50%, transparent 58%);
+  transform: translateX(-80%); animation: hp-cover-sheen 5.4s ease-in-out 1.2s infinite; pointer-events: none; }
+.hp-cover-card:nth-child(2)::after { animation-delay: 2.2s; } .hp-cover-card.mid::after { animation-delay: 3.4s; }
+@keyframes hp-cover-sheen { 0% { transform: translateX(-80%); } 12%, 100% { transform: translateX(80%); } }
+@media (prefers-reduced-motion: reduce) { .hp-cover-card, .hp-cover-card::after { animation: none; } }
+
+/* The manager card as the main game: the arena photo behind, a dark left half for the copy, the real cards fanned on the right. */
+html[data-brand] .app .asa-hut.hut-play .hp-feature.hp-feature {
+  min-height: 216px; border: 1px solid rgba(140, 180, 255, .4) !important;
+  background: linear-gradient(90deg, rgba(8, 14, 36, .96) 0%, rgba(8, 14, 36, .78) 42%, rgba(8, 14, 36, .18) 100%), url('/art/manager-arena.png') 62% 38% / cover no-repeat !important;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .12) !important;
+}
+html[data-brand] .app .asa-hut.hut-play .hp-feature.hp-feature .hp-feature-badge { position: absolute; left: 16px; top: 12px; z-index: 3; padding: 4px 9px; border-radius: 999px; background: #f3c969; color: #1b1300; font: 800 10px/1 var(--a-body, sans-serif); letter-spacing: .08em; text-transform: uppercase; }
+html[data-brand] .app .asa-hut.hut-play .hp-feature.hp-feature .hp-feature-copy { padding-top: 38px; }
+html[data-brand] .app .asa-hut.hut-play .hp-feature.hp-feature .ah-kicker { color: #bcd0ff !important; }
+html[data-brand] .app .asa-hut.hut-play .hp-feature.hp-feature .hp-feature-cta { background: #2b5fe0 !important; box-shadow: 0 8px 20px rgba(43, 95, 224, .45) !important; }
+html[data-brand] .app .asa-hut.hut-play .hp-feature.hp-feature .hp-cover { width: 50%; right: -6px; align-items: flex-end; padding-bottom: 12px; }
+html[data-brand] .app .asa-hut.hut-play .hp-feature.hp-feature .hp-cover-card { max-width: 100px; box-shadow: 0 12px 26px rgba(0, 0, 0, .65); }
+html[data-brand] .app .asa-hut.hut-play .hp-feature.hp-feature .hp-cover-card.mid { max-width: 110px; }
+
+/* Quick-match covers: each game its own colour and a big glowing piece in the corner */
+html[data-brand] .app .asa-hut.hut-play .hp-grid .hp-tile.hp-tile:not(.hp-tile-wide) { min-height: 164px; padding: 14px 12px 12px; justify-content: flex-end; }
+html[data-brand] .app .asa-hut.hut-play .hp-grid .hp-tile.hp-tile:not(.hp-tile-wide) .hp-emblem { position: absolute; right: -6px; top: -4px; width: 96px !important; height: 96px !important; border: 0 !important; background: none !important; box-shadow: none !important; opacity: .95; transform: rotate(-8deg); }
+html[data-brand] .app .asa-hut.hut-play .hp-grid .hp-tile.hp-tile:not(.hp-tile-wide) .hp-emblem > svg { width: 72px !important; height: 72px !important; filter: drop-shadow(0 10px 18px color-mix(in srgb, var(--gc) 55%, transparent)) !important; }
+html[data-brand] .app .asa-hut.hut-play .hp-grid .hp-tile.hp-tile:not(.hp-tile-wide)::after { content: ''; position: absolute; inset: auto -30% -40% auto; width: 150px; height: 150px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--gc) 32%, transparent), transparent 65%); pointer-events: none; }
+html[data-brand] .app .asa-hut.hut-play .hp-grid .hp-tile.hp-tile:not(.hp-tile-wide) .hp-copy { position: relative; z-index: 1; padding-right: 26px; }
+html[data-brand] .app .asa-hut.hut-play .hp-grid .hp-tile.hp-tile:not(.hp-tile-wide) .hp-copy strong { font-size: 18px; letter-spacing: 0; }
+html[data-brand] .app .asa-hut.hut-play .hp-grid .hp-tile.hp-tile:not(.hp-tile-wide) .hp-arrow { top: auto; bottom: 14px; }
+html[data-brand] .app .asa-hut.hut-play .hp-grid .hp-tile.hp-gold:not(.hp-tile-wide) { background: radial-gradient(120% 90% at 100% 0%, rgba(241,199,91,.28), transparent 60%), linear-gradient(160deg, #2a2210, #0e0c08) !important; }
+html[data-brand] .app .asa-hut.hut-play .hp-grid .hp-tile.hp-coral:not(.hp-tile-wide) { background: radial-gradient(120% 90% at 100% 0%, rgba(255,130,150,.28), transparent 60%), linear-gradient(160deg, #2e1420, #120a10) !important; }
+html[data-brand] .app .asa-hut.hut-play .hp-grid .hp-tile.hp-violet:not(.hp-tile-wide) { background: radial-gradient(120% 90% at 100% 0%, rgba(169,138,255,.3), transparent 60%), linear-gradient(160deg, #201a3e, #0e0c1c) !important; }
+html[data-brand] .app .asa-hut.hut-play .hp-grid .hp-tile.hp-mint:not(.hp-tile-wide) { background: radial-gradient(120% 90% at 100% 0%, rgba(85,224,189,.26), transparent 60%), linear-gradient(160deg, #10302c, #081412) !important; }
+html[data-brand] .app .asa-hut.hut-play .hp-grid .hp-tile.hp-ice:not(.hp-tile-wide) { background: radial-gradient(120% 90% at 100% 0%, rgba(99,210,255,.28), transparent 60%), linear-gradient(160deg, #0f2440, #080f1c) !important; }

@@ -1,0 +1,74 @@
+/* Athlete-vs-athlete mode: the mode tabs, the lobby (same look as the chess lobby) and the match bar. */
+.asa-hut .pvp-mode { margin: 2px 0 14px; }
+.asa-hut .pvp-mode > button { font: 600 13px/1 'Oswald', sans-serif; letter-spacing: 0.08em; text-transform: uppercase; }
+
+.pvp-page .pvp-free { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 12px; color: var(--hut-mute); }
+.pvp-page .pvp-free svg { flex: none; color: var(--hut-select); }
+.pvp-page .pvp-section { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 20px 0 10px; }
+.pvp-page .pvp-section .ah-h2 { margin: 0; }
+.pvp-page .pvp-section small { font-size: 12px; color: var(--hut-mute); }
+.pvp-page .pvp-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.pvp-page .pvp-row > .ah-btn { flex: 1 1 140px; padding: 0 10px; font-size: 14px; }
+.pvp-page .pvp-error { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.pvp-page .pvp-error .ah-error { flex: 1; margin: 0; }
+.pvp-page .ah-error, .pvp-page .ah-ok { margin-bottom: 10px; }
+
+.pvp-page .pvp-match { display: flex !important; align-items: center; gap: 12px; margin-bottom: 8px; }
+.pvp-page .pvp-match svg { flex: none; color: var(--hut-select); }
+.pvp-page .pvp-match-copy { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.pvp-page .pvp-match-copy b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 16px/1.15 'Oswald', sans-serif; letter-spacing: 0.04em; text-transform: uppercase; color: #fff; }
+.pvp-page .pvp-match-copy span { font-size: 12px; color: var(--hut-sub); }
+.pvp-page .pvp-match-copy span[data-turn='true'] { color: var(--hut-select); }
+.pvp-page .pvp-match-copy em, .pvp-page .pvp-outgoing em { font-style: normal; color: var(--hut-gold); }
+.pvp-page .pvp-go { flex: none; font: 600 12px/1 'Oswald', sans-serif; letter-spacing: 0.1em; text-transform: uppercase; color: var(--hut-select); }
+.pvp-page .pvp-invite { margin-bottom: 8px; }
+.pvp-page .pvp-invite b { display: block; margin-bottom: 4px; font: 600 16px/1.15 'Oswald', sans-serif; letter-spacing: 0.04em; text-transform: uppercase; color: #fff; }
+.pvp-page .pvp-invite > span { display: block; margin-bottom: 10px; font-size: 12px; color: var(--hut-sub); }
+.pvp-page .pvp-outgoing { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; padding: 10px 10px 10px 14px; }
+.pvp-page .pvp-outgoing > div { flex: 1; min-width: 0; font-size: 13px; color: var(--hut-sub); }
+.pvp-page .pvp-outgoing > div svg { vertical-align: -2px; color: var(--hut-select); }
+.pvp-page .pvp-outgoing b { color: #fff; }
+.pvp-page .pvp-outgoing .ah-btn { flex: none; min-height: 40px; padding: 0 12px; font-size: 13px; }
+.pvp-page .pvp-form { display: grid; gap: 10px; }
+.pvp-page .pvp-search { width: 100%; min-height: 46px; padding: 0 12px; border: 0; border-radius: 0; color: #fff; background: rgba(9, 9, 10, 0.7);
+  box-shadow: inset 0 0 0 1px var(--hut-edge); font: 15px 'Golos Text', system-ui, sans-serif; }
+.pvp-page .pvp-search:focus { outline: none; box-shadow: inset 0 0 0 1.5px var(--hut-select); }
+.pvp-page .pvp-search::placeholder { color: var(--hut-mute); }
+.pvp-page .pvp-athletes { display: grid; gap: 6px; max-height: 300px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.pvp-page .pvp-athletes .ah-btn { justify-content: flex-start; min-height: 46px; text-align: left; text-transform: none; letter-spacing: 0.02em; font-size: 15px; }
+.pvp-page .pvp-hint { margin: 10px 0 0; font-size: 12px; line-height: 1.45; color: var(--hut-mute); }
+.pvp-page .pvp-recent { display: flex !important; align-items: center; gap: 10px; min-height: 48px; margin-bottom: 6px; padding: 10px 12px; }
+.pvp-page .pvp-recent > span { flex: 1; min-width: 0; color: var(--hut-sub); }
+.pvp-page .pvp-recent b { font: 600 13px/1 'Oswald', sans-serif; letter-spacing: 0.1em; text-transform: uppercase; color: var(--hut-mute); }
+.pvp-page .pvp-recent[data-res='win'] b { color: var(--hut-gold); }
+.pvp-page .pvp-recent[data-res='loss'] b { color: #ffb3ba; }
+
+/* one match */
+.pvp-page .pvp-back { display: inline-flex; margin: 0 0 10px; padding: 6px 0; border: 0; background: none; color: var(--hut-select); cursor: pointer;
+  font: 600 12px/1 'Oswald', sans-serif; letter-spacing: 0.12em; text-transform: uppercase; }
+.pvp-page .pvp-waiting { display: grid; gap: 8px; justify-items: start; }
+.pvp-page .pvp-waiting b { font: 600 17px/1.1 'Oswald', sans-serif; letter-spacing: 0.04em; text-transform: uppercase; color: #fff; }
+.pvp-page .pvp-waiting span { font-size: 13px; color: var(--hut-sub); }
+.hut-game .pvp-score .hg-side { min-height: 52px; }
+.hut-game .pvp-clock { display: grid; align-content: center; justify-items: center; gap: 4px; min-width: 92px; padding: 0 6px; }
+.hut-game .pvp-clock small { font: 600 10px/1 'Oswald', sans-serif; letter-spacing: 0.12em; text-transform: uppercase; color: var(--hut-select); white-space: nowrap; }
+.hut-game .pvp-clock b { font: 700 22px/1 'Oswald', sans-serif; color: #fff; }
+.hut-game .pvp-clock b[data-low='true'] { color: #ff8a98; animation: pvp-blink 1s steps(2, start) infinite; }
+@keyframes pvp-blink { to { opacity: 0.45; } }
+.pvp-page .pvp-resign { display: flex; justify-content: center; margin: 14px 0 4px; }
+.pvp-page .pvp-resign > .ah-btn { min-height: 40px; padding: 0 16px; font-size: 13px; }
+.pvp-page .pvp-status { margin: 0 0 10px; }
+@media (prefers-reduced-motion: reduce) { .hut-game .pvp-clock b[data-low='true'] { animation: none; } }
+
+/* durak against an athlete: trump in the deck line, the loser's hand revealed at the end */
+.hg-durak.pvp-page .pvp-durak-trump { gap: 5px; }
+.hg-durak.pvp-page .pvp-durak-trump .durak-face { width: 32px; height: 44px; border-radius: 4px; background: #f7f8fb; transform: rotate(-6deg);
+  box-shadow: 0 0 0 1.5px var(--hut-gold), 0 4px 10px rgba(0, 0, 0, 0.5); }
+.hg-durak.pvp-page .pvp-durak-trump .durak-corner { top: 3px; left: 4px; font-size: 11px; }
+.hg-durak.pvp-page .pvp-durak-trump .durak-corner-bottom { display: none; }
+.hg-durak.pvp-page .pvp-durak-trump .durak-suit { margin-top: 9px; font-size: 20px; }
+.hg-durak.pvp-page .pvp-durak-reveal { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; }
+.hg-durak.pvp-page .pvp-durak-reveal .durak-card { width: 28px; }
+.hg-durak.pvp-page .pvp-durak-reveal .durak-corner { font-size: 9px; }
+.hg-durak.pvp-page .pvp-durak-reveal .durak-corner-bottom { display: none; }
+.hg-durak.pvp-page .pvp-durak-reveal .durak-suit { font-size: 15px; }

@@ -1,0 +1,17 @@
+/* Память карт: a grid of flipping cards. */
+.hg-memory { padding: 0 16px calc(var(--nav-h, 68px) + 20px); }
+.hg-memory .mm-sizes { margin: 0 0 10px; }
+.hg-memory .mm-field { position: relative; padding: 12px; border-radius: 22px; background: #0c1222; box-shadow: inset 0 0 0 1px rgba(143, 180, 255, .35); }
+.hg-memory .mm-grid { display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); gap: 8px; }
+.hg-memory .mm-card { position: relative; aspect-ratio: 3 / 4; padding: 0; border: 0; background: transparent; perspective: 600px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.hg-memory .mm-card > span { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 12px; backface-visibility: hidden; transition: transform .38s cubic-bezier(.3, 1.1, .4, 1); }
+.hg-memory .mm-back { background: linear-gradient(160deg, #20357a, #0f1c45); box-shadow: inset 0 0 0 2px rgba(143, 180, 255, .4); }
+.hg-memory .mm-back i { width: 46%; height: 46%; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .35); background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, .12), transparent 70%); }
+.hg-memory .mm-face { background: linear-gradient(160deg, #1c2746, #121a30); box-shadow: inset 0 0 0 2px #648fec; transform: rotateY(180deg); }
+.hg-memory .mm-card[data-open='true'] .mm-back { transform: rotateY(180deg); }
+.hg-memory .mm-card[data-open='true'] .mm-face { transform: rotateY(0); }
+.hg-memory .mm-card[data-done='true'] .mm-face { box-shadow: inset 0 0 0 2px #f3c969, 0 0 18px rgba(243, 201, 105, .35); animation: mm-match .5s cubic-bezier(.2, 1.4, .4, 1) both; }
+.hg-memory .mm-overlay { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; padding: 16px; border-radius: 22px; background: rgba(8, 12, 24, .8); backdrop-filter: blur(4px); }
+.hg-memory .mm-note { margin-top: 10px; }
+@keyframes mm-match { 0% { transform: rotateY(0) scale(1); } 50% { transform: rotateY(0) scale(1.08); } 100% { transform: rotateY(0) scale(1); } }
+@media (prefers-reduced-motion: reduce) { .hg-memory .mm-card > span { transition: none; } .hg-memory .mm-card[data-done='true'] .mm-face { animation: none; } }

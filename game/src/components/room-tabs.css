@@ -1,0 +1,34 @@
+/* The rooms of a building, while inside it: a row of light glass pills under the top bar of the town (like CityHud's
+   tools: white glass, the blue accent for the room shown, 44px touch targets). The row scrolls sideways on a narrow
+   phone and never pushes the page wider. */
+.hroom-tabs {
+  position: absolute; left: 10px; right: 10px; top: 72px; z-index: 7;
+  display: flex; gap: 6px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+  padding: 2px 28px 6px 2px; pointer-events: auto;
+  /* a soft fade on the right edge says the row goes on */
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+  animation: hroom-tabs-in 0.24s 0.1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.hroom-tabs::-webkit-scrollbar { display: none; }
+.hroom-tabs > button, .hroom-tabs > .hroom-tab-link {
+  flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 15px; border: 0; border-radius: 999px;
+  cursor: pointer; white-space: nowrap; text-decoration: none;
+  font: 700 13.5px/1 Manrope, system-ui, sans-serif; letter-spacing: 0.01em; color: var(--hc-ink, #1d2430);
+  background: var(--hc-glass, rgba(255, 255, 255, 0.86));
+  box-shadow: var(--hc-shadow, 0 1px 2px rgba(22, 36, 70, 0.1), 0 6px 18px rgba(22, 36, 70, 0.16)), inset 0 0 0 1px var(--hc-edge, rgba(255, 255, 255, 0.7));
+  -webkit-backdrop-filter: blur(10px) saturate(1.4); backdrop-filter: blur(10px) saturate(1.4);
+  -webkit-tap-highlight-color: transparent; transition: background-color 0.15s, color 0.15s, transform 0.15s;
+}
+.hroom-tabs > button[aria-pressed='true'] {
+  color: #fff; background: #2f69e5; box-shadow: 0 6px 16px rgba(47, 105, 229, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+.hroom-tabs > button:active { transform: scale(0.96); }
+.hroom-tabs > .hroom-tab-link { color: #1f55c9; }
+.hroom-tabs > .hroom-tab-link svg { color: #2f69e5; }
+.hroom-tabs > :is(button, .hroom-tab-link):focus-visible { outline: 3px solid #1f55c9; outline-offset: 2px; }
+@keyframes hroom-tabs-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .hroom-tabs { animation: none; }
+  .hroom-tabs > button { transition: none; }
+  .hroom-tabs > button:active { transform: none; }
+}
