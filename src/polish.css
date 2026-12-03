@@ -1,0 +1,144 @@
+/* Product UI audit: shared interaction sizes, responsive content and states. */
+html { scroll-padding-top:100px; scrollbar-color:var(--asa-border) var(--asa-bg) }
+.product .page { animation:none }
+.product :is(h1,h2,h3,p,button,.stat-line,.event-row) { overflow-wrap:anywhere }
+.product :is(button,input,textarea,select) { scroll-margin-block:110px }
+.product button { min-height:44px; line-height:1.45 }
+.product button:disabled { opacity:1; background:var(--asa-surface-2); color:var(--asa-muted); border:1px dashed var(--asa-border); box-shadow:none; transform:none }
+.product :is(.primary,.secondary,.outline) { padding:14px 18px; min-height:50px }
+.product :is(.primary,.secondary,.outline):disabled:hover { background:var(--asa-surface-2); color:var(--asa-muted) }
+.product .head-actions :is(.icon-btn,.avatar) { width:44px; min-width:44px; height:44px; min-height:44px }
+.product .head-back { min-height:44px; padding:0 6px; border-radius:10px; white-space:nowrap }
+.product .head-actions { flex-shrink:0 }
+.product .head-context { padding-inline:16px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0 }
+.product .link-inline,.product .dismiss { font-size:13px; min-height:44px; padding:12px 10px; border-radius:10px; line-height:1.5 }
+.product .banner .link-inline { padding:10px 0; min-height:44px; font-size:13px }
+.product .button-note,.product .privacy-note { font-size:12px; line-height:1.65 }
+.product .error-text { font-size:13px; line-height:1.6; margin:10px 0 }
+.product .error-text:empty { display:none }
+.product .error-text:not(:empty) { padding:12px 14px; background:color-mix(in srgb,var(--asa-danger) 9%,var(--asa-surface)); border:1px solid color-mix(in srgb,var(--asa-danger) 35%,transparent); border-radius:10px }
+.product .field { min-height:50px }
+.product textarea { min-height:120px; line-height:1.65; padding:14px; margin-bottom:12px }
+.product .form-label { margin-top:24px; font-size:14px; line-height:1.5 }
+.product :is(.choice-row button,.chip) { min-width:44px; min-height:48px; font-size:13px }
+.product .choice-row button { min-width:0; padding:12px 8px }
+.product .scale button { min-height:48px; font-size:18px; font-variant-numeric:tabular-nums }
+.product .range-labels { font-size:11px; gap:16px; line-height:1.5 }
+.product .range-labels span:last-child { text-align:right }
+.product .range-row input { min-height:44px }
+.product .range-row output { min-width:58px }
+.product .option .radio { width:22px; height:22px; border-color:var(--asa-muted) }
+.product .option.selected .radio { color:var(--asa-navy) }
+.product .dashboard-heading>div { min-width:0 }
+.product .dashboard-heading h1 { text-wrap:balance }
+.product .hero-top { gap:12px; flex-wrap:wrap }
+.product .hero-meta { gap:7px; flex-wrap:wrap; line-height:1.6 }
+.product .hero-top .small { color:#e4e9f4; font-size:12px }
+.product .task-instructions { margin-top:0 }
+.product .task-instructions span { font-size:11px }
+.product .task-instructions p { font-size:15px }
+.product .dashboard-primary .card>.secondary { margin-top:8px }
+.product .dashboard-primary .card>.link-inline { margin-top:4px }
+.product .profile-banner>div { min-width:0 }
+.product .profile-banner h1 { line-height:1.25 }
+.product .profile-banner .avatar { flex-shrink:0 }
+.product .profile-grid { gap:16px }
+.product .menu-row { gap:12px; padding:16px; line-height:1.5 }
+.product .menu-row span { min-width:0 }
+.product .metric { min-width:0; padding:20px; border-radius:18px; box-shadow:none }
+.product .metric b { display:block; font-size:clamp(28px,5vw,36px); font-variant-numeric:tabular-nums; line-height:1.2 }
+.product .metric span { line-height:1.55; min-height:36px }
+.product .stat-line { gap:16px; padding:16px 0; font-size:13px; line-height:1.6; flex-wrap:wrap }
+.product .stat-line>div { flex:1; min-width:120px }
+.product .stat-line>span,.product .stat-line>b { font-variant-numeric:tabular-nums }
+.product .event-row p { white-space:pre-wrap }
+.product .week-card { padding:20px; box-shadow:none }
+.product .week-card .week-num { width:44px; height:48px; flex-shrink:0 }
+.product .week-card small { font-size:12px; line-height:1.6; display:block }
+.product .week-card small:first-child { font-size:10px; letter-spacing:.12em; font-weight:800 }
+.product .week-card h3 { line-height:1.25; margin:5px 0 7px }
+.product .week-card.locked { opacity:1; background:var(--asa-surface-2); color:var(--asa-muted); border-style:dashed }
+.product .week-card.locked h3 { color:var(--asa-muted) }
+.product .week-card.current { box-shadow:inset 3px 0 var(--asa-accent) }
+.product .week-card .week-chevron { transition:transform .18s }
+.product .week-card[aria-expanded="true"] .week-chevron { transform:rotate(90deg) }
+.product .week-tasks { margin:0 0 20px 20px; padding-left:14px; display:grid; gap:8px }
+.product .task-row { font-size:13px; line-height:1.5; padding:14px 12px; border:1px solid var(--asa-border); border-radius:12px; gap:10px; min-height:62px }
+.product .task-row>span { flex:1; min-width:0 }
+.product .task-row small { display:block; font-size:11px; color:var(--asa-muted); margin-top:3px }
+.product .task-row.is-current { border-color:var(--asa-accent); background:var(--asa-soft) }
+.product .task-row.is-done>svg:first-child { background:var(--asa-success-soft); color:var(--asa-success); border-radius:50% }
+.product .route-summary { display:flex; align-items:center; gap:16px; padding:18px 20px }
+.product .route-summary>svg { color:var(--asa-accent-ink) }
+.product .route-summary b { display:block; margin-bottom:4px }
+.product .route-summary p { margin:0; font-size:13px; color:var(--asa-muted) }
+.product .library-page #material-results { gap:14px }
+.product .search-card { margin-bottom:0; gap:0; box-shadow:none; min-height:132px }
+.product .search-img { position:relative; width:112px; align-self:stretch }
+.product .search-img:after { content:''; position:absolute; inset:0; background:linear-gradient(0deg,#01002a90,transparent 65%) }
+.product .search-img>svg { position:absolute; bottom:12px; left:12px; z-index:1; color:#fff }
+.product .search-copy { min-width:0; padding:18px; flex:1 }
+.product .search-copy h3 { font-size:15px; line-height:1.5; margin-bottom:10px }
+.product .search-copy small { font-size:12px; line-height:1.6 }
+.product .material-status { font-size:10px; color:var(--asa-accent-ink); display:block; margin-top:8px; font-weight:700 }
+.product .library-note { display:flex; gap:10px; align-items:flex-start; margin:16px 0 22px; font-size:12px; line-height:1.6; color:var(--asa-muted) }
+.product .library-note svg { color:var(--asa-accent-ink); margin-top:2px }
+.product .empty-state { padding:40px 24px; max-width:540px; margin:16px auto; border:1px solid var(--asa-border); border-radius:22px; background:var(--asa-surface) }
+.product .empty-state h1 { font-size:32px }
+.product .empty-state p { font-size:14px; line-height:1.75; margin-bottom:24px }
+.product .empty-symbol { display:grid; place-items:center; width:72px; height:72px; border-radius:22px; background:var(--asa-soft); color:var(--asa-accent-ink); margin:0 auto 24px }
+.product #material-results>.empty-state { grid-column:1/-1; width:100%; margin-top:0 }
+.product .sheet { overscroll-behavior:contain; scrollbar-width:thin; scroll-padding-block:20px; max-height:min(calc(100dvh - 56px),var(--asa-dialog-height,100dvh)); padding-top:12px }
+.product .modal-shade { top:var(--asa-visual-top,0px); height:var(--asa-visual-height,100dvh); bottom:auto }
+.product .sheet-close { position:sticky; top:-12px; z-index:2; margin-bottom:12px; pointer-events:none }
+.product .sheet-close .icon-btn { background:var(--asa-surface-2); border:1px solid var(--asa-border); pointer-events:auto; border-radius:12px }
+.product .sheet h2 { font-size:30px; line-height:1.2 }
+.product .sheet>p { margin-bottom:24px }
+.product .sheet>.primary,.product .sheet>.secondary { margin-top:10px }
+.product .theme-options button { min-height:44px }
+.product .bottom-nav button { font-size:10px; line-height:1.35; min-height:48px; justify-content:center }
+.product .bottom-nav button.active:before { top:-10px }
+.product .bottom-nav button.active svg { background:var(--asa-soft); border-radius:7px; box-shadow:0 0 0 5px var(--asa-soft) }
+.product #toast { line-height:1.6; overflow-wrap:anywhere }
+.product .offline-banner { background:var(--asa-soft); color:var(--asa-ink); border:1px solid var(--asa-border) }
+@media(hover:hover) {
+ .product :is(.menu-row,.search-card,.option,.task-row,.quick-links button):hover { border-color:var(--asa-accent); background:var(--asa-soft) }
+ .product :is(.link-inline,.dismiss):hover { background:var(--asa-soft); color:var(--asa-accent-ink) }
+ .product .week-card:not(.locked):hover { border-color:var(--asa-accent) }
+}
+@media(min-width:761px) and (max-width:1100px) {
+ .product .library-page #material-results { grid-template-columns:1fr }
+ .product .welcome-features { grid-template-columns:1fr }
+}
+@media(max-width:760px) {
+ .product .page { padding-bottom:36px }
+ .product .app-head { padding-inline:16px; gap:10px }
+ .product .head-actions { gap:2px }
+ .product .dashboard-heading { gap:12px }
+ .product .search-img { width:88px }
+ .product .search-copy { padding:16px 14px }
+ .product .card.week-card { padding:18px 16px }
+ .product .week-card .row { gap:12px }
+ .product .week-tasks { margin-left:12px; padding-left:12px }
+ .product .metric { padding:16px }
+ .product .sheet { max-height:min(90dvh,var(--asa-dialog-height,90dvh)); padding-inline:20px }
+ .product .sheet-handle { margin-bottom:0 }
+ .product .sheet-close { top:-14px }
+ .product .empty-state { padding:32px 20px }
+}
+@media(max-width:360px) {
+ .product .asa-brand { gap:7px }.product .asa-brand-logo { width:36px; height:36px }
+ .product .asa-wordmark b { font-size:23px }
+ .product .hero h2 { font-size:27px }
+ .product .profile-banner { padding:20px 16px; gap:12px }
+ .product .profile-banner .avatar { width:52px; height:56px }
+ .product .choice-row { gap:6px }
+ .product .choice-row button { padding-inline:5px; font-size:12px }
+ .product .scale button { font-size:18px }
+}
+@media(max-width:420px) {
+ .product .profile-banner.long-name { flex-direction:column; align-items:flex-start }
+}
+@media(prefers-reduced-motion:reduce) {
+ .product *, .product *:before, .product *:after { animation:none!important; transition:none!important; scroll-behavior:auto!important }
+}
