@@ -27,3 +27,24 @@ Manrope 400–800 and Oswald 500–700 use local variable WOFF2 files with Cyril
 The theme follows Telegram or the device by default. Users can select Auto, Light or Dark in Profile → Personal details → Appearance, or toggle light/dark in the header. Only this preference is stored in `asa-club-theme`; changing colors does not modify progress, identity or form drafts.
 
 Telegram uses the same navy header and the selected theme's background/bottom color. `/preview` remains the original presentation reference.
+
+## Visual layer
+
+`design.css` and `design.js` load last in the product build and add depth and imagery without changing the palette above:
+- Navy gradient header and sidebar with a cyan hairline; a floating bottom dock whose active tab sits on a cyan gradient chip. While ASA Game is open the dock is attached to the screen edge so the game frame keeps its full height.
+- One icon language: every leading icon sits on a soft cyan tile. Extra icons (`skate`, `puck`, `moon`, `stick`, `cup`) extend the existing single-path set.
+- Cards, metrics and sheets share 16/22 px radii and two elevation levels; dark mode uses a subtle navy gradient surface.
+- Primary buttons, selected options and the progress bar use the accent gradient `#29D4EE → #00B3CE → #0A9CB8` with navy text.
+- Decorative rink markings (SVG, in `--asa-rink`) appear on the hero, welcome, profile, Game and empty-state panels.
+
+Imagery: `src/hockey.webp` is the hero. `src/assets/covers/*.webp` hold one generated cover per material (index = position in `materials`). The cover is also used for the "Today" hero by task type: physics → 2, mind → 5, body → 4. The covers are dark navy with cyan rim light, and contain no text, logos or recognisable faces. All images are WebP and embedded by the build, which keeps `dist/index.html` under 1 MB. The logo is embedded as a 256 px WebP generated from the unchanged `asa-logo.png`.
+
+## ASA Game palette
+
+The embedded Game keeps its own sources and logos. `game/asa-palette.mjs` is a Vite plugin that recolours the Game's CSS and TS colour literals at build time:
+- Royal blues move to the ASA cyan axis.
+- Dark blues and near-black neutrals become ASA navy surfaces.
+- Relative luminance is matched, so text contrast holds.
+- Gold (coins, prizes), red, green, violet rarity colours and all images stay unchanged.
+
+To see the Game's original colours, remove `asaPalette()` from `game/vite.config.ts`.
