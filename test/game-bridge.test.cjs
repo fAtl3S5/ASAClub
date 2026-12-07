@@ -50,6 +50,23 @@ test('Game bridge never follows upstream redirects with translated credentials',
   const response=await fetch(base+'/api/me',{headers:{'X-Init-Data':login()}});
   assert.equal(response.status,502); assert.equal(response.headers.get('location'),null);
 });
+test('Game bridge forwards first-time registration to Game without exposing Game credentials',async t=>{
+  let received;
+  const upstream=await listen(http.createServer(async(req,res)=>{
+    const chunks=[]; for await(const chunk of req) chunks.push(chunk);
+    received={method:req.method,url:req.url,headers:req.headers,body:Buffer.concat(chunks).toString(),user:validateInitData(req.headers['x-init-data'],gameToken)};
+    res.writeHead(200,{'Content-Type':'application/json'}); res.end(JSON.stringify({ok:true,created:true,tg_id:received.user.id}));
+  }),t);
+  const base=await listen(http.createServer(createGameBridge({upstream,clubToken,gameToken})),t);
+  const response=await fetch(base+'/api/me/register',{method:'POST',headers:{'X-Init-Data':login(),'Content-Type':'application/json','Authorization':'Bearer leak'},body:'{}'});
+  assert.equal(response.status,200);
+  assert.deepEqual(await response.json(),{ok:true,created:true,tg_id:789});
+  assert.equal(received.method,'POST');
+  assert.equal(received.url,'/api/me/register');
+  assert.equal(received.body,'{}');
+  assert.equal(received.user.id,789);
+  assert.equal(received.headers.authorization,undefined);
+});
 
 test('PvP upgrade preserves tickets and streams frames, rejects other origins and paths',async t=>{
   let received;
