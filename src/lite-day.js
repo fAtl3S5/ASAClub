@@ -1,17 +1,5 @@
 // ASA Lite morning monitoring + morning/evening routines, ported for Club (localStorage).
-// Field set and default checklists match asa-performance Lite (DailyCheckinForm + routineTemplates).
 const LITE_ROUTINES = ACADEMY_LITE_ROUTINES;
-const LITE_URINE = [
-  ['transparent', 'Прозрачный', '#f8fdff'],
-  ['light_yellow', 'Светло-жёлтый', '#fff8a8'],
-  ['pale_yellow', 'Бледно-жёлтый', '#ffe77a'],
-  ['yellow', 'Жёлтый', '#ffd12f'],
-  ['dark_yellow', 'Тёмно-жёлтый', '#e9ad16'],
-  ['amber', 'Янтарный', '#d78914'],
-  ['dark_amber', 'Тёмно-янтарный', '#aa6418'],
-  ['brown', 'Коричневый', '#704326'],
-];
-const LITE_MUSCLES = ['Приводящие', 'Отводящие', 'Сгибатели бедра', 'Задняя поверхность бедра', 'Квадрицепсы', 'Низ спины', 'Верх спины', 'Пресс', 'Руки', 'Плечи', 'Икры'];
 const LITE_SCORES = [
   ['sleepQuality1to5', 'Качество сна', ['Очень плохо', 'Плохо', 'Средне', 'Хорошо', 'Отлично'], 'sleep'],
   ['muscleSoreness1to5', 'Боль в мышцах', ['Нет боли', 'Слабая боль', 'Умеренная боль', 'Сильная боль', 'Очень сильная боль'], 'pain'],
@@ -100,39 +88,24 @@ function liteCollectForm() {
   const sleepH = val('sleepDurationHours'), sleepM = val('sleepDurationMinutes');
   const napH = val('napDurationHours'), napM = val('napDurationMinutes');
   const protein = val('proteinG'), fat = val('fatG'), carbs = val('carbsG');
-  const sore = [...document.querySelectorAll('.muscle-picker button.active')].map(b => b.dataset.value);
-  const urine = document.querySelector('.urine-color-picker button.active')?.dataset.value || '';
   return {
     sleepBedtime: val('sleepBedtime'),
     sleepWakeTime: val('sleepWakeTime'),
     sleepHours: liteParseSleep(sleepH || '0', sleepM || '0'),
     sleepDurationHours: sleepH,
     sleepDurationMinutes: sleepM,
-    deepSleepPercent: val('deepSleepPercent'),
-    remSleepPercent: val('remSleepPercent'),
     napHours: (!napH && !napM) ? null : liteParseSleep(napH || '0', napM || '0'),
     napDurationHours: napH,
     napDurationMinutes: napM,
-    napDeepSleepPercent: val('napDeepSleepPercent'),
-    napRemSleepPercent: val('napRemSleepPercent'),
-    napLightSleepPercent: val('napLightSleepPercent'),
     bodyWeightKg: val('bodyWeightKg'),
     steps: val('steps'),
     restingPulse: val('restingPulse'),
-    hrvMs: val('hrvMs'),
-    gameRating: val('gameRating'),
-    gameRatingNote: val('gameRatingNote'),
-    calculationScore: val('calculationScore'),
-    stroopScore: val('stroopScore'),
-    countingAloudScore: val('countingAloudScore'),
-    memoryWords: val('memoryWords'),
     waterL: val('waterL'),
     thirst1to10: radio('thirst1to10'),
     proteinG: protein,
     fatG: fat,
     carbsG: carbs,
     calories: liteCalories(protein, fat, carbs),
-    urineColor: urine,
     sleepQuality1to5: radio('sleepQuality1to5'),
     muscleSoreness1to5: radio('muscleSoreness1to5'),
     wellbeing1to5: radio('wellbeing1to5'),
@@ -140,10 +113,7 @@ function liteCollectForm() {
     libido1to5: radio('libido1to5'),
     cognitive1to5: radio('cognitive1to5'),
     trainingMotivation1to5: radio('trainingMotivation1to5'),
-    soreMuscles: sore,
     note: val('checkin-note'),
-    heightCm: val('heightCm'),
-    memoryOnly: !!liteEnsure().memoryOnly,
   };
 }
 function liteSaveDraft() {
@@ -157,7 +127,7 @@ function liteValidate(payload) {
   const required = [
     ['sleepBedtime', 'отход ко сну'], ['sleepWakeTime', 'пробуждение'], ['sleepHours', 'сон'],
     ['restingPulse', 'RHR'], ['steps', 'шаги'], ['waterL', 'вода'], ['thirst1to10', 'оценка жажды'],
-    ['proteinG', 'белки'], ['fatG', 'жиры'], ['carbsG', 'углеводы'], ['urineColor', 'цвет мочи'],
+    ['proteinG', 'белки'], ['fatG', 'жиры'], ['carbsG', 'углеводы'],
     ['wellbeing1to5', 'общее самочувствие'], ['sleepQuality1to5', 'качество сна'],
     ['muscleSoreness1to5', 'боль в мышцах'], ['energy1to5', 'энергия'], ['libido1to5', 'либидо'],
     ['cognitive1to5', 'когнитивные функции'], ['trainingMotivation1to5', 'мотивация к тренировкам'],
@@ -195,70 +165,46 @@ function liteSection(titleText, why, body) {
   return `<section class="lite-section"><h3 class="lite-section__title">${esc(titleText)}</h3>${why ? `<p class="lite-section__why">${esc(why)}</p>` : ''}${body}</section>`;
 }
 function liteMonitorForm(data, editing = false) {
-  const weekend = (() => {
-    const shifted = new Date(Date.now() - 6 * 60 * 60 * 1000);
-    const d = shifted.getDay();
-    return d === 0 || d === 6;
-  })();
-  const memoryOnly = liteEnsure().memoryOnly || (weekend && data.memoryOnly !== false && !data.calculationScore);
-  liteEnsure().memoryOnly = !!memoryOnly;
   const sleep = liteSleepParts(data.sleepHours);
   const nap = liteSleepParts(data.napHours);
   const calories = liteCalories(data.proteinG, data.fatG, data.carbsG);
   const saveLabel = data._saved || editing ? 'Сохранить изменения' : 'Сохранить мониторинг · +5 XP';
-  return `<section class="page lite-monitor-page">
+  const input = (id, value, attrs = '') => `<input class="field" id="${id}" value="${esc(value || '')}" ${attrs}>`;
+  const cell = (label, control) => `<label class="lm-cell"><span>${esc(label)}</span>${control}</label>`;
+  const unit = (id, value, suffix, attrs = 'inputmode="numeric" maxlength="2"') => `<span class="lm-unit">${input(id, value, attrs)}<i>${suffix}</i></span>`;
+  const duration = (label, hId, hVal, mId, mVal, req) => `<div class="lm-cell"><span>${esc(label)}</span><div class="lm-dur">${unit(hId, hVal, 'ч', `inputmode="numeric" maxlength="2" ${req ? 'required' : 'placeholder="0"'}`)}${unit(mId, mVal, 'мин', `inputmode="numeric" maxlength="2" ${req ? 'required' : 'placeholder="0"'}`)}</div></div>`;
+  return `<section class="page lite-monitor-page lm-page">
     <header class="lite-screen-head">
-      <div class="eyebrow">${editing || data._saved ? 'Правка · +5 XP' : '3 минуты · +5 XP'}</div>
+      <div class="eyebrow">${editing || data._saved ? 'Правка · +5 XP' : '2 минуты · +5 XP'}</div>
       <h1>Мониторинг</h1>
       <p class="subtitle">Сразу после подъёма, до еды и кофе.</p>
     </header>
-    ${liteSection('Время в постели', '', `<div class="lite-grid two">
-      ${liteField('Отход ко сну', `<input class="field" id="sleepBedtime" type="time" value="${esc(data.sleepBedtime || '')}" required>`)}
-      ${liteField('Пробуждение', `<input class="field" id="sleepWakeTime" type="time" value="${esc(data.sleepWakeTime || '')}" required>`)}
-    </div>`)}
-    ${liteSection('Сон', '', `<div class="lite-grid two">
-      ${liteField('Часы сна', `<input class="field" id="sleepDurationHours" inputmode="numeric" maxlength="2" value="${esc(data.sleepDurationHours || sleep.hours)}" required>`, 'Время сна из WHOOP или другого трекера.')}
-      ${liteField('Минуты сна', `<input class="field" id="sleepDurationMinutes" inputmode="numeric" maxlength="2" value="${esc(data.sleepDurationMinutes || sleep.minutes)}" required>`)}
-      ${liteField('Ночной DEEP, %', `<input class="field" id="deepSleepPercent" inputmode="decimal" placeholder="необяз." value="${esc(data.deepSleepPercent || '')}">`, 'Deep / SWS из отчёта. Нет данных — оставьте пустым.')}
-      ${liteField('Ночной REM, %', `<input class="field" id="remSleepPercent" inputmode="decimal" placeholder="необяз." value="${esc(data.remSleepPercent || '')}">`, 'REM из отчёта. Нет данных — оставьте пустым.')}
-    </div>
-    <div class="lite-grid two" style="margin-top:12px">
-      ${liteField('Дневной сон · часы', `<input class="field" id="napDurationHours" inputmode="numeric" maxlength="2" value="${esc(data.napDurationHours || nap.hours)}" placeholder="необяз.">`)}
-      ${liteField('минуты', `<input class="field" id="napDurationMinutes" inputmode="numeric" maxlength="2" value="${esc(data.napDurationMinutes || nap.minutes)}" placeholder="необяз.">`)}
-      ${liteField('NAP DEEP, %', `<input class="field" id="napDeepSleepPercent" inputmode="decimal" value="${esc(data.napDeepSleepPercent || '')}" placeholder="—">`)}
-      ${liteField('NAP REM, %', `<input class="field" id="napRemSleepPercent" inputmode="decimal" value="${esc(data.napRemSleepPercent || '')}" placeholder="—">`)}
-      ${liteField('NAP лёгкий, %', `<input class="field" id="napLightSleepPercent" inputmode="decimal" value="${esc(data.napLightSleepPercent || '')}" placeholder="—">`)}
-    </div>`)}
-    ${liteSection('Пульс и нагрузка', '', `<details class="lite-help"><summary>Где смотреть RHR и HRV</summary>
-      <p><b>WHOOP:</b> Health Monitor / Recovery.</p>
-      <p><b>GARMIN:</b> «Статус ВСР» — overnight average; RHR из пульса.</p>
-      <p><b>OURA:</b> Readiness / Sleep — Average HRV и Lowest Heart Rate.</p>
-      <p><b>ELITE HRV:</b> утренний тест 1–2 мин, rMSSD в мс.</p>
-    </details>
-    <div class="lite-grid two">
-      ${liteField('Вес, кг', `<input class="field" id="bodyWeightKg" inputmode="decimal" value="${esc(data.bodyWeightKg || '')}" placeholder="необязательно">`, 'Нет весов — оставьте пустым. Не пишите «примерно».')}
-      ${liteField('Шаги вчера', `<input class="field" id="steps" inputmode="numeric" value="${esc(data.steps || '')}" required>`)}
-      ${liteField('RHR, уд/мин', `<input class="field" id="restingPulse" inputmode="numeric" value="${esc(data.restingPulse || '')}" required>`, 'Пульс покоя утром.')}
-      ${liteField('HRV, мс', `<input class="field" id="hrvMs" inputmode="numeric" value="${esc(data.hrvMs || '')}" placeholder="если есть трекер">`, 'Нет трекера — оставьте пустым.')}
-      ${liteField('Оценка игры, 1–10', `<input class="field" id="gameRating" inputmode="numeric" min="1" max="10" value="${esc(data.gameRating || '')}">`)}
-      ${liteField('Комментарий к игре', `<input class="field" id="gameRatingNote" value="${esc(data.gameRatingNote || '')}">`)}
-    </div>`)}
-    ${liteSection('Тесты', '', `<div class="row spread" style="margin-bottom:12px">${actionBtn(memoryOnly ? 'Вернуть счёт / Струп' : 'Сегодня только память', 'lite-memory-toggle', 'secondary')}</div>
-      ${memoryOnly
-        ? liteField('Память, слов', `<input class="field" id="memoryWords" inputmode="numeric" value="${esc(data.memoryWords || '')}">`) + `<input type="hidden" id="calculationScore" value="${esc(data.calculationScore || '')}"><input type="hidden" id="stroopScore" value="${esc(data.stroopScore || '')}"><input type="hidden" id="countingAloudScore" value="${esc(data.countingAloudScore || '')}">`
-        : `<div class="lite-grid two">${liteField('Счёт', `<input class="field" id="calculationScore" value="${esc(data.calculationScore || '')}" placeholder="135 / 2:15">`)}${liteField('Струп', `<input class="field" id="stroopScore" value="${esc(data.stroopScore || '')}" placeholder="135 / 2:15">`)}${liteField('Счёт вслух', `<input class="field" id="countingAloudScore" inputmode="decimal" value="${esc(data.countingAloudScore || '')}">`)}</div><input type="hidden" id="memoryWords" value="${esc(data.memoryWords || '')}">`}`)}
-    ${liteSection('Питание вчера', '', `<div class="lite-grid two">
-      ${liteField('Вода, л', `<input class="field" id="waterL" inputmode="decimal" value="${esc(data.waterL || '')}" required>`, 'Например 2,5.')}
-      ${liteField('Белки, г', `<input class="field" id="proteinG" inputmode="decimal" value="${esc(data.proteinG || '')}" required>`)}
-      ${liteField('Жиры, г', `<input class="field" id="fatG" inputmode="decimal" value="${esc(data.fatG || '')}" required>`)}
-      ${liteField('Углеводы, г', `<input class="field" id="carbsG" inputmode="decimal" value="${esc(data.carbsG || '')}" required>`)}
-      ${liteField('Ккал автоматически', `<input class="field" id="calories" value="${esc(calories || data.calories || '')}" readonly>`)}
-    </div>`)}
+    ${liteSection('Сон', '', `<div class="lm-bed">
+        ${cell('Отбой', input('sleepBedtime', data.sleepBedtime, 'type="time" required'))}
+        <span class="lm-arrow" aria-hidden="true">→</span>
+        ${cell('Подъём', input('sleepWakeTime', data.sleepWakeTime, 'type="time" required'))}
+      </div>
+      <div class="lm-row two">
+        ${duration('Ночной сон', 'sleepDurationHours', data.sleepDurationHours || sleep.hours, 'sleepDurationMinutes', data.sleepDurationMinutes || sleep.minutes, true)}
+        ${duration('Дневной сон', 'napDurationHours', data.napDurationHours || nap.hours, 'napDurationMinutes', data.napDurationMinutes || nap.minutes, false)}
+      </div>`)}
+    ${liteSection('Пульс и шаги', '', `<div class="lm-row three">
+        ${cell('Пульс покоя', unit('restingPulse', data.restingPulse, 'уд', 'inputmode="numeric" maxlength="3" required'))}
+        ${cell('Шаги вчера', input('steps', data.steps, 'inputmode="numeric" required'))}
+        ${cell('Вес', unit('bodyWeightKg', data.bodyWeightKg, 'кг', 'inputmode="decimal" placeholder="—"'))}
+      </div>`)}
+    ${liteSection('Питание вчера', '', `<div class="lm-row two">
+        ${cell('Вода', unit('waterL', data.waterL, 'л', 'inputmode="decimal" placeholder="2,5" required'))}
+        <div class="lm-cell lm-kcal"><span>Калории</span><b id="lm-kcal">${calories ? esc(calories) + ' ккал' : '—'}</b><input type="hidden" id="calories" value="${esc(calories || data.calories || '')}"></div>
+      </div>
+      <div class="lm-row three">
+        ${cell('Белки', unit('proteinG', data.proteinG, 'г', 'inputmode="decimal" required'))}
+        ${cell('Жиры', unit('fatG', data.fatG, 'г', 'inputmode="decimal" required'))}
+        ${cell('Углеводы', unit('carbsG', data.carbsG, 'г', 'inputmode="decimal" required'))}
+      </div>`)}
     ${liteSection('Жажда, 1–10', '', `<div class="score-picker score-picker--wide">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => `<label><input type="radio" name="thirst1to10" value="${n}" ${Number(data.thirst1to10) === n ? 'checked' : ''} required><span>${n}</span></label>`).join('')}</div>`)}
-    ${liteSection('Цвет мочи', '', `<div class="urine-color-picker">${LITE_URINE.map(([value, label, color]) => `<button type="button" class="${data.urineColor === value ? 'active' : ''}" data-action="lite-urine" data-value="${value}"><i style="background:${color}" aria-hidden="true"></i><span>${esc(label)}</span></button>`).join('')}</div>`)}
     ${liteSection('Самочувствие, 1–5', '', LITE_SCORES.map(([name, label, labels, tone]) => `<div class="lite-score-row"><span>${esc(label)}</span>${liteScorePicker(name, data[name], tone, labels)}</div>`).join(''))}
-    ${liteSection('Мышцы', '', `<div class="muscle-picker">${LITE_MUSCLES.map(item => `<button type="button" class="${(data.soreMuscles || []).includes(item) ? 'active' : ''}" data-action="lite-muscle" data-value="${esc(item)}">${esc(item)}</button>`).join('')}</div>`)}
-    ${liteSection('Заметка', '', liteField('Заметка', `<textarea class="field" id="checkin-note" rows="3" placeholder="Например: плохо спал из‑за перелёта">${esc(data.note || '')}</textarea>`))}
+    ${liteSection('Заметка', '', `<textarea class="field lm-note" id="checkin-note" rows="2" placeholder="Необязательно. Например: плохо спал из‑за перелёта">${esc(data.note || '')}</textarea>`)}
     <p id="form-error" class="error-text"></p>
     <div class="lite-sticky-cta">
       ${actionBtn(saveLabel, 'lite-checkin-save', 'primary wide lite-cta')}
@@ -276,10 +222,8 @@ function liteMonitorDone(data) {
       <div class="metric-grid">
         <div class="metric"><span>Ночной сон</span><b>${esc(liteFormatSleep(data.sleepHours))}</b><small>${esc(data.sleepBedtime || '—')} → ${esc(data.sleepWakeTime || '—')}</small></div>
         <div class="metric"><span>Дневной сон</span><b>${esc(liteFormatSleep(data.napHours))}</b></div>
-        <div class="metric"><span>DEEP</span><b>${data.deepSleepPercent ? esc(data.deepSleepPercent) + '%' : '—'}</b></div>
-        <div class="metric"><span>REM</span><b>${data.remSleepPercent ? esc(data.remSleepPercent) + '%' : '—'}</b></div>
-        <div class="metric"><span>RHR</span><b>${esc(data.restingPulse || '—')}</b></div>
-        <div class="metric"><span>HRV</span><b>${esc(data.hrvMs || '—')}</b></div>
+        <div class="metric"><span>Пульс покоя</span><b>${esc(data.restingPulse || '—')}</b></div>
+        <div class="metric"><span>Вода</span><b>${data.waterL ? esc(data.waterL) + ' л' : '—'}</b></div>
       </div>
       ${goBtn(morningNext ? 'К утренней рутине' : 'К Сегодня', morningNext ? 'routine-morning' : '4', 'primary wide lite-cta')}
       ${actionBtn('Изменить ответы', 'lite-checkin-edit', 'secondary wide')}
@@ -362,18 +306,6 @@ views['routine-evening'] = () => liteRoutineView('evening');
 const liteAction = handleAction;
 handleAction = async function (action, value, element) {
   const lite = liteEnsure(), day = liteTodayKey();
-  if (action === 'lite-urine') {
-    document.querySelectorAll('.urine-color-picker button').forEach(btn => btn.classList.toggle('active', btn.dataset.value === value));
-    liteSaveDraft(); return;
-  }
-  if (action === 'lite-muscle') {
-    element.classList.toggle('active');
-    liteSaveDraft(); return;
-  }
-  if (action === 'lite-memory-toggle') {
-    lite.memoryOnly = !lite.memoryOnly;
-    liteSaveDraft(); persist(); render(); return;
-  }
   if (action === 'lite-checkin-edit') {
     document.body.dataset.liteEditing = '1'; render(); return;
   }
@@ -381,7 +313,7 @@ handleAction = async function (action, value, element) {
     const payload = liteCollectForm();
     const error = liteValidate(payload);
     if (error) { const box = $('#form-error'); if (box) box.textContent = error; return; }
-    lite.checkins[day] = { ...payload, savedAt: new Date().toISOString() };
+    lite.checkins[day] = { ...(lite.checkins[day] || {}), ...payload, savedAt: new Date().toISOString() };
     delete lite.drafts[day];
     delete document.body.dataset.liteEditing;
     // Keep legacy morningHistory so older progress screens still see a mark.
@@ -434,6 +366,7 @@ document.addEventListener('input', e => {
     if (e.target.id === 'proteinG' || e.target.id === 'fatG' || e.target.id === 'carbsG') {
       const cal = liteCalories($('#proteinG')?.value, $('#fatG')?.value, $('#carbsG')?.value);
       if ($('#calories')) $('#calories').value = cal;
+      if ($('#lm-kcal')) $('#lm-kcal').textContent = cal ? cal + ' ккал' : '—';
     }
     liteSaveDraft();
   }
