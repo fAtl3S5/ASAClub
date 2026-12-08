@@ -511,3 +511,71 @@
   .lt-step__body { grid-area: body }
   .lt-step__cta { grid-area: cta; justify-self: start; margin-top: 2px }
 }
+
+
+/* Compact monitor + routine (no route, no nested cards) */
+.product .lite-path { display: none !important }
+.product .lite-monitor-page .lite-screen-head,
+.product .lite-routine-page .lite-screen-head { margin: 0 0 12px }
+.product .lite-monitor-page .lite-screen-head h1,
+.product .lite-routine-page .lite-screen-head h1 { font-size: 28px; margin: 4px 0 6px }
+.product .lite-monitor-page .subtitle { margin: 0; font-size: 14px }
+.product .lite-section {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  padding: 14px 0 4px !important;
+  margin: 0 !important;
+  border-top: 1px solid var(--asa-border) !important;
+}
+.product .lite-section:first-of-type { border-top: 0 !important; padding-top: 4px !important }
+.product .lite-section__title { margin: 0 0 10px; font: 600 13px/1.2 Manrope, sans-serif; text-transform: uppercase; letter-spacing: .08em; color: var(--asa-muted) }
+.product .lite-section__why { display: none }
+.product .lite-field { gap: 5px; font-size: 12px }
+.product .lite-field .field { min-height: 44px; padding: 10px 12px; border-radius: 12px; border: 0 !important; background: var(--asa-surface) }
+.product .lite-monitor-page .lite-grid { gap: 8px }
+.product .lite-monitor-page .lite-grid.two { gap: 8px }
+.product .score-picker label { min-width: 38px; min-height: 38px }
+.product .score-picker span { border: 0 !important; background: var(--asa-surface); border-radius: 10px; font-size: 14px }
+.product .urine-color-picker, .product .muscle-picker { gap: 6px }
+.product .urine-color-picker button, .product .muscle-picker button {
+  border: 0 !important; background: var(--asa-surface); border-radius: 12px; padding: 8px 10px; min-height: 40px; font-size: 12px;
+}
+.product .lite-help { margin: 0 0 10px; background: var(--asa-surface); border-radius: 12px; padding: 8px 12px; border: 0 }
+.product .lite-help summary { font-size: 13px; font-weight: 700 }
+.product .lite-sticky-cta { gap: 8px }
+.product .lite-cta-hint, .product .lite-monitor-page .privacy-note { display: none }
+.product .lite-rt-seg { margin: 0 0 12px }
+.product .routine-list { display: grid; gap: 4px }
+.product .routine-step-group {
+  margin: 12px 0 4px; font: 700 11px Manrope, sans-serif; text-transform: uppercase; letter-spacing: .08em; color: var(--asa-muted);
+}
+.product .routine-row {
+  display: grid; grid-template-columns: 34px 1fr; gap: 10px; align-items: start;
+  width: 100%; text-align: left; border: 0; background: var(--asa-surface); color: var(--asa-ink);
+  border-radius: 14px; padding: 10px 12px; font: inherit; cursor: pointer;
+}
+.product .routine-row.is-done { background: color-mix(in srgb, var(--asa-success) 12%, var(--asa-surface)) }
+.product .routine-row__check {
+  width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center;
+  background: var(--asa-surface-2); font: 700 13px Manrope, sans-serif; color: var(--asa-muted);
+}
+.product .routine-row.is-done .routine-row__check { background: var(--asa-success); color: #fff }
+.product .routine-row__copy { display: grid; gap: 2px; min-width: 0 }
+.product .routine-row__copy b { font-size: 14px; line-height: 1.3 }
+.product .routine-row__copy small { font-size: 12px; color: var(--asa-accent-ink); font-weight: 700 }
+.product .routine-row__copy em { font-style: normal; font-size: 12px; color: var(--asa-muted); line-height: 1.35 }
+.product .lite-checklist, .product .segmented, .product .routine-main-rule { display: none !important }
+:root[data-theme="dark"] .product .lite-field .field,
+:root[data-theme="dark"] .product .routine-row,
+:root[data-theme="dark"] .product .score-picker span,
+:root[data-theme="dark"] .product .urine-color-picker button,
+:root[data-theme="dark"] .product .muscle-picker button { background: rgba(255,255,255,.05) }
+
+.product .lite-monitor-page .field { min-height: 40px !important; padding: 8px 10px !important; font-size: 14px !important }
+.product .lite-monitor-page input[type="time"].field { min-height: 40px !important }
+.product .lite-field { font-size: 11px }
+.product .lite-monitor-page .lite-screen-head h1 { font-size: 24px }
+.product .lite-section { padding: 10px 0 2px !important }
+.product .cv3-daily2 { margin-top: 10px }

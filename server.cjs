@@ -5,12 +5,15 @@ const { createHash } = require('node:crypto');
 const { gzipSync } = require('node:zlib');
 const { createTelegramHandler, telegramConfig } = require('./telegram.cjs');
 const { createLockerHandler, lockerConfig } = require('./locker.cjs');
+const { createMaterialsHandler, materialsConfig } = require('./materials.cjs');
 const { gameConfig, createGameBridge, attachGameUpgrade } = require('./game-bridge.cjs');
 const { createGameAssets } = require('./game-assets.cjs');
 
 function createServer({ dist = path.join(__dirname, 'dist'), telegram, game = gameConfig(), gameDist = path.join(__dirname,'game','dist'), locker } = {}) {
   const handleTelegram = createTelegramHandler(telegram);
-  const handleLocker = createLockerHandler({ token: (telegram || telegramConfig()).token, ...lockerConfig(), ...locker });
+  const tgToken = (telegram || telegramConfig()).token;
+  const handleLocker = createLockerHandler({ token: tgToken, ...lockerConfig(), ...locker });
+  const handleMaterials = createMaterialsHandler({ token: tgToken, ...materialsConfig() });
   const handleGame = createGameBridge(game);
   const serveGame = createGameAssets(gameDist);
   // Serve an explicit allowlist, never arbitrary filesystem paths.
@@ -33,6 +36,10 @@ function createServer({ dist = path.join(__dirname, 'dist'), telegram, game = ga
     }
     if (pathname.startsWith('/api/locker/')) {
       handleLocker(req, res, pathname).catch(() => { if (!res.headersSent) res.writeHead(500); res.end(); });
+      return;
+    }
+    if (pathname.startsWith('/api/materials')) {
+      handleMaterials(req, res, pathname).catch(() => { if (!res.headersSent) res.writeHead(500); res.end(); });
       return;
     }
     if (pathname === '/api/club/game-status' && req.method === 'GET') {

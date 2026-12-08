@@ -1,75 +1,70 @@
-/* Раздевалка — flat feed, no outlined boxes */
-.product .lk-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px }
+/* Раздевалка — chat / stories / profile */
+.product .lk-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px }
 .product .lk-top h1 { margin: 0 }
 .product .lk-top .cv3-seg { margin: 0 }
-.product .lk-compose { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; margin-bottom: 14px }
-.product .lk-compose__main { display: flex; align-items: center; gap: 10px; border: 0; border-radius: 18px; padding: 10px 14px 10px 10px; background: var(--asa-surface); color: var(--asa-muted); font: 600 15px Manrope, sans-serif; text-align: left; cursor: pointer; min-height: 56px }
-.product .lk-quick { border: 0; border-radius: 18px; padding: 0 12px; background: var(--asa-surface); color: var(--asa-ink); font: 700 13px Manrope, sans-serif; cursor: pointer; white-space: nowrap }
-.product .lk-note { display: flex; gap: 8px; align-items: flex-start; background: var(--asa-soft); color: var(--asa-ink); border-radius: 14px; padding: 12px 14px; font-size: 13px; line-height: 1.45; margin: 0 0 14px }
-.product .lk-note svg { flex: none; margin-top: 1px; color: var(--asa-accent-ink) }
+.product .lk-stories { display: flex; gap: 10px; overflow-x: auto; padding: 2px 2px 12px; scrollbar-width: none }
+.product .lk-story-add, .product .lk-story-ring { flex: none; width: 64px; border: 0; background: none; color: var(--asa-ink); font: inherit; cursor: pointer; display: grid; justify-items: center; gap: 4px }
+.product .lk-story-add span { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--asa-surface); font-size: 24px; color: var(--asa-accent-ink) }
+.product .lk-story-ring .lk-ava { width: 52px; height: 52px; box-shadow: 0 0 0 2px var(--asa-accent) }
+.product .lk-story-add small, .product .lk-story-ring small { font-size: 11px; font-weight: 700; max-width: 64px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.product .lk-note { display: flex; gap: 8px; background: var(--asa-soft); border-radius: 12px; padding: 10px 12px; font-size: 13px; margin: 0 0 10px }
 .product .lk-note.is-warn { background: color-mix(in srgb, #f07a2b 14%, var(--asa-surface)) }
-.product .lk-feed { display: grid; gap: 10px; margin-top: 4px }
-.product .lk-post { background: var(--asa-surface); border-radius: 22px; padding: 14px 16px 10px }
-.product .lk-post.is-full { background: none; padding: 0 0 12px }
-.product .lk-post__head { display: flex; align-items: center; gap: 10px }
-.product .lk-ava { --c1: #01002a; --c2: #03205a; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; flex: none; font-size: 21px; background: linear-gradient(150deg, var(--c1), var(--c2)) }
+.product .lk-chat { display: grid; gap: 8px; padding-bottom: 110px }
+.product .lk-msg { max-width: 92%; background: var(--asa-surface); border-radius: 16px; padding: 10px 12px }
+.product .lk-msg.is-mine { margin-left: auto; background: color-mix(in srgb, var(--asa-accent) 16%, var(--asa-surface)) }
+.product .lk-msg__head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px }
+.product .lk-msg time { display: block; margin-top: 4px; font-size: 11px; color: var(--asa-muted) }
+.product .lk-text { margin: 0; font-size: 14px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere }
+.product .lk-media { width: 100%; border-radius: 12px; display: block; margin-bottom: 6px }
+.product .lk-sticker { font-size: 42px; line-height: 1 }
+.product .lk-challenge, .product .lk-poll { border-radius: 12px; padding: 10px 12px; background: var(--asa-surface-2) }
+.product .lk-challenge span { font: 700 11px Manrope, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--asa-accent-ink) }
+.product .lk-challenge p, .product .lk-poll b { margin: 4px 0 0; font-size: 14px }
+.product .lk-composer { position: sticky; bottom: 72px; background: color-mix(in srgb, var(--asa-bg) 92%, transparent); backdrop-filter: blur(8px); padding: 8px 0 4px; margin-top: 8px }
+.product .lk-tools { display: flex; gap: 6px; margin-bottom: 6px }
+.product .lk-tools button { border: 0; border-radius: 12px; background: var(--asa-surface); width: 40px; height: 36px; font-size: 16px; cursor: pointer }
+.product .lk-tools button.is-on { box-shadow: inset 0 0 0 2px var(--asa-accent) }
+.product .lk-composer__row { display: grid; grid-template-columns: 1fr auto; gap: 8px }
+.product .lk-composer__row .field { margin: 0; min-height: 44px; border: 0 !important; background: var(--asa-surface) }
+.product .lk-composer__row .primary { width: 48px; min-height: 44px; padding: 0; display: grid; place-items: center; margin: 0 }
+.product .lk-ava { --c1: #01002a; --c2: #03205a; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; flex: none; font-size: 18px; background: linear-gradient(150deg, var(--c1), var(--c2)) }
 .product .lk-ava.theme-fire { --c1: #3a0a0a; --c2: #b8320f } .product .lk-ava.theme-gold { --c1: #3d2c05; --c2: #a07812 }
 .product .lk-ava.theme-night { --c1: #12002e; --c2: #4a1a8a } .product .lk-ava.theme-mint { --c1: #032a24; --c2: #0d7a63 }
 .product .lk-ava.is-anon { background: var(--asa-surface-2) }
 .product .lk-who { display: grid; gap: 1px; min-width: 0; flex: 1 }
-.product .lk-who b { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
-.product .lk-who b em { font-style: normal; color: var(--asa-accent-ink) }
-.product .lk-who small { font-size: 12px; color: var(--asa-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
-.product .lk-meta { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--asa-muted); flex: none }
-.product .lk-type { font-style: normal; font: 700 10px Manrope, sans-serif; text-transform: uppercase; letter-spacing: .06em; padding: 4px 7px; border-radius: 7px; background: var(--asa-soft); color: var(--asa-accent-ink) }
-.product .lk-type.is-result { background: #fff1d6; color: #a76b00 }
-:root[data-theme="dark"] .product .lk-type.is-result { background: #3a2b0a; color: #ffd27a }
-.product .lk-result { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 12px; align-items: center; margin: 12px 0 0; padding: 14px 16px; border-radius: 18px; color: #fff; background: radial-gradient(100% 120% at 100% 0%, rgba(41,212,238,.45), transparent 60%), var(--asa-grad-navy, #01002a) }
-.product .lk-result span { grid-row: 1 / 3; font-size: 32px }
-.product .lk-result b { font: 600 32px/1 Oswald, sans-serif }
-.product .lk-result small { font-size: 13px; opacity: .8; font-weight: 600 }
-.product .lk-text { margin: 10px 0 0; font-size: 15px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere }
-.product .lk-bar { display: flex; align-items: center; gap: 6px; margin-top: 10px }
-.product .lk-react { display: inline-flex; align-items: center; gap: 4px; border: 0; border-radius: 999px; padding: 7px 11px; background: var(--asa-surface-2); color: var(--asa-ink); font: 700 13px Manrope, sans-serif; cursor: pointer; min-height: 36px }
-.product .lk-react.is-on { background: var(--asa-soft); box-shadow: inset 0 0 0 1.5px var(--asa-accent) }
-.product .lk-react:disabled { cursor: default; opacity: .9 }
-.product .lk-react svg { color: var(--asa-muted) }
-.product .lk-more { margin-left: auto; border: 0; background: none; color: var(--asa-muted); font-size: 14px; letter-spacing: 1px; padding: 8px; cursor: pointer }
-.product .lk-skeleton { display: grid; gap: 10px }
-.product .lk-skeleton i { height: 110px; border-radius: 22px; background: linear-gradient(90deg, var(--asa-surface) 0%, var(--asa-surface-2) 50%, var(--asa-surface) 100%) 0 0/200% 100%; animation: lk-shimmer 1.3s infinite linear }
-@keyframes lk-shimmer { to { background-position: -200% 0 } }
-.product .lk-sheet h2 { margin: 0 0 12px }
-.product .lk-sheet .cv3-seg { margin: 0 0 12px; display: flex; flex-wrap: wrap }
-.product .lk-sheet textarea { margin: 0; min-height: 96px; resize: vertical }
-.product .lk-pick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px }
-.product .lk-pick button { display: grid; justify-items: center; gap: 2px; border: 0; border-radius: 16px; padding: 10px 6px; background: var(--asa-surface-2); color: var(--asa-ink); font: inherit; cursor: pointer; text-align: center }
-.product .lk-pick button.is-on { background: var(--asa-soft); box-shadow: inset 0 0 0 2px var(--asa-accent) }
-.product .lk-pick span { font-size: 20px } .product .lk-pick b { font: 600 18px Oswald, sans-serif } .product .lk-pick small { font-size: 10px; color: var(--asa-muted); line-height: 1.25 }
-.product .lk-toggle { display: flex; align-items: center; gap: 10px; margin: 12px 0 0; font-weight: 600; font-size: 14px; cursor: pointer }
-.product .lk-toggle input { width: 20px; height: 20px; accent-color: var(--asa-accent) }
-.product .lk-comments { display: grid; gap: 12px; padding-top: 12px; border-top: 1px solid var(--asa-border) }
-.product .lk-comment { display: grid; grid-template-columns: auto 1fr auto; column-gap: 10px; align-items: center }
-.product .lk-comment .lk-ava { width: 32px; height: 32px; font-size: 16px }
-.product .lk-comment p { grid-column: 2 / 4; margin: 4px 0 0; font-size: 14px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere }
-.product .lk-comment small { grid-column: 3; grid-row: 1; font-size: 11px; color: var(--asa-muted) }
-.product .lk-reply { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 14px }
-.product .lk-reply .field { margin: 0; min-height: 48px }
-.product .lk-reply .primary { width: 52px; min-height: 48px; padding: 0; display: grid; place-items: center; margin: 0 }
-.product .lk-danger { color: var(--asa-danger) !important }
-.product .lk-myrank { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px }
-.product .lk-myrank > div { display: grid; gap: 2px; padding: 16px; border-radius: 22px; background: var(--asa-surface) }
-.product .lk-myrank > div:first-child { color: #fff; background: radial-gradient(120% 90% at 100% 0%, rgba(41,212,238,.45), transparent 55%), var(--asa-grad-navy, #01002a) }
-.product .lk-myrank small { font-size: 12px; font-weight: 700; opacity: .75 }
-.product .lk-myrank b { font: 600 38px/1 Oswald, sans-serif }
-.product .lk-myrank span { font-size: 12px; opacity: .75 }
+.product .lk-who b { font-size: 13px } .product .lk-who b em { font-style: normal; color: var(--asa-accent-ink) }
+.product .lk-who small { font-size: 11px; color: var(--asa-muted) }
+.product .lk-skeleton { display: grid; gap: 8px } .product .lk-skeleton i { height: 72px; border-radius: 16px; background: var(--asa-surface) }
+.product .lk-emoji-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px }
+.product .lk-emoji-grid button { border: 0; border-radius: 12px; background: var(--asa-surface-2); font-size: 24px; padding: 12px; cursor: pointer }
+.product .lk-ig__head { display: flex; gap: 14px; align-items: center; margin-bottom: 12px }
+.product .lk-ig__head h2 { margin: 0 0 2px; font-size: 20px }
+.product .lk-ig__head p { margin: 6px 0 0; font-size: 13px; color: var(--asa-muted) }
+.product .lk-ig__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 14px 0 }
+.product .lk-ig__grid figure, .product .lk-ig__add { aspect-ratio: 1; margin: 0; border-radius: 10px; overflow: hidden; background: var(--asa-surface) }
+.product .lk-ig__grid img { width: 100%; height: 100%; object-fit: cover; display: block }
+.product .lk-ig__grid figcaption { display: none }
+.product .lk-ig__add { border: 0; color: var(--asa-muted); font: 700 13px Manrope, sans-serif; cursor: pointer }
+.product .lk-ig__stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px }
+.product .lk-ig__stats > div { background: var(--asa-surface); border-radius: 14px; padding: 12px; text-align: center }
+.product .lk-ig__stats b { display: block; font: 600 22px Oswald, sans-serif } .product .lk-ig__stats small { color: var(--asa-muted) }
+.product .lk-myrank { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px }
+.product .lk-myrank > div { padding: 14px; border-radius: 16px; background: var(--asa-surface); display: grid; gap: 2px }
+.product .lk-myrank > div:first-child { color: #fff; background: var(--asa-grad-navy, #01002a) }
+.product .lk-myrank b { font: 600 30px Oswald, sans-serif }
 .product .lk-league { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px }
-.product .lk-league li { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 16px }
-.product .lk-league li.is-top { background: var(--asa-surface) }
+.product .lk-league li { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px }
 .product .lk-league li.is-me { background: var(--asa-soft) }
-.product .lk-rank { width: 26px; text-align: center; font: 600 16px Oswald, sans-serif; color: var(--asa-muted) }
-.product .lk-league .lk-ava { width: 34px; height: 34px; font-size: 17px }
-.product .lk-val { font: 600 20px Oswald, sans-serif }
-@media (max-width: 380px) { .product .lk-compose { grid-template-columns: 1fr 1fr } .product .lk-compose__main { grid-column: 1 / -1 } .product .lk-quick { min-height: 44px } }
-.product .lk-compose { grid-template-columns: 1fr 1fr }
-.product .lk-compose__main { grid-column: 1 / -1 }
-.product .lk-quick { min-height: 44px }
+.product .lk-rank { width: 24px; text-align: center; font: 600 14px Oswald, sans-serif; color: var(--asa-muted) }
+.product .lk-val { font: 600 18px Oswald, sans-serif }
+.product .lk-story-view { color: #fff }
+.product .lk-story-view header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px }
+.product .lk-story-view img { width: 100%; border-radius: 16px; max-height: 60vh; object-fit: cover }
+.product .lk-story-view p { margin: 10px 0; font-size: 15px }
+.product .lk-story-nav { display: flex; justify-content: space-between }
+.product .lk-story-nav button { border: 0; background: rgba(255,255,255,.12); color: #fff; border-radius: 12px; padding: 10px 16px; cursor: pointer }
+:root[data-theme="dark"] .product .lk-msg,
+:root[data-theme="dark"] .product .lk-composer__row .field,
+:root[data-theme="dark"] .product .lk-tools button,
+:root[data-theme="dark"] .product .lk-story-add span,
+:root[data-theme="dark"] .product .lk-ig__stats > div { background: rgba(255,255,255,.05) }

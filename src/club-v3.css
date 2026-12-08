@@ -374,3 +374,59 @@
 .product .cv3-tile.is-wide > svg { color: var(--asa-muted); flex: none }
 .product :is(.cv3-blk b, .cv3-mon b, .cv3-rt b, .cv3-tile b) { overflow-wrap: normal; word-break: normal; hyphens: none }
 .product .cv3-blk b { font-size: 16px }
+
+/* Compact daily buttons */
+.product .cv3-daily2 { gap: 8px; margin: 12px 0 0; grid-template-columns: 1fr 1.15fr }
+.product :is(.cv3-mon,.cv3-rt) { min-height: 0; padding: 12px 14px; border-radius: 18px; gap: 2px }
+.product :is(.cv3-mon,.cv3-rt) b { font-size: 16px; margin-top: 6px }
+.product :is(.cv3-mon,.cv3-rt) small { font-size: 12px }
+.product .cv3-mon__icon { width: 34px; height: 34px; border-radius: 11px }
+.product .cv3-rt .cv3-rt__line { display: none }
+
+/* Task body */
+.product .cv3-task2 { margin-top: 10px; padding: 16px }
+.product .cv3-task2 h2 { font-size: 22px; margin: 8px 0 10px }
+.product .cv3-task2__body { display: grid; gap: 8px }
+.product .cv3-task2__body p { margin: 0; font-size: 15px; line-height: 1.45; font-weight: 600 }
+.product .cv3-task2__focus { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--asa-border) }
+.product .cv3-task2__focus span { display: block; font: 700 11px Manrope, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--asa-muted); margin-bottom: 4px }
+.product .cv3-task2__focus p { margin: 0; font-size: 14px; line-height: 1.4; color: var(--asa-ink) }
+.product .cv3-diag {
+  display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 12px; padding: 12px 14px;
+  border: 0; border-radius: 16px; background: var(--asa-surface); color: var(--asa-ink); text-align: left; font: inherit; cursor: pointer;
+}
+.product .cv3-diag > span:first-child { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; background: var(--asa-soft); color: var(--asa-accent-ink) }
+.product .cv3-diag b { display: block; font-size: 14px } .product .cv3-diag small { color: var(--asa-muted); font-size: 12px }
+.product .cv3-diag > span:nth-child(2) { flex: 1 } .product .cv3-diag > svg { color: var(--asa-muted) }
+
+/* Materials blocks with emoji + accordion */
+.product .cv3-blk { gap: 14px; min-height: 108px }
+.product .cv3-blk__emoji, .product .cv3-blk-head .cv3-blk__emoji { font-size: 28px; line-height: 1; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 14px; background: rgba(255,255,255,.55) }
+.product .cv3-blk__icon { display: none }
+.product .cv3-acc { background: var(--asa-surface); border-radius: 16px; margin-bottom: 8px; overflow: hidden }
+.product .cv3-acc summary { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; cursor: pointer; list-style: none; font: inherit }
+.product .cv3-acc summary::-webkit-details-marker { display: none }
+.product .cv3-acc summary b { font-size: 15px } .product .cv3-acc summary span { font: 700 12px Manrope, sans-serif; color: var(--asa-muted) }
+.product .cv3-acc .cv3-mlist { padding: 0 8px 10px }
+.product .cv3-mrow { position: relative }
+.product .cv3-mrow__edit { margin-left: auto; color: var(--asa-muted); padding: 8px; border-radius: 10px }
+.product .cv3-mrow__edit:hover { background: var(--asa-soft); color: var(--asa-accent-ink) }
+
+/* Theme polish */
+:root[data-theme="dark"] .product .cv3-rt,
+:root[data-theme="dark"] .product .cv3-task2,
+:root[data-theme="dark"] .product .cv3-diag,
+:root[data-theme="dark"] .product .cv3-acc,
+:root[data-theme="dark"] .product .cv3-search { background: rgba(255,255,255,.05) }
+:root[data-theme="dark"] .product .cv3-mon:not(.is-done) { box-shadow: none }
+:root[data-theme="dark"] .product .cv3-blk__emoji { background: rgba(255,255,255,.08) }
+:root[data-theme="light"] .product .cv3-mon { box-shadow: 0 12px 24px -18px rgba(1,0,42,.55) }
+
+.product .cv3-mrow { display: flex; align-items: center; gap: 4px }
+.product .cv3-mrow__main { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; border: 0; background: none; color: var(--asa-ink); text-align: left; font: inherit; cursor: pointer; padding: 10px 4px; border-radius: 14px }
+.product .cv3-mrow__main:hover { background: var(--asa-surface) }
+.product .cv3-mrow__edit { border: 0; background: none; cursor: pointer }
+
+.product :is(.cv3-mon,.cv3-rt) { padding: 10px 12px; border-radius: 16px }
+.product :is(.cv3-mon,.cv3-rt) b { font-size: 15px; margin-top: 4px }
+.product .cv3-mon__icon { width: 30px; height: 30px; border-radius: 10px }

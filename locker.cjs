@@ -12,7 +12,7 @@ const METRICS = {
   progress: stats => stats.xp,
   regime: stats => Math.round(stats.routine7 * 0.6 + Math.min(stats.checkins30, 30) / 30 * 40),
 };
-const LIMITS = { post: [6, 3600e3], comment: [40, 3600e3], react: [240, 3600e3] };
+const LIMITS = { post: [6, 3600e3], comment: [40, 3600e3], react: [240, 3600e3], message: [40, 3600e3], story: [8, 86400e3] };
 const MAX_POSTS = 2000, MAX_COMMENTS = 200, HIDE_AFTER_REPORTS = 3;
 
 function lockerConfig(env = process.env) {
@@ -30,6 +30,10 @@ function cleanProfile(raw = {}, fallbackName) {
     position: cleanText(raw.position, 20),
     team: cleanText(raw.team, 60),
     theme: THEMES.includes(raw.theme) ? raw.theme : 'ice',
+    bio: cleanText(raw.bio, 280),
+    mode: raw.mode === 'anon' ? 'anon' : 'real',
+    anonName: cleanText(raw.anonName, 40) || 'Аноним',
+    anonEmoji: cleanText(raw.anonEmoji, 8) || '🕶️',
   };
 }
 function cleanStats(raw = {}) {
@@ -42,8 +46,8 @@ function cleanResult(raw) {
 }
 
 function createStore(file) {
-  let data = { posts: [], users: {} };
-  try { if (file) data = { posts: [], users: {}, ...JSON.parse(fs.readFileSync(file, 'utf8')) }; } catch {}
+  let data = { posts: [], users: {}, messages: [], stories: [], polls: [] };
+  try { if (file) data = { posts: [], users: {}, messages: [], stories: [], polls: [], ...JSON.parse(fs.readFileSync(file, 'utf8')) }; } catch {}
   let timer = null;
   const save = () => {
     if (!file || timer) return;
@@ -97,9 +101,9 @@ function createLockerHandler({ token, dataFile, now = () => Date.now() } = {}) {
     return record;
   };
   const author = (uid, anonymous) => {
-    if (anonymous) return { name: 'Аноним', emoji: '🕶️', anonymous: true };
     const p = data.users[uid]?.profile || cleanProfile();
-    return { name: p.name, emoji: p.emoji, number: p.number, position: p.position, team: p.team, theme: p.theme };
+    if (anonymous || p.mode === 'anon') return { name: p.anonName || 'Аноним', emoji: p.anonEmoji || '🕶️', anonymous: true, theme: 'night' };
+    return { name: p.name, emoji: p.emoji, number: p.number, position: p.position, team: p.team, theme: p.theme, bio: p.bio };
   };
   const view = (post, me, withComments = false) => ({
     id: post.id, type: post.type, text: post.text, result: post.result, createdAt: post.createdAt,
@@ -187,6 +191,111 @@ function createLockerHandler({ token, dataFile, now = () => Date.now() } = {}) {
         if (!post.reports.includes(me)) post.reports.push(me);
         if (post.reports.length >= HIDE_AFTER_REPORTS) post.hidden = true;
         store.save(); json(res, 200, { ok: true, hidden: !!post.hidden }); return;
+      }
+
+      if (pathname === '/api/locker/chat' && req.method === 'GET') {
+        const since = Number(url.searchParams.get('since') || 0);
+        const list = (data.messages || []).filter(m => !m.hidden && m.createdAt > since).slice(-80);
+        json(res, 200, { messages: list.map(m => ({
+          id: m.id, text: m.text, kind: m.kind || 'text', media: m.media || null, pollId: m.pollId || null,
+          createdAt: m.createdAt, mine: m.uid === me,
+          author: author(m.uid, data.users[m.uid]?.profile?.mode === 'anon'),
+        })), signedIn: !!user }); return;
+      }
+      if (pathname === '/api/locker/chat' && req.method === 'POST') {
+        if (limited(me, 'message')) { json(res, 429, { error: 'too_many_posts' }); return; }
+        const body = await readJson(req);
+        userRecord(user, body.profile);
+        const kind = ['text', 'image', 'video', 'sticker', 'poll', 'challenge'].includes(body.kind) ? body.kind : 'text';
+        const text = cleanText(body.text, 2000);
+        let media = null;
+        if (kind === 'image' && typeof body.media === 'string' && body.media.startsWith('data:image/') && body.media.length < 350000) media = body.media;
+        if (kind === 'video' && typeof body.media === 'string' && /^https:\/\//.test(body.media)) media = cleanText(body.media, 400);
+        if (kind === 'sticker') media = cleanText(body.media || body.text, 16) || '🏒';
+        let pollId = null;
+        if (kind === 'poll') {
+          const question = cleanText(body.question || text, 160);
+          const options = (Array.isArray(body.options) ? body.options : []).map(o => cleanText(o, 60)).filter(Boolean).slice(0, 4);
+          if (!question || options.length < 2) { json(res, 400, { error: 'empty_post' }); return; }
+          pollId = randomUUID();
+          data.polls.push({ id: pollId, uid: me, question, options: options.map(label => ({ label, votes: [] })), createdAt: now() });
+        }
+        if (kind === 'challenge') {
+          if (!text) { json(res, 400, { error: 'empty_post' }); return; }
+        }
+        if (!text && !media && !pollId) { json(res, 400, { error: 'empty_post' }); return; }
+        const message = { id: randomUUID(), uid: me, kind, text, media, pollId, createdAt: now(), hidden: false };
+        data.messages.push(message);
+        if (data.messages.length > 4000) data.messages.splice(0, data.messages.length - 4000);
+        store.save();
+        json(res, 201, { message: { id: message.id, text, kind, media, pollId, createdAt: message.createdAt, mine: true, author: author(me, data.users[me]?.profile?.mode === 'anon') } }); return;
+      }
+      if (pathname === '/api/locker/stories' && req.method === 'GET') {
+        const fresh = (data.stories || []).filter(st => !st.hidden && now() - st.createdAt < 86400e3);
+        const byUser = {};
+        for (const st of fresh) (byUser[st.uid] ??= []).push(st);
+        const rings = Object.entries(byUser).map(([uid, items]) => ({
+          uid, author: author(uid, data.users[uid]?.profile?.mode === 'anon'), mine: uid === me,
+          items: items.sort((a,b)=>a.createdAt-b.createdAt).map(st => ({ id: st.id, media: st.media, text: st.text, createdAt: st.createdAt })),
+        })).sort((a,b)=>(b.items.at(-1)?.createdAt||0)-(a.items.at(-1)?.createdAt||0));
+        json(res, 200, { rings }); return;
+      }
+      if (pathname === '/api/locker/stories' && req.method === 'POST') {
+        if (limited(me, 'story')) { json(res, 429, { error: 'too_many_posts' }); return; }
+        const body = await readJson(req);
+        userRecord(user, body.profile);
+        const text = cleanText(body.text, 200);
+        let media = null;
+        if (typeof body.media === 'string' && body.media.startsWith('data:image/') && body.media.length < 450000) media = body.media;
+        if (!media && !text) { json(res, 400, { error: 'empty_post' }); return; }
+        const story = { id: randomUUID(), uid: me, text, media, createdAt: now(), hidden: false };
+        data.stories.push(story);
+        data.stories = data.stories.filter(st => now() - st.createdAt < 90000e3).slice(-500);
+        store.save();
+        json(res, 201, { story: { id: story.id, text, media, createdAt: story.createdAt } }); return;
+      }
+      const pollMatch = pathname.match(/^\/api\/locker\/polls\/([\w-]{8,40})\/vote$/);
+      if (pollMatch && req.method === 'POST') {
+        const poll = (data.polls || []).find(p => p.id === pollMatch[1]);
+        if (!poll) { json(res, 404, { error: 'not_found' }); return; }
+        const body = await readJson(req);
+        const idx = Number(body.option);
+        if (!Number.isInteger(idx) || idx < 0 || idx >= poll.options.length) { json(res, 400, { error: 'bad_reaction' }); return; }
+        for (const opt of poll.options) {
+          const at = opt.votes.indexOf(me); if (at >= 0) opt.votes.splice(at, 1);
+        }
+        poll.options[idx].votes.push(me);
+        store.save();
+        json(res, 200, { poll: { id: poll.id, question: poll.question, options: poll.options.map(o => ({ label: o.label, count: o.votes.length, mine: o.votes.includes(me) })) } }); return;
+      }
+      if (pathname === '/api/locker/me' && req.method === 'GET') {
+        const record = me ? data.users[me] : null;
+        json(res, 200, { signedIn: !!user, profile: record?.profile || null, gallery: record?.gallery || [], achievements: record?.achievements || [] }); return;
+      }
+      if (pathname === '/api/locker/me' && req.method === 'POST') {
+        const body = await readJson(req);
+        const record = userRecord(user, body.profile);
+        if (Array.isArray(body.gallery)) {
+          record.gallery = body.gallery.slice(0, 12).map(item => ({
+            id: cleanText(item.id, 40) || randomUUID(),
+            media: (typeof item.media === 'string' && item.media.startsWith('data:image/') && item.media.length < 350000) ? item.media : null,
+            caption: cleanText(item.caption, 160),
+          })).filter(x => x.media);
+        }
+        if (typeof body.bio === 'string') record.profile.bio = cleanText(body.bio, 280);
+        store.save();
+        json(res, 200, { profile: record.profile, gallery: record.gallery || [] }); return;
+      }
+      if (pathname.match(/^\/api\/locker\/profiles\/[\w-]+$/) && req.method === 'GET') {
+        const uid = pathname.split('/').pop();
+        const record = data.users[uid];
+        if (!record) { json(res, 404, { error: 'not_found' }); return; }
+        const hidden = record.hidden && uid !== me;
+        json(res, 200, {
+          profile: hidden ? { name: 'Игрок #' + record.alias, emoji: '🕶️', mode: 'anon' } : record.profile,
+          gallery: hidden ? [] : (record.gallery || []),
+          stats: record.stats || null,
+        }); return;
       }
       json(res, 404, { error: 'not_found' });
     } catch (error) {

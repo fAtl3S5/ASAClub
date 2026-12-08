@@ -8,7 +8,7 @@ COPY scripts ./scripts
 COPY src ./src
 COPY test ./test
 COPY game ./game
-COPY server.cjs telegram.cjs locker.cjs game-bridge.cjs game-assets.cjs ./
+COPY server.cjs telegram.cjs locker.cjs materials.cjs game-bridge.cjs game-assets.cjs ./
 RUN npm run build --prefix game
 RUN npm run check
 
@@ -19,6 +19,7 @@ COPY --from=build --chown=node:node /app/dist ./dist
 COPY --from=build --chown=node:node /app/server.cjs ./server.cjs
 COPY --from=build --chown=node:node /app/telegram.cjs ./telegram.cjs
 COPY --from=build --chown=node:node /app/locker.cjs ./locker.cjs
+COPY --from=build --chown=node:node /app/materials.cjs ./materials.cjs
 COPY --from=build --chown=node:node /app/game-bridge.cjs /app/game-assets.cjs ./
 COPY --from=build --chown=node:node /app/game/dist ./game/dist
 RUN mkdir -p /app/data && chown node:node /app/data
