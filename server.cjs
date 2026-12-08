@@ -38,7 +38,7 @@ function createServer({ dist = path.join(__dirname, 'dist'), telegram, game = ga
       handleLocker(req, res, pathname).catch(() => { if (!res.headersSent) res.writeHead(500); res.end(); });
       return;
     }
-    if (pathname.startsWith('/api/materials')) {
+    if (pathname.startsWith('/api/materials') || pathname.startsWith('/api/diagnostics/')) {
       handleMaterials(req, res, pathname).catch(() => { if (!res.headersSent) res.writeHead(500); res.end(); });
       return;
     }

@@ -1,6 +1,6 @@
 const fs = require('node:fs');
 const path = require('node:path');
-const { randomUUID } = require('node:crypto');
+const { randomUUID, timingSafeEqual } = require('node:crypto');
 const { validateInitData } = require('./telegram.cjs');
 
 function materialsConfig(env = process.env) {
@@ -8,6 +8,7 @@ function materialsConfig(env = process.env) {
   return {
     dataFile: path.resolve(env.LOCKER_DATA_DIR || path.join(__dirname, 'data'), 'materials-overrides.json'),
     staffIds: new Set(staff),
+    staffCode: (env.STAFF_CODE || '').trim(),
   };
 }
 
@@ -28,9 +29,9 @@ async function readJson(req) {
   catch { throw Object.assign(Error('Invalid JSON'), { status: 400 }); }
 }
 
-function createMaterialsHandler({ token, dataFile, staffIds, now = () => Date.now() } = {}) {
-  let store = { overrides: {}, custom: [] };
-  try { if (dataFile) store = { overrides: {}, custom: [], ...JSON.parse(fs.readFileSync(dataFile, 'utf8')) }; } catch {}
+function createMaterialsHandler({ token, dataFile, staffIds, staffCode = '', now = () => Date.now() } = {}) {
+  let store = { overrides: {}, custom: [], diagUnlocks: {} };
+  try { if (dataFile) store = { overrides: {}, custom: [], diagUnlocks: {}, ...JSON.parse(fs.readFileSync(dataFile, 'utf8')) }; } catch {}
   let timer = null;
   const save = () => {
     if (!dataFile || timer) return;
@@ -48,7 +49,11 @@ function createMaterialsHandler({ token, dataFile, staffIds, now = () => Date.no
     if (!token) return null;
     try { return validateInitData(req.headers['x-init-data'], token); } catch { return null; }
   };
-  const isStaff = user => !!(user && (staffIds?.has(String(user.id)) || staffIds?.has(user.username || '')));
+  const codeOk = req => {
+    const given = Buffer.from(String(req.headers['x-staff-code'] || '')), want = Buffer.from(staffCode);
+    return want.length > 0 && given.length === want.length && timingSafeEqual(given, want);
+  };
+  const isStaff = (user, req) => !!user && (staffIds?.has(String(user.id)) || (!!user.username && staffIds?.has(user.username)) || codeOk(req));
   const patchFields = body => ({
     title: clean(body.title, 160),
     summary: clean(body.summary, 4000),
@@ -65,14 +70,34 @@ function createMaterialsHandler({ token, dataFile, staffIds, now = () => Date.no
         json(res, 200, { overrides: store.overrides, custom: store.custom }); return;
       }
       const user = identify(req);
+      if (pathname.startsWith('/api/diagnostics/')) {
+        const keys = user ? [String(user.id), user.username ? '@' + user.username.toLowerCase() : null].filter(Boolean) : [];
+        const unlockedUntil = Math.max(0, ...keys.map(k => store.diagUnlocks[k] || 0));
+        if (pathname === '/api/diagnostics/status' && req.method === 'GET') {
+          json(res, 200, { signedIn: !!user, staff: isStaff(user, req), unlocked: unlockedUntil > now(), unlockedUntil }); return;
+        }
+        if (!user) { json(res, 401, { error: 'telegram_required' }); return; }
+        if (pathname === '/api/diagnostics/consume' && req.method === 'POST') {
+          for (const k of keys) delete store.diagUnlocks[k];
+          save(); json(res, 200, { ok: true }); return;
+        }
+        if (pathname === '/api/diagnostics/unlock' && req.method === 'POST') {
+          if (!isStaff(user, req)) { json(res, 403, { error: 'staff_only' }); return; }
+          const body = await readJson(req);
+          const raw = clean(String(body.player ?? ''), 40).replace(/^https?:\/\/t\.me\//i, '');
+          const key = /^\d{3,20}$/.test(raw) ? raw : /^@?[a-zA-Z0-9_]{5,32}$/.test(raw) ? '@' + raw.replace(/^@/, '').toLowerCase() : null;
+          if (!key) { json(res, 400, { error: 'bad_player' }); return; }
+          const days = Math.min(30, Math.max(1, Number(body.days) || 7));
+          store.diagUnlocks[key] = now() + days * 86400e3;
+          save(); json(res, 200, { player: key, until: store.diagUnlocks[key] }); return;
+        }
+        json(res, 404, { error: 'not_found' }); return;
+      }
       const match = pathname.match(/^\/api\/materials(?:\/([\w-]+))?$/);
       if (!match) { json(res, 404, { error: 'not_found' }); return; }
       if (!['POST', 'PUT', 'DELETE'].includes(req.method)) { json(res, 405, { error: 'method_not_allowed' }); return; }
       if (!user) { json(res, 401, { error: 'telegram_required' }); return; }
-      if (!isStaff(user) && !(staffIds?.size === 0 && process.env.ALLOW_LOCAL_STAFF === '1')) {
-        // If no staff IDs configured, still require Telegram but allow writing so owner can bootstrap.
-        if (staffIds?.size) { json(res, 403, { error: 'staff_only' }); return; }
-      }
+      if (!isStaff(user, req)) { json(res, 403, { error: 'staff_only' }); return; }
       const body = await readJson(req);
       const fields = patchFields(body);
       if (!fields.title) { json(res, 400, { error: 'title_required' }); return; }
