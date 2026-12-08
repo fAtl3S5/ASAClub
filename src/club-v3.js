@@ -174,74 +174,119 @@ function cv3Download(card) {
   if (telegramWebApp?.initData) toast('Если файл не сохранился — нажми «В мой Telegram»');
 }
 views['material-card'] = () => { const card = academyCard(s.academy?.openCard); return card ? page(cv3MaterialSheet(card, true) + goBtn('К материалам', 'library', 'secondary wide')) : views.library(); };
-const cv3Library = views.library;
-views.library = () => cv3Library().replace(' Видеофайлы подключатся после медиа-выгрузки.', ' Нажми на карточку — откроется просмотр, скачивание и отправка в Telegram.');
-views.saved = views.library;
+/* ---------- Materials: topic blocks ---------- */
+Object.assign(paths, {
+  chat: 'M7.9 20A9 9 0 1 0 4 16.1L2 22Z',
+  food: 'M12 7.5c-1.6-1.7-5.2-1.6-6.6 1-1.6 3 .2 8 2.4 10.2 1.3 1.3 2.6 1.6 4.2.8 1.6.8 2.9.5 4.2-.8 2.2-2.2 4-7.2 2.4-10.2-1.4-2.6-5-2.7-6.6-1Zm0 0c0-2.2 1.1-3.8 3.2-4.5',
+});
+Object.assign(extraNames, { 'mat-block': 'Материалы' });
+const cv3Blocks = [
+  { key: 'hockey', title: 'Хоккей', icon: 'puck', tone: 'a', match: c => ['нападающие', 'защитники', 'вратари', 'хоккей в деталях'].includes(c.sourceSection), subs: [['Нападающие', 'нападающие'], ['Защитники', 'защитники'], ['Вратари', 'вратари'], ['В деталях', 'хоккей в деталях']] },
+  { key: 'ofp', title: 'ОФП', icon: 'bolt', tone: 'b', match: c => c.sourceSection === 'ОФП' || c.section === 'Физика' },
+  { key: 'recovery', title: 'Восстановление', icon: 'heart', tone: 'c', match: c => ['реабилитация', 'биохакинг'].includes(c.sourceSection), subs: [['Реабилитация', 'реабилитация'], ['Биохакинг', 'биохакинг']] },
+  { key: 'food', title: 'Питание', icon: 'food', tone: 'd', match: c => c.sourceSection === 'питание' },
+  { key: 'mind', title: 'Психология', icon: 'eye', tone: 'e', match: c => ['психология', 'личность атлета'].includes(c.sourceSection), subs: [['Психология', 'психология'], ['Личность атлета', 'личность атлета']] },
+  { key: 'gear', title: 'Экипировка', icon: 'shield', tone: 'f', match: c => c.sourceSection === 'экипировка' },
+  { key: 'live', title: 'Эфиры', icon: 'video', tone: 'a', match: c => c.sourceSection === 'эфир' },
+];
+const cv3AllMaterials = () => academyMaterials.materials;
+const cv3PriorActive = productActive;
+productActive = () => current === 'mat-block' ? 'library' : cv3PriorActive();
+function cv3MatRow(card) {
+  return `<button class="cv3-mrow" data-action="cv3-mat" data-value="${card.id}"><span class="cv3-thumb" style="--cover:var(--cover-${cv3Cover(card)})">${icon(card.format === 'видео' ? 'play' : 'book', 15)}</span><span class="cv3-mrow__text"><b>${esc(card.title)}</b><small>${esc([card.format, card.duration].filter(x => x && x !== '—').join(' · '))}</small></span></button>`;
+}
+function cv3SearchResults(q) {
+  const needle = q.trim().toLocaleLowerCase('ru');
+  const list = cv3AllMaterials().filter(c => [c.title, c.summary, c.sourceSection].join(' ').toLocaleLowerCase('ru').includes(needle));
+  return list.length ? `<p class="cv3-count">Найдено: ${list.length}</p><div class="cv3-mlist">${list.slice(0, 40).map(cv3MatRow).join('')}</div>` : `<p class="cv3-chart-empty">Ничего не нашли. Попробуй другое слово — например, «сон» или «бросок».</p>`;
+}
+function cv3BlocksGrid() {
+  const a = ensureAcademy(), week = a.problem ? academyDayOrder.map(d => academyCard(a.plan?.days?.[d])).filter(Boolean) : [];
+  return `${week.length ? `<h2 class="cv3-h">На этой неделе</h2><div class="cv3-mlist">${week.map(cv3MatRow).join('')}</div><h2 class="cv3-h">Разделы</h2>` : ''}
+    <div class="cv3-blocks">${cv3Blocks.map(b => `<button class="cv3-blk tone-${b.tone}" data-action="cv3-block" data-value="${b.key}"><span class="cv3-blk__icon">${icon(b.icon, 22)}</span><b>${b.title}</b><small>${cv3AllMaterials().filter(b.match).length}</small></button>`).join('')}</div>`;
+}
+views.library = views.saved = () => `<section class="page cv3-lib">
+  <h1>Материалы</h1>
+  <label class="cv3-search">${icon('search', 18)}<span class="sr-only">Поиск</span><input id="cv3-search" type="search" placeholder="Поиск по материалам" autocomplete="off" value="${esc(s.cv3Query || '')}"></label>
+  <div id="cv3-lib-body">${s.cv3Query ? cv3SearchResults(s.cv3Query) : cv3BlocksGrid()}</div>
+</section>`;
+views['mat-block'] = () => {
+  const b = cv3Blocks.find(x => x.key === s.cv3Block) || cv3Blocks[0];
+  const sub = b.subs?.some(x => x[1] === s.cv3Sub) ? s.cv3Sub : '';
+  const list = cv3AllMaterials().filter(b.match).filter(c => !sub || c.sourceSection === sub);
+  const shown = Math.max(30, s.cv3Shown || 30);
+  return `<section class="page cv3-lib">
+    <div class="cv3-blk-head tone-${b.tone}"><span class="cv3-blk__icon">${icon(b.icon, 24)}</span><div><h1>${b.title}</h1><small>${list.length} ${cv3Plural(list.length, 'материал', 'материала', 'материалов')}</small></div></div>
+    ${b.subs ? `<div class="cv3-chips-row">${[['Все', ''], ...b.subs].map(([label, v]) => `<button class="cv3-fchip ${sub === v ? 'is-on' : ''}" data-action="cv3-sub" data-value="${esc(v)}">${label}</button>`).join('')}</div>` : ''}
+    <div class="cv3-mlist">${list.slice(0, shown).map(cv3MatRow).join('')}</div>
+    ${list.length > shown ? actionBtn(`Показать ещё ${Math.min(30, list.length - shown)}`, 'cv3-more', 'secondary wide') : ''}
+  </section>`;
+};
+document.addEventListener('input', e => {
+  if (e.target.id !== 'cv3-search') return;
+  s.cv3Query = e.target.value;
+  const body = $('#cv3-lib-body');
+  if (body) body.innerHTML = s.cv3Query.trim() ? cv3SearchResults(s.cv3Query) : cv3BlocksGrid();
+});
 
 /* ---------- Today ---------- */
+function cv3RoutineTarget() {
+  return liteRoutineComplete('morning') || new Date().getHours() >= 15 ? 'routine-evening' : 'routine-morning';
+}
 function cv3DailyBlock() {
   const checkin = liteCheckinDone();
-  const tile = (go, ic, label, done, total, hint) => {
-    const full = total ? done >= total : done;
-    return `<button class="cv3-daily ${full ? 'is-done' : ''}" data-action="go" data-value="${go}"><span class="cv3-daily__icon">${icon(full ? 'check' : ic, 18)}</span><b>${label}</b><small>${hint}</small>${total ? `<span class="cv3-mini-bar"><i style="width:${Math.round(done / total * 100)}%"></i></span>` : ''}</button>`;
-  };
   const m = liteRoutineItems('morning').length, e = liteRoutineItems('evening').length;
   const md = Object.values(liteRoutineDoneMap('morning')).filter(Boolean).length, ed = Object.values(liteRoutineDoneMap('evening')).filter(Boolean).length;
-  return `<section class="cv3-block">
-    <div class="cv3-block__head"><h2>Мониторинг и рутина</h2><button class="cv3-link" data-action="go" data-value="dossier">Личное дело ${icon('chevron', 14)}</button></div>
-    <div class="cv3-daily-grid">
-      ${tile('4a', 'heart', 'Мониторинг', checkin, 0, checkin ? 'Сохранён · +5 XP' : 'Сон, пульс, самочувствие · 3 мин')}
-      ${tile('routine-morning', 'sun', 'Рутина утро', md, m, `${md} из ${m}`)}
-      ${tile('routine-evening', 'moon', 'Рутина вечер', ed, e, `${ed} из ${e}`)}
-    </div>
-  </section>`;
+  const bar = (label, done, total) => `<span class="cv3-rt__line"><em>${label}</em><span class="cv3-mini-bar"><i style="width:${Math.round(done / total * 100)}%"></i></span><em>${done}/${total}</em></span>`;
+  return `<div class="cv3-daily2">
+    <button class="cv3-mon ${checkin ? 'is-done' : ''}" data-action="go" data-value="4a">
+      <span class="cv3-mon__icon">${icon(checkin ? 'check' : 'heart', 22)}</span>
+      <b>Мониторинг</b>
+      <small>${checkin ? 'Готово на сегодня' : '3 минуты'}</small>
+    </button>
+    <button class="cv3-rt" data-action="go" data-value="${cv3RoutineTarget()}">
+      <span class="cv3-mon__icon">${icon(cv3RoutineTarget() === 'routine-evening' ? 'moon' : 'sun', 22)}</span>
+      <b>Рутина</b>
+      ${bar('Утро', md, m)}${bar('Вечер', ed, e)}
+    </button>
+  </div>`;
 }
 function cv3TaskBlock() {
   const t = currentTask(), done = completed(), card = cv3MaterialFor(t.type);
-  const steps = (String(t.action || '').match(/[^.!?]+[.!?]*/g) || []).map(x => x.trim()).filter(Boolean);
-  return `<section class="cv3-block cv3-task">
-    <div class="cv3-block__head"><h2>Задание дня</h2><button class="cv3-link" data-action="cv3-route">Неделя ${s.week} · ${routeCount()}/16 ${icon('chevron', 14)}</button></div>
-    <div class="cv3-task__meta"><span class="cv3-tag">${esc(t.tag || 'ХОККЕЙ')}</span>${t.duration ? `<span>${icon('clock', 13)} ${esc(t.duration)}</span>` : ''}${done ? `<span class="cv3-ok">${icon('check', 13)} Выполнено</span>` : ''}</div>
-    <h3 class="cv3-task__title">${esc(t.label)}</h3>
-    <div class="cv3-task__part"><div class="cv3-label">${icon('target', 15)} Что сделать</div><ol class="cv3-steps">${steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol></div>
-    <div class="cv3-task__part cv3-focus"><div class="cv3-label">${icon('eye', 15)} Фокус внимания</div><p>${esc(t.focus || '')}</p></div>
-    ${card ? `<div class="cv3-attach"><div class="cv3-label">${icon('play', 15)} Материал к заданию</div>
-      <button class="cv3-attach__row" data-action="cv3-mat" data-value="${card.id}"><span class="cv3-thumb" style="--cover:var(--cover-${cv3Cover(card)})">${icon(card.format === 'видео' ? 'play' : 'book', 16)}</span><span class="cv3-attach__text"><b>${esc(card.title)}</b><small>${esc([card.format, card.duration].filter(x => x && x !== '—').join(' · '))}</small></span>${icon('chevron', 16)}</button>
-      <div class="cv3-attach__actions">${actionBtn(`${icon('play', 14)}Открыть`, 'cv3-mat', 'cv3-chip-btn', String(card.id))}${actionBtn(`${icon('upload', 14)}Скачать`, 'cv3-mat-download', 'cv3-chip-btn', String(card.id))}${actionBtn(`${icon('send', 14)}В Telegram`, 'cv3-mat-send', 'cv3-chip-btn', String(card.id))}</div>
-    </div>` : ''}
-    ${!done && s.taskType === 'mind' ? `<label class="form-label" for="mind-result">Что получилось после практики?</label><textarea id="mind-result" class="field" rows="2" maxlength="600" placeholder="Одно наблюдение">${esc(s.mindDraft || '')}</textarea><p id="mind-error" class="error-text"></p>` : ''}
-    <div class="cv3-task__cta">${done ? `${actionBtn('Следующее задание', 'cv3-next-task', 'primary wide')}${actionBtn('Заметка к заданию', 'task-note', 'link-inline')}` : actionBtn('Выполнено · +10 XP', 'complete', 'primary wide')}</div>
+  return `<section class="cv3-task2 ${done ? 'is-done' : ''}">
+    <div class="cv3-task2__top"><span>Задание дня</span><span>${esc(t.tag || 'ХОККЕЙ')}${t.duration ? ' · ' + esc(t.duration) : ''}</span></div>
+    <h2>${esc(t.label)}</h2>
+    <p class="cv3-task2__do">${esc(t.action || '')}</p>
+    ${t.focus ? `<p class="cv3-task2__focus">${icon('eye', 16)}<span>${esc(t.focus)}</span></p>` : ''}
+    ${card ? `<button class="cv3-task2__mat" data-action="cv3-mat" data-value="${card.id}"><span class="cv3-thumb" style="--cover:var(--cover-${cv3Cover(card)})">${icon(card.format === 'видео' ? 'play' : 'book', 15)}</span><span class="cv3-mrow__text"><small>Материал</small><b>${esc(card.title)}</b></span>${icon('chevron', 16)}</button>` : ''}
+    ${!done && s.taskType === 'mind' ? `<textarea id="mind-result" class="field" rows="2" maxlength="600" aria-label="Что получилось" placeholder="Что получилось после практики?">${esc(s.mindDraft || '')}</textarea><p id="mind-error" class="error-text"></p>` : ''}
+    ${done ? `<div class="cv3-task2__done">${icon('check', 18)} Выполнено</div>${actionBtn('Следующее задание', 'cv3-next-task', 'secondary wide')}` : actionBtn('Выполнено · +10 XP', 'complete', 'primary wide')}
   </section>`;
 }
 function cv3MonthBlock() {
   const a = ensureAcademy();
-  if (!a.problem) return `<button class="cv3-row" data-action="go" data-value="diagnose"><span class="cv3-row__icon">${icon('target', 18)}</span><span><b>Диагностика месяца</b><small>Найди главную проблему — подберём материалы на Пн, Ср и Пт</small></span>${icon('chevron', 16)}</button>`;
+  if (!a.problem) return `<button class="cv3-tile is-wide" data-action="go" data-value="diagnose"><span class="cv3-mon__icon">${icon('target', 20)}</span><span><b>Диагностика месяца</b><small>Подберём материалы под твою проблему</small></span>${icon('chevron', 18)}</button>`;
   const today = academyJsDay();
-  return `<section class="cv3-block"><div class="cv3-block__head"><h2>Материалы недели</h2><button class="cv3-link" data-action="go" data-value="diagnose">Сменить ${icon('chevron', 14)}</button></div>
-    <p class="cv3-muted">Проблема месяца: <b>${esc(a.problem.label)}</b></p>
-    <div class="cv3-days">${academyDayOrder.map(day => { const id = a.plan?.days?.[day], done = academyTaskDone(day); return `<button class="cv3-day ${done ? 'is-done' : ''} ${day === today ? 'is-today' : ''}" ${id ? `data-action="cv3-mat" data-value="${id}"` : 'disabled'}><small>${academyDayMeta[day].label.slice(0, 2)}${day === today ? ' · сегодня' : ''}</small><b>${esc(academyDayMeta[day].focus)}</b>${done ? icon('check', 14) : ''}</button>`; }).join('')}</div>
-  </section>`;
-}
-function cv3GameRow() {
-  const allowed = accessAllowsGame(), pending = accessPendingCount();
-  return `<button class="cv3-row cv3-row--game" data-action="go" data-value="${allowed ? '16' : 'subscription'}"><span class="cv3-row__icon">${icon('game', 18)}</span><span><b>ASA Game</b><small>${allowed ? (pending ? `${pending} ${cv3Plural(pending, 'награда ждёт', 'награды ждут', 'наград ждут')} переноса в игру` : `${s.xp.toLocaleString('ru-RU')} XP из Club уже работают в игре`) : 'XP и ачивки попадут в игру после подписки'}</small></span>${icon('chevron', 16)}</button>`;
+  return `<div class="cv3-week3">${academyDayOrder.map(day => { const id = a.plan?.days?.[day], done = academyTaskDone(day); return `<button class="cv3-day ${done ? 'is-done' : ''} ${day === today ? 'is-today' : ''}" ${id ? `data-action="cv3-mat" data-value="${id}"` : 'disabled'}><small>${academyDayMeta[day].label.slice(0, 2)}</small><b>${esc(academyDayMeta[day].focus)}</b>${done ? icon('check', 14) : ''}</button>`; }).join('')}</div>`;
 }
 function cv3Today() {
   if (!s.started) { s.started = true; persist(); }
   const date = new Date().toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
-  const first = s.name && s.name !== 'Игрок' ? s.name.trim().split(/\s+/)[0] : '';
+  const allowed = accessAllowsGame(), problem = ensureAcademy().problem;
   return `<section class="page cv3-today">
-    <header class="cv3-top"><div><div class="eyebrow">${esc(date)}</div><h1>${first ? esc(first) + ', твой день' : 'Сегодня'}</h1></div><button class="cv3-xp" data-action="go" data-value="11">${icon('bolt', 14)}<b>${s.xp.toLocaleString('ru-RU')}</b><span>XP</span>${s.streak ? `<i>${icon('fire', 13)}${s.streak}</i>` : ''}</button></header>
+    <header class="cv3-top"><div><div class="eyebrow">${esc(date)}</div><h1>Сегодня</h1></div><button class="cv3-xp" data-action="go" data-value="11">${icon('bolt', 14)}<b>${s.xp.toLocaleString('ru-RU')}</b><span>XP</span>${s.streak ? `<i>${icon('fire', 13)}${s.streak}</i>` : ''}</button></header>
     ${cv3DailyBlock()}
     ${cv3TaskBlock()}
-    ${cv3MonthBlock()}
-    <div class="cv3-rows">
-      <button class="cv3-row" data-action="go" data-value="11"><span class="cv3-row__icon">${icon('stats', 18)}</span><span><b>Мой прогресс</b><small>Графики сна, пульса, XP и рутины</small></span>${icon('chevron', 16)}</button>
-      ${cv3GameRow()}
+    ${problem ? `<h2 class="cv3-h">Материалы недели</h2>${cv3MonthBlock()}` : ''}
+    <div class="cv3-tiles">
+      ${problem ? '' : cv3MonthBlock()}
+      <button class="cv3-tile" data-action="go" data-value="11"><span class="cv3-mon__icon">${icon('stats', 20)}</span><b>Прогресс</b><small>${routeCount()}/16 заданий</small></button>
+      <button class="cv3-tile is-game" data-action="go" data-value="${allowed ? '16' : 'subscription'}"><span class="cv3-mon__icon">${icon('game', 20)}</span><b>ASA Game</b><small>${allowed ? s.xp.toLocaleString('ru-RU') + ' XP в игре' : 'Нужна подписка'}</small></button>
     </div>
   </section>`;
 }
 views['4'] = views['5'] = cv3Today;
+
 
 /* ---------- Charts ---------- */
 function cv3LineChart(series, { height = 120, unit = '', min, max, format = v => v } = {}) {
@@ -501,6 +546,9 @@ handleAction = async function (a, v, el) {
   if (current === '1' && a === 'answer' && s.formStep === 3 && !cv3TeamLevels.includes(v)) s.team = '';
   if (current === '1' && a === 'next-question' && s.formStep === 3) s.team = ($('#team')?.value || '').trim().slice(0, 80);
   if (a === 'start-trial') { await cv3Action(a, v, el); if (!s.customTask) { s.taskType = cv3TypeFor(s.day || 0); persist(); render(); } return; }
+  if (a === 'cv3-block') { s.cv3Block = v; s.cv3Sub = ''; s.cv3Shown = 30; persist(); navigate('mat-block'); return; }
+  if (a === 'cv3-sub') { s.cv3Sub = v; s.cv3Shown = 30; persist(); render(); return; }
+  if (a === 'cv3-more') { s.cv3Shown = (s.cv3Shown || 30) + 30; persist(); render(); return; }
   if (a === 'cv3-week') { modal(cv3WeekSheet(Number(v))); return; }
   if (a === 'cv3-route') { modal(cv3RouteSheet()); return; }
   if (a === 'cv3-pick-task') { closeModal(); await cv3Action('product-task', v, el); return; }
