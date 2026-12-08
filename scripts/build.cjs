@@ -7,13 +7,14 @@ const covers=fs.readdirSync(path.join(root,'assets/covers')).filter(file=>file.e
 const coverLoader=covers.map((data,i)=>`document.documentElement.style.setProperty('--cover-${i}','url('+URL.createObjectURL(new Blob([Uint8Array.from(atob('${data}'),c=>c.charCodeAt(0))],{type:'image/webp'}))+')');`).join('');
 const fonts=read('assets/fonts/fonts.css').replace(/url\(([^)]+)\)/g,(_,file)=>'url(data:font/woff2;base64,'+fs.readFileSync(path.join(root,'assets/fonts',file)).toString('base64')+')');
 const imageLoader=`const heroBytes=Uint8Array.from(atob('${image}'),c=>c.charCodeAt(0));const heroObjectUrl=URL.createObjectURL(new Blob([heroBytes],{type:'image/webp'}));document.documentElement.style.setProperty('--hero','url('+heroObjectUrl+')');\n`;
+const academyData=`const ACADEMY_MATERIALS=${read('data/materials.json')};\nconst ACADEMY_DIAGNOSTICS=${read('data/diagnostics.json')};\nconst ACADEMY_LITE_ROUTINES=${read('data/lite-routines.json')};\n`;
 const modules=['testing-data.js','testing.js','enhancements.js','admin.js','integration.js','refinements.js','technical.js','operations.js','demo-completion.js'];
 const core=read('app.js').replace(/render\(\);\s*$/,'').replace("localStorage.setItem('asa-club-demo-v1',JSON.stringify(s))","localStorage.setItem(typeof qaRunning!=='undefined'&&qaRunning?'asa-presentation-state-v2':'asa-club-demo-v1',JSON.stringify(s))");
 const common=core+'\n'+modules.map(read).join('\n');
 function build(preview){
- const styles=preview?['style.css','studio.css','phone-frame.css','technical.css']:['style.css','studio.css','technical.css','product.css','telegram.css','brand.css','polish.css','game.css','design.css'];
+ const styles=preview?['style.css','studio.css','phone-frame.css','technical.css']:['style.css','studio.css','technical.css','product.css','telegram.css','brand.css','polish.css','game.css','design.css','academy.css','lite-day.css','club-access.css','club-v3.css'];
  const css=(preview?'':fonts+'\n')+styles.map(read).join('\n').replaceAll('HERO_IMAGE','');
- const productRuntime=(common.replaceAll('asa-club-demo-v1','asa-club-app-v1').replaceAll('asa-club-config-v3','asa-club-app-config-v1')+'\n'+read('product.js')+'\n'+read('telegram-app.js')+'\n'+read('brand-app.js')+'\n'+read('polish.js')+'\n'+read('game.js')+'\n'+read('design.js')).replaceAll("'asa-club-app-v1'",'asaTelegram.storageKey');
+ const productRuntime=(common.replaceAll('asa-club-demo-v1','asa-club-app-v1').replaceAll('asa-club-config-v3','asa-club-app-config-v1')+'\n'+read('product.js')+'\n'+read('telegram-app.js')+'\n'+read('brand-app.js')+'\n'+read('polish.js')+'\n'+read('game.js')+'\n'+read('design.js')+'\n'+academyData+read('academy.js')+'\n'+read('lite-day.js')+'\n'+read('club-access.js')+'\n'+read('club-v3.js')).replaceAll("'asa-club-app-v1'",'asaTelegram.storageKey');
  const runtime=preview?common+'\n'+read('phone-preview.js')+'\ninstallStudio();enhanceState();render();':'(async()=>{\n'+read('brand-init.js').replace('ASA_LOGO_ASSET',logo)+'\n'+read('telegram-bootstrap.js')+'\n'+productRuntime+'\n})();';
  const js=imageLoader+(preview?'':coverLoader+'\n')+runtime;new Function(js);
  let html=read(preview?'index.template.html':'product.template.html').replace('/* STYLES */',()=>css).replace('/* APP_SCRIPT */',()=>js);

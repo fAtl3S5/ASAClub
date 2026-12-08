@@ -1,0 +1,24 @@
+/* ASA Club 2.0 academy screens: today routine, diagnostics, materials catalog. */
+.academy-today .academy-monitor h3,.academy-diagnose-cta h2 { font-family:Oswald,sans-serif; text-transform:uppercase; letter-spacing:0 }
+.academy-diagnose-cta { background:linear-gradient(160deg,color-mix(in srgb,var(--asa-accent) 12%,transparent),transparent 55%),var(--asa-card-bg,var(--asa-surface)); border-color:color-mix(in srgb,var(--asa-accent) 40%,var(--asa-border)) }
+.academy-diagnose-cta h2 { margin:12px 0; font-size:clamp(28px,5vw,36px) }
+.academy-week-tasks { margin:16px 0 8px; padding-left:0; border:0; display:grid; gap:8px }
+.academy-day-row b { display:block; font-size:14px }
+.academy-day-row small { display:block; margin-top:3px; color:var(--asa-muted); font-size:12px; line-height:1.45 }
+.academy-zone-grid { display:grid; gap:14px; margin-top:18px }
+@media(min-width:900px) { .academy-zone-grid { grid-template-columns:1fr 1fr } }
+.academy-steps { margin:12px 0 0; padding-left:20px; color:var(--asa-muted); line-height:1.65 }
+.academy-steps li { margin:6px 0 }
+.academy-catalog-grid { display:grid; gap:14px }
+@media(min-width:760px) { .academy-catalog-grid { grid-template-columns:1fr 1fr } }
+.academy-filters { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:12px 0 4px }
+.academy-filters .field { margin:0; min-height:48px }
+.academy-hero-cover { margin:0 0 18px }
+.academy-video { width:100%; border-radius:16px; background:#01002a; margin:14px 0; max-height:360px }
+.academy-library #material-results { display:grid }
+.product .bottom-nav { grid-template-columns:repeat(4,1fr) }
+.telegram .bottom-nav { grid-template-columns:repeat(4,1fr) }
+@media(max-width:360px) {
+  .academy-filters { grid-template-columns:1fr }
+  .academy-day-row small { font-size:11px }
+}

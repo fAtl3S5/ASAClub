@@ -49,6 +49,26 @@ test('Telegram API authenticates and restricts webhook replies to private comman
   update.message.chat.type = 'private'; update.message.text = 'ordinary message';
   assert.deepEqual(await (await post('webhook', update, headers)).json(), { ok: true });
 });
+test('send-material relays only to the verified user and only safe links', async t => {
+  const sent = [];
+  const botApi = async (method, body) => { sent.push({ method, body }); return body.text.includes('blocked') ? { ok: false, status: 403 } : { ok: true, status: 200 }; };
+  const server = createServer({ telegram: { token, webhookSecret: '', username: 'ASAClub_app', appUrl: 'https://club.example.com/', botApi } });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  const url = `http://127.0.0.1:${server.address().port}/api/telegram/send-material`;
+  const post = body => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const ok = await post({ initData: signed(), title: 'Первый шаг', summary: 'Коротко', url: 'https://t.me/asa/12', chat_id: 1 });
+  assert.equal(ok.status, 200);
+  assert.equal(sent[0].body.chat_id, 9007191);
+  assert.match(sent[0].body.text, /Первый шаг[\s\S]*https:\/\/t\.me\/asa\/12/);
+  assert.equal((await post({ initData: signed(), title: 'x', url: 'https://evil.example/' })).status, 400);
+  assert.equal((await post({ initData: signed(), title: 'x', url: 'http://t.me/a' })).status, 400);
+  assert.equal((await post({ initData: 'forged', title: 'x' })).status, 401);
+  assert.equal((await post({ initData: signed(), title: '' })).status, 400);
+  assert.equal((await post({ initData: signed(), title: 'blocked' })).status, 409);
+  assert.equal((await post({ initData: signed(), title: 'App link', url: 'https://club.example.com/#material-card' })).status, 200);
+  assert.equal(sent.length, 3);
+});
 test('unconfigured Telegram login fails closed without breaking the website', async t => {
   const server = createServer({ telegram: { token: '', username: null, appUrl: null, webhookSecret: '' } });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));

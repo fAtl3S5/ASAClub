@@ -35,6 +35,27 @@ function telegramConfig(env = process.env) {
   };
 }
 
+async function callBotApi(token, method, body) {
+  const response = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(10000),
+  });
+  const data = await response.json().catch(() => ({}));
+  return { ok: !!data.ok, status: response.status, description: data.description || '' };
+}
+
+// Only links to Telegram or to this app may be relayed, so the bot cannot be used to spread arbitrary URLs.
+function safeMaterialUrl(raw, appUrl) {
+  if (!raw) return null;
+  let url;
+  try { url = new URL(raw); } catch { return undefined; }
+  if (url.protocol !== 'https:' || url.username || url.password) return undefined;
+  const appHost = appUrl ? new URL(appUrl).host : null;
+  if (url.host === 't.me' || (appHost && url.host === appHost)) return url.href;
+  return undefined;
+}
+
+const clean = (value, max) => typeof value === 'string' ? value.replace(/[\u0000-\u0008\u000b-\u001f]/g, '').trim().slice(0, max) : '';
+
 function json(res, status, body) {
   res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
   res.end(JSON.stringify(body));
@@ -59,7 +80,7 @@ function createTelegramHandler(config = telegramConfig()) {
       json(res, 200, { configured: !!(config.token && config.username && config.appUrl), botUsername: config.username, botUrl: config.username ? `https://t.me/${config.username}` : null });
       return;
     }
-    if (!['/api/telegram/auth', '/api/telegram/webhook'].includes(pathname)) { json(res, 404, { error: 'not_found' }); return; }
+    if (!['/api/telegram/auth', '/api/telegram/webhook', '/api/telegram/send-material'].includes(pathname)) { json(res, 404, { error: 'not_found' }); return; }
     if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); json(res, 405, { error: 'method_not_allowed' }); return; }
     if (!config.token) { json(res, 503, { error: 'telegram_not_configured' }); return; }
     if (pathname.endsWith('/webhook') && (!config.appUrl || !equalSecret(req.headers['x-telegram-bot-api-secret-token'], config.webhookSecret))) {
@@ -72,6 +93,23 @@ function createTelegramHandler(config = telegramConfig()) {
         try { user = validateInitData(data?.initData, config.token); }
         catch { json(res, 401, { error: 'invalid_telegram_login' }); return; }
         json(res, 200, { user }); return;
+      }
+      if (pathname.endsWith('/send-material')) {
+        let user;
+        try { user = validateInitData(data?.initData, config.token); }
+        catch { json(res, 401, { error: 'invalid_telegram_login' }); return; }
+        const title = clean(data?.title, 200), summary = clean(data?.summary, 1500);
+        const url = safeMaterialUrl(data?.url, config.appUrl);
+        if (!title || url === undefined) { json(res, 400, { error: 'invalid_material' }); return; }
+        const text = `📘 ${title}${summary ? '\n\n' + summary : ''}${url ? '\n\n' + url : ''}\n\nОтправлено из ASA Club.`;
+        const body = { chat_id: user.id, text };
+        if (config.appUrl) body.reply_markup = { inline_keyboard: [[{ text: 'Открыть ASA Club', web_app: { url: config.appUrl } }]] };
+        const botApi = config.botApi || ((method, payload) => callBotApi(config.token, method, payload));
+        let result;
+        try { result = await botApi('sendMessage', body); }
+        catch { json(res, 502, { error: 'telegram_unavailable' }); return; }
+        if (!result.ok) { json(res, result.status === 403 ? 409 : 502, { error: result.status === 403 ? 'start_bot_first' : 'telegram_unavailable' }); return; }
+        json(res, 200, { ok: true }); return;
       }
       const message = data?.message;
       // Reply only to a command sent in a private chat. Never post into a channel.

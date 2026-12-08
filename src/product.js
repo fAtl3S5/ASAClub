@@ -6,8 +6,8 @@ if(!productSaved||productSaved.productVersion!==1){
 }
 s.localNotes??={};s.productVersion=1;enhanceState();expandedWeek=s.week;state='normal';
 Object.assign(extraNames,{welcome:'Добро пожаловать',about:'О приложении',notes:'Мои заметки'});
-const productTabs=[['4','sun','Сегодня'],['8','route','Маршрут'],['library','layers','Материалы'],['16','game','ASA Game']];
-const productActive=()=>current==='16'?'16':['8','9','10','test','7'].includes(current)?'8':['library','saved'].includes(current)?'library':['11','12','xp','streak'].includes(current)?'profile':['4','4a','5','6','1','2','welcome'].includes(current)?'4':'profile';
+let productTabs=[['4','sun','Сегодня'],['8','route','Маршрут'],['library','layers','Материалы'],['16','game','ASA Game']];
+let productActive=()=>current==='16'?'16':['8','9','10','test','7'].includes(current)?'8':['library','saved'].includes(current)?'library':['11','12','xp','streak'].includes(current)?'profile':['4','4a','5','6','1','2','welcome'].includes(current)?'4':'profile';
 const productInitials=()=>s.name.trim().split(/\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase()||'A';
 function localNotice(){return '<p class="local-notice">Прогресс сохраняется в этом браузере. Синхронизация между устройствами пока не подключена.</p>'}
 function welcome(){return `<section class="page welcome-page"><div class="welcome-hero"><div><div class="eyebrow">ATLANT STRENGTH ACADEMY</div><h1>Твой следующий<br>уровень игры.</h1><p>Понятный маршрут. Одно задание за раз. Прогресс, который ты видишь.</p>${goBtn(s.started?'Продолжить маршрут':'Собрать мой маршрут',s.started?'4':'1')}</div></div><div class="welcome-features">${[['route','Твой маршрут','Четыре недели с понятными шагами.'],['sun','В своём ритме','Отмечай самочувствие и выполненные задания.'],['stats','Видимый прогресс','Сохраняй замеры и наблюдай за результатом.']].map(([ic,h,t])=>`<div class="card">${icon(ic,25)}<h3>${h}</h3><p>${t}</p></div>`).join('')}</div>${localNotice()}</section>`}

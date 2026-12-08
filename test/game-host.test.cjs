@@ -5,8 +5,9 @@ test('Game host adapts read-only Telegram controls, viewport and authenticated i
   Object.defineProperty(host,'BackButton',{value:{native:true},writable:false,configurable:false});
   Object.defineProperty(host,'viewportHeight',{value:900,writable:false,configurable:false});
   const parent={location:{origin:'https://club.test'},Telegram:{WebApp:host},postMessage(message,origin){post={message,origin}}};
-  const window={addEventListener(name,fn){if(name==='message')listener=fn}};
-  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../game/public/club-host.js'),'utf8'),{window,parent,location:{origin:'https://club.test'},innerHeight:620,document:{documentElement:{classList:{add(){}}}},history:{back(){}}});
+  const documentElement={classList:{add(){}},appendChild(node){documentElement.banner=node;},banner:null};
+  const window={addEventListener(name,fn){if(name==='message')listener=fn},document:{documentElement,createElement(tag){return {tagName:tag,style:{cssText:''},setAttribute(){},remove(){},id:''}},getElementById(){return null}}};
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../game/public/club-host.js'),'utf8'),{window,parent,location:{origin:'https://club.test'},innerHeight:620,document:window.document,history:{back(){}},setTimeout,clearTimeout});
   const tg=window.Telegram.WebApp;
   assert.equal(tg.initData,'verified-session');assert.equal(tg.viewportHeight,620);assert.equal(tg.safeAreaInset.top,0);
   tg.setHeaderColor('#fff');tg.openLink('https://example.com');assert.equal(opened,'https://example.com');
@@ -14,4 +15,8 @@ test('Game host adapts read-only Telegram controls, viewport and authenticated i
   listener({origin:'https://evil.test',source:parent,data:{type:'asa-game-back-click'}});assert.equal(clicked,0);
   listener({origin:'https://club.test',source:parent,data:{type:'asa-game-back-click'}});assert.equal(clicked,1);
   tg.BackButton.offClick(callback);tg.BackButton.hide();assert.equal(post.message.visible,false);
+  listener({origin:'https://club.test',source:parent,data:{type:'asa-club-progress',clubXp:250,streak:4,checkinToday:true}});
+  assert.ok(documentElement.banner);
+  assert.match(documentElement.banner.innerHTML,/CLUB → GAME/);
+  assert.match(documentElement.banner.innerHTML,/250/);
 });

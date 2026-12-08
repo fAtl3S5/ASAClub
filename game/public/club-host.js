@@ -11,12 +11,28 @@
     hide() { this.isVisible = false; parent.postMessage({type:'asa-game-back', visible:false}, location.origin); },
     onClick(fn) { callbacks.add(fn); }, offClick(fn) { callbacks.delete(fn); },
   };
+  const showClubProgress = (payload) => {
+    let banner = document.getElementById('asa-club-progress-banner');
+    if (!banner) {
+      banner = document.createElement('div');
+      banner.id = 'asa-club-progress-banner';
+      banner.setAttribute('role', 'status');
+      banner.style.cssText = 'position:fixed;left:12px;right:12px;top:12px;z-index:9999;padding:12px 14px;border-radius:14px;background:#01002a;color:#fff;font:700 13px/1.35 Manrope,system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.28);display:flex;gap:10px;align-items:flex-start';
+      document.documentElement.appendChild(banner);
+    }
+    const xp = Number(payload.clubXp) || 0;
+    const synced = payload.checkinToday ? 'Чек-ин Club уже в игре.' : 'Сохраните мониторинг в Club — придёт игровой XP.';
+    banner.innerHTML = `<span style="flex:none;width:8px;height:8px;margin-top:5px;border-radius:50%;background:#00b3ce"></span><span><b style="display:block;font:700 12px/1 Oswald,sans-serif;letter-spacing:.08em;color:#29d4ee;margin-bottom:4px">CLUB → GAME</b>${synced}<br><span style="opacity:.8">Club XP: ${xp.toLocaleString('ru-RU')}${payload.streak ? ' · серия ' + payload.streak : ''}</span></span>`;
+    if (typeof clearTimeout === 'function') clearTimeout(showClubProgress._timer);
+    showClubProgress._timer = typeof setTimeout === 'function' ? setTimeout(() => banner.remove(), 5200) : null;
+  };
   window.addEventListener('message', event => {
     if (event.origin !== location.origin || event.source !== parent) return;
     if (event.data?.type === 'asa-game-back-click') {
       if (callbacks.size) [...callbacks].forEach(fn => fn());
       else history.back();
     }
+    if (event.data?.type === 'asa-club-progress') showClubProgress(event.data);
   });
   if (!host) return;
   const inert = () => {};
