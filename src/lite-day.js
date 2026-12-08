@@ -17,10 +17,11 @@ Object.assign(extraNames, {
 });
 
 function liteEnsure() {
-  s.lite ??= { checkins: {}, drafts: {}, routineDone: {}, height: null, heightOn: null, memoryOnly: false };
+  s.lite ??= { checkins: {}, drafts: {}, routineDone: {}, customRoutines: {}, height: null, heightOn: null, memoryOnly: false, routineEditing: false };
   s.lite.checkins ??= {};
   s.lite.drafts ??= {};
   s.lite.routineDone ??= {};
+  s.lite.customRoutines ??= {};
   return s.lite;
 }
 function liteTodayKey() {
@@ -31,8 +32,33 @@ function liteTodayKey() {
 function liteCheckinDone(day = liteTodayKey()) {
   return !!liteEnsure().checkins[day];
 }
+function liteCloneItems(items) {
+  return (items || []).map(item => ({
+    id: item.id,
+    title: item.title,
+    timeLabel: item.timeLabel || '',
+    comment: item.comment || '',
+    section: item.section || '',
+  }));
+}
+function liteRoutinePack(period) {
+  const base = LITE_ROUTINES[period] || { title: period, window: '', rule: '', items: [] };
+  const custom = liteEnsure().customRoutines?.[period];
+  return { ...base, items: custom ? liteCloneItems(custom) : liteCloneItems(base.items) };
+}
 function liteRoutineItems(period) {
-  return LITE_ROUTINES[period].items;
+  return liteRoutinePack(period).items;
+}
+function liteEnsureCustomRoutine(period) {
+  const lite = liteEnsure();
+  lite.customRoutines ??= {};
+  if (!Array.isArray(lite.customRoutines[period])) {
+    lite.customRoutines[period] = liteCloneItems(LITE_ROUTINES[period]?.items || []);
+  }
+  return lite.customRoutines[period];
+}
+function liteRoutineNewId(period) {
+  return period[0] + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 }
 function liteRoutineDoneMap(period, day = liteTodayKey()) {
   const bag = liteEnsure().routineDone[day] || {};
@@ -42,6 +68,28 @@ function liteRoutineComplete(period, day = liteTodayKey()) {
   const items = liteRoutineItems(period);
   const done = liteRoutineDoneMap(period, day);
   return items.length > 0 && items.every(item => done[item.id]);
+}
+function liteRtIco(period, size = 22) {
+  if (typeof v4Icon !== 'function') return '';
+  return v4Icon(period === 'morning' ? 'sun' : 'moon', size);
+}
+function liteRoutineItemSheet(period, item = null) {
+  const it = item || { id: '', title: '', timeLabel: '', comment: '', section: '' };
+  return `<div class="cv3-sheet lr-sheet">
+    <div class="eyebrow">${item ? 'Правка шага' : 'Новый шаг'}</div>
+    <h2>${period === 'morning' ? 'Утренняя рутина' : 'Вечерняя рутина'}</h2>
+    <label class="form-label" for="lr-title">Название</label>
+    <input class="field" id="lr-title" maxlength="80" value="${esc(it.title)}" placeholder="Например: Холодный душ">
+    <label class="form-label" for="lr-time">Когда</label>
+    <input class="field" id="lr-time" maxlength="60" value="${esc(it.timeLabel || '')}" placeholder="Например: сразу после подъёма">
+    <label class="form-label" for="lr-section">Блок · необязательно</label>
+    <input class="field" id="lr-section" maxlength="60" value="${esc(it.section || '')}" placeholder="Например: За час до сна">
+    <label class="form-label" for="lr-comment">Как делать</label>
+    <textarea class="field" id="lr-comment" rows="4" maxlength="500" placeholder="Коротко опиши действие">${esc(it.comment || '')}</textarea>
+    <p id="lr-error" class="error-text"></p>
+    ${actionBtn(item ? 'Сохранить шаг' : 'Добавить шаг', 'lite-routine-save-item', 'primary wide', period + ':' + (it.id || 'new'))}
+    ${item ? actionBtn('Удалить шаг', 'lite-routine-delete', 'dismiss', period + ':' + it.id) : ''}
+  </div>`;
 }
 function liteParseSleep(hours, minutes) {
   if (!/^\d{1,2}$/.test(hours || '') || !/^\d{1,2}$/.test(minutes || '')) return null;
@@ -253,33 +301,50 @@ function liteMonitorView() {
   return liteMonitorForm(liteReadDraft(), !!document.body.dataset.liteEditing);
 }
 function liteRoutineView(period) {
-  const pack = LITE_ROUTINES[period];
+  const pack = liteRoutinePack(period);
   const day = liteTodayKey();
   const done = liteRoutineDoneMap(period, day);
+  const editing = !!liteEnsure().routineEditing;
   const completed = pack.items.filter(item => done[item.id]).length;
   let lastSection = '';
   const steps = pack.items.map((item, index) => {
     const section = item.section && item.section !== lastSection ? `<h4 class="routine-step-group">${esc(item.section)}</h4>` : '';
     if (item.section) lastSection = item.section;
     const isDone = !!done[item.id];
+    if (editing) {
+      return `${section}<div class="routine-row is-edit">
+        <span class="routine-row__check">${index + 1}</span>
+        <span class="routine-row__copy"><b>${esc(item.title)}</b>${item.timeLabel ? `<small>${esc(item.timeLabel)}</small>` : ''}${item.comment ? `<em>${esc(item.comment)}</em>` : ''}</span>
+        <span class="lr-edit-actions">
+          <button type="button" class="lr-icon-btn is-up" data-action="lite-routine-move" data-value="${period}:${item.id}:up" aria-label="Выше">${icon('chevron', 16)}</button>
+          <button type="button" class="lr-icon-btn is-down" data-action="lite-routine-move" data-value="${period}:${item.id}:down" aria-label="Ниже">${icon('chevron', 16)}</button>
+          <button type="button" class="lr-icon-btn" data-action="lite-routine-open" data-value="${period}:${item.id}" aria-label="Изменить">${icon('edit', 16)}</button>
+        </span>
+      </div>`;
+    }
     return `${section}<button type="button" class="routine-row ${isDone ? 'is-done' : ''}" data-action="lite-routine-toggle" data-period="${period}" data-value="${esc(item.id)}" aria-pressed="${isDone}">
       <span class="routine-row__check">${isDone ? icon('check', 16) : index + 1}</span>
       <span class="routine-row__copy"><b>${esc(item.title)}</b>${item.timeLabel ? `<small>${esc(item.timeLabel)}</small>` : ''}${item.comment ? `<em>${esc(item.comment)}</em>` : ''}</span>
     </button>`;
-  }).join('');
+  }).join('') || `<div class="lr-empty"><b>Пока пусто</b><p>Добавь свои шаги — утро и вечер под себя.</p></div>`;
   return `<section class="page lite-routine-page">
     <header class="lite-screen-head lite-rt-head">
-      <div class="lite-rt-head__ico ${period === 'morning' ? 'is-am' : 'is-pm'}">${typeof v4Icon === 'function' ? v4Icon(period === 'morning' ? 'sun' : 'moon', 28) : ''}</div>
+      <div class="lite-rt-head__ico ${period === 'morning' ? 'is-am' : 'is-pm'}">${liteRtIco(period, 30)}</div>
       <div>
-        <div class="eyebrow">${completed}/${pack.items.length} · ${esc(pack.window)}</div>
+        <div class="eyebrow">${completed}/${pack.items.length || 0} · ${esc(pack.window || (period === 'morning' ? 'после подъёма' : 'перед сном'))}</div>
         <h1>${period === 'morning' ? 'Утро' : 'Вечер'}</h1>
       </div>
     </header>
     <div class="cv3-seg lite-rt-seg" role="tablist" aria-label="Часть дня">
-      <button type="button" class="lite-rt-tab ${period === 'morning' ? 'is-on' : ''}" data-action="go" data-value="routine-morning"><span class="lite-rt-tab__ico is-am">${typeof v4Icon === 'function' ? v4Icon('sun', 18) : ''}</span><b>Утро</b></button>
-      <button type="button" class="lite-rt-tab ${period === 'evening' ? 'is-on' : ''}" data-action="go" data-value="routine-evening"><span class="lite-rt-tab__ico is-pm">${typeof v4Icon === 'function' ? v4Icon('moon', 18) : ''}</span><b>Вечер</b></button>
+      <button type="button" class="lite-rt-tab ${period === 'morning' ? 'is-on' : ''}" data-action="go" data-value="routine-morning"><span class="lite-rt-tab__ico is-am">${liteRtIco('morning', 18)}</span><b>Утро</b></button>
+      <button type="button" class="lite-rt-tab ${period === 'evening' ? 'is-on' : ''}" data-action="go" data-value="routine-evening"><span class="lite-rt-tab__ico is-pm">${liteRtIco('evening', 18)}</span><b>Вечер</b></button>
+    </div>
+    <div class="lr-toolbar">
+      <button type="button" class="lr-tool ${editing ? 'is-on' : ''}" data-action="lite-routine-edit-toggle">${editing ? 'Готово' : 'Изменить рутину'}</button>
+      ${editing ? `<button type="button" class="lr-tool is-ghost" data-action="lite-routine-reset" data-value="${period}">Сбросить шаблон</button>` : ''}
     </div>
     <div class="routine-list">${steps}</div>
+    ${editing ? `<button type="button" class="lr-add" data-action="lite-routine-open" data-value="${period}:new"><span>+</span><b>Добавить шаг</b><small>Название, время и как делать</small></button>` : ''}
     <div class="lite-sticky-cta">${goBtn('К Сегодня', '4', 'secondary wide')}</div>
   </section>`;
 }
@@ -325,6 +390,55 @@ views['routine-evening'] = () => liteRoutineView('evening');
 const liteAction = handleAction;
 handleAction = async function (action, value, element) {
   const lite = liteEnsure(), day = liteTodayKey();
+  if (action === 'lite-routine-edit-toggle') {
+    lite.routineEditing = !lite.routineEditing; persist(); render(); return;
+  }
+  if (action === 'lite-routine-open') {
+    const [period, id] = String(value).split(':');
+    const item = id === 'new' ? null : liteRoutineItems(period).find(x => x.id === id) || null;
+    modal(liteRoutineItemSheet(period, item), 'routine');
+    return;
+  }
+  if (action === 'lite-routine-save-item') {
+    const [period, id] = String(value).split(':');
+    const title = ($('#lr-title')?.value || '').trim();
+    const timeLabel = ($('#lr-time')?.value || '').trim();
+    const section = ($('#lr-section')?.value || '').trim();
+    const comment = ($('#lr-comment')?.value || '').trim();
+    if (!title) { if ($('#lr-error')) $('#lr-error').textContent = 'Укажи название шага.'; return; }
+    const list = liteEnsureCustomRoutine(period);
+    if (id === 'new') list.push({ id: liteRoutineNewId(period), title, timeLabel, section, comment });
+    else {
+      const item = list.find(x => x.id === id);
+      if (!item) { toast('Шаг не найден'); return; }
+      Object.assign(item, { title, timeLabel, section, comment });
+    }
+    lite.routineEditing = true; persist(); closeModal(); render(); toast('Рутина обновлена'); return;
+  }
+  if (action === 'lite-routine-delete') {
+    const [period, id] = String(value).split(':');
+    const list = liteEnsureCustomRoutine(period);
+    const at = list.findIndex(x => x.id === id);
+    if (at < 0) return;
+    list.splice(at, 1);
+    lite.routineEditing = true; persist(); closeModal(); render(); toast('Шаг удалён'); return;
+  }
+  if (action === 'lite-routine-move') {
+    const [period, id, dir] = String(value).split(':');
+    const list = liteEnsureCustomRoutine(period);
+    const at = list.findIndex(x => x.id === id);
+    if (at < 0) return;
+    const to = dir === 'up' ? at - 1 : at + 1;
+    if (to < 0 || to >= list.length) return;
+    const [row] = list.splice(at, 1); list.splice(to, 0, row);
+    persist(); render(); return;
+  }
+  if (action === 'lite-routine-reset') {
+    const period = value;
+    lite.customRoutines ??= {};
+    delete lite.customRoutines[period];
+    lite.routineEditing = true; persist(); render(); toast('Вернули шаблон ASA'); return;
+  }
   if (action === 'lite-checkin-edit') {
     document.body.dataset.liteEditing = '1'; render(); return;
   }

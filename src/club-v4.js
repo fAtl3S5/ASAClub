@@ -153,8 +153,8 @@ views.diagnose = () => {
 function v4RoutineBtn(period) {
   const items = liteRoutineItems(period), done = Object.values(liteRoutineDoneMap(period)).filter(Boolean).length;
   const full = items.length && done >= items.length;
-  return `<button class="v4-rt-btn ${full ? 'is-done' : ''}" data-action="go" data-value="routine-${period}">
-    <span class="v4-rt-btn__ico">${v4Icon(period === 'morning' ? 'sun' : 'moon', 20)}</span>
+  return `<button class="v4-rt-btn ${full ? 'is-done' : ''} is-${period}" data-action="go" data-value="routine-${period}">
+    <span class="v4-rt-btn__ico">${v4Icon(period === 'morning' ? 'sun' : 'moon', 22)}</span>
     <span class="v4-rt-btn__txt"><b>${period === 'morning' ? 'Утро' : 'Вечер'}</b><small>${full ? 'Готово' : `${done} из ${items.length}`}</small></span>
     <span class="v4-rt-btn__bar"><i style="width:${items.length ? Math.round(done / items.length * 100) : 0}%"></i></span>
   </button>`;
@@ -173,8 +173,16 @@ function v4DailyBlock() {
 function v4TaskBlock() {
   const t = currentTask(), done = completed(), card = cv3MaterialFor(t.type);
   const body = String(t.description || t.action || '').trim();
+  const moduleIco = ({ hockey: 'hockey', ofp: 'ofp', recovery: 'recovery', mind: 'mind', food: 'food', gear: 'gear' }[t.type] || 'target');
   return `<section class="v4-task ${done ? 'is-done' : ''}">
-    <header class="v4-task__top"><span class="v4-task__label">Задание дня</span><span class="v4-chips"><i>${esc(t.tag || 'ХОККЕЙ')}</i>${t.duration ? `<i>${esc(t.duration)}</i>` : ''}<i class="is-xp">+10 XP</i></span></header>
+    <div class="v4-task__hero">
+      <span class="v4-task__badge">${v4Icon(moduleIco, 22)}</span>
+      <div class="v4-task__hero-txt">
+        <small>Задание дня</small>
+        <b>${esc(t.tag || 'Хоккей')}</b>
+      </div>
+      <span class="v4-task__meta">${t.duration ? `<i>${icon('clock', 13)}${esc(t.duration)}</i>` : ''}<i class="is-xp">${icon('bolt', 13)}+10 XP</i></span>
+    </div>
     <h2>${esc(t.label)}</h2>
     ${body ? `<div class="v4-task__part"><span>Что сделать</span>${body.split(/\n+/).map(p => `<p>${esc(p)}</p>`).join('')}</div>` : ''}
     ${t.focus ? `<div class="v4-task__part"><span>На что смотреть</span><p>${esc(t.focus)}</p></div>` : ''}
