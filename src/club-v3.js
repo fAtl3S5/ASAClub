@@ -598,7 +598,7 @@ handleAction = async function (a, v, el) {
     if (!title) { $('#mat-error').textContent = 'Нужен заголовок'; return; }
     const patch = { title, summary, format: ($('#mat-format')?.value || '').trim(), duration: ($('#mat-duration')?.value || '').trim(), sourceSection: ($('#mat-section')?.value || '').trim(), telegram: ($('#mat-telegram')?.value || '').trim() };
     try {
-      const res = await fetch('/api/materials' + (s.cv3EditId ? '/' + s.cv3EditId : ''), { method: s.cv3EditId ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json', ...(telegramWebApp?.initData ? { 'X-Init-Data': telegramWebApp.initData } : {}) }, body: JSON.stringify(patch) });
+      const res = await fetch('/api/materials' + (s.cv3EditId ? '/' + s.cv3EditId : ''), { method: s.cv3EditId ? 'PUT' : 'POST', headers: v4StaffHeaders(), body: JSON.stringify(patch) });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw Error(data.error || 'save_failed');
       if (data.material?.id) {
