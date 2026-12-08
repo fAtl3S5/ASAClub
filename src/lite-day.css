@@ -536,8 +536,10 @@
 .product .lite-field .field { min-height: 44px; padding: 10px 12px; border-radius: 12px; border: 0 !important; background: var(--asa-surface) }
 .product .lite-monitor-page .lite-grid { gap: 8px }
 .product .lite-monitor-page .lite-grid.two { gap: 8px }
-.product .score-picker label { min-width: 38px; min-height: 38px }
-.product .score-picker span { border: 0 !important; background: var(--asa-surface); border-radius: 10px; font-size: 14px }
+.product .score-picker label { min-width: 40px; min-height: 44px }
+.product .score-picker span { border: 0 !important; background: var(--asa-surface); border-radius: 12px; font-size: 15px }
+.product .lm-page .score-picker label { min-width: 0; min-height: 46px }
+.product .lm-page .score-picker span { border-radius: 14px; font-size: 16px }
 .product .urine-color-picker, .product .muscle-picker { gap: 6px }
 .product .urine-color-picker button, .product .muscle-picker button {
   border: 0 !important; background: var(--asa-surface); border-radius: 12px; padding: 8px 10px; min-height: 40px; font-size: 12px;
@@ -597,13 +599,20 @@
 .product .lm-page .lm-unit .field { padding-right: 26px !important; text-align: left; padding-left: 10px !important }
 .product .lm-unit i { position: absolute; right: 9px; top: 50%; transform: translateY(-50%); font: 600 11px Manrope, sans-serif; font-style: normal; color: var(--asa-muted); pointer-events: none }
 .product .lm-kcal b { display: flex; align-items: center; min-height: 40px; padding: 0 10px; border-radius: 12px; border: 1.5px dashed color-mix(in srgb, var(--asa-ink) 14%, transparent); font-size: 14px; color: var(--asa-muted) }
-.product .lm-page .lm-note.field { min-height: 64px !important; margin: 0; background: var(--asa-surface); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--asa-ink) 12%, transparent); font-size: 14px !important; resize: vertical }
-.product .lm-page .lite-score-row { grid-template-columns: 110px 1fr; align-items: center; gap: 8px; margin: 0 0 8px }
-.product .lm-page .lite-score-row > span { font-size: 12px; line-height: 1.2 }
-.product .lm-page .score-picker { flex-wrap: nowrap; gap: 4px }
-.product .lm-page .score-picker label { min-width: 0; min-height: 34px }
-.product .lm-page .score-picker span { min-height: 34px; background: var(--asa-surface); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--asa-ink) 12%, transparent) }
-.product .lm-page .score-picker--wide { gap: 3px }
-.product .lm-page .score-picker--wide span { font-size: 13px }
-:root[data-theme="dark"] .product .lm-page :is(.lm-cell .field, .lm-note.field, .score-picker span) { background: rgba(255,255,255,.06) }
-.product .lm-page :is(.lm-cell .field, .lm-note.field):focus { box-shadow: inset 0 0 0 2px var(--asa-accent) }
+.product .lm-page .lite-score-row { grid-template-columns: minmax(96px, 118px) 1fr; align-items: center; gap: 10px; margin: 0 0 10px }
+.product .lm-page .lite-score-row > span { font-size: 13px; line-height: 1.25; font-weight: 700 }
+.product .lm-page .score-picker { flex-wrap: nowrap; gap: 6px }
+.product .lm-page .score-picker label { min-width: 0; min-height: 46px; flex: 1 }
+.product .lm-page .score-picker span {
+  min-height: 46px; border-radius: 14px; font: 800 16px/1 Manrope, sans-serif;
+  background: var(--asa-surface); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--asa-ink) 12%, transparent);
+  transition: transform .12s ease, background .12s ease, color .12s ease, box-shadow .12s ease;
+}
+.product .lm-page .score-picker input:checked + span {
+  transform: translateY(-1px); box-shadow: 0 8px 16px -10px color-mix(in srgb, var(--asa-accent) 70%, transparent);
+}
+.product .lm-page .score-picker--wide { gap: 5px }
+.product .lm-page .score-picker--wide label { min-height: 48px }
+.product .lm-page .score-picker--wide span { min-height: 48px; border-radius: 14px; font-size: 15px }
+:root[data-theme="dark"] .product .lm-page :is(.lm-cell .field, .score-picker span) { background: rgba(255,255,255,.06) }
+.product .lm-page .lm-cell .field:focus { box-shadow: inset 0 0 0 2px var(--asa-accent) }

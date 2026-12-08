@@ -113,7 +113,7 @@ function liteCollectForm() {
     libido1to5: radio('libido1to5'),
     cognitive1to5: radio('cognitive1to5'),
     trainingMotivation1to5: radio('trainingMotivation1to5'),
-    note: val('checkin-note'),
+    note: document.getElementById('checkin-note') ? val('checkin-note') : (liteEnsure().checkins[liteTodayKey()]?.note || ''),
   };
 }
 function liteSaveDraft() {
@@ -204,7 +204,6 @@ function liteMonitorForm(data, editing = false) {
       </div>`)}
     ${liteSection('Жажда, 1–10', '', `<div class="score-picker score-picker--wide">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => `<label><input type="radio" name="thirst1to10" value="${n}" ${Number(data.thirst1to10) === n ? 'checked' : ''} required><span>${n}</span></label>`).join('')}</div>`)}
     ${liteSection('Самочувствие, 1–5', '', LITE_SCORES.map(([name, label, labels, tone]) => `<div class="lite-score-row"><span>${esc(label)}</span>${liteScorePicker(name, data[name], tone, labels)}</div>`).join(''))}
-    ${liteSection('Заметка', '', `<textarea class="field lm-note" id="checkin-note" rows="2" placeholder="Необязательно. Например: плохо спал из‑за перелёта">${esc(data.note || '')}</textarea>`)}
     <p id="form-error" class="error-text"></p>
     <div class="lite-sticky-cta">
       ${actionBtn(saveLabel, 'lite-checkin-save', 'primary wide lite-cta')}
