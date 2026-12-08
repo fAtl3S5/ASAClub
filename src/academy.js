@@ -164,16 +164,16 @@ function academyToday() {
   if (!s.started) {
     s.started = true; persist();
   }
-  const morningDone = !!s.morningHistory[todayKey()];
   const date = new Date().toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
   const today = academyJsDay();
   const progress = academyMonthProgress();
   const problem = a.problem;
+  // Placeholder card swapped for Lite plan after lite-day.js loads (identical ASA Lite monitoring + routines).
   return `<section class="page dashboard academy-today">
     <div class="dashboard-heading"><div><div class="eyebrow">${esc(date)}</div><h1>Сегодня</h1><p class="subtitle" style="margin:0">${esc(s.name === 'Игрок' ? 'Мониторинг, рутина и прогресс в одном месте.' : s.name.trim().split(/\s+/)[0] + ', держи ритм недели.')}</p></div>${pill(s.xp.toLocaleString('ru-RU') + ' XP', 'blue')}</div>
     <div class="dashboard-grid">
       <div class="dashboard-primary">
-        <div class="card academy-monitor"><div class="row spread">${icon('sun', 24)}${pill(morningDone ? 'Заполнено' : '30 секунд', morningDone ? 'blue' : '')}</div><h3>Мониторинг</h3><p class="subtitle">Сон, энергия, настроение и тело. Короткая отметка до работы.</p>${goBtn(morningDone ? 'Открыть отметку' : 'Заполнить старт дня', '4a', 'secondary wide')}</div>
+        <div class="card academy-monitor"><div class="row spread">${icon('sun', 24)}${pill('ASA Lite', 'blue')}</div><h3>Мониторинг и рутина</h3><p class="subtitle">Утренний мониторинг и чек-листы утра/вечера — как в ASA Lite.</p>${goBtn('Открыть утренний мониторинг', '4a', 'secondary wide')}</div>
         ${problem ? academyRoutineBlock(today) : academyDiagnosticPrompt()}
       </div>
       <aside class="dashboard-secondary">
@@ -285,7 +285,7 @@ function academyLocker() {
 // Navigation: Сегодня | Материалы | Раздевалка | ASA Game
 productTabs = [['4', 'sun', 'Сегодня'], ['library', 'layers', 'Материалы'], ['locker', 'chat', 'Раздевалка'], ['16', 'game', 'ASA Game']];
 productActive = () => {
-  if (['4', '4a', '5', 'welcome', 'diagnose', 'material-week'].includes(current)) return '4';
+  if (['4', '4a', '5', 'welcome', 'diagnose', 'material-week', 'routine-morning', 'routine-evening'].includes(current)) return '4';
   if (['library', 'saved', 'material-card'].includes(current)) return 'library';
   if (current === 'locker' || current === '13') return 'locker';
   if (current === '16') return '16';
