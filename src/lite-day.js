@@ -72,10 +72,22 @@ function liteCalories(p, f, c) {
   if (a.some(n => !Number.isFinite(n))) return '';
   return Math.round(a[0] * 4 + a[2] * 4 + a[1] * 9);
 }
+function liteScoreInvert(key) {
+  return key === 'pain' || key === 'thirst';
+}
 function liteScoreTone(value, key) {
   if (value == null || !Number.isFinite(value)) return 'muted';
-  return key === 'pain' ? (value <= 2 ? 'good' : value < 4 ? 'warning' : 'danger')
-    : value >= 4 ? 'good' : value >= 3 ? 'warning' : 'danger';
+  const n = Number(value);
+  if (liteScoreInvert(key)) return n <= 2 ? 'good' : n < 4 ? 'warning' : 'danger';
+  return n >= 4 ? 'good' : n >= 3 ? 'warning' : 'danger';
+}
+function liteScoreLevel(score, key, max = 5) {
+  const n = Number(score);
+  if (!Number.isFinite(n)) return 0;
+  let goodness = liteScoreInvert(key) ? (max + 1 - n) : n;
+  goodness = Math.max(1, Math.min(max, goodness));
+  if (max <= 5) return goodness;
+  return Math.max(1, Math.min(5, Math.ceil(goodness * 5 / max)));
 }
 function liteReadDraft() {
   const lite = liteEnsure(), day = liteTodayKey();
@@ -144,8 +156,13 @@ function liteValidate(payload) {
 function liteField(label, inputHtml, tip = '') {
   return `<label class="lite-field"><span class="lite-field__label">${esc(label)}${tip ? `<details class="lite-tip"><summary>?</summary><p>${esc(tip)}</p></details>` : ''}</span>${inputHtml}</label>`;
 }
-function liteScorePicker(name, value, toneKey, labels) {
-  return `<div class="score-picker" role="radiogroup" aria-label="${esc(name)}">${[1, 2, 3, 4, 5].map(score => `<label data-tone="${liteScoreTone(score, toneKey)}"><input type="radio" name="${name}" value="${score}" ${Number(value) === score ? 'checked' : ''} required><span title="${esc(labels[score - 1])}">${score}</span></label>`).join('')}</div>`;
+function liteScorePicker(name, value, toneKey, labels, max = 5) {
+  const scores = Array.from({ length: max }, (_, i) => i + 1);
+  return `<div class="score-picker ${max > 5 ? 'score-picker--wide' : ''}" role="radiogroup" aria-label="${esc(name)}">${scores.map(score => {
+    const level = liteScoreLevel(score, toneKey, max);
+    const title = labels?.[score - 1] || '';
+    return `<label data-tone="${liteScoreTone(score, toneKey)}" data-level="${level}" data-max="${max}"><input type="radio" name="${name}" value="${score}" ${Number(value) === score ? 'checked' : ''} required><span title="${esc(title)}">${score}</span></label>`;
+  }).join('')}</div>`;
 }
 function litePathStrip(active) {
   const checkinDone = liteCheckinDone();
@@ -202,7 +219,7 @@ function liteMonitorForm(data, editing = false) {
         ${cell('Жиры', unit('fatG', data.fatG, 'г', 'inputmode="decimal" required'))}
         ${cell('Углеводы', unit('carbsG', data.carbsG, 'г', 'inputmode="decimal" required'))}
       </div>`)}
-    ${liteSection('Жажда, 1–10', '', `<div class="score-picker score-picker--wide">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => `<label><input type="radio" name="thirst1to10" value="${n}" ${Number(data.thirst1to10) === n ? 'checked' : ''} required><span>${n}</span></label>`).join('')}</div>`)}
+    ${liteSection('Жажда, 1–10', '', liteScorePicker('thirst1to10', data.thirst1to10, 'thirst', ['Почти нет', 'Слабая', 'Слабая', 'Умеренная', 'Умеренная', 'Сильная', 'Сильная', 'Очень сильная', 'Очень сильная', 'Критичная'], 10))}
     ${liteSection('Самочувствие, 1–5', '', LITE_SCORES.map(([name, label, labels, tone]) => `<div class="lite-score-row"><span>${esc(label)}</span>${liteScorePicker(name, data[name], tone, labels)}</div>`).join(''))}
     <p id="form-error" class="error-text"></p>
     <div class="lite-sticky-cta">
@@ -251,13 +268,16 @@ function liteRoutineView(period) {
     </button>`;
   }).join('');
   return `<section class="page lite-routine-page">
-    <header class="lite-screen-head">
-      <div class="eyebrow">${completed}/${pack.items.length} · ${esc(pack.window)}</div>
-      <h1>Рутина</h1>
+    <header class="lite-screen-head lite-rt-head">
+      <div class="lite-rt-head__ico ${period === 'morning' ? 'is-am' : 'is-pm'}">${typeof v4Icon === 'function' ? v4Icon(period === 'morning' ? 'sun' : 'moon', 28) : ''}</div>
+      <div>
+        <div class="eyebrow">${completed}/${pack.items.length} · ${esc(pack.window)}</div>
+        <h1>${period === 'morning' ? 'Утро' : 'Вечер'}</h1>
+      </div>
     </header>
     <div class="cv3-seg lite-rt-seg" role="tablist" aria-label="Часть дня">
-      <button type="button" class="${period === 'morning' ? 'is-on' : ''}" data-action="go" data-value="routine-morning">Утро</button>
-      <button type="button" class="${period === 'evening' ? 'is-on' : ''}" data-action="go" data-value="routine-evening">Вечер</button>
+      <button type="button" class="lite-rt-tab ${period === 'morning' ? 'is-on' : ''}" data-action="go" data-value="routine-morning"><span class="lite-rt-tab__ico is-am">${typeof v4Icon === 'function' ? v4Icon('sun', 18) : ''}</span><b>Утро</b></button>
+      <button type="button" class="lite-rt-tab ${period === 'evening' ? 'is-on' : ''}" data-action="go" data-value="routine-evening"><span class="lite-rt-tab__ico is-pm">${typeof v4Icon === 'function' ? v4Icon('moon', 18) : ''}</span><b>Вечер</b></button>
     </div>
     <div class="routine-list">${steps}</div>
     <div class="lite-sticky-cta">${goBtn('К Сегодня', '4', 'secondary wide')}</div>

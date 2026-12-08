@@ -605,14 +605,49 @@
 .product .lm-page .score-picker label { min-width: 0; min-height: 46px; flex: 1 }
 .product .lm-page .score-picker span {
   min-height: 46px; border-radius: 14px; font: 800 16px/1 Manrope, sans-serif;
-  background: var(--asa-surface); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--asa-ink) 12%, transparent);
+  background: var(--asa-surface); color: var(--asa-ink); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--asa-ink) 12%, transparent);
   transition: transform .12s ease, background .12s ease, color .12s ease, box-shadow .12s ease;
 }
 .product .lm-page .score-picker input:checked + span {
-  transform: translateY(-1px); box-shadow: 0 8px 16px -10px color-mix(in srgb, var(--asa-accent) 70%, transparent);
+  transform: translateY(-1px); border-color: transparent; color: #fff;
 }
+.product .lm-page .score-picker label[data-level="1"] input:checked + span { background: #ff4d5e; box-shadow: 0 10px 18px -12px #ff4d5e }
+.product .lm-page .score-picker label[data-level="2"] input:checked + span { background: #ff8a3d; box-shadow: 0 10px 18px -12px #ff8a3d }
+.product .lm-page .score-picker label[data-level="3"] input:checked + span { background: #f0b429; color: #3a2a00; box-shadow: 0 10px 18px -12px #f0b429 }
+.product .lm-page .score-picker label[data-level="4"] input:checked + span { background: #7bcf3a; color: #173500; box-shadow: 0 10px 18px -12px #7bcf3a }
+.product .lm-page .score-picker label[data-level="5"] input:checked + span { background: #22c58b; box-shadow: 0 10px 18px -12px #22c58b }
 .product .lm-page .score-picker--wide { gap: 5px }
 .product .lm-page .score-picker--wide label { min-height: 48px }
 .product .lm-page .score-picker--wide span { min-height: 48px; border-radius: 14px; font-size: 15px }
-:root[data-theme="dark"] .product .lm-page :is(.lm-cell .field, .score-picker span) { background: rgba(255,255,255,.06) }
+:root[data-theme="dark"] .product .lm-page .lm-cell .field { background: rgba(255,255,255,.06) }
+:root[data-theme="dark"] .product .lm-page .score-picker span { background: rgba(255,255,255,.06) }
+:root[data-theme="dark"] .product .lm-page .score-picker input:checked + span { color: #fff }
+:root[data-theme="dark"] .product .lm-page .score-picker label[data-level="3"] input:checked + span,
+:root[data-theme="dark"] .product .lm-page .score-picker label[data-level="4"] input:checked + span { color: #10200a }
 .product .lm-page .lm-cell .field:focus { box-shadow: inset 0 0 0 2px var(--asa-accent) }
+
+/* Routine morning/evening icons */
+.product .lite-rt-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px }
+.product .lite-rt-head h1 { margin: 2px 0 0 }
+.product .lite-rt-head__ico {
+  width: 54px; height: 54px; border-radius: 18px; display: grid; place-items: center; flex: none;
+}
+.product .lite-rt-head__ico.is-am { background: #fff3d6; color: #d98a00 }
+.product .lite-rt-head__ico.is-pm { background: #e8e3ff; color: #6741d9 }
+.product .lite-rt-seg { gap: 6px; padding: 5px }
+.product .lite-rt-tab {
+  display: inline-flex !important; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; font-weight: 800;
+}
+.product .lite-rt-tab__ico {
+  width: 28px; height: 28px; border-radius: 10px; display: grid; place-items: center;
+}
+.product .lite-rt-tab__ico.is-am { background: #fff3d6; color: #d98a00 }
+.product .lite-rt-tab__ico.is-pm { background: #e8e3ff; color: #6741d9 }
+.product .lite-rt-tab.is-on .lite-rt-tab__ico.is-am { background: rgba(255,255,255,.22); color: #ffe08a }
+.product .lite-rt-tab.is-on .lite-rt-tab__ico.is-pm { background: rgba(255,255,255,.22); color: #d6c7ff }
+.product .lite-rt-tab__ico .v4-ico .f { fill: currentColor; opacity: .18; stroke: none }
+:root[data-theme="dark"] .product .lite-rt-head__ico.is-am,
+:root[data-theme="dark"] .product .lite-rt-tab__ico.is-am { background: rgba(255,179,71,.16); color: #ffc46b }
+:root[data-theme="dark"] .product .lite-rt-head__ico.is-pm,
+:root[data-theme="dark"] .product .lite-rt-tab__ico.is-pm { background: rgba(151,117,250,.18); color: #b197fc }
