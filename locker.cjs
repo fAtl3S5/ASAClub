@@ -1,0 +1,198 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const { randomUUID } = require('node:crypto');
+const { validateInitData } = require('./telegram.cjs');
+
+const POST_TYPES = ['talk', 'result', 'question'];
+const REACTIONS = ['🔥', '👏', '💪'];
+const THEMES = ['ice', 'fire', 'gold', 'night', 'mint'];
+const METRICS = {
+  discipline: stats => stats.streak,
+  work: stats => stats.tasks,
+  progress: stats => stats.xp,
+  regime: stats => Math.round(stats.routine7 * 0.6 + Math.min(stats.checkins30, 30) / 30 * 40),
+};
+const LIMITS = { post: [6, 3600e3], comment: [40, 3600e3], react: [240, 3600e3] };
+const MAX_POSTS = 2000, MAX_COMMENTS = 200, HIDE_AFTER_REPORTS = 3;
+
+function lockerConfig(env = process.env) {
+  return { dataFile: path.resolve(env.LOCKER_DATA_DIR || path.join(__dirname, 'data'), 'locker.json') };
+}
+const cleanText = (value, max) => typeof value === 'string' ? value.replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').replace(/\n{3,}/g, '\n\n').trim().slice(0, max) : '';
+const clampInt = (value, max) => { const n = Math.round(Number(value)); return Number.isFinite(n) ? Math.max(0, Math.min(max, n)) : 0; };
+
+function cleanProfile(raw = {}, fallbackName) {
+  const emoji = cleanText(raw.emoji, 8);
+  return {
+    name: cleanText(raw.name, 40) || fallbackName || 'Игрок',
+    emoji: emoji && !/[\p{L}\p{N}]/u.test(emoji) ? emoji : '🏒',
+    number: cleanText(String(raw.number ?? ''), 2).replace(/\D/g, ''),
+    position: cleanText(raw.position, 20),
+    team: cleanText(raw.team, 60),
+    theme: THEMES.includes(raw.theme) ? raw.theme : 'ice',
+  };
+}
+function cleanStats(raw = {}) {
+  return { streak: clampInt(raw.streak, 3650), xp: clampInt(raw.xp, 1e6), tasks: clampInt(raw.tasks, 5000), routine7: clampInt(raw.routine7, 100), checkins30: clampInt(raw.checkins30, 31) };
+}
+function cleanResult(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const label = cleanText(raw.label, 60), value = cleanText(String(raw.value ?? ''), 16);
+  return label && value ? { label, value, icon: cleanText(raw.icon, 8) || '🏆' } : null;
+}
+
+function createStore(file) {
+  let data = { posts: [], users: {} };
+  try { if (file) data = { posts: [], users: {}, ...JSON.parse(fs.readFileSync(file, 'utf8')) }; } catch {}
+  let timer = null;
+  const save = () => {
+    if (!file || timer) return;
+    timer = setTimeout(() => {
+      timer = null;
+      try {
+        fs.mkdirSync(path.dirname(file), { recursive: true });
+        fs.writeFileSync(file + '.tmp', JSON.stringify(data));
+        fs.renameSync(file + '.tmp', file);
+      } catch (error) { console.error('locker: save failed', error.message); }
+    }, 400);
+    timer.unref?.();
+  };
+  return { data, save };
+}
+
+function json(res, status, body) {
+  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+  res.end(JSON.stringify(body));
+}
+async function readJson(req) {
+  if (!/^application\/json(?:;|$)/i.test(req.headers['content-type'] || '')) throw Object.assign(Error('JSON required'), { status: 415 });
+  let size = 0; const chunks = [];
+  for await (const chunk of req) {
+    size += chunk.length;
+    if (size > 16384) throw Object.assign(Error('Request too large'), { status: 413 });
+    chunks.push(chunk);
+  }
+  try { return JSON.parse(Buffer.concat(chunks).toString() || '{}'); }
+  catch { throw Object.assign(Error('Invalid JSON'), { status: 400 }); }
+}
+
+function createLockerHandler({ token, dataFile, now = () => Date.now() } = {}) {
+  const store = createStore(dataFile);
+  const { data } = store;
+  const hits = new Map();
+  const limited = (uid, kind) => {
+    const [max, windowMs] = LIMITS[kind], key = kind + ':' + uid, t = now();
+    const list = (hits.get(key) || []).filter(x => t - x < windowMs);
+    if (list.length >= max) { hits.set(key, list); return true; }
+    list.push(t); hits.set(key, list); return false;
+  };
+  const identify = req => {
+    if (!token) return null;
+    try { return validateInitData(req.headers['x-init-data'], token); } catch { return null; }
+  };
+  const userRecord = (user, profile) => {
+    const id = String(user.id);
+    const record = data.users[id] ??= { profile: cleanProfile({}, user.first_name), stats: cleanStats(), hidden: false, alias: 1000 + Object.keys(data.users).length };
+    if (profile) record.profile = cleanProfile(profile, user.first_name);
+    return record;
+  };
+  const author = (uid, anonymous) => {
+    if (anonymous) return { name: 'Аноним', emoji: '🕶️', anonymous: true };
+    const p = data.users[uid]?.profile || cleanProfile();
+    return { name: p.name, emoji: p.emoji, number: p.number, position: p.position, team: p.team, theme: p.theme };
+  };
+  const view = (post, me, withComments = false) => ({
+    id: post.id, type: post.type, text: post.text, result: post.result, createdAt: post.createdAt,
+    author: author(post.uid, post.anonymous), mine: post.uid === me,
+    reactions: Object.fromEntries(REACTIONS.map(r => [r, (post.reactions[r] || []).length])),
+    myReactions: REACTIONS.filter(r => (post.reactions[r] || []).includes(me)),
+    commentCount: post.comments.length,
+    ...(withComments ? { comments: post.comments.map(c => ({ id: c.id, text: c.text, createdAt: c.createdAt, author: author(c.uid, false), mine: c.uid === me })) } : {}),
+  });
+  const findPost = id => data.posts.find(p => p.id === id && !p.hidden);
+
+  return async (req, res, pathname) => {
+    const user = identify(req), me = user ? String(user.id) : null;
+    const url = new URL(req.url, 'http://localhost');
+    const write = req.method !== 'GET';
+    if (write && !token) { json(res, 503, { error: 'locker_not_configured' }); return; }
+    if (write && !user) { json(res, 401, { error: 'telegram_required' }); return; }
+    try {
+      if (pathname === '/api/locker/feed' && req.method === 'GET') {
+        const type = url.searchParams.get('type');
+        const posts = data.posts.filter(p => !p.hidden && (!POST_TYPES.includes(type) || p.type === type)).slice(-60).reverse();
+        json(res, 200, { posts: posts.map(p => view(p, me)), signedIn: !!user, configured: !!token }); return;
+      }
+      if (pathname === '/api/locker/league' && req.method === 'GET') {
+        const metric = METRICS[url.searchParams.get('metric')] ? url.searchParams.get('metric') : 'discipline';
+        const rows = Object.entries(data.users).filter(([, u]) => u.statsAt).map(([uid, u]) => ({ uid, u, value: METRICS[metric](u.stats) }))
+          .sort((a, b) => b.value - a.value || a.u.statsAt - b.u.statsAt);
+        const line = (r, i) => ({ rank: i + 1, value: r.value, me: r.uid === me, ...(r.u.hidden && r.uid !== me ? { name: 'Игрок #' + r.u.alias, emoji: '🕶️' } : { name: r.u.profile.name, emoji: r.u.profile.emoji, team: r.u.profile.team }) });
+        const mine = rows.findIndex(r => r.uid === me);
+        json(res, 200, { metric, total: rows.length, top: rows.slice(0, 50).map(line), me: mine >= 0 ? { ...line(rows[mine], mine), hidden: !!rows[mine].u.hidden } : null }); return;
+      }
+      const postMatch = pathname.match(/^\/api\/locker\/posts\/([\w-]{8,40})(?:\/(react|comments|report))?$/);
+      if (postMatch && req.method === 'GET' && !postMatch[2]) {
+        const post = findPost(postMatch[1]);
+        if (!post) { json(res, 404, { error: 'not_found' }); return; }
+        json(res, 200, { post: view(post, me, true) }); return;
+      }
+      if (pathname === '/api/locker/stats' && req.method === 'POST') {
+        const body = await readJson(req), record = userRecord(user, body.profile);
+        record.stats = cleanStats(body.stats); record.statsAt = now();
+        if (typeof body.hidden === 'boolean') record.hidden = body.hidden;
+        store.save(); json(res, 200, { ok: true }); return;
+      }
+      if (pathname === '/api/locker/posts' && req.method === 'POST') {
+        const body = await readJson(req);
+        const type = POST_TYPES.includes(body.type) ? body.type : 'talk';
+        const text = cleanText(body.text, 1000), result = type === 'result' ? cleanResult(body.result) : null;
+        if (!text && !result) { json(res, 400, { error: 'empty_post' }); return; }
+        if (limited(me, 'post')) { json(res, 429, { error: 'too_many_posts' }); return; }
+        userRecord(user, body.profile);
+        const post = { id: randomUUID(), uid: me, type, text, result, anonymous: type === 'question' && body.anonymous === true, createdAt: now(), reactions: {}, comments: [], reports: [] };
+        data.posts.push(post);
+        if (data.posts.length > MAX_POSTS) data.posts.splice(0, data.posts.length - MAX_POSTS);
+        store.save(); json(res, 201, { post: view(post, me) }); return;
+      }
+      if (postMatch && req.method === 'DELETE' && !postMatch[2]) {
+        const post = findPost(postMatch[1]);
+        if (!post) { json(res, 404, { error: 'not_found' }); return; }
+        if (post.uid !== me) { json(res, 403, { error: 'forbidden' }); return; }
+        data.posts.splice(data.posts.indexOf(post), 1);
+        store.save(); json(res, 200, { ok: true }); return;
+      }
+      if (postMatch && req.method === 'POST' && postMatch[2]) {
+        const post = findPost(postMatch[1]);
+        if (!post) { json(res, 404, { error: 'not_found' }); return; }
+        const body = await readJson(req);
+        if (postMatch[2] === 'react') {
+          if (!REACTIONS.includes(body.emoji)) { json(res, 400, { error: 'bad_reaction' }); return; }
+          if (limited(me, 'react')) { json(res, 429, { error: 'too_many_reactions' }); return; }
+          const list = post.reactions[body.emoji] ??= [];
+          const at = list.indexOf(me);
+          if (at >= 0) list.splice(at, 1); else list.push(me);
+          store.save(); json(res, 200, { post: view(post, me) }); return;
+        }
+        if (postMatch[2] === 'comments') {
+          const text = cleanText(body.text, 500);
+          if (!text) { json(res, 400, { error: 'empty_comment' }); return; }
+          if (post.comments.length >= MAX_COMMENTS) { json(res, 409, { error: 'thread_full' }); return; }
+          if (limited(me, 'comment')) { json(res, 429, { error: 'too_many_comments' }); return; }
+          userRecord(user, body.profile);
+          post.comments.push({ id: randomUUID(), uid: me, text, createdAt: now() });
+          store.save(); json(res, 201, { post: view(post, me, true) }); return;
+        }
+        if (post.uid === me) { json(res, 400, { error: 'own_post' }); return; }
+        if (!post.reports.includes(me)) post.reports.push(me);
+        if (post.reports.length >= HIDE_AFTER_REPORTS) post.hidden = true;
+        store.save(); json(res, 200, { ok: true, hidden: !!post.hidden }); return;
+      }
+      json(res, 404, { error: 'not_found' });
+    } catch (error) {
+      json(res, error.status || 400, { error: 'invalid_request' });
+    }
+  };
+}
+
+module.exports = { createLockerHandler, lockerConfig };
