@@ -6,7 +6,9 @@ The user selected the newer development version. Its existing backend and databa
 
 ## Boundaries
 
-- Club navigation: Today, Route, Materials, ASA Game. Profile and Club progress are under the top-right avatar.
+- Club navigation: Today, Materials, Locker, ASA Game. Profile and Club progress are under the top-right avatar.
+- Access tiers in Club: `full` (Club + full Game hub) and `game_only` (Hockey manager `/game/cardgame` only). Payments still land in the Telegram bot; the Club UI already gates tabs and Game entry by tier.
+- Club → Game rewards: saving morning monitoring calls Game `POST /api/checkin` through the credential bridge (same Telegram user). Club also postMessages progress into the Game iframe banner. Club does not mint Game coins or membership on the upstream.
 - The Game frontend is served by Club and isolated in a same-origin iframe so its styles do not override Club.
 - Club validates its Telegram login, then signs the same verified Telegram user ID for the Game server. Neither bot token nor translated credentials are returned to the browser.
 - All Game API requests use the fixed configured upstream. PvP WebSocket upgrades allow only the air-hockey path, same-origin requests and backend-issued tickets.

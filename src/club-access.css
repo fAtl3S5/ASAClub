@@ -1,0 +1,65 @@
+/* Access tiers + Club→Game rewards. */
+.access-rewards h3,
+.access-plan h3,
+.access-paywall h3 {
+  font-family: Oswald, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: -.02em;
+}
+.access-rewards {
+  background:
+    radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--asa-accent) 14%, transparent), transparent 50%),
+    var(--asa-surface);
+}
+.access-reward-actions {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+.access-plans {
+  display: grid;
+  gap: 12px;
+  margin: 14px 0;
+}
+.access-plan {
+  padding: 16px;
+  border-radius: 18px;
+  border: 1px solid var(--asa-border);
+  background: var(--asa-surface);
+  box-shadow: var(--asa-shadow);
+  display: grid;
+  gap: 8px;
+}
+.access-plan.is-current {
+  border-color: color-mix(in srgb, var(--asa-accent) 50%, transparent);
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--asa-accent) 12%, transparent);
+}
+.access-plan--full {
+  background:
+    linear-gradient(145deg, color-mix(in srgb, var(--asa-accent) 10%, transparent), transparent 55%),
+    var(--asa-surface);
+}
+.access-plan h3 {
+  margin: 0;
+  font-size: 22px;
+}
+.access-plan p {
+  margin: 0;
+  color: var(--asa-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.access-plan ul {
+  margin: 4px 0 8px;
+  padding-left: 18px;
+  color: var(--asa-ink);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.access-paywall {
+  display: grid;
+  gap: 12px;
+}
+body.game-only .bottom-nav {
+  grid-template-columns: repeat(2, 1fr);
+}

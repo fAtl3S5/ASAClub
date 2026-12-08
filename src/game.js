@@ -2,9 +2,14 @@ let clubGameStatus = null, clubGameBackVisible = false;
 extraNames['16'] = 'ASA Game';
 const gameIntroduction = () => `<section class="page game-entry"><div class="game-entry-hero"><div class="eyebrow">ATLANT STRENGTH ACADEMY</div><h1>ASA GAME</h1><p>Твой клуб. Твоя команда. Твоя игра.<br>Играй, развивай состав и открывай новые награды.</p>${!asaTelegram.user?'<a class="primary" href="https://t.me/ASAClub_app?start=club" target="_blank" rel="noopener">Открыть в Telegram '+icon('chevron',18)+'</a>':''}</div><div class="game-sections">${[['game','Игры','Хоккей, реакция, стратегия и игры с друзьями.'],['cup','Твой клуб','Состав, коллекция игроков и развитие команды.'],['star','Royal Pass','Сезонные задания, уровни и награды.']].map(([ic,h,p])=>`<div class="card">${icon(ic,25)}<h3>${h}</h3><p>${p}</p></div>`).join('')}</div><p class="local-notice" role="status">${!asaTelegram.user?'Вход в игру и сохранения доступны в мини-приложении Telegram.':clubGameStatus===null?'Проверяем подключение ASA Game…':clubGameStatus.error?'Не удалось связаться с игрой. Проверь интернет и попробуй снова.':'Подключение ASA Game готовится. Игровые данные не изменены.'}</p>${clubGameStatus?.error?actionBtn('Повторить','game-retry','secondary'):''}</section>`;
 const gameRegistration = () => page(`${title('Твой профиль ASA Game','Для первого входа заверши регистрацию в игровом боте. После этого вернись сюда — команда и сохранения будут доступны в Club.')}<div class="card"><h3>Один Telegram — один игрок</h3><p class="subtitle">Если ты уже играл, используй тот же аккаунт Telegram. Старый прогресс не будет заменён.</p><a class="primary" href="${esc(clubGameStatus.botUrl)}" target="_blank" rel="noopener">Создать игровой профиль ${icon('chevron',18)}</a>${actionBtn('Я зарегистрировался — войти','game-retry','secondary wide')}</div>`);
-views['16'] = () => clubGameStatus?.registration ? gameRegistration() : asaTelegram.user && clubGameStatus?.available
-  ? '<div class="game-frame-wrap"><iframe id="asa-game-frame" title="ASA Game — игры и хоккейный клуб" src="/game/play" allow="autoplay; fullscreen; camera" referrerpolicy="same-origin"></iframe></div>'
-  : gameIntroduction();
+views['16'] = () => {
+  if (typeof accessAllowsGame === 'function' && !accessAllowsGame()) return typeof accessPaywall === 'function' ? accessPaywall('ASA Game') : gameIntroduction();
+  if (clubGameStatus?.registration) return gameRegistration();
+  if (!(asaTelegram.user && clubGameStatus?.available)) return gameIntroduction();
+  const path = typeof accessGamePath === 'function' ? accessGamePath() : '/game/play';
+  const label = path.includes('cardgame') ? 'ASA Game — хоккейный менеджер' : 'ASA Game — игры и хоккейный клуб';
+  return `<div class="game-frame-wrap" data-game-path="${esc(path)}"><iframe id="asa-game-frame" title="${esc(label)}" src="${esc(path)}" allow="autoplay; fullscreen; camera" referrerpolicy="same-origin"></iframe></div>`;
+};
 function sizeClubGame() {
   const holder = document.querySelector('.game-frame-wrap');
   if (!holder) return;
@@ -30,8 +35,12 @@ const gameRender = render;
 render = function () {
   gameRender();
   document.body.classList.toggle('game-active', !!$('#asa-game-frame'));
+  document.body.classList.toggle('game-only', typeof accessIsGameOnly === 'function' && accessIsGameOnly());
   if (current !== '16') clubGameBackVisible = false;
   sizeClubGame();
+  if ($('#asa-game-frame') && typeof accessPushProgressToGame === 'function') {
+    setTimeout(() => accessPushProgressToGame(), 400);
+  }
 };
 async function connectClubGame() {
   try {
@@ -40,6 +49,7 @@ async function connectClubGame() {
       const profile = await fetch('/api/me',{headers:{'X-Init-Data':telegramWebApp.initData},signal:AbortSignal.timeout(12000)});
       if (profile.status === 404 && clubGameStatus.botUrl) { clubGameStatus.registration=true; clubGameStatus.available=false; }
       else if (!profile.ok) throw Error();
+      else if (typeof accessFlushPending === 'function') await accessFlushPending();
     }
   }
   catch { clubGameStatus = {available:false,error:true}; }

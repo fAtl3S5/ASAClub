@@ -431,6 +431,13 @@ handleAction = async function (action, value, element) {
     persist();
     toast('Утренний мониторинг сохранён');
     render();
+    if (typeof accessSyncCheckinToGame === 'function') {
+      accessSyncCheckinToGame().then(result => {
+        if (result?.ok) toast(`ASA Game: +${result.xp || 0} XP за чек-ин`);
+        else if (result?.reason === 'no_profile') toast('Создайте профиль ASA Game, чтобы получить XP в игре');
+        if (current === '4' || current === '4a') render();
+      });
+    }
     return;
   }
   if (action === 'lite-routine-toggle') {
@@ -440,6 +447,13 @@ handleAction = async function (action, value, element) {
     const map = lite.routineDone[day][period];
     map[value] = !map[value];
     if (!map[value]) delete map[value];
+    const justFinished = liteRoutineComplete(period, day);
+    if (justFinished) {
+      award('routine:' + period + ':' + day, period === 'morning' ? 8 : 10);
+      if (typeof accessQueueReward === 'function') accessQueueReward('routine', 'routine:' + period + ':' + day, { period });
+      if (typeof accessPushProgressToGame === 'function') accessPushProgressToGame();
+      toast(period === 'morning' ? 'Утро закрыто · открой ASA Game за бонус дня' : 'Вечер закрыт · серия Club кормит ASA Game');
+    }
     persist();
     render();
     return;
