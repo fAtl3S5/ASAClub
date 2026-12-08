@@ -177,6 +177,23 @@ function liteField(label, inputHtml, tip = '') {
 function liteScorePicker(name, value, toneKey, labels) {
   return `<div class="score-picker" role="radiogroup" aria-label="${esc(name)}">${[1, 2, 3, 4, 5].map(score => `<label data-tone="${liteScoreTone(score, toneKey)}"><input type="radio" name="${name}" value="${score}" ${Number(value) === score ? 'checked' : ''} required><span title="${esc(labels[score - 1])}">${score}</span></label>`).join('')}</div>`;
 }
+function litePathStrip(active) {
+  const checkinDone = liteCheckinDone();
+  const morningDone = liteRoutineComplete('morning');
+  const eveningDone = liteRoutineComplete('evening');
+  const steps = [
+    { id: 'checkin', n: 1, label: 'Мониторинг', done: checkinDone, go: '4a' },
+    { id: 'morning', n: 2, label: 'Утро', done: morningDone, go: 'routine-morning' },
+    { id: 'evening', n: 3, label: 'Вечер', done: eveningDone, go: 'routine-evening' },
+  ];
+  return `<nav class="lite-path" aria-label="Маршрут дня">${steps.map(step => {
+    const state = step.done ? 'is-done' : step.id === active ? 'is-now' : 'is-wait';
+    return `<button type="button" class="lite-path__step ${state}" data-action="go" data-value="${step.go}"><span>${step.done ? icon('check', 14) : step.n}</span><b>${step.label}</b></button>`;
+  }).join('<i class="lite-path__line" aria-hidden="true"></i>')}</nav>`;
+}
+function liteSection(titleText, why, body) {
+  return `<section class="lite-section"><header class="lite-section__head"><h3>${esc(titleText)}</h3>${why ? `<p>${esc(why)}</p>` : ''}</header>${body}</section>`;
+}
 function liteMonitorForm(data, editing = false) {
   const weekend = (() => {
     const shifted = new Date(Date.now() - 6 * 60 * 60 * 1000);
@@ -188,88 +205,81 @@ function liteMonitorForm(data, editing = false) {
   const sleep = liteSleepParts(data.sleepHours);
   const nap = liteSleepParts(data.napHours);
   const calories = liteCalories(data.proteinG, data.fatG, data.carbsG);
+  const saveLabel = data._saved || editing ? 'Сохранить изменения' : 'Сохранить мониторинг · +5 XP';
   return `<section class="page lite-monitor-page">
-    <div class="topline"><span>УТРЕННИЙ МОНИТОРИНГ</span>${pill(editing || data._saved ? 'Правка' : '+5 XP', 'blue')}</div>
-    ${title('Утренний мониторинг', 'Как в ASA Lite: заполняй после пробуждения, до еды и кофе.')}
-    <details class="lite-help"><summary>Как заполнять</summary><p>Заполняйте утром после пробуждения, до еды и кофе. Замеры делайте одинаково каждый день. Черновик сохраняется автоматически; для фиксации нажмите кнопку внизу.</p></details>
-    <div class="lite-grid two">
+    ${litePathStrip('checkin')}
+    <header class="lite-screen-head">
+      <div class="eyebrow">ШАГ 1 ИЗ 3</div>
+      <h1>Утренний мониторинг</h1>
+      <p class="subtitle">Заполните сразу после подъёма — до еды и кофе. Черновик сохраняется сам; в конце нажмите синюю кнопку.</p>
+      ${pill(editing || data._saved ? 'Правка' : '+5 XP', 'blue')}
+    </header>
+    <details class="lite-help"><summary>Как заполнять правильно</summary><p>Замеры делайте одинаково каждый день. Цифры сна — из трекера (WHOOP / Garmin / Oura). Если трекера нет — укажите только то, что знаете точно; HRV можно оставить пустым.</p></details>
+    ${liteSection('Время в постели', 'Отбой и подъём — ориентир, фактический сон ниже.', `<div class="lite-grid two">
       ${liteField('Отход ко сну', `<input class="field" id="sleepBedtime" type="time" value="${esc(data.sleepBedtime || '')}" required>`)}
       ${liteField('Пробуждение', `<input class="field" id="sleepWakeTime" type="time" value="${esc(data.sleepWakeTime || '')}" required>`)}
+    </div>`)}
+    ${liteSection('Сон за ночь', 'Возьмите фактические часы из отчёта трекера, без ночных пробуждений.', `<div class="lite-grid two">
+      ${liteField('Часы сна', `<input class="field" id="sleepDurationHours" inputmode="numeric" maxlength="2" value="${esc(data.sleepDurationHours || sleep.hours)}" required>`, 'Время сна из WHOOP или другого трекера.')}
+      ${liteField('Минуты сна', `<input class="field" id="sleepDurationMinutes" inputmode="numeric" maxlength="2" value="${esc(data.sleepDurationMinutes || sleep.minutes)}" required>`)}
+      ${liteField('Ночной DEEP, %', `<input class="field" id="deepSleepPercent" inputmode="decimal" placeholder="необяз." value="${esc(data.deepSleepPercent || '')}">`, 'Deep / SWS из отчёта. Нет данных — оставьте пустым.')}
+      ${liteField('Ночной REM, %', `<input class="field" id="remSleepPercent" inputmode="decimal" placeholder="необяз." value="${esc(data.remSleepPercent || '')}">`, 'REM из отчёта. Нет данных — оставьте пустым.')}
     </div>
-    <div class="card lite-block">
-      <h3>Показатели сна</h3>
-      <div class="lite-grid two">
-        ${liteField('Фактический сон · часы', `<input class="field" id="sleepDurationHours" inputmode="numeric" maxlength="2" value="${esc(data.sleepDurationHours || sleep.hours)}" required>`, 'Введите время сна из WHOOP или другого трекера, без ночных пробуждений.')}
-        ${liteField('минуты сна', `<input class="field" id="sleepDurationMinutes" inputmode="numeric" maxlength="2" value="${esc(data.sleepDurationMinutes || sleep.minutes)}" required>`)}
-        ${liteField('Ночной DEEP, %', `<input class="field" id="deepSleepPercent" inputmode="decimal" placeholder="—" value="${esc(data.deepSleepPercent || '')}">`, 'Необязательно. Deep / SWS из отчёта трекера.')}
-        ${liteField('Ночной REM, %', `<input class="field" id="remSleepPercent" inputmode="decimal" placeholder="—" value="${esc(data.remSleepPercent || '')}">`, 'Необязательно. REM из отчёта трекера.')}
-      </div>
-      <div class="lite-grid two" style="margin-top:12px">
-        ${liteField('Дневной сон · часы', `<input class="field" id="napDurationHours" inputmode="numeric" maxlength="2" value="${esc(data.napDurationHours || nap.hours)}" placeholder="необяз.">`)}
-        ${liteField('минуты', `<input class="field" id="napDurationMinutes" inputmode="numeric" maxlength="2" value="${esc(data.napDurationMinutes || nap.minutes)}" placeholder="необяз.">`)}
-        ${liteField('NAP DEEP, %', `<input class="field" id="napDeepSleepPercent" inputmode="decimal" value="${esc(data.napDeepSleepPercent || '')}" placeholder="—">`)}
-        ${liteField('NAP REM, %', `<input class="field" id="napRemSleepPercent" inputmode="decimal" value="${esc(data.napRemSleepPercent || '')}" placeholder="—">`)}
-        ${liteField('NAP лёгкий, %', `<input class="field" id="napLightSleepPercent" inputmode="decimal" value="${esc(data.napLightSleepPercent || '')}" placeholder="—">`)}
-      </div>
-    </div>
-    <details class="lite-help"><summary>Как измерять RHR и HRV</summary>
-      <p><b>WHOOP:</b> Health Monitor / Recovery — HRV и Resting Heart Rate.</p>
-      <p><b>GARMIN:</b> «Статус ВСР» — overnight average; RHR из виджета пульса.</p>
+    <div class="lite-grid two" style="margin-top:12px">
+      ${liteField('Дневной сон · часы', `<input class="field" id="napDurationHours" inputmode="numeric" maxlength="2" value="${esc(data.napDurationHours || nap.hours)}" placeholder="необяз.">`)}
+      ${liteField('минуты', `<input class="field" id="napDurationMinutes" inputmode="numeric" maxlength="2" value="${esc(data.napDurationMinutes || nap.minutes)}" placeholder="необяз.">`)}
+      ${liteField('NAP DEEP, %', `<input class="field" id="napDeepSleepPercent" inputmode="decimal" value="${esc(data.napDeepSleepPercent || '')}" placeholder="—">`)}
+      ${liteField('NAP REM, %', `<input class="field" id="napRemSleepPercent" inputmode="decimal" value="${esc(data.napRemSleepPercent || '')}" placeholder="—">`)}
+      ${liteField('NAP лёгкий, %', `<input class="field" id="napLightSleepPercent" inputmode="decimal" value="${esc(data.napLightSleepPercent || '')}" placeholder="—">`)}
+    </div>`)}
+    ${liteSection('Восстановление и нагрузка', 'RHR обязателен. HRV — только если есть трекер.', `<details class="lite-help"><summary>Где смотреть RHR и HRV</summary>
+      <p><b>WHOOP:</b> Health Monitor / Recovery.</p>
+      <p><b>GARMIN:</b> «Статус ВСР» — overnight average; RHR из пульса.</p>
       <p><b>OURA:</b> Readiness / Sleep — Average HRV и Lowest Heart Rate.</p>
-      <p><b>ELITE HRV:</b> утренний тест 1–2 мин, rMSSD в мс и пульс.</p>
+      <p><b>ELITE HRV:</b> утренний тест 1–2 мин, rMSSD в мс.</p>
     </details>
     <div class="lite-grid two">
       ${liteField('Вес, кг', `<input class="field" id="bodyWeightKg" inputmode="decimal" value="${esc(data.bodyWeightKg || '')}" placeholder="необязательно">`, 'Нет весов — оставьте пустым. Не пишите «примерно».')}
       ${liteField('Шаги вчера', `<input class="field" id="steps" inputmode="numeric" value="${esc(data.steps || '')}" required>`)}
-      ${liteField('RHR, уд/мин', `<input class="field" id="restingPulse" inputmode="numeric" value="${esc(data.restingPulse || '')}" required>`, 'Пульс покоя.')}
+      ${liteField('RHR, уд/мин', `<input class="field" id="restingPulse" inputmode="numeric" value="${esc(data.restingPulse || '')}" required>`, 'Пульс покоя утром.')}
       ${liteField('HRV, мс', `<input class="field" id="hrvMs" inputmode="numeric" value="${esc(data.hrvMs || '')}" placeholder="если есть трекер">`, 'Нет трекера — оставьте пустым.')}
       ${liteField('Оценка игры, 1–10', `<input class="field" id="gameRating" inputmode="numeric" min="1" max="10" value="${esc(data.gameRating || '')}">`)}
       ${liteField('Комментарий к игре', `<input class="field" id="gameRatingNote" value="${esc(data.gameRatingNote || '')}">`)}
-    </div>
-    <div class="card lite-block">
-      <div class="row spread"><h3>Тесты по книге</h3>${actionBtn(memoryOnly ? 'Вернуть счёт / Струп' : 'Сегодня только память', 'lite-memory-toggle', 'link-inline')}</div>
+    </div>`)}
+    ${liteSection('Тесты по книге', 'В будни — счёт и Струп. В выходные можно только память.', `<div class="row spread" style="margin-bottom:12px">${actionBtn(memoryOnly ? 'Вернуть счёт / Струп' : 'Сегодня только память', 'lite-memory-toggle', 'secondary')}</div>
       ${memoryOnly
         ? liteField('Память, слов', `<input class="field" id="memoryWords" inputmode="numeric" value="${esc(data.memoryWords || '')}">`) + `<input type="hidden" id="calculationScore" value="${esc(data.calculationScore || '')}"><input type="hidden" id="stroopScore" value="${esc(data.stroopScore || '')}"><input type="hidden" id="countingAloudScore" value="${esc(data.countingAloudScore || '')}">`
-        : `<div class="lite-grid two">${liteField('Счёт', `<input class="field" id="calculationScore" value="${esc(data.calculationScore || '')}" placeholder="135 / 2:15">`)}${liteField('Струп', `<input class="field" id="stroopScore" value="${esc(data.stroopScore || '')}" placeholder="135 / 2:15">`)}${liteField('Счёт вслух', `<input class="field" id="countingAloudScore" inputmode="decimal" value="${esc(data.countingAloudScore || '')}">`)}</div><input type="hidden" id="memoryWords" value="${esc(data.memoryWords || '')}">`}
-    </div>
-    <div class="lite-grid two">
-      ${liteField('Вода вчера, л', `<input class="field" id="waterL" inputmode="decimal" value="${esc(data.waterL || '')}" required>`, 'Например 2,5 — в литрах за вчера.')}
-      ${liteField('Белки вчера, г', `<input class="field" id="proteinG" inputmode="decimal" value="${esc(data.proteinG || '')}" required>`)}
-      ${liteField('Жиры вчера, г', `<input class="field" id="fatG" inputmode="decimal" value="${esc(data.fatG || '')}" required>`)}
-      ${liteField('Углеводы вчера, г', `<input class="field" id="carbsG" inputmode="decimal" value="${esc(data.carbsG || '')}" required>`)}
+        : `<div class="lite-grid two">${liteField('Счёт', `<input class="field" id="calculationScore" value="${esc(data.calculationScore || '')}" placeholder="135 / 2:15">`)}${liteField('Струп', `<input class="field" id="stroopScore" value="${esc(data.stroopScore || '')}" placeholder="135 / 2:15">`)}${liteField('Счёт вслух', `<input class="field" id="countingAloudScore" inputmode="decimal" value="${esc(data.countingAloudScore || '')}">`)}</div><input type="hidden" id="memoryWords" value="${esc(data.memoryWords || '')}">`}`)}
+    ${liteSection('Питание и вода вчера', 'Цифры за вчера. Ккал считаются сами.', `<div class="lite-grid two">
+      ${liteField('Вода, л', `<input class="field" id="waterL" inputmode="decimal" value="${esc(data.waterL || '')}" required>`, 'Например 2,5.')}
+      ${liteField('Белки, г', `<input class="field" id="proteinG" inputmode="decimal" value="${esc(data.proteinG || '')}" required>`)}
+      ${liteField('Жиры, г', `<input class="field" id="fatG" inputmode="decimal" value="${esc(data.fatG || '')}" required>`)}
+      ${liteField('Углеводы, г', `<input class="field" id="carbsG" inputmode="decimal" value="${esc(data.carbsG || '')}" required>`)}
       ${liteField('Ккал автоматически', `<input class="field" id="calories" value="${esc(calories || data.calories || '')}" readonly>`)}
-    </div>
-    <div class="card lite-block">
-      <h3>Жажда утром, 1–10</h3>
-      <div class="score-picker score-picker--wide">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => `<label><input type="radio" name="thirst1to10" value="${n}" ${Number(data.thirst1to10) === n ? 'checked' : ''} required><span>${n}</span></label>`).join('')}</div>
-    </div>
-    <div class="card lite-block">
-      <h3>Цвет мочи утром</h3>
-      <div class="urine-color-picker">${LITE_URINE.map(([value, label, color]) => `<button type="button" class="${data.urineColor === value ? 'active' : ''}" data-action="lite-urine" data-value="${value}"><i style="background:${color}" aria-hidden="true"></i><span>${esc(label)}</span></button>`).join('')}</div>
-      <p class="privacy-note">Оценка цвета мочи — ориентир гидратации, не медицинский диагноз.</p>
-    </div>
-    <div class="card lite-block">
-      <h3>Самочувствие, 1–5</h3>
-      ${LITE_SCORES.map(([name, label, labels, tone]) => `<div class="lite-score-row"><span>${esc(label)}</span>${liteScorePicker(name, data[name], tone, labels)}</div>`).join('')}
-    </div>
-    <div class="card lite-block">
-      <h3>Какие мышцы болят?</h3>
-      <div class="muscle-picker">${LITE_MUSCLES.map(item => `<button type="button" class="${(data.soreMuscles || []).includes(item) ? 'active' : ''}" data-action="lite-muscle" data-value="${esc(item)}">${esc(item)}</button>`).join('')}</div>
-      <p class="privacy-note">Если ничего не болит, не выбирайте ни одного пункта.</p>
-    </div>
-    ${liteField('Комментарий — необязательно', `<textarea class="field" id="checkin-note" rows="3">${esc(data.note || '')}</textarea>`)}
+    </div>`)}
+    ${liteSection('Жажда утром, 1–10', '1 — нет жажды, 10 — очень сильная.', `<div class="score-picker score-picker--wide">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => `<label><input type="radio" name="thirst1to10" value="${n}" ${Number(data.thirst1to10) === n ? 'checked' : ''} required><span>${n}</span></label>`).join('')}</div>`)}
+    ${liteSection('Цвет мочи утром', 'Нажмите ближайший цвет. Это ориентир гидратации, не диагноз.', `<div class="urine-color-picker">${LITE_URINE.map(([value, label, color]) => `<button type="button" class="${data.urineColor === value ? 'active' : ''}" data-action="lite-urine" data-value="${value}"><i style="background:${color}" aria-hidden="true"></i><span>${esc(label)}</span></button>`).join('')}</div>`)}
+    ${liteSection('Самочувствие, 1–5', 'Нажмите цифру. Подсказка появляется при удержании.', LITE_SCORES.map(([name, label, labels, tone]) => `<div class="lite-score-row"><span>${esc(label)}</span>${liteScorePicker(name, data[name], tone, labels)}</div>`).join(''))}
+    ${liteSection('Какие мышцы болят?', 'Если ничего не болит — ничего не выбирайте.', `<div class="muscle-picker">${LITE_MUSCLES.map(item => `<button type="button" class="${(data.soreMuscles || []).includes(item) ? 'active' : ''}" data-action="lite-muscle" data-value="${esc(item)}">${esc(item)}</button>`).join('')}</div>`)}
+    ${liteSection('Комментарий', 'Необязательно — если нужно уточнить день.', liteField('Заметка', `<textarea class="field" id="checkin-note" rows="3" placeholder="Например: плохо спал из‑за перелёта">${esc(data.note || '')}</textarea>`))}
     <p id="form-error" class="error-text"></p>
-    ${actionBtn(data._saved || editing ? 'Сохранить изменения' : 'Отправить утренний мониторинг', 'lite-checkin-save')}
-    ${goBtn('К сегодня', '4', 'link-inline')}
-    <p class="privacy-note">Данные остаются на этом устройстве, пока не подключена синхронизация с сервером академии.</p>
+    <div class="lite-sticky-cta">
+      ${actionBtn(saveLabel, 'lite-checkin-save', 'primary wide lite-cta')}
+      <p class="lite-cta-hint">После сохранения откроется шаг 2 — утренняя рутина.</p>
+      ${goBtn('Вернуться к Сегодня', '4', 'link-inline')}
+    </div>
+    <p class="privacy-note">Данные пока только на этом устройстве.</p>
   </section>`;
 }
 function liteMonitorDone(data) {
+  const morningNext = !liteRoutineComplete('morning');
   return `<section class="page lite-monitor-page">
-    <div class="card lite-complete">
-      <div class="eyebrow">СЕГОДНЯ · ${esc(liteTodayKey())}</div>
-      <h1>Утренний мониторинг сохранён</h1>
-      <p class="subtitle">Данные зафиксированы в Club. Можно изменить ответы.</p>
+    ${litePathStrip('checkin')}
+    <div class="lite-complete">
+      <div class="lite-complete__badge">${icon('check', 22)}</div>
+      <div class="eyebrow">ШАГ 1 ГОТОВ · ${esc(liteTodayKey())}</div>
+      <h1>Мониторинг сохранён</h1>
+      <p class="subtitle">Цифры зафиксированы. Дальше отметьте утреннюю рутину — что уже сделали после подъёма.</p>
       <div class="metric-grid">
         <div class="metric"><span>Ночной сон</span><b>${esc(liteFormatSleep(data.sleepHours))}</b><small>${esc(data.sleepBedtime || '—')} → ${esc(data.sleepWakeTime || '—')}</small></div>
         <div class="metric"><span>Дневной сон</span><b>${esc(liteFormatSleep(data.napHours))}</b></div>
@@ -278,9 +288,11 @@ function liteMonitorDone(data) {
         <div class="metric"><span>RHR</span><b>${esc(data.restingPulse || '—')}</b></div>
         <div class="metric"><span>HRV</span><b>${esc(data.hrvMs || '—')}</b></div>
       </div>
-      ${actionBtn('Изменить', 'lite-checkin-edit', 'secondary wide')}
-      ${goBtn('К сегодня', '4')}
-      ${goBtn('К утренней рутине', 'routine-morning', 'link-inline')}
+      ${morningNext
+        ? goBtn('Дальше: утренняя рутина', 'routine-morning', 'primary wide lite-cta')
+        : goBtn('К плану на день', '4', 'primary wide lite-cta')}
+      ${actionBtn('Изменить ответы', 'lite-checkin-edit', 'secondary wide')}
+      ${goBtn('К Сегодня', '4', 'link-inline')}
     </div>
   </section>`;
 }
@@ -294,52 +306,84 @@ function liteRoutineView(period) {
   const day = liteTodayKey();
   const done = liteRoutineDoneMap(period, day);
   const completed = pack.items.filter(item => done[item.id]).length;
+  const allDone = completed === pack.items.length;
+  const pathActive = period === 'morning' ? 'morning' : 'evening';
+  const stepNo = period === 'morning' ? 2 : 3;
   let lastSection = '';
   const steps = pack.items.map((item, index) => {
     const section = item.section && item.section !== lastSection ? `<h4 class="routine-step-group">${esc(item.section)}</h4>` : '';
     if (item.section) lastSection = item.section;
     const isDone = !!done[item.id];
     return `${section}<div class="routine-step ${isDone ? 'is-done' : ''}">
-      <span class="routine-step__marker">${index + 1}</span>
-      <label class="routine-step__body">
-        <input type="checkbox" data-action="lite-routine-toggle" data-period="${period}" data-value="${esc(item.id)}" ${isDone ? 'checked' : ''}>
-        <span class="routine-step__copy"><strong>${esc(item.title)}</strong>${item.comment ? `<small>${esc(item.comment)}</small>` : ''}${item.timeLabel ? `<small class="muted">${esc(item.timeLabel)}</small>` : ''}</span>
-      </label>
-      ${item.opens ? goBtn('Открыть утренний мониторинг', item.opens, 'link-inline') : ''}
+      <button type="button" class="routine-step__check ${isDone ? 'is-on' : ''}" data-action="lite-routine-toggle" data-period="${period}" data-value="${esc(item.id)}" aria-pressed="${isDone}" aria-label="${isDone ? 'Снять отметку' : 'Отметить выполненным'}: ${esc(item.title)}">${isDone ? icon('check', 18) : `<span>${index + 1}</span>`}</button>
+      <div class="routine-step__copy">
+        <strong>${esc(item.title)}</strong>
+        ${item.timeLabel ? `<span class="routine-step__time">${esc(item.timeLabel)}</span>` : ''}
+        ${item.comment ? `<p>${esc(item.comment)}</p>` : ''}
+        ${item.opens ? goBtn('Открыть утренний мониторинг', item.opens, 'secondary routine-open') : ''}
+      </div>
     </div>`;
   }).join('');
+  const nextCta = allDone
+    ? (period === 'morning'
+      ? goBtn('Дальше: вечерняя рутина', 'routine-evening', 'primary wide lite-cta')
+      : goBtn('Вернуться к Сегодня', '4', 'primary wide lite-cta'))
+    : goBtn('К Сегодня', '4', 'secondary wide');
   return `<section class="page lite-routine-page">
-    <header class="routine-hero"><div><div class="eyebrow">РЕЖИМ АТЛЕТА</div><h1>${esc(pack.title)}</h1><p class="subtitle">${esc(pack.window)}</p></div><span class="pill blue">${completed}/${pack.items.length}</span></header>
-    <div class="segmented" role="tablist">
-      <button class="${period === 'morning' ? 'active' : ''}" data-action="go" data-value="routine-morning">Утро</button>
-      <button class="${period === 'evening' ? 'active' : ''}" data-action="go" data-value="routine-evening">Вечер</button>
+    ${litePathStrip(pathActive)}
+    <header class="lite-screen-head">
+      <div class="eyebrow">ШАГ ${stepNo} ИЗ 3</div>
+      <h1>${esc(pack.title)}</h1>
+      <p class="subtitle">${esc(pack.window)} Нажимайте кружок слева, когда пункт реально выполнен.</p>
+      <div class="lite-progress" role="status" aria-label="Прогресс рутины"><span class="lite-progress__track"><i style="width:${Math.round(completed / pack.items.length * 100)}%"></i></span><b>${completed}/${pack.items.length}</b></div>
+    </header>
+    <div class="segmented" role="tablist" aria-label="Часть дня">
+      <button type="button" class="${period === 'morning' ? 'active' : ''}" data-action="go" data-value="routine-morning"><b>Утро</b><small>после подъёма</small></button>
+      <button type="button" class="${period === 'evening' ? 'active' : ''}" data-action="go" data-value="routine-evening"><b>Вечер</b><small>перед сном</small></button>
     </div>
-    <details class="routine-main-rule" open><summary>Инструкция к рутине</summary><p>${esc(pack.rule)}</p></details>
-    <div class="card"><div class="row spread"><strong>Чек-лист на сегодня</strong><span class="small">${liteMarksLabel(completed)}</span></div><div class="routine-step-list">${steps}</div><p class="privacy-note">Отмечайте только фактически выполненные пункты. Состав рутины в Club пока совпадает с шаблоном ASA Lite.</p></div>
-    ${goBtn('К сегодня', '4', 'secondary wide')}
+    <details class="routine-main-rule"><summary>Зачем эта рутина</summary><p>${esc(pack.rule)}</p></details>
+    <div class="lite-checklist">
+      <div class="lite-checklist__head"><strong>Чек-лист</strong><span>${liteMarksLabel(completed)}</span></div>
+      <div class="routine-step-list">${steps}</div>
+      <p class="privacy-note">Отмечайте только то, что сделали. Состав совпадает с ASA Lite.</p>
+    </div>
+    <div class="lite-sticky-cta">
+      ${nextCta}
+      ${allDone && period === 'morning' ? goBtn('К Сегодня', '4', 'link-inline') : ''}
+    </div>
   </section>`;
 }
 function litePlanBlock() {
   const checkinDone = liteCheckinDone();
   const morningDone = liteRoutineComplete('morning');
   const eveningDone = liteRoutineComplete('evening');
-  const routineAll = morningDone && eveningDone;
-  const next = !morningDone ? 'morning' : !eveningDone ? 'evening' : null;
+  const morningCount = Object.keys(liteRoutineDoneMap('morning')).length;
+  const eveningCount = Object.keys(liteRoutineDoneMap('evening')).length;
+  const morningTotal = liteRoutineItems('morning').length;
+  const eveningTotal = liteRoutineItems('evening').length;
+  const next = !checkinDone
+    ? { go: '4a', label: 'Начать утренний мониторинг', why: 'Шаг 1 · сон, пульс и самочувствие. Займёт несколько минут.' }
+    : !morningDone
+      ? { go: 'routine-morning', label: 'Отметить утреннюю рутину', why: 'Шаг 2 · отметьте, что уже сделали после подъёма.' }
+      : !eveningDone
+        ? { go: 'routine-evening', label: 'Отметить вечернюю рутину', why: 'Шаг 3 · спокойный протокол перед сном.' }
+        : null;
+  const row = (n, title, meta, go, state, cta) => `<button type="button" class="lt-step ${state}" data-action="go" data-value="${go}">
+      <span class="lt-step__num">${state.includes('is-done') ? icon('check', 16) : n}</span>
+      <span class="lt-step__body"><strong>${title}</strong><small>${meta}</small></span>
+      <span class="lt-step__cta">${cta}</span>
+    </button>`;
   return `<div class="card lite-plan">
-    <div class="eyebrow">ПЛАН НА ДЕНЬ</div>
-    <h3 style="margin:10px 0 14px">Мониторинг и рутина</h3>
-    <button type="button" class="lt-step ${checkinDone ? 'is-done' : 'is-now'}" data-action="go" data-value="4a">
-      <span class="lt-step__icon">${icon('sun', 18)}</span>
-      <span class="lt-step__body"><strong>Утренний мониторинг</strong><small>${checkinDone ? 'Заполнен' : 'Сон и самочувствие'}</small></span>
-      ${checkinDone ? icon('check', 18) : icon('chevron', 16)}
-    </button>
-    <div class="lt-step lt-step--routine ${routineAll ? 'is-done' : checkinDone ? 'is-now' : ''}">
-      <span class="lt-step__icon">${icon('layers', 18)}</span>
-      <span class="lt-step__body"><strong>Рутина</strong><small>${routineAll ? 'Утро и вечер отмечены' : next === 'morning' ? 'Сначала утро' : 'Остался вечер'}</small></span>
-      <span class="lt-step__pills" role="group" aria-label="Части рутины">
-        <button type="button" class="lt-pill ${morningDone ? 'is-done' : ''} ${next === 'morning' ? 'is-next' : ''}" data-action="go" data-value="routine-morning">${morningDone ? icon('check', 14) : ''}<span>Утро</span></button>
-        <button type="button" class="lt-pill ${eveningDone ? 'is-done' : ''} ${next === 'evening' ? 'is-next' : ''}" data-action="go" data-value="routine-evening">${eveningDone ? icon('check', 14) : ''}<span>Вечер</span></button>
-      </span>
+    <div class="lite-plan__head">
+      <div class="eyebrow">ПЛАН НА ДЕНЬ</div>
+      <h3>Три шага каждое утро и вечер</h3>
+      <p>Сначала цифры готовности, потом чек-листы рутины. Нажимайте синюю кнопку — это следующий нужный шаг.</p>
+    </div>
+    ${next ? `<div class="lite-plan__next"><span class="lite-plan__next-label">Сейчас</span><strong>${esc(next.why)}</strong>${goBtn(next.label, next.go, 'primary wide lite-cta')}</div>` : `<div class="lite-plan__done"><span>${icon('check', 18)}</span><div><strong>День закрыт</strong><p>Мониторинг и обе рутины отмечены.</p></div></div>`}
+    <div class="lite-plan__list" aria-label="Шаги дня">
+      ${row(1, 'Утренний мониторинг', checkinDone ? 'Готово · можно открыть и поправить' : 'Сон, RHR, вода, самочувствие', '4a', checkinDone ? 'is-done' : 'is-now', checkinDone ? 'Открыть' : 'Заполнить')}
+      ${row(2, 'Утренняя рутина', morningDone ? 'Все пункты отмечены' : `${morningCount}/${morningTotal} отмечено · после подъёма`, 'routine-morning', morningDone ? 'is-done' : checkinDone ? 'is-now' : 'is-wait', morningDone ? 'Готово' : 'Отметить')}
+      ${row(3, 'Вечерняя рутина', eveningDone ? 'Все пункты отмечены' : `${eveningCount}/${eveningTotal} отмечено · перед сном`, 'routine-evening', eveningDone ? 'is-done' : morningDone ? 'is-now' : 'is-wait', eveningDone ? 'Готово' : 'Отметить')}
     </div>
   </div>`;
 }
