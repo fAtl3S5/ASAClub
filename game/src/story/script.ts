@@ -8,9 +8,17 @@ export type StoryChoice = {
   effects?: Array<{ flag: string; value?: boolean | string; bump?: [string, number] }>;
 };
 
+export type StoryMissionSpec = {
+  route: string;
+  next: string;
+  cta: string;
+  title: string;
+  hint: string;
+};
+
 export type StoryScene = {
   id: string;
-  kind?: 'dialog' | 'name' | 'club' | 'ending' | 'offer' | 'confirm';
+  kind?: 'dialog' | 'name' | 'club' | 'ending' | 'offer' | 'confirm' | 'mission';
   bg?: string;
   speaker?: SpeakerId;
   emotion?: Emotion;
@@ -20,6 +28,8 @@ export type StoryScene = {
   choices?: StoryChoice[];
   next?: string;
   input?: 'heroName';
+  /** Send the athlete into a real hockey-manager screen, then resume the comic. */
+  mission?: StoryMissionSpec;
 };
 
 const storyAsset = (path: string) => {
@@ -163,7 +173,29 @@ export const STORY: Record<string, StoryScene> = {
   club_done: {
     id: 'club_done', speaker: 'usaty', emotion: 'surprise', panel: 'panels/club_done.jpg',
     text: '«{Клуб}». Хм. Звучит так, будто нас либо возненавидят, либо начнут бояться. Норм.',
-    next: 'sanya',
+    next: 'mission_house',
+  },
+  mission_house: {
+    id: 'mission_house', kind: 'mission', speaker: 'usaty', emotion: 'happy', panel: 'panels/club_create.jpg',
+    text: 'У менеджера есть свой дом. Зайди, осмотрись — потом пойдём в живую раздевалку.',
+    mission: {
+      route: '/house',
+      next: 'mission_locker',
+      cta: 'Открыть дом',
+      title: 'Дом менеджера',
+      hint: 'Зайди в дом, осмотрись, затем вернись к сюжету.',
+    },
+  },
+  mission_locker: {
+    id: 'mission_locker', kind: 'mission', speaker: 'usaty', emotion: 'neutral', panel: 'panels/sanya.jpg',
+    text: 'Хватит болтать в коридоре. Зайди в раздевалку — это живое место клуба, не меню из презентации.',
+    mission: {
+      route: '/locker',
+      next: 'sanya',
+      cta: 'Открыть раздевалку',
+      title: 'Раздевалка',
+      hint: 'Осмотри раздевалку клуба, затем вернись к сюжету.',
+    },
   },
   sanya: {
     id: 'sanya', speaker: 'sanya', emotion: 'neutral', bg: 'locker', panel: 'panels/sanya.jpg',
@@ -246,12 +278,19 @@ export const STORY: Record<string, StoryScene> = {
   },
   base: {
     id: 'base', speaker: 'usaty', emotion: 'neutral', bg: 'arena', panel: 'panels/base.jpg',
-    text: 'Арена живая, но еле. Черкасов дал ресурс на один первый шаг. Куда вложим?',
-    choices: [
-      { id: 'media', label: 'Спонсор-точка / медиа', next: 'reveal', effects: [{ flag: 'money', bump: ['money', 1] }, { flag: 'rep', bump: ['rep', 1] }] },
-      { id: 'gym', label: 'Зал / подготовка', next: 'reveal', effects: [{ flag: 'form', bump: ['form', 1] }] },
-      { id: 'bar', label: 'Бар / быт раздевалки', next: 'reveal', effects: [{ flag: 'trust', bump: ['trust', 1] }] },
-    ],
+    text: 'Арена живая, но еле. Черкасов дал ресурс на один первый шаг. Сначала зайди на базу клуба своими ногами — потом решим, куда вложить.',
+    next: 'mission_base',
+  },
+  mission_base: {
+    id: 'mission_base', kind: 'mission', speaker: 'usaty', emotion: 'neutral', panel: 'panels/base.jpg',
+    text: 'Открой базу клуба. Поставь или посмотри первый объект — дом, арену, быт. Это уже не комикс, а твой менеджер.',
+    mission: {
+      route: '/cardgame?tab=base',
+      next: 'reveal',
+      cta: 'Открыть базу клуба',
+      title: 'База клуба',
+      hint: 'Зайди на базу, сделай первый шаг, затем вернись к сюжету.',
+    },
   },
   reveal: {
     id: 'reveal', speaker: 'usaty', emotion: 'surprise', panel: 'panels/reveal.jpg',

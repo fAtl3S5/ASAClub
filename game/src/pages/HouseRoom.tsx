@@ -17,10 +17,12 @@ import ShopSheet from '../components/locker/ShopSheet';
 import StorageSheet from '../components/locker/StorageSheet';
 import RoomSheet from '../components/locker/RoomSheet';
 import ItemCard from '../components/locker/ItemCard';
+import { StoryMissionBar } from '../components/StoryMissionBar';
 import '../hockey-fonts.css';
 import '../locker.css';
 import '../hm5-locker.css';
 import '../hm7-base.css';
+import '../hm-story.css';
 
 const LockerScene = lazy(() => import('../components/locker/LockerScene'));
 
@@ -196,6 +198,7 @@ export default function HouseRoom() {
 
   return (
     <div ref={pageRef} className={`lkb-page lkb-house lk7-dark${build ? ' building' : ''}`} style={{ ['--c1' as string]: state.club.color1_hex, ['--c2' as string]: state.club.color2_hex }}>
+      <StoryMissionBar />
       {crestNode}
       <div className="lkb-scene">
         <SceneGuard label="3D-дом недоступен на этом устройстве">

@@ -5,6 +5,7 @@ import { matchApi } from '../api/hockey';
 import { useHockeyClub } from '../components/hockeyClubContext';
 import { Crest } from '../components/HockeyCrest';
 import { HockeyStoryAdminReset } from '../components/HockeyStoryAdminReset';
+import { StoryMissionBar } from '../components/StoryMissionBar';
 import { preloadCampusSceneWhenIdle } from '../components/ClubCampus';
 import { isLowEndDevice, isLowPower } from '../lib/devicePerf';
 import type { NavigateFn } from '../components/HockeyUi';
@@ -133,6 +134,7 @@ export default function CardGame() {
         </nav>
 
         {tab === 'play' ? <HockeyStoryAdminReset auto={search.get('story') === '1'} /> : null}
+        <StoryMissionBar />
 
         <div ref={panel}>
           <div key={tab} className={`hut-view from-${from}`}>

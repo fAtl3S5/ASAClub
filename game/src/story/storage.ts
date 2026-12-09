@@ -12,12 +12,21 @@ export type StoryFlags = {
   ending?: 'win' | 'bitter';
 };
 
+export type StoryMission = {
+  route: string;
+  returnScene: string;
+  title: string;
+  hint: string;
+};
+
 export type StorySave = {
-  status: 'idle' | 'playing' | 'done' | 'skipped';
+  status: 'idle' | 'playing' | 'mission' | 'done' | 'skipped';
   sceneId: string;
   heroName: string;
   heroLast: string;
   clubName?: string;
+  /** Active in-manager quest while the comic is paused. */
+  mission?: StoryMission;
   flags: StoryFlags;
   updatedAt: number;
 };
@@ -86,7 +95,7 @@ function migrateGuestProgress(uid: string): void {
     const guest = readRaw('guest');
     if (!guest) return;
     const mine = readRaw(uid);
-    const guestPlaying = guest.status === 'playing' || guest.status === 'idle';
+    const guestPlaying = guest.status === 'playing' || guest.status === 'mission' || guest.status === 'idle';
     if (!guestPlaying) return;
     if (!mine || mine.status === 'idle' || (mine.updatedAt || 0) < (guest.updatedAt || 0)) {
       localStorage.setItem(KEY(uid), JSON.stringify({ ...guest, updatedAt: Date.now() }));
@@ -137,12 +146,25 @@ export function isForceStory(uid: string) {
 
 /** Unfinished founding story must reopen on the last saved scene. */
 export function shouldResumeStory(save: StorySave, clubCreated: boolean): boolean {
+  // Missions pause the comic so the athlete can use locker / house / arena for real.
+  if (save.status === 'mission') return false;
   if (save.status === 'playing') {
     if (!clubCreated) return true;
     return Boolean(save.clubName);
   }
   if (clubCreated) return false;
   return save.status !== 'skipped' && save.status !== 'done';
+}
+
+export function completeStoryMission(uid: string): StorySave {
+  const save = loadStory(uid);
+  if (save.status !== 'mission' || !save.mission) return save;
+  return saveStory(uid, {
+    ...save,
+    status: 'playing',
+    sceneId: save.mission.returnScene,
+    mission: undefined,
+  });
 }
 
 export function bump(flags: StoryFlags, key: keyof Pick<StoryFlags, 'trust' | 'money' | 'form' | 'rep'>, delta: number): StoryFlags {

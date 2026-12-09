@@ -321,6 +321,41 @@
   .hm-story__bubble { animation: none; }
 }
 
+.hm-story-mission {
+  margin: 10px 12px 0;
+  padding: 12px 14px;
+  border-radius: 16px;
+  display: grid;
+  gap: 10px;
+  background: linear-gradient(135deg, #14324a, #0f1c30);
+  border: 1px solid rgba(41, 212, 238, .35);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, .28);
+  color: #eef6ff;
+  position: relative;
+  z-index: 25;
+}
+.hm-story-mission b {
+  display: block;
+  font: 800 13px/1.2 Manrope, sans-serif;
+  color: #29d4ee;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.hm-story-mission p {
+  margin: 4px 0 0;
+  font: 600 13px/1.35 Manrope, sans-serif;
+  color: rgba(238, 246, 255, .88);
+}
+.hm-story-mission__btn {
+  border: 0;
+  border-radius: 12px;
+  padding: 12px 14px;
+  font: 800 14px/1.2 Manrope, sans-serif;
+  cursor: pointer;
+  background: linear-gradient(135deg, #29d4ee, #5b8cff);
+  color: #041018;
+}
+
 /* Solid panel — hut theme washes out translucent reds. */
 .hk-root.hut .hm-story-admin-reset,
 .hm-story-admin-reset {

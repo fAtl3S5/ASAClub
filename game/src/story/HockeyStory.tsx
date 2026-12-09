@@ -1,4 +1,5 @@
 import { FormEvent, useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import '../hm-story.css';
 import { ClubEditor } from '../components/HockeyClub';
 import { HockeyStoryAdminReset } from '../components/HockeyStoryAdminReset';
@@ -59,13 +60,14 @@ function choiceClass(scene: StoryScene, choice: StoryChoice, index: number) {
 }
 
 export function HockeyStory({ uid, initialClub, onSkipToEditor, onComplete }: Props) {
+  const navigate = useNavigate();
   const [save, setSave] = useState<StorySave>(() => {
     const loaded = loadStory(uid);
     if (loaded.status === 'idle') {
       return saveStory(uid, { ...loaded, status: 'playing', sceneId: loaded.sceneId || 'offer' });
     }
-    if (loaded.status === 'playing' && !STORY[loaded.sceneId]) {
-      return saveStory(uid, { ...loaded, sceneId: 'offer' });
+    if ((loaded.status === 'playing' || loaded.status === 'mission') && !STORY[loaded.sceneId]) {
+      return saveStory(uid, { ...loaded, status: 'playing', sceneId: 'offer', mission: undefined });
     }
     return loaded;
   });
@@ -167,11 +169,36 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onComplete }: Pr
   }
 
   const showChoices = Boolean(
-    scene.choices?.length && scene.kind !== 'club' && scene.kind !== 'name' && scene.input !== 'heroName',
+    scene.choices?.length
+    && scene.kind !== 'club'
+    && scene.kind !== 'name'
+    && scene.kind !== 'mission'
+    && scene.input !== 'heroName',
   );
   const showNext = Boolean(
-    !scene.choices?.length && scene.kind !== 'name' && scene.kind !== 'club' && scene.input !== 'heroName' && scene.next,
+    !scene.choices?.length
+    && scene.kind !== 'name'
+    && scene.kind !== 'club'
+    && scene.kind !== 'mission'
+    && scene.input !== 'heroName'
+    && scene.next,
   );
+
+  function startMission() {
+    if (!scene.mission) return;
+    persist({
+      ...save,
+      status: 'mission',
+      sceneId: scene.id,
+      mission: {
+        route: scene.mission.route,
+        returnScene: scene.mission.next,
+        title: scene.mission.title,
+        hint: scene.mission.hint,
+      },
+    });
+    navigate(scene.mission.route);
+  }
 
   return (
     <div className="hm-story" data-bg={scene.bg || 'night'} data-mode={mode}>
@@ -265,6 +292,12 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onComplete }: Pr
               />
             )}
           </div>
+        ) : null}
+
+        {scene.kind === 'mission' && scene.mission ? (
+          <button type="button" className="hm-story__next" onClick={startMission}>
+            {scene.mission.cta}
+          </button>
         ) : null}
 
         {showChoices ? (

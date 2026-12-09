@@ -20,9 +20,11 @@ import ShopSheet from '../components/locker/ShopSheet';
 import StorageSheet from '../components/locker/StorageSheet';
 import RoomSheet, { type RoomTopic } from '../components/locker/RoomSheet';
 import ItemCard from '../components/locker/ItemCard';
+import { StoryMissionBar } from '../components/StoryMissionBar';
 import '../hockey-fonts.css';
 import '../locker.css';
 import '../hm7-base.css';
+import '../hm-story.css';
 import '../hm5-locker.css';
 import '../illustrated-kit.css';
 
@@ -296,6 +298,7 @@ export default function LockerRoom() {
   return createPortal(
     <>
     <div className={`lkb-page lk7-dark lkb-pro${viewport.height < 500 ? ' lkb-short' : ''}${build ? ' building' : ''}${kitOpen ? ' kit-covered' : ''}`} aria-hidden={kitOpen || !!sheet || !!selected} style={{ ...viewportStyle, ['--c1' as string]: state.club.color1_hex, ['--c2' as string]: state.club.color2_hex }}>
+      <StoryMissionBar />
       {crestNode}
       <div className="lkb-scene">
         {roomShown && <SceneGuard>
