@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, Outlet, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, RefreshCw, ShieldCheck } from 'lucide-react';
 import { clubApi, type ClubSettings } from '../api/hockey';
 import { ClubEditor } from './HockeyClub';
@@ -16,6 +16,10 @@ import './hockey-club-gate.css';
 function pickEntry(clubCreated: boolean, forceStoryQuery: boolean): 'story' | 'editor' | 'play' {
   const uid = storyUidFromTelegram();
   const save = loadStory(uid);
+  // Active in-manager mission must mount Outlet (/house, /locker, tabs) — never the VN shell.
+  if (save.status === 'mission') {
+    return clubCreated ? 'play' : 'editor';
+  }
   // Admin «сюжет заново» / ?story=1: open VN even if the club row still exists.
   if (forceStoryQuery || isForceStory(uid)) {
     if (!clubCreated) setForceStory(uid, false);
@@ -35,6 +39,7 @@ export default function HockeyClubGate() {
   const [entry, setEntry] = useState<'story' | 'editor' | 'play' | null>(null);
   const generation = useRef(0), alive = useRef(true);
   const navigate = useNavigate();
+  const location = useLocation();
   const [search] = useSearchParams();
   const forceStoryQuery = search.get('story') === '1';
   const checkClub = useCallback(async () => {
@@ -55,6 +60,13 @@ export default function HockeyClubGate() {
     alive.current = true; void checkClub();
     return () => { alive.current = false; generation.current += 1; };
   }, [checkClub]);
+
+  // Re-pick story vs play when URL or mission status changes (mission start/return).
+  useEffect(() => {
+    if (!club || loading || error) return;
+    setEntry(pickEntry(!!club.created, forceStoryQuery));
+  }, [club, loading, error, forceStoryQuery, location.pathname, location.search]);
+
   const refreshClub = useCallback(async () => {
     const current = ++generation.current;
     const result = await clubApi.get({ allowCached: false });
@@ -80,6 +92,7 @@ export default function HockeyClubGate() {
         uid={storyUidFromTelegram()}
         initialClub={club}
         onSkipToEditor={() => setEntry('editor')}
+        onMissionStart={() => setEntry('play')}
         onComplete={(saved) => {
           if (saved?.created) created(saved);
           else if (club.created) created(club);

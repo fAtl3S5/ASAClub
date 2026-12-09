@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { sfx } from './HockeySound';
 import {
   completeStoryMission,
   loadStory,
@@ -30,9 +31,12 @@ export function StoryMissionBar() {
         type="button"
         className="hm-story-mission__btn"
         onClick={() => {
+          sfx.prepare();
+          sfx.ui('open');
           const uid = storyUidFromTelegram();
           completeStoryMission(uid);
-          navigate('/cardgame?tab=play', { replace: true });
+          // Query bump forces HockeyClubGate to re-pick entry → story resume.
+          navigate('/cardgame?tab=play&storyResume=1', { replace: true });
         }}
       >
         Вернуться к сюжету

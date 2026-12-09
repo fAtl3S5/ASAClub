@@ -1,9 +1,11 @@
-import { FormEvent, useEffect, useMemo, useState } from 'react';
+import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import '../hm-story.css';
 import { ClubEditor } from '../components/HockeyClub';
 import { HockeyStoryAdminReset } from '../components/HockeyStoryAdminReset';
+import { sfx } from '../components/HockeySound';
 import type { ClubSettings } from '../api/hockey';
+import { StoryTypewriter } from './StoryTypewriter';
 import {
   STORY,
   fillText,
@@ -27,6 +29,8 @@ type Props = {
   uid: string;
   initialClub: ClubSettings;
   onSkipToEditor: () => void;
+  /** Flip the gate to Outlet before navigating into a live manager route. */
+  onMissionStart?: () => void;
   onComplete: (club: ClubSettings | null) => void;
 };
 
@@ -59,7 +63,27 @@ function choiceClass(scene: StoryScene, choice: StoryChoice, index: number) {
   return undefined;
 }
 
-export function HockeyStory({ uid, initialClub, onSkipToEditor, onComplete }: Props) {
+function prefetchPanel(url: string) {
+  if (!url || typeof document === 'undefined') return;
+  const existing = document.querySelector(`link[data-hs-pre="${url}"]`);
+  if (existing) return;
+  const link = document.createElement('link');
+  link.rel = 'preload';
+  link.as = 'image';
+  link.href = url;
+  link.setAttribute('data-hs-pre', url);
+  document.head.appendChild(link);
+}
+
+function nextPanelUrls(scene: StoryScene): string[] {
+  const ids = new Set<string>();
+  if (scene.next && STORY[scene.next]) ids.add(scene.next);
+  scene.choices?.forEach((c) => { if (STORY[c.next]) ids.add(c.next); });
+  if (scene.mission?.next && STORY[scene.mission.next]) ids.add(scene.mission.next);
+  return [...ids].map((id) => storyPanel(STORY[id])).filter(Boolean);
+}
+
+export function HockeyStory({ uid, initialClub, onSkipToEditor, onMissionStart, onComplete }: Props) {
   const navigate = useNavigate();
   const [save, setSave] = useState<StorySave>(() => {
     const loaded = loadStory(uid);
@@ -76,6 +100,8 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onComplete }: Pr
   const [createdClub, setCreatedClub] = useState<ClubSettings | null>(
     initialClub.created ? initialClub : null,
   );
+  const [typedDone, setTypedDone] = useState(true);
+  const onTyped = useCallback((done: boolean) => setTypedDone(done), []);
 
   const scene: StoryScene = STORY[save.sceneId] || STORY.offer;
   const text = useMemo(
@@ -93,6 +119,7 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onComplete }: Pr
       : panelSrc
         ? 'comic'
         : 'title';
+  const useTypewriter = mode === 'comic' || mode === 'offer';
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -113,6 +140,14 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onComplete }: Pr
       document.removeEventListener('visibilitychange', onHide);
     };
   }, [uid, save]);
+
+  useEffect(() => {
+    nextPanelUrls(scene).forEach(prefetchPanel);
+  }, [scene]);
+
+  useEffect(() => {
+    setTypedDone(!(mode === 'comic' || mode === 'offer'));
+  }, [scene.id, mode]);
 
   function persist(next: StorySave) {
     const stored = saveStory(uid, next);
@@ -146,6 +181,8 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onComplete }: Pr
   }
 
   function onChoice(choice: StoryChoice) {
+    sfx.prepare();
+    sfx.ui('tap');
     const flags = applyEffects(save.flags, choice.effects);
     go(choice.next, { flags });
   }
@@ -155,6 +192,8 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onComplete }: Pr
     const heroName = firstName.trim();
     const heroLast = lastName.trim();
     if (heroName.length < 2 || heroLast.length < 2) return;
+    sfx.prepare();
+    sfx.ui('open');
     go(scene.next || 'call_ring', { heroName, heroLast });
   }
 
@@ -183,9 +222,12 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onComplete }: Pr
     && scene.input !== 'heroName'
     && scene.next,
   );
+  const actionsReady = !useTypewriter || typedDone;
 
   function startMission() {
     if (!scene.mission) return;
+    sfx.prepare();
+    sfx.ui('open');
     persist({
       ...save,
       status: 'mission',
@@ -197,11 +239,18 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onComplete }: Pr
         hint: scene.mission.hint,
       },
     });
+    // Gate must flip to Outlet before navigate, otherwise the VN shell swallows the route.
+    onMissionStart?.();
     navigate(scene.mission.route);
   }
 
   return (
     <div className="hm-story" data-bg={scene.bg || 'night'} data-mode={mode}>
+      <div className="hm-story__fx" aria-hidden="true">
+        <span className="hm-story__fx-grain" />
+        <span className="hm-story__fx-drift" />
+        <span className="hm-story__fx-shine" />
+      </div>
       <div className="hm-story__top">
         {!clubLocked && scene.kind === 'offer' ? (
           <button type="button" onClick={restart}>Заново</button>
@@ -214,7 +263,7 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onComplete }: Pr
       <div className="hm-story__stage" data-empty={mode === 'title' ? '1' : undefined}>
         {scene.kind === 'offer' ? (
           <div className="hm-story__hero">
-            <img className="hm-story__keyart" src={storyOfferKeyArt} alt="" />
+            <img className="hm-story__keyart" src={storyOfferKeyArt} alt="" decoding="async" />
             <div className="hm-story__hero-copy">
               <p className="hm-story__kicker">ASA · сюжет</p>
               <h1 className="hm-story__title">Основание клуба</h1>
@@ -222,17 +271,21 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onComplete }: Pr
           </div>
         ) : panelSrc ? (
           <>
-            <img
-              key={scene.id}
-              className="hm-story__panel-art"
-              src={panelSrc}
-              alt=""
-            />
+            <div className="hm-story__panel-frame" key={scene.id}>
+              <img
+                className="hm-story__panel-art"
+                src={panelSrc}
+                alt=""
+                decoding="async"
+                fetchPriority="high"
+              />
+            </div>
             <div className="hm-story__bubble" key={`${scene.id}-bubble`}>
               {hasCharacter || scene.speaker === 'system' ? (
                 <div className="hm-story__who">{hasCharacter ? who : 'ASA'}</div>
               ) : null}
-              <p className="hm-story__text">{text}</p>
+              <StoryTypewriter text={text} className="hm-story__text" onDone={onTyped} />
+              {!typedDone ? <span className="hm-story__tap-hint">Нажми, чтобы ускорить</span> : null}
             </div>
           </>
         ) : null}
@@ -240,7 +293,9 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onComplete }: Pr
 
       <div className="hm-story__panel">
         {mode === 'title' ? <p className="hm-story__text">{text}</p> : null}
-        {mode === 'offer' ? <p className="hm-story__text">{text}</p> : null}
+        {mode === 'offer' ? (
+          <StoryTypewriter text={text} className="hm-story__text" onDone={onTyped} />
+        ) : null}
 
         {scene.kind === 'name' || scene.input === 'heroName' ? (
           <form className="hm-story__fields" onSubmit={submitName}>
@@ -277,6 +332,7 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onComplete }: Pr
                 onClick={() => {
                   const club = createdClub || initialClub;
                   setCreatedClub(club);
+                  sfx.ui('open');
                   go(scene.next || 'club_done', { clubName: club.name });
                 }}
               >
@@ -287,6 +343,7 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onComplete }: Pr
                 initialClub={createdClub || initialClub}
                 onCreated={(club) => {
                   setCreatedClub(club);
+                  sfx.ui('reward');
                   go(scene.next || 'club_done', { clubName: club.name });
                 }}
               />
@@ -294,13 +351,13 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onComplete }: Pr
           </div>
         ) : null}
 
-        {scene.kind === 'mission' && scene.mission ? (
+        {scene.kind === 'mission' && scene.mission && actionsReady ? (
           <button type="button" className="hm-story__next" onClick={startMission}>
             {scene.mission.cta}
           </button>
         ) : null}
 
-        {showChoices ? (
+        {showChoices && actionsReady ? (
           <div className="hm-story__choices">
             {scene.choices!.map((c, index) => (
               <button
@@ -315,8 +372,12 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onComplete }: Pr
           </div>
         ) : null}
 
-        {showNext ? (
-          <button type="button" className="hm-story__next" onClick={() => go(scene.next!)}>
+        {showNext && actionsReady ? (
+          <button
+            type="button"
+            className="hm-story__next"
+            onClick={() => { sfx.prepare(); sfx.ui('tap'); go(scene.next!); }}
+          >
             Дальше
           </button>
         ) : null}

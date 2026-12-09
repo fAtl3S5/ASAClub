@@ -118,6 +118,7 @@ export const STORY: Record<string, StoryScene> = {
     text: '02:14. Ноутбук, код, тишина. Входящий вызов: Михаил Черкасов · Академия ASA.',
     choices: [
       { id: 'accept', label: 'Принять звонок', next: 'call_offer' },
+      { id: 'later', label: 'Сначала дописать коммит… и взять трубку', next: 'call_offer', effects: [{ flag: 'rep', bump: ['rep', 1] }] },
       { id: 'decline', label: 'Сбросить', next: 'call_again' },
     ],
   },
@@ -131,6 +132,8 @@ export const STORY: Record<string, StoryScene> = {
     text: '{Имя}, меня зовут Михаил Черкасов. Академия ASA. У нас есть клуб, который вот-вот закроют. Нужен не звезда льда — человек, который умеет решать, когда всё горит. Предлагаю тебе возглавить клуб.',
     choices: [
       { id: 'yes', label: 'Звучит безумно. Я в деле.', next: 'arena' },
+      { id: 'ask', label: 'Сначала условия: бюджет, власть, сроки.', next: 'arena', effects: [{ flag: 'rep', bump: ['rep', 1] }] },
+      { id: 'joke', label: 'Хоккей? Я даже коньки в детстве не носил.', next: 'arena', effects: [{ flag: 'trust', bump: ['trust', 1] }] },
       { id: 'no', label: 'Я программист, не менеджер. Откажусь.', next: 'refuse1' },
     ],
   },
@@ -162,6 +165,7 @@ export const STORY: Record<string, StoryScene> = {
       { id: 'a', label: 'Босс — громко. Давай без пафоса.', next: 'arena2', effects: [{ flag: 'trust', bump: ['trust', 1] }] },
       { id: 'b', label: 'Да. И мне нужна правда, без прикрас.', next: 'arena2', effects: [{ flag: 'rep', bump: ['rep', 1] }] },
       { id: 'c', label: 'Если лёд жив — уже неплохо. Поехали.', next: 'arena2', effects: [{ flag: 'trust', bump: ['trust', 1] }] },
+      { id: 'd', label: 'Покажи дыры. Деньги, раздевалку, арену — всё.', next: 'arena2', effects: [{ flag: 'form', bump: ['form', 1] }] },
     ],
   },
   arena2: {
@@ -299,6 +303,7 @@ export const STORY: Record<string, StoryScene> = {
       { id: 'sanya', label: 'Поддержать Саню', next: 'act4', effects: [{ flag: 'sanya_ally', value: true }, { flag: 'trust', bump: ['trust', 1] }] },
       { id: 'rookie', label: 'Дать новичку шанс в основе на матч', next: 'act4', effects: [{ flag: 'form', bump: ['form', 1] }, { flag: 'trust', bump: ['trust', -1] }] },
       { id: 'both', label: 'Оба закроете рот и докажете на льду', next: 'act4', effects: [{ flag: 'rep', bump: ['rep', 1] }] },
+      { id: 'drill', label: 'Завтра утро: спарринг один на один. Победитель — в основе', next: 'act4', effects: [{ flag: 'form', bump: ['form', 1] }, { flag: 'rep', bump: ['rep', 1] }] },
     ],
   },
 
@@ -383,6 +388,7 @@ export const STORY: Record<string, StoryScene> = {
       { id: 'def', label: 'Держать оборону', next: 'match_end', effects: [{ flag: 'form', bump: ['form', 1] }] },
       { id: 'atk', label: 'Рискнуть атакой', next: 'match_end', effects: [{ flag: 'form', bump: ['form', 1] }] },
       { id: 'scheme', label: 'Простая схема (как советовали)', next: 'match_end', effects: [{ flag: 'trust', bump: ['trust', 1] }] },
+      { id: 'timeout', label: 'Тайм-аут. Переставить звенья', next: 'match_end', effects: [{ flag: 'rep', bump: ['rep', 1] }] },
     ],
   },
   match_end: {
