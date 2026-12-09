@@ -83,12 +83,12 @@ const v4ZoneIcon = { 'Тело': 'pulse', 'Физика': 'strength', 'Хокк�
 function v4DiagCard() {
   const a = ensureAcademy();
   if (!a.problem) return `<button class="v4-diag" data-action="go" data-value="diagnose">
-    <span class="v4-diag__ico">${v4Icon('target', 30)}</span>
+    <span class="v4-diag__ico">${v4Art('target', 'v4-art is-diag')}</span>
     <span class="v4-diag__txt"><small>Раз в месяц</small><b>Диагностика месяца</b><em>1 тест · найдём главное, над чем работать</em></span>
     <span class="v4-diag__go">${icon('chevron', 18)}</span>
   </button>`;
   return `<section class="v4-month">
-    <button class="v4-month__head" data-action="go" data-value="diagnose"><span class="v4-diag__ico is-small">${v4Icon('target', 22)}</span><span><small>Проблема месяца</small><b>${esc(a.problem.label)}</b></span>${icon('chevron', 16)}</button>
+    <button class="v4-month__head" data-action="go" data-value="diagnose"><span class="v4-diag__ico is-small">${v4Art('target', 'v4-art is-diag-sm')}</span><span><small>Проблема месяца</small><b>${esc(a.problem.label)}</b></span>${icon('chevron', 16)}</button>
     ${cv3MonthBlock()}
     <p class="v4-month__next">${v4Diag.unlocked ? 'Тренер открыл новую диагностику' : 'Следующая диагностика — ' + v4NextMonth()}</p>
   </section>`;
@@ -96,7 +96,7 @@ function v4DiagCard() {
 function v4DiagLocked() {
   const a = ensureAcademy(), p = a.problem;
   return `<section class="page v4-diag-page">
-    <header class="v4-hero"><span class="v4-diag__ico">${v4Icon('target', 30)}</span><div><small>Проблема месяца</small><h1>${esc(p.label)}</h1></div></header>
+    <header class="v4-hero"><span class="v4-diag__ico">${v4Art('target', 'v4-art is-diag')}</span><div><small>Проблема месяца</small><h1>${esc(p.label)}</h1></div></header>
     <div class="v4-facts">
       <div><small>Зона</small><b>${esc(p.zone)}</b></div>
       <div><small>Тест</small><b>${esc(p.testName || '—')}</b></div>
@@ -123,9 +123,9 @@ function v4DiagList() {
   const zones = v4Zones();
   const zone = zones.find(z => z.zone === s.v4DiagZone) || zones[0];
   return `<section class="page v4-diag-page">
-    <header class="v4-hero"><span class="v4-diag__ico">${v4Icon('target', 30)}</span><div><small>${v4Diag.unlocked && a.problem ? 'Открыта тренером' : 'Доступна до конца месяца'}</small><h1>Диагностика</h1></div></header>
+    <header class="v4-hero"><span class="v4-diag__ico">${v4Art('target', 'v4-art is-diag')}</span><div><small>${v4Diag.unlocked && a.problem ? 'Открыта тренером' : 'Доступна до конца месяца'}</small><h1>Диагностика</h1></div></header>
     <ol class="v4-steps-mini"><li>Выбери зону</li><li>Пройди 1 тест</li><li>Получи план на месяц</li></ol>
-    <div class="v4-zone-row" role="tablist">${zones.map(z => `<button role="tab" class="v4-zone ${z === zone ? 'is-on' : ''}" data-action="v4-diag-zone" data-value="${esc(z.zone)}">${v4Icon(v4ZoneIcon[z.zone] || 'grid', 22)}<span>${esc(z.zone)}</span></button>`).join('')}</div>
+    <div class="v4-zone-row" role="tablist">${zones.map(z => `<button role="tab" class="v4-zone ${z === zone ? 'is-on' : ''}" data-action="v4-diag-zone" data-value="${esc(z.zone)}"><span class="v4-zone__art">${v4Art(v4ZoneIcon[z.zone] || 'grid', 'v4-art is-zone')}</span><span>${esc(z.zone)}</span></button>`).join('')}</div>
     <p class="v4-zone-focus">${esc(zone.problemFocus)}</p>
     <div class="v4-tests">${zone.tests.map(t => `<button class="v4-test" data-action="academy-test" data-value="${esc(t.id)}"><span><b>${esc(t.name)}</b><small>${esc(String(t.assesses).split(/[.;]/)[0])}</small></span>${icon('chevron', 16)}</button>`).join('')}</div>
     <div class="v4-profile-pick"><span class="v4-profile-pick__ico">${v4Icon('grid', 18)}</span><div><small>Подбор материалов</small><select class="field" id="academy-profile">${academyProfileOptions.map(p => `<option ${p === a.profile ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select></div></div>
@@ -159,9 +159,7 @@ views.diagnose = () => {
 function v4RoutineBtn(period) {
   const items = liteRoutineItems(period), done = Object.values(liteRoutineDoneMap(period)).filter(Boolean).length;
   const full = items.length && done >= items.length;
-  const ico = period === 'morning'
-    ? `<span class="v4-rt-btn__ico is-art">${v4Art('sun', 'v4-art is-rt')}</span>`
-    : `<span class="v4-rt-btn__ico">${v4Icon('moon', 22)}</span>`;
+  const ico = `<span class="v4-rt-btn__ico is-art">${v4Art(period === 'morning' ? 'sun' : 'moon', 'v4-art is-rt')}</span>`;
   return `<button class="v4-rt-btn ${full ? 'is-done' : ''} is-${period}" data-action="go" data-value="routine-${period}">
     ${ico}
     <span class="v4-rt-btn__txt"><b>${period === 'morning' ? 'Утро' : 'Вечер'}</b><small>${full ? 'Готово' : `${done} из ${items.length}`}</small></span>
@@ -184,10 +182,11 @@ function v4TaskBlock() {
   const body = String(t.description || t.action || '').trim();
   const moduleKey = String(t.type || '').toLowerCase();
   const moduleIco = ({ hockey: 'stick', ofp: 'strength', recovery: 'pulse', mind: 'focus', food: 'bowl', gear: 'shield', physics: 'strength', body: 'pulse', video: 'tactics', game: 'tactics' }[moduleKey] || ({ 'физика': 'strength', 'хоккей': 'stick', 'тело': 'pulse', 'голова': 'focus' }[String(t.tag || '').toLowerCase()] || 'target'));
-  const moduleArt = moduleKey === 'hockey' || String(t.tag || '').toLowerCase() === 'хоккей';
+  const moduleArtKey = ({ hockey: 'hockey', ofp: 'strength', recovery: 'pulse', mind: 'focus', food: 'bowl', gear: 'shield', physics: 'strength', body: 'pulse', video: 'tactics', game: 'tactics' }[moduleKey]
+    || ({ 'физика': 'strength', 'хоккей': 'hockey', 'тело': 'pulse', 'голова': 'focus' }[String(t.tag || '').toLowerCase()] || moduleIco));
   return `<section class="v4-task ${done ? 'is-done' : ''}">
     <div class="v4-task__hero">
-      <span class="v4-task__badge">${moduleArt ? v4Art('hockey', 'v4-art is-task') : v4Icon(moduleIco, 22)}</span>
+      <span class="v4-task__badge">${v4Art(moduleArtKey === 'stick' ? 'hockey' : moduleArtKey, 'v4-art is-task')}</span>
       <div class="v4-task__hero-txt">
         <small>Задание дня</small>
         <b>${esc(t.tag || 'Хоккей')}</b>
@@ -262,7 +261,8 @@ function v4Tile(action, value, ico, label, count, tone, art) {
   if (art) {
     return `<button class="v4-tile has-art tone-${tone}" style="--tile:${v4MatArt(art)}" data-action="${action}" data-value="${esc(value)}"><b>${esc(label)}</b><small>${v4Count(count)}</small></button>`;
   }
-  return `<button class="v4-tile tone-${tone}" data-action="${action}" data-value="${esc(value)}"><span class="v4-tile__ico">${ico === 'hockey' || ico === 'stick' ? v4Art('hockey', 'v4-art is-tile') : v4Icon(ico, 30)}</span><b>${esc(label)}</b><small>${v4Count(count)}</small></button>`;
+  const artKey = ico === 'stick' ? 'hockey' : (ico || 'grid');
+  return `<button class="v4-tile tone-${tone}" data-action="${action}" data-value="${esc(value)}"><span class="v4-tile__ico is-art">${v4Art(artKey, 'v4-art is-tile')}</span><b>${esc(label)}</b><small>${v4Count(count)}</small></button>`;
 }
 function v4Crumbs(parts) {
   return `<nav class="v4-crumbs">${parts.map(([label, go], i) => i < parts.length - 1 ? `<button data-action="${go[0]}" data-value="${esc(go[1])}">${esc(label)}</button><span>/</span>` : `<b>${esc(label)}</b>`).join('')}</nav>`;
@@ -316,7 +316,7 @@ views['mat-topic'] = () => {
   const crumbs = [['Материалы', ['go', 'library']], [b.title, ['v4-block', b.key]], ...(sub ? [[sub[1], ['v4-sub', sub[0]]]] : []), [topic.label]];
   return `<section class="page v4-lib">
     ${v4Crumbs(crumbs)}
-    <header class="v4-mhero tone-${b.tone}"><span class="v4-mhero__ico">${v4Icon(topic.ico, 34)}</span><div><h1>${esc(topic.label)}</h1><small>${esc(sub ? sub[1] : b.title)} · ${v4Count(topic.items.length)}</small></div></header>
+    <header class="v4-mhero tone-${b.tone}"><span class="v4-mhero__ico is-art">${v4Art(topic.ico === 'stick' ? 'hockey' : topic.ico, 'v4-art is-hero')}</span><div><h1>${esc(topic.label)}</h1><small>${esc(sub ? sub[1] : b.title)} · ${v4Count(topic.items.length)}</small></div></header>
     <div class="cv3-mlist">${topic.items.slice(0, shown).map(cv3MatRow).join('')}</div>
     ${topic.items.length > shown ? actionBtn(`Показать ещё ${Math.min(30, topic.items.length - shown)}`, 'v4-more', 'secondary wide') : ''}
   </section>`;

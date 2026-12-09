@@ -214,3 +214,13 @@
 .product .v4-task__badge .v4-art.is-task { display: block }
 .product .lite-rt-head__ico:has(.v4-art) { padding: 0; overflow: hidden; background: #01002a !important }
 .product .lite-rt-head__ico .v4-art { width: 100%; height: 100%; border-radius: inherit }
+
+
+.product .v4-tile__ico.is-art { padding: 0; overflow: hidden; background: #01002a }
+.product .v4-mhero__ico.is-art { padding: 0; overflow: hidden; background: #01002a }
+.product .v4-art.is-hero { width: 100%; height: 100%; border-radius: inherit; box-shadow: none }
+.product .v4-art.is-diag { width: 48px; height: 48px; border-radius: 16px }
+.product .v4-art.is-diag-sm { width: 36px; height: 36px; border-radius: 12px }
+.product .v4-zone__art { width: 36px; height: 36px; border-radius: 12px; overflow: hidden; display: block }
+.product .v4-art.is-zone { width: 100%; height: 100%; border-radius: inherit; box-shadow: none }
+.product .v4-rt-btn.is-evening .v4-rt-btn__ico.is-art, .product .v4-rt-btn:nth-of-type(2) .v4-rt-btn__ico.is-art { background: #01002a !important }
