@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { sfx } from './HockeySound';
+import { MISSION_EVENTS, onStoryProgress, storyProgressLabel } from '../story/events';
 import { missionCheckFor } from '../story/missionChecks';
 import {
   completeStoryMission,
@@ -23,20 +24,36 @@ export function StoryMissionBar() {
 
   useEffect(() => {
     if (!save || save.status !== 'mission' || !save.mission) return undefined;
-    const spec = missionCheckFor(save.mission.title);
-    if (!spec) {
-      setDone(null);
-      setCheckLabel('');
-      return undefined;
-    }
-    setCheckLabel(spec.label);
+    const title = save.mission.title;
+    const spec = missionCheckFor(title);
+    const accepted = MISSION_EVENTS[title] || [];
+    setDone(null);
+    if (spec) setCheckLabel(spec.label);
+    else if (accepted.length) setCheckLabel('Сделай действие в этом разделе');
+    else setCheckLabel('');
+
     let alive = true;
-    const tick = () => {
-      void spec.check().then((ok) => { if (alive) setDone(ok); }).catch(() => { if (alive) setDone(false); });
-    };
-    tick();
-    const id = window.setInterval(tick, 4000);
-    return () => { alive = false; window.clearInterval(id); };
+    if (spec) {
+      const tick = () => {
+        void spec.check().then((ok) => { if (alive && ok) setDone(true); }).catch(() => undefined);
+      };
+      tick();
+      const id = window.setInterval(tick, 4000);
+      const off = onStoryProgress((event) => {
+        if (accepted.includes(event)) {
+          setCheckLabel(storyProgressLabel(event));
+          setDone(true);
+        }
+      });
+      return () => { alive = false; window.clearInterval(id); off(); };
+    }
+    const off = onStoryProgress((event) => {
+      if (accepted.includes(event)) {
+        setCheckLabel(storyProgressLabel(event));
+        setDone(true);
+      }
+    });
+    return () => { alive = false; off(); };
   }, [save, location.pathname, location.search]);
 
   if (!save || save.status !== 'mission' || !save.mission) return null;
@@ -49,7 +66,7 @@ export function StoryMissionBar() {
         <p>{hint}</p>
         {checkLabel ? (
           <p className="hm-story-mission__check">
-            {done == null ? 'Проверяем…' : done ? `Готово: ${checkLabel}` : `Ещё не сделано: ${checkLabel}`}
+            {done ? `Готово: ${checkLabel}` : `В процессе: ${checkLabel}`}
           </p>
         ) : null}
       </div>

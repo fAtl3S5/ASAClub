@@ -32,6 +32,8 @@ export type StorySave = {
   history?: string[];
   /** Last chapter title card the player already saw. */
   lastChapter?: string;
+  /** Client-side campaign skins / badges unlocked this run. */
+  unlocks?: string[];
   updatedAt: number;
 };
 
@@ -65,7 +67,7 @@ export const defaultFlags = (): StoryFlags => ({
 });
 
 export const defaultSave = (): StorySave => ({
-  status: 'idle', sceneId: 'offer', heroName: '', heroLast: '', flags: defaultFlags(), history: [], updatedAt: Date.now(),
+  status: 'idle', sceneId: 'offer', heroName: '', heroLast: '', flags: defaultFlags(), history: [], unlocks: [], updatedAt: Date.now(),
 });
 
 function parseSave(raw: string | null): StorySave | null {
@@ -77,6 +79,7 @@ function parseSave(raw: string | null): StorySave | null {
       ...parsed,
       flags: { ...defaultFlags(), ...(parsed.flags || {}) },
       history: Array.isArray(parsed.history) ? parsed.history.filter((x): x is string => typeof x === 'string') : [],
+      unlocks: Array.isArray(parsed.unlocks) ? parsed.unlocks.filter((x): x is string => typeof x === 'string') : [],
       sceneId: typeof parsed.sceneId === 'string' && parsed.sceneId ? parsed.sceneId : 'offer',
       status: parsed.status || 'idle',
     };

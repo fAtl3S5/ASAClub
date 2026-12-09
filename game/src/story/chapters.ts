@@ -55,6 +55,8 @@ export const SCENE_CHAPTER: Record<string, StoryChapterId> = {
   crisis: 'finale', crisis_honor: 'finale', crisis_calc: 'finale', crisis_team: 'finale',
   final_match: 'finale', mission_final: 'finale', final_call: 'finale', ending_bridge: 'finale',
   end_win: 'finale', end_win2: 'finale', end_bitter: 'finale', end_bitter2: 'finale',
+  epilogue_sponsor: 'finale', epilogue_shadow: 'finale', epilogue_sanya: 'finale',
+  epilogue_crisis: 'finale', recap: 'finale',
 };
 
 export function chapterOf(sceneId: string): StoryChapter {

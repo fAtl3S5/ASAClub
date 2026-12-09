@@ -9,6 +9,7 @@ import { PlayerCard } from './PlayerCard';
 import { tierIdOf, type CardTierId } from './cardTier';
 import { flyCoins } from './CoinFlight';
 import { AsaMonogram } from './BrandMarks';
+import { emitStoryProgress } from '../story/events';
 import '../hm5-packs.css';
 import '../hm7-shell.css';
 
@@ -200,8 +201,8 @@ export function PackOpening({ packId, packName, premium, cards, perks, price, to
       const mine = run;
       const ok = () => mounted.current && requested.current === mine;
       (perks
-        ? perkApi.openPack(packId).then(r => { if (!ok()) return; setPerkResult(r); onResultRef.current?.(); })
-        : seasonApi.openPack(packId).then(r => { if (!ok()) return; setResult(r); onResultRef.current?.(); }))
+        ? perkApi.openPack(packId).then(r => { if (!ok()) return; setPerkResult(r); emitStoryProgress('pack_opened', { packId, perks: true }); onResultRef.current?.(); })
+        : seasonApi.openPack(packId).then(r => { if (!ok()) return; setResult(r); emitStoryProgress('pack_opened', { packId }); onResultRef.current?.(); }))
         .catch(e => { if (ok()) setError((e as Error).message || 'Не удалось открыть пак.'); });
     }
     return () => { mounted.current = false; };

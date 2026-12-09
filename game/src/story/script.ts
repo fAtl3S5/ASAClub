@@ -26,7 +26,7 @@ export type StoryMissionSpec = {
 
 export type StoryScene = {
   id: string;
-  kind?: 'dialog' | 'name' | 'club' | 'ending' | 'offer' | 'confirm' | 'mission';
+  kind?: 'dialog' | 'name' | 'club' | 'ending' | 'offer' | 'confirm' | 'mission' | 'summary';
   bg?: string;
   speaker?: SpeakerId;
   emotion?: Emotion;
@@ -726,7 +726,7 @@ export const STORY: Record<string, StoryScene> = {
   end_win2: {
     id: 'end_win2', kind: 'ending', speaker: 'usaty', emotion: 'happy', panel: 'panels/end_win.jpg',
     text: 'И да. Если снова позвонит ночью какой-нибудь «друг клуба» — бери трубку.\nТолько сначала спроси у Санька, не врёт ли он. Шучу. Почти.{{had:drill|\nА спарринг тот — легенда раздевалки уже.}}',
-    choices: [{ id: 'go', label: 'В свободный менеджер', next: '__finish__' }],
+    next: 'epilogue_sponsor',
   },
   end_bitter: {
     id: 'end_bitter', kind: 'ending', speaker: 'mikhail', emotion: 'serious', panel: 'panels/end_bitter.jpg',
@@ -736,7 +736,32 @@ export const STORY: Record<string, StoryScene> = {
   end_bitter2: {
     id: 'end_bitter2', kind: 'ending', speaker: 'sanya', emotion: 'serious', panel: 'panels/end_bitter.jpg',
     text: '{{if:sanya_ally|Чемодан пока не достаю.|Чемодан рядом. На всякий.}} Дальше — свободное плавание. Если опять начнёшь врать раздевалке, я найду тебя быстрее, чем Черкасов.',
-    choices: [{ id: 'go', label: 'В свободный менеджер', next: '__finish__' }],
+    next: 'epilogue_sponsor',
+  },
+  epilogue_sponsor: {
+    id: 'epilogue_sponsor', kind: 'ending', speaker: 'roman', emotion: 'serious', panel: 'panels/sponsor.jpg',
+    text: '{{if:sponsor_deal|Через месяц моё имя всё ещё стоит рядом с эмблемой. Деньги держат свет на арене — а ты держишь меня за дверью раздевалки. Пока это устраивает нас обоих.|Через месяц я снова прислал предложение. Ты его не подписал. Свет на арене иногда мигает, зато над дверью нет моего имени. Запомню.}}',
+    next: 'epilogue_shadow',
+  },
+  epilogue_shadow: {
+    id: 'epilogue_shadow', kind: 'ending', speaker: 'shadow', emotion: 'neutral', panel: 'panels/reveal2.jpg',
+    text: '{{if:shadow_trusted|Я остался в чате без права решать — только предупреждать. Странное наказание: смотреть, как клуб становится тем, чем я когда-то обещал его сделать.|Последнее сообщение пришло без подписи: «Береги их лучше, чем я». Потом аккаунт исчез. На этот раз — насовсем.}}',
+    next: 'epilogue_sanya',
+  },
+  epilogue_sanya: {
+    id: 'epilogue_sanya', kind: 'ending', speaker: 'sanya', emotion: 'serious', panel: 'panels/sanya2.jpg',
+    text: '{{if:sanya_ally|На первой тренировке нового месяца Саня молча кладёт рядом с тобой второй свисток. Не подарок — допуск. Теперь в раздевалке у тебя есть не подчинённый, а союзник.|Саня остался капитаном. Чемодан — под лавкой, разговоры — короткие. Доверия ещё нет, но теперь у тебя есть сезон, чтобы его заработать.}}',
+    next: 'epilogue_crisis',
+  },
+  epilogue_crisis: {
+    id: 'epilogue_crisis', kind: 'ending', speaker: 'mikhail', emotion: 'happy', panel: 'panels/club_done.jpg',
+    text: '{{had:honor|Ты выбрал честь — и город это запомнил. Денег не прибавилось, зато дети снова приходят к борту в шарфах клуба.|}}{{had:calc|Ты выбрал расчёт. Касса дышит, команда играет, но каждый новый договор теперь читают дважды. И правильно делают.|}}{{had:team|Ты отдал решение команде. С тех пор важные слова говорят в раздевалке до того, как их услышит пресса.|}} Звонок в 02:14 больше не кажется случайностью. Это была первая сирена.',
+    next: 'recap',
+  },
+  recap: {
+    id: 'recap', kind: 'summary', speaker: 'system', panel: 'panels/end_win.jpg',
+    text: 'Итоги кампании основания.\nНе абстрактный рейтинг — след решений, с которыми клуб входит в первый сезон.',
+    choices: [{ id: 'finish', label: 'Продолжить в свободном менеджере', next: '__finish__' }],
   },
 };
 

@@ -83,7 +83,8 @@
   overflow: hidden;
 }
 .hm-story[data-mode="offer"] .hm-story__stage,
-.hm-story[data-mode="comic"] .hm-story__stage {
+.hm-story[data-mode="comic"] .hm-story__stage,
+.hm-story[data-mode="summary"] .hm-story__stage {
   padding: 0;
   place-items: stretch;
 }
@@ -155,6 +156,21 @@
   text-transform: uppercase;
   color: rgba(10, 111, 138, .7);
 }
+.hm-story__bubble-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.hm-story__face {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  object-fit: cover;
+  object-position: center 18%;
+  flex: 0 0 auto;
+  box-shadow: 0 6px 14px rgba(0,0,0,.25);
+  border: 1px solid rgba(255,255,255,.55);
+}
 .hm-story__bubble .hm-story__who {
   color: #0a6f8a;
 }
@@ -162,7 +178,30 @@
   color: #121b2c;
   font: 700 15px/1.4 Manrope, sans-serif;
 }
-.hm-story[data-mode="comic"] .hm-story__panel {
+.hm-story__recap {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+.hm-story__recap li {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255,255,255,.06);
+  border: 1px solid rgba(255,255,255,.08);
+  font: 700 13px/1.35 Manrope, sans-serif;
+  color: rgba(244,247,251,.9);
+}
+.hm-story[data-theme="honor"] { --hs-accent: #7dffb2; }
+.hm-story[data-theme="calc"] { --hs-accent: #ffd65a; }
+.hm-story[data-theme="team"] { --hs-accent: #5b8cff; }
+.hm-story[data-theme="shadow"] { --hs-accent: #b78cff; }
+.hm-story[data-theme="gold"] { --hs-accent: #ffc53d; }
+.hm-story[data-theme="locker"] { --hs-accent: #ff8f6b; }
+.hm-story[data-theme="ice"] { --hs-accent: #29d4ee; }
+.hm-story[data-mode="comic"] .hm-story__panel,
+.hm-story[data-mode="summary"] .hm-story__panel {
   gap: 8px;
   margin: 0;
   padding: 10px 12px calc(12px + env(safe-area-inset-bottom));
@@ -173,13 +212,23 @@
   max-height: min(38svh, 320px);
   overflow: auto;
 }
-.hm-story[data-mode="comic"] .hm-story__choices {
+.hm-story[data-mode="comic"] .hm-story__choices,
+.hm-story[data-mode="summary"] .hm-story__choices {
   gap: 8px;
 }
 .hm-story[data-mode="comic"] .hm-story__choices button,
-.hm-story[data-mode="comic"] .hm-story__next {
+.hm-story[data-mode="comic"] .hm-story__next,
+.hm-story[data-mode="summary"] .hm-story__choices button,
+.hm-story[data-mode="summary"] .hm-story__next {
   padding: 12px 14px;
   font-size: 14px;
+}
+.hm-story[data-mode="summary"] .hm-story__panel {
+  max-height: min(58svh, 520px);
+}
+.hm-story[data-mode="summary"] .hm-story__recap {
+  overflow: auto;
+  min-height: 0;
 }
 
 .hm-story__hero {
@@ -468,7 +517,8 @@
   78% { opacity: 1; }
   100% { opacity: 0; }
 }
-.hm-story[data-mode="comic"] .hm-story__stage {
+.hm-story[data-mode="comic"] .hm-story__stage,
+.hm-story[data-mode="summary"] .hm-story__stage {
   padding-top: calc(88px + env(safe-area-inset-top));
 }
 @keyframes hs-in {

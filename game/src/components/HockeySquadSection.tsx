@@ -10,6 +10,7 @@ import { PlayerDialog } from './HockeyPlayerDialog';
 import { rosterApi, type RosterMode, type RosterView } from '../api/hockeyRoster';
 import { ModeChoice, RosterPanel } from './HockeyRosterPanel';
 import { CardMarks } from './HockeyRosterMarks';
+import { emitStoryProgress } from '../story/events';
 import '../hm7-play.css';
 
 // Average rating of some places, or a dash.
@@ -89,7 +90,9 @@ export default function HockeySquadSection({ onChanged, onNavigate }: {
   const openById = (id: string) => { const p = (owned ?? []).find(x => x.id === id) ?? slots.find(s => s.player.id === id)?.player; if (p) setCard(p); };
   const pick = (p: HockeyPlayer) => {
     if (!picker) return;
-    void run(() => (picker === 'RES' ? hockeyApi.addToSquad(p.id, 'RES') : hockeyApi.putOnPlace(p.id, picker)));
+    const place = picker;
+    void run(() => (place === 'RES' ? hockeyApi.addToSquad(p.id, 'RES') : hockeyApi.putOnPlace(p.id, place)))
+      .then(ok => { if (ok) emitStoryProgress('squad_placed', { place }); });
   };
 
   // the rink, tap-tap: the first tap picks a place (yellow border); the second, on another card or on a player of the
@@ -107,12 +110,22 @@ export default function HockeySquadSection({ onChanged, onNavigate }: {
     const [who, where] = mover ? [mover, place] : [other!, from];
     if (!fitsPlace(where, who.position)) { setError(`${lastName(displayName(who))} не может играть на этом месте: ${spotTitle(where)}.`); setSel(place); return; }
     if (mover && other && !fitsPlace(from, other.position)) { setError(`${lastName(displayName(other))} не может играть на этом месте: ${spotTitle(from)}.`); setSel(place); return; }
-    void run(() => hockeyApi.putOnPlace(who.id, where)).then(ok => { if (ok) landOn(where); });
+    void run(() => hockeyApi.putOnPlace(who.id, where)).then(ok => {
+      if (ok) {
+        landOn(where);
+        emitStoryProgress('squad_placed', { place: where });
+      }
+    });
   };
   const tapBench = (p: HockeyPlayer) => {
     if (!sel) { setCard(p); return; }
     const place = sel;
-    void run(() => hockeyApi.putOnPlace(p.id, place)).then(ok => { if (ok) landOn(place); });
+    void run(() => hockeyApi.putOnPlace(p.id, place)).then(ok => {
+      if (ok) {
+        landOn(place);
+        emitStoryProgress('squad_placed', { place });
+      }
+    });
   };
   // the bench: everyone who is not on the ice; with a place picked, those who fit it come first and are lit
   const bench = useMemo(() => {

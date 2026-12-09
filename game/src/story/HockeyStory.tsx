@@ -14,9 +14,17 @@ import {
   speakerLabel,
   storyOfferKeyArt,
   storyPanel,
+  storyPortrait,
   type StoryChoice,
   type StoryScene,
 } from './script';
+import {
+  activeStoryTheme,
+  campaignDoneUnlocks,
+  campaignRecap,
+  grantUnlocks,
+  unlocksForScene,
+} from './rewards';
 import {
   bump,
   defaultSave,
@@ -115,16 +123,23 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onMissionStart, 
   const who = scene.speaker ? speakerLabel(scene.speaker, save.heroName) : '';
   const clubLocked = Boolean(createdClub?.created || save.clubName);
   const panelSrc = storyPanel(scene);
-  const mode = scene.kind === 'offer'
+  const mode = scene.kind === 'summary'
+    ? 'summary'
+    : scene.kind === 'offer'
     ? 'offer'
     : scene.kind === 'name' || scene.input === 'heroName'
       ? 'title'
       : panelSrc
         ? 'comic'
         : 'title';
-  const useTypewriter = mode === 'comic' || mode === 'offer';
+  const useTypewriter = mode === 'comic' || mode === 'offer' || mode === 'summary';
   const meters = meterLabel(save.flags);
   const showHud = mode === 'comic' && scene.kind !== 'offer';
+  const theme = activeStoryTheme(save);
+  const portraitSrc = hasCharacter && scene.speaker
+    ? storyPortrait(scene.speaker, scene.emotion || 'neutral')
+    : '';
+  const recapLines = scene.id === 'recap' ? campaignRecap(save) : null;
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -180,16 +195,16 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onMissionStart, 
   }, [resolved.chapter.id, scene.kind, scene.id, save.lastChapter, uid]);
 
   useEffect(() => {
-    setTypedDone(!(mode === 'comic' || mode === 'offer'));
-    setChoicesReady(!(mode === 'comic' || mode === 'offer'));
+    setTypedDone(!useTypewriter);
+    setChoicesReady(!useTypewriter);
     setLeaving(false);
-  }, [scene.id, mode]);
+  }, [scene.id, useTypewriter]);
 
   useEffect(() => {
-    if (!typedDone || !(mode === 'comic' || mode === 'offer')) return undefined;
+    if (!typedDone || !useTypewriter) return undefined;
     const t = window.setTimeout(() => setChoicesReady(true), 780);
     return () => window.clearTimeout(t);
-  }, [typedDone, mode, scene.id]);
+  }, [typedDone, useTypewriter, scene.id]);
 
   function persist(next: StorySave) {
     const stored = saveStory(uid, next);
@@ -204,23 +219,26 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onMissionStart, 
       return;
     }
     if (nextId === '__finish__') {
-      persist({ ...base, ...patch, status: 'done' });
+      const next: StorySave = { ...base, ...patch, status: 'done' };
+      persist(grantUnlocks(uid, next, campaignDoneUnlocks(next.flags)));
       onComplete(createdClub);
       return;
     }
     if (nextId === '__ending__') {
       const mergedFlags = { ...base.flags, ...patch.flags };
       const ending = scoreEnding(mergedFlags);
-      persist({
+      const next: StorySave = {
         ...base,
         ...patch,
         flags: { ...mergedFlags, ending },
         sceneId: ending === 'win' ? 'end_win' : 'end_bitter',
         status: 'playing',
-      });
+      };
+      persist(grantUnlocks(uid, next, unlocksForScene(next.sceneId, next.flags)));
       return;
     }
-    persist({ ...base, ...patch, sceneId: nextId, status: 'playing' });
+    const next: StorySave = { ...base, ...patch, sceneId: nextId, status: 'playing' };
+    persist(grantUnlocks(uid, next, unlocksForScene(nextId, next.flags)));
   }
 
   function go(nextId: string, patch: Partial<StorySave> = {}) {
@@ -315,6 +333,7 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onMissionStart, 
       className="hm-story"
       data-bg={scene.bg || 'night'}
       data-mode={mode}
+      data-theme={theme}
       data-leaving={leaving ? '1' : undefined}
       data-chapter={resolved.chapter.id}
     >
@@ -342,7 +361,7 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onMissionStart, 
             <i style={{ width: `${resolved.progress}%` }} />
           </div>
         ) : <span />}
-        {!clubLocked && scene.kind !== 'offer' ? (
+        {!clubLocked && scene.kind !== 'offer' && scene.kind !== 'summary' ? (
           <button type="button" onClick={() => go('skip1')}>Без истории</button>
         ) : <span />}
       </div>
@@ -379,9 +398,14 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onMissionStart, 
               />
             </div>
             <div className="hm-story__bubble" key={`${scene.id}-bubble`}>
-              {hasCharacter || scene.speaker === 'system' ? (
-                <div className="hm-story__who">{hasCharacter ? who : 'ASA'}</div>
-              ) : null}
+              <div className="hm-story__bubble-head">
+                {portraitSrc ? (
+                  <img className="hm-story__face" src={portraitSrc} alt="" decoding="async" />
+                ) : null}
+                {hasCharacter || scene.speaker === 'system' ? (
+                  <div className="hm-story__who">{hasCharacter ? who : 'ASA'}</div>
+                ) : null}
+              </div>
               <StoryTypewriter text={text} className="hm-story__text" onDone={onTyped} />
               {!typedDone ? <span className="hm-story__tap-hint">Нажми, чтобы ускорить</span> : null}
             </div>
@@ -393,6 +417,11 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onMissionStart, 
         {mode === 'title' ? <p className="hm-story__text">{text}</p> : null}
         {mode === 'offer' ? (
           <StoryTypewriter text={text} className="hm-story__text" onDone={onTyped} />
+        ) : null}
+        {recapLines ? (
+          <ul className="hm-story__recap">
+            {recapLines.map((line) => <li key={line}>{line}</li>)}
+          </ul>
         ) : null}
 
         {scene.kind === 'name' || scene.input === 'heroName' ? (

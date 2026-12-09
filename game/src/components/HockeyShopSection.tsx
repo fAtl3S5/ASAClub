@@ -16,6 +16,7 @@ import { request } from '../api/client';
 import '../hm7-econ.css';
 import '../hm8-cards.css';
 import { XpGem } from './home/StatIcons';
+import { emitStoryProgress } from '../story/events';
 import '../hockey-player-purchase.css';
 
 // The newcomer's pack: cheap, three cards, at most three per club (the server counts).
@@ -121,6 +122,7 @@ export default function HockeyShopSection({ onChanged, view = 'store' }: { onCha
     void run(async () => {
       const r = await hockeyApi.starter();
       sfx.ui('reward');
+      emitStoryProgress('starter_claimed', { added: r.added });
       return `Стартовый набор получен: ${r.added} игроков. Соберите состав в разделе «Состав».`;
     });
   };

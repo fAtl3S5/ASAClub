@@ -1,4 +1,12 @@
-import { matchApi, hockeyApi, seasonApi } from '../api/hockey';
+import {
+  achievementApi,
+  arenaApi,
+  hockeyApi,
+  ladderApi,
+  matchApi,
+  perkApi,
+  seasonApi,
+} from '../api/hockey';
 import { houseApi, lockerApi } from '../api/client';
 
 /** Soft verify that the athlete actually touched the mission surface. */
@@ -26,6 +34,14 @@ const byTitle: Record<string, MissionCheck> = {
       const sq = await hockeyApi.squad().catch(() => null);
       const slots = sq ? Object.values(sq.slots || {}).filter(Boolean) : [];
       return slots.length >= 3;
+    },
+  },
+  'Каталог': {
+    id: 'catalog',
+    label: 'Каталог игроков доступен',
+    check: async () => {
+      const catalog = await hockeyApi.players({ limit: 1 }).catch(() => null);
+      return catalog !== null;
     },
   },
   'Дом': {
@@ -60,15 +76,53 @@ const byTitle: Record<string, MissionCheck> = {
       return Boolean(st && st.owned_count > 0);
     },
   },
+  'Рынок': {
+    id: 'market',
+    label: 'Рынок трансферов открыт',
+    check: async () => {
+      const market = await seasonApi.market({ limit: 1 }).catch(() => null);
+      return market !== null;
+    },
+  },
+  'База / арена': {
+    id: 'base',
+    label: 'База клуба открыта',
+    check: async () => {
+      const arena = await arenaApi.get().catch(() => null);
+      return arena !== null;
+    },
+  },
   'Первый матч': {
     id: 'match',
-    label: 'Зайди в сезон и сыграй',
-    check: async () => false,
+    label: 'Первый матч сыгран',
+    check: async () => {
+      const ladder = await ladderApi.get().catch(() => null);
+      return Boolean(ladder && ladder.games > 0);
+    },
+  },
+  'Достижения': {
+    id: 'achievements',
+    label: 'Достижения открыты',
+    check: async () => {
+      const achievements = await achievementApi.list().catch(() => null);
+      return Boolean(achievements?.items.length);
+    },
+  },
+  'Перки': {
+    id: 'perks',
+    label: 'Получен или надет перк',
+    check: async () => {
+      const perks = await perkApi.list().catch(() => null);
+      return Boolean(perks?.items.length);
+    },
   },
   'Решающий матч': {
     id: 'final',
-    label: 'Сыграй решающий матч',
-    check: async () => false,
+    label: 'Решающий матч сыгран',
+    check: async () => {
+      const ladder = await ladderApi.get().catch(() => null);
+      return Boolean(ladder && ladder.games > 1);
+    },
   },
 };
 
