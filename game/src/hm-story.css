@@ -178,6 +178,16 @@
   color: #121b2c;
   font: 700 15px/1.4 Manrope, sans-serif;
 }
+.hm-story__recap-wrap {
+  min-height: 0;
+  display: grid;
+  gap: 8px;
+}
+.hm-story__recap-wrap h2 {
+  margin: 0;
+  font: 800 18px/1.2 Unbounded, Manrope, sans-serif;
+  color: #fff;
+}
 .hm-story__recap {
   margin: 0;
   padding: 0;
@@ -193,9 +203,21 @@
   font: 700 13px/1.35 Manrope, sans-serif;
   color: rgba(244,247,251,.9);
 }
-.hm-story[data-theme="honor"] { --hs-accent: #7dffb2; }
-.hm-story[data-theme="calc"] { --hs-accent: #ffd65a; }
-.hm-story[data-theme="team"] { --hs-accent: #5b8cff; }
+.hm-story[data-theme="honor"] {
+  --hs-accent: #7dffb2;
+  --hs-panel: #102a24;
+  background: radial-gradient(90% 60% at 50% 0, rgba(125,255,178,.2), transparent 60%), linear-gradient(160deg, #071913, #13362d 52%, #091712);
+}
+.hm-story[data-theme="calc"] {
+  --hs-accent: #ffd65a;
+  --hs-panel: #29220f;
+  background: radial-gradient(90% 60% at 50% 0, rgba(255,214,90,.22), transparent 60%), linear-gradient(160deg, #181306, #352a0e 52%, #171005);
+}
+.hm-story[data-theme="team"] {
+  --hs-accent: #74a1ff;
+  --hs-panel: #111d3b;
+  background: radial-gradient(90% 60% at 50% 0, rgba(91,140,255,.28), transparent 60%), linear-gradient(160deg, #081126, #172d61 52%, #0a1024);
+}
 .hm-story[data-theme="shadow"] { --hs-accent: #b78cff; }
 .hm-story[data-theme="gold"] { --hs-accent: #ffc53d; }
 .hm-story[data-theme="locker"] { --hs-accent: #ff8f6b; }

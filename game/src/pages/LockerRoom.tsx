@@ -21,6 +21,7 @@ import StorageSheet from '../components/locker/StorageSheet';
 import RoomSheet, { type RoomTopic } from '../components/locker/RoomSheet';
 import ItemCard from '../components/locker/ItemCard';
 import { StoryMissionBar } from '../components/StoryMissionBar';
+import { emitStoryProgress } from '../story/events';
 import '../hockey-fonts.css';
 import '../locker.css';
 import '../hm7-base.css';
@@ -134,6 +135,12 @@ export default function LockerRoom() {
     } catch (e) { setError(errText(e)); return false; }
   }, []);
   useEffect(() => { load(); }, [load]);
+  const reportedLocker = useRef(false);
+  useEffect(() => {
+    if (!state || reportedLocker.current) return;
+    reportedLocker.current = true;
+    emitStoryProgress('locker_visited');
+  }, [state]);
   useEffect(() => { try { sessionStorage.setItem('asa.locker.shop', shopCat); } catch { /* storage may be off */ } }, [shopCat]);
   useEffect(() => { if (!notice) return; const t = window.setTimeout(() => setNotice(null), notice.length > 40 ? 4200 : 2600); return () => window.clearTimeout(t); }, [notice]);
   useEffect(() => { if (!error || !state || refreshNeeded) return; const t = window.setTimeout(() => setError(null), 4200); return () => window.clearTimeout(t); }, [error, state, refreshNeeded]);
@@ -232,7 +239,10 @@ export default function LockerRoom() {
     const ok = build.mode === 'buy'
       ? await run(() => lockerApi.placeBuy(build.item_id, spot, build.color), `«${name}» в раздевалке`)
       : await run(() => lockerApi.move(build.id, spot), build.fromStore ? `«${name}» в раздевалке` : 'Переставлено');
-    if (ok) setBuild(null);
+    if (ok) {
+      setBuild(null);
+      emitStoryProgress('locker_placed');
+    }
   };
   const turnSelected = async () => {
     if (!selected) return;

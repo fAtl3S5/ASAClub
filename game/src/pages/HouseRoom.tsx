@@ -18,6 +18,7 @@ import StorageSheet from '../components/locker/StorageSheet';
 import RoomSheet from '../components/locker/RoomSheet';
 import ItemCard from '../components/locker/ItemCard';
 import { StoryMissionBar } from '../components/StoryMissionBar';
+import { emitStoryProgress } from '../story/events';
 import '../hockey-fonts.css';
 import '../locker.css';
 import '../hm5-locker.css';
@@ -61,6 +62,7 @@ export default function HouseRoom() {
   const camId = useRef(0);
   const [timeOfDay] = useState<'day' | 'night'>(() => (nightNow() ? 'night' : 'day'));
   const [crestImg, crestNode] = useCrestImage(state?.club);
+  const reportedLoaded = useRef(false);
   const pageRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLElement>(null);
   const bannerRef = useRef<HTMLDivElement>(null);
@@ -75,6 +77,11 @@ export default function HouseRoom() {
     } catch (e) { setError(errText(e)); }
   }, []);
   useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    if (!state || reportedLoaded.current) return;
+    reportedLoaded.current = true;
+    emitStoryProgress('house_visited');
+  }, [state]);
   useEffect(() => { try { sessionStorage.setItem('asa.house.room', room); } catch { /* storage may be off */ } }, [room]);
   useEffect(() => { if (!notice) return; const t = window.setTimeout(() => setNotice(null), 2800); return () => window.clearTimeout(t); }, [notice]);
   useEffect(() => { if (!error || !state) return; const t = window.setTimeout(() => setError(null), 4200); return () => window.clearTimeout(t); }, [error, state]);
@@ -177,7 +184,10 @@ export default function HouseRoom() {
     const ok = build.mode === 'buy'
       ? await run(() => lockerApi.placeBuy(build.item_id, spot, build.color, space), `«${name}» — ${here.name.toLowerCase()}`)
       : await run(() => lockerApi.move(build.id, spot, space), build.fromStore ? `«${name}» — ${here.name.toLowerCase()}` : 'Переставлено');
-    if (ok) setBuild(null);
+    if (ok) {
+      setBuild(null);
+      emitStoryProgress('house_placed', { room });
+    }
   };
   const turnSelected = async () => {
     if (!selected) return;

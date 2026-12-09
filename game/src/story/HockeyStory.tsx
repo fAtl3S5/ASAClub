@@ -419,9 +419,12 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onMissionStart, 
           <StoryTypewriter text={text} className="hm-story__text" onDone={onTyped} />
         ) : null}
         {recapLines ? (
-          <ul className="hm-story__recap">
-            {recapLines.map((line) => <li key={line}>{line}</li>)}
-          </ul>
+          <section className="hm-story__recap-wrap" aria-labelledby="campaign-recap-title">
+            <h2 id="campaign-recap-title">Итоги кампании</h2>
+            <ul className="hm-story__recap">
+              {recapLines.map((line) => <li key={line}>{line}</li>)}
+            </ul>
+          </section>
         ) : null}
 
         {scene.kind === 'name' || scene.input === 'heroName' ? (
