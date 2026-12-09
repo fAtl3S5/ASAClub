@@ -55,10 +55,13 @@ const portrait = (who: string, emotion: Emotion = 'neutral') => {
 
 export const storyPortrait = portrait;
 
+/** Full-bleed key art for the founding-story title screen. */
+export const storyOfferKeyArt = storyAsset('offer/keyart.jpg');
+
 export const STORY: Record<string, StoryScene> = {
   offer: {
     id: 'offer', kind: 'offer', speaker: 'system', bg: 'arena',
-    text: 'Основание клуба ASA.\nКороткий сюжет с Михаилом, Усатым и выборами — или сразу к своей команде.',
+    text: 'Короткий сюжет с персонажами и выборами — или сразу к своей команде.',
     choices: [
       { id: 'play', label: 'Начать сюжет', next: 'name' },
       { id: 'skip', label: 'Сразу создать клуб', next: 'skip1' },

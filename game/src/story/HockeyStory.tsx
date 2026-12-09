@@ -8,6 +8,7 @@ import {
   fillText,
   scoreEnding,
   speakerLabel,
+  storyOfferKeyArt,
   storyPortrait,
   type StoryChoice,
   type StoryScene,
@@ -149,22 +150,7 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onComplete }: Pr
 
       <div className="hm-story__stage">
         {scene.kind === 'offer' ? (
-          <div className="hm-story__cast">
-            <div className="hm-story__cast-row" aria-hidden>
-              <figure className="hm-story__cast-card">
-                <img src={storyPortrait('mikhail', 'serious')} alt="" />
-                <figcaption>Михаил</figcaption>
-              </figure>
-              <figure className="hm-story__cast-card">
-                <img src={storyPortrait('usaty', 'happy')} alt="" />
-                <figcaption>Усатый</figcaption>
-              </figure>
-            </div>
-            <div className="hm-story__brand">
-              <span>ASA</span>
-              <strong>Основание клуба</strong>
-            </div>
-          </div>
+          <img className="hm-story__keyart" src={storyOfferKeyArt} alt="Основание клуба ASA" />
         ) : portraitSrc ? (
           <img key={`${scene.speaker}-${scene.emotion}-${scene.id}`} className="hm-story__portrait" src={portraitSrc} alt={who} />
         ) : null}
@@ -172,7 +158,12 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onComplete }: Pr
 
       <div className="hm-story__panel">
         {hasCharacter ? <div className="hm-story__who">{who}</div> : null}
-        {scene.kind === 'offer' ? <h1 className="hm-story__title">Хоккейный менеджер</h1> : null}
+        {scene.kind === 'offer' ? (
+          <>
+            <p className="hm-story__kicker">ASA · сюжет</p>
+            <h1 className="hm-story__title">Основание клуба</h1>
+          </>
+        ) : null}
         <p className="hm-story__text">{text}</p>
 
         {scene.kind === 'name' || scene.input === 'heroName' ? (
