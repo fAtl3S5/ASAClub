@@ -78,13 +78,23 @@ export function HockeyStoryAdminReset({ uid: uidProp, compact, auto, onDone }: P
   }
 
   return (
-    <div className="hm-story-admin-reset" role="region" aria-label="Админ: сюжет">
-      <b>Админ · сюжет основания</b>
-      <p>Кнопка здесь, на «Моя команда». Сброс твоего клуба и истории — можно пройти новеллу с нуля.</p>
-      <button type="button" disabled={busy} onClick={() => void reset()}>
+    <div
+      className="hm-story-admin-reset"
+      role="region"
+      aria-label="Админ: сюжет"
+      style={{ background: '#ff6b6b', color: '#1a0505', border: '2px solid #fff', opacity: 1 }}
+    >
+      <b style={{ color: '#1a0505' }}>Админ · сюжет основания</b>
+      <p style={{ color: '#3a1010' }}>На «Моя команда». Сброс клуба и истории — пройти новеллу с нуля.</p>
+      <button
+        type="button"
+        disabled={busy}
+        onClick={() => void reset()}
+        style={{ background: '#1a0505', color: '#fff', opacity: 1 }}
+      >
         {busy ? 'Сбрасываем…' : 'Сюжет и клуб заново'}
       </button>
-      {error ? <small role="alert">{error}</small> : null}
+      {error ? <small role="alert" style={{ color: '#3a1010' }}>{error}</small> : null}
     </div>
   );
 }

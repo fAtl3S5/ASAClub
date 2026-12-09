@@ -140,37 +140,51 @@
   .hm-story__portrait { animation: none; }
 }
 
+/* Solid panel — hut theme washes out translucent reds. */
+.hk-root.hut .hm-story-admin-reset,
 .hm-story-admin-reset {
   margin: 10px 12px 0;
-  padding: 12px 14px;
-  border-radius: 14px;
-  background: rgba(255, 107, 107, .14);
-  border: 1px solid rgba(255, 107, 107, .4);
+  padding: 14px;
+  border-radius: 16px;
   display: grid;
   gap: 8px;
   position: relative;
-  z-index: 5;
+  z-index: 20;
+  background: #ff6b6b !important;
+  border: 2px solid #fff !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .45);
+  opacity: 1 !important;
+  color: #1a0505 !important;
 }
+.hk-root.hut .hm-story-admin-reset b,
 .hm-story-admin-reset b {
-  font: 800 13px/1.2 Manrope, sans-serif;
-  color: #ffd4d4;
+  font: 800 14px/1.2 Manrope, sans-serif;
+  color: #1a0505 !important;
+  opacity: 1 !important;
 }
+.hk-root.hut .hm-story-admin-reset p,
 .hm-story-admin-reset p {
   margin: 0;
-  font: 600 13px/1.35 Manrope, sans-serif;
-  color: rgba(255, 244, 244, .82);
+  font: 700 13px/1.35 Manrope, sans-serif;
+  color: #3a1010 !important;
+  opacity: 1 !important;
 }
+.hk-root.hut .hm-story-admin-reset button,
 .hm-story-admin-reset button,
 .hm-story-admin-btn {
-  border: 0;
+  border: 0 !important;
   border-radius: 12px;
-  padding: 11px 14px;
-  font: 800 14px/1.2 Manrope, sans-serif;
+  padding: 12px 14px;
+  font: 800 15px/1.2 Manrope, sans-serif;
   cursor: pointer;
-  background: #ff6b6b;
-  color: #1a0505;
+  background: #1a0505 !important;
+  color: #fff !important;
+  opacity: 1 !important;
+  box-shadow: none !important;
 }
+.hk-root.hut .hm-story-admin-reset small,
 .hm-story-admin-reset small {
-  color: #ffc9c9;
+  color: #3a1010 !important;
   font-size: 12px;
+  font-weight: 700;
 }
