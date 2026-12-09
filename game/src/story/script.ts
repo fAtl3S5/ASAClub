@@ -29,12 +29,12 @@ const storyAsset = (path: string) => {
 const portrait = (who: string, emotion: Emotion = 'neutral') => {
   const map: Record<string, Partial<Record<Emotion, string>> & { neutral: string }> = {
     mikhail: {
-      neutral: storyAsset('mikhail/neutral.png'),
+      neutral: storyAsset('mikhail/neutral.jpg'),
       happy: storyAsset('mikhail/happy.jpg'),
       serious: storyAsset('mikhail/serious.jpg'),
     },
     usaty: {
-      neutral: storyAsset('usaty/neutral.png'),
+      neutral: storyAsset('usaty/neutral.jpg'),
       happy: storyAsset('usaty/happy.jpg'),
       angry: storyAsset('usaty/angry.jpg'),
       surprise: storyAsset('usaty/surprise.jpg'),

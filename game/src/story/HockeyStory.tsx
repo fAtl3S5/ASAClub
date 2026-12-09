@@ -149,9 +149,17 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onComplete }: Pr
 
       <div className="hm-story__stage">
         {scene.kind === 'offer' ? (
-          <div className="hm-story__cast" aria-hidden>
-            <img className="hm-story__cast-photo is-left" src={storyPortrait('mikhail', 'serious')} alt="" />
-            <img className="hm-story__cast-photo is-right" src={storyPortrait('usaty', 'happy')} alt="" />
+          <div className="hm-story__cast">
+            <div className="hm-story__cast-row" aria-hidden>
+              <figure className="hm-story__cast-card">
+                <img src={storyPortrait('mikhail', 'serious')} alt="" />
+                <figcaption>Михаил</figcaption>
+              </figure>
+              <figure className="hm-story__cast-card">
+                <img src={storyPortrait('usaty', 'happy')} alt="" />
+                <figcaption>Усатый</figcaption>
+              </figure>
+            </div>
             <div className="hm-story__brand">
               <span>ASA</span>
               <strong>Основание клуба</strong>
