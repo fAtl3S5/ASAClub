@@ -19,8 +19,37 @@ function mediaKind(type) {
   return 'file';
 }
 
-function createChatRoutes({ data, store, author, userRecord, limited, now, readJson, json, cleanText, uploadsDir }) {
+function createChatRoutes({ data, store, author, userRecord, limited, now, readJson, json, cleanText, uploadsDir, staffIds, staffCode = '', identify }) {
   data.messages ??= []; data.stories ??= []; data.polls ??= []; data.media ??= {}; data.igPosts ??= [];
+  data.stickerPacks ??= [];
+  data.stickerOwned ??= {};
+  const { timingSafeEqual } = require('node:crypto');
+  const codeOk = req => {
+    const given = Buffer.from(String(req.headers['x-staff-code'] || '')), want = Buffer.from(staffCode || '');
+    return want.length > 0 && given.length === want.length && timingSafeEqual(given, want);
+  };
+  const isStaff = (user, req) => !!user && ((staffIds && (staffIds.has(String(user.id)) || (user.username && staffIds.has(user.username)))) || codeOk(req));
+  const ensureCorePack = () => {
+    if (data.stickerPacks.some(p => p.id === 'asa-core')) return;
+    data.stickerPacks.unshift({
+      id: 'asa-core', title: 'ASA Core', price: 0, free: true, builtin: true,
+      stickers: [
+        ['goal', 'ГОЛ!'], ['ice', 'НА ЛЁД'], ['fire', 'В ОГНЕ'], ['gg', 'GG'], ['respect', 'РЕСПЕКТ'], ['grind', 'ПАХАТЬ'],
+        ['sleep', 'СПАТЬ'], ['water', 'ВОДА!'], ['coach', 'ТРЕНЕР ПРАВ'], ['lol', 'АХАХА'], ['asa', 'ASA'], ['shift', 'ЕЩЁ СМЕНУ'],
+      ].map(([id, label]) => ({ id, label, builtin: true })),
+    });
+  };
+  const packView = (pack, me) => {
+    const owned = !pack.price || pack.free || pack.builtin || (data.stickerOwned[me] || []).includes(pack.id);
+    return {
+      id: pack.id, title: pack.title, price: pack.price || 0, free: !!pack.free || !!pack.builtin || !(pack.price > 0),
+      owned, builtin: !!pack.builtin,
+      stickers: (pack.stickers || []).map(st => ({
+        id: st.id, label: st.label || st.id, builtin: !!st.builtin,
+        url: st.media ? (mediaView(st.media)?.url || null) : null,
+      })),
+    };
+  };
 
   const mediaView = id => {
     const m = id && data.media[id];
@@ -280,6 +309,49 @@ function createChatRoutes({ data, store, author, userRecord, limited, now, readJ
         post.deleted = true;
         store.save(); json(res, 200, profileView(me, me)); return true;
       }
+    }
+    if (pathname === '/api/locker/stickers' && req.method === 'GET') {
+      ensureCorePack();
+      json(res, 200, { packs: data.stickerPacks.map(p => packView(p, me)), admin: isStaff(user, req) });
+      return true;
+    }
+    if (pathname === '/api/locker/stickers/packs' && req.method === 'POST') {
+      if (!isStaff(user, req)) { json(res, 403, { error: 'staff_only' }); return true; }
+      const body = await readJson(req);
+      const title = cleanText(body.title, 60);
+      if (!title) { json(res, 400, { error: 'empty_post' }); return true; }
+      const price = Math.max(0, Math.min(50000, Math.round(Number(body.price) || 0)));
+      const pack = { id: randomUUID(), title, price, free: price === 0, stickers: [], createdAt: now(), uid: me };
+      data.stickerPacks.push(pack);
+      store.save();
+      json(res, 201, { packs: data.stickerPacks.map(p => packView(p, me)), admin: true });
+      return true;
+    }
+    const packItem = pathname.match(/^\/api\/locker\/stickers\/packs\/([\w-]{8,36})\/items$/);
+    if (packItem && req.method === 'POST') {
+      if (!isStaff(user, req)) { json(res, 403, { error: 'staff_only' }); return true; }
+      const pack = data.stickerPacks.find(p => p.id === packItem[1]);
+      if (!pack || pack.builtin) { json(res, 404, { error: 'not_found' }); return true; }
+      const body = await readJson(req);
+      const media = ownMedia(body.media, me);
+      if (!media || !/^image\/(png|webp|jpe?g|gif)$/i.test(data.media[media].type || '')) { json(res, 400, { error: 'bad_type' }); return true; }
+      const id = cleanText(body.id, 40).replace(/[^\w-]/g, '') || randomUUID().slice(0, 8);
+      const label = cleanText(body.label, 40) || 'Стикер';
+      pack.stickers.push({ id, label, media });
+      store.save();
+      json(res, 201, { packs: data.stickerPacks.map(p => packView(p, me)), admin: true });
+      return true;
+    }
+    if (pathname === '/api/locker/stickers/buy' && req.method === 'POST') {
+      if (!me) { json(res, 401, { error: 'telegram_required' }); return true; }
+      const body = await readJson(req);
+      const pack = data.stickerPacks.find(p => p.id === body.packId);
+      if (!pack) { json(res, 404, { error: 'not_found' }); return true; }
+      const owned = data.stickerOwned[me] ??= [];
+      if (!owned.includes(pack.id)) owned.push(pack.id);
+      store.save();
+      json(res, 200, { packs: data.stickerPacks.map(p => packView(p, me)), admin: isStaff(user, req) });
+      return true;
     }
     const profileMatch = pathname.match(/^\/api\/locker\/profiles\/(\d{1,20})$/);
     if (profileMatch && req.method === 'GET') {

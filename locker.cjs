@@ -17,7 +17,12 @@ const LIMITS = { post: [6, 3600e3], comment: [40, 3600e3], react: [240, 3600e3],
 const MAX_POSTS = 2000, MAX_COMMENTS = 200, HIDE_AFTER_REPORTS = 3;
 
 function lockerConfig(env = process.env) {
-  return { dataFile: path.resolve(env.LOCKER_DATA_DIR || path.join(__dirname, 'data'), 'locker.json') };
+  const staff = String(env.STAFF_TELEGRAM_IDS || '').split(/[\s,]+/).map(x => x.trim()).filter(Boolean);
+  return {
+    dataFile: path.resolve(env.LOCKER_DATA_DIR || path.join(__dirname, 'data'), 'locker.json'),
+    staffIds: new Set(staff),
+    staffCode: (env.STAFF_CODE || '').trim(),
+  };
 }
 const cleanText = (value, max) => typeof value === 'string' ? value.replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').replace(/\n{3,}/g, '\n\n').trim().slice(0, max) : '';
 const clampInt = (value, max) => { const n = Math.round(Number(value)); return Number.isFinite(n) ? Math.max(0, Math.min(max, n)) : 0; };
@@ -90,7 +95,7 @@ async function readJson(req) {
   catch { throw Object.assign(Error('Invalid JSON'), { status: 400 }); }
 }
 
-function createLockerHandler({ token, dataFile, now = () => Date.now() } = {}) {
+function createLockerHandler({ token, dataFile, staffIds, staffCode = '', now = () => Date.now() } = {}) {
   const store = createStore(dataFile);
   const { data } = store;
   const hits = new Map();
@@ -127,6 +132,7 @@ function createLockerHandler({ token, dataFile, now = () => Date.now() } = {}) {
   const chat = createChatRoutes({
     data, store, author, userRecord, limited, now, readJson, json, cleanText,
     uploadsDir: dataFile ? path.join(path.dirname(dataFile), 'uploads') : path.join(require('node:os').tmpdir(), 'asa-locker-uploads'),
+    staffIds, staffCode, identify,
   });
 
   return async (req, res, pathname) => {

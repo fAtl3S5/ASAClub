@@ -3,6 +3,7 @@ Object.assign(extraNames, { locker: 'Раздевалка' });
 const locker = {
   tab: 'chat', messages: null, stories: null, me: null, other: null, league: {}, metric: 'discipline',
   error: '', loading: false, synced: false, draft: '', reply: null, panel: '', panelTab: 'emoji', busy: false,
+  packs: null, packsAdmin: false, packId: 'asa-core',
 };
 const lkReactions = ['👍', '❤️', '🔥', '😂', '😮', '👏', '💪', '🏒'];
 const lkEmojis = '😀 😁 😂 🤣 😅 😊 😉 😍 😎 🤩 🥳 😏 🤔 🙄 😴 😤 😡 🥶 🤯 😱 🙈 💀 👻 🤝 👍 👎 👏 🙌 💪 🫡 🙏 ✌️ 🤙 👊 ❤️ 💙 🖤 💯 🔥 ⚡ ⭐ 🏆 🥇 🎯 🏒 🥅 ⛸️ 🧊 🏋️ 🏃 🥵 🧠 💤 💧 🍗 🍌 ☕ 🎉 🚀 📈 ⏱️ 🎥 📸'.split(' ');
@@ -46,38 +47,77 @@ function lkStickerKey(id) {
   const anim = lkAnimated.find(x => x[0] === id);
   return anim ? anim[1] : id;
 }
+function lkPackSticker(id) {
+  for (const pack of locker.packs || []) {
+    const st = (pack.stickers || []).find(x => x.id === id);
+    if (st) return st;
+  }
+  return null;
+}
 function lkStickerUrl(id) {
   const key = lkStickerKey(id);
-  return (typeof lkStickerUrls !== 'undefined' && lkStickerUrls[key]) || '';
+  const packSt = lkPackSticker(id) || lkPackSticker(key);
+  if (packSt?.url) return packSt.url;
+  return (typeof lkStickerUrls !== 'undefined' && (lkStickerUrls[key] || lkStickerUrls[id])) || '';
+}
+function lkStickerLabel(id) {
+  const key = lkStickerKey(id);
+  return lkPackSticker(id)?.label || lkPackSticker(key)?.label || lkStickers.find(x => x[0] === key)?.[1] || id;
 }
 function lkStickerSvg(id) {
   const anim = lkAnimated.find(x => x[0] === id);
   const key = anim ? anim[1] : id;
-  const st = lkStickers.find(x => x[0] === key);
-  if (!st) return '';
-  const url = lkStickerUrl(key);
-  const label = st[1];
+  const url = lkStickerUrl(id) || lkStickerUrl(key);
+  const label = lkStickerLabel(id);
   if (url) return `<span class="lk-st ${anim ? 'is-' + anim[2] : ''}"><img src="${esc(url)}" alt="${esc(label)}" width="150" height="150" decoding="async"></span>`;
   return `<span class="lk-st is-fallback" aria-label="${esc(label)}">${esc(label)}</span>`;
 }
+async function lkBlobFromUrl(url, name) {
+  const res = await fetch(url);
+  if (!res.ok) throw Object.assign(Error('bad_type'), { code: 'bad_type' });
+  const blob = await res.blob();
+  const type = blob.type && blob.type !== 'application/octet-stream' ? blob.type : 'image/png';
+  return new File([blob], name, { type });
+}
 async function lkSendSticker(id) {
+  if (!lkCanWrite()) { toast('Стикеры — из Telegram'); return; }
+  if (locker.busy) return;
   const key = lkStickerKey(id);
-  const url = lkStickerUrl(key);
+  const url = lkStickerUrl(id) || lkStickerUrl(key);
   locker.busy = true; render();
   try {
     let mediaId = null;
     if (url) {
-      const blob = await fetch(url).then(r => r.blob());
-      const file = new File([blob], key + '.png', { type: 'image/png' });
+      const file = await lkBlobFromUrl(url, (key || id) + '.png');
       mediaId = (await lkUpload(file)).id;
     }
-    const body = { kind: 'sticker', sticker: id, profile: lkProfilePayload(), replyTo: locker.reply?.id };
+    const body = { kind: 'sticker', sticker: String(id).replace(/[^\w-]/g, '') || key, profile: lkProfilePayload(), replyTo: locker.reply?.id };
     if (mediaId) body.media = mediaId;
     const { message } = await lkApi('POST', 'chat', body);
     locker.messages = [...(locker.messages || []), message];
-    locker.reply = null; locker.panel = '';
+    locker.reply = null;
   } catch (error) { toast(lkError(error)); }
   finally { locker.busy = false; render(); lkToBottom(); }
+}
+async function lkLoadPacks(force = false) {
+  if (!force && locker.packs) return locker.packs;
+  try {
+    const data = await lkApi('GET', 'stickers');
+    locker.packs = data.packs || [];
+    locker.packsAdmin = !!data.admin;
+    if (!locker.packs.some(p => p.id === locker.packId)) locker.packId = locker.packs[0]?.id || 'asa-core';
+  } catch { locker.packs ??= []; }
+  return locker.packs;
+}
+function lkRefreshComposeRight() {
+  const row = document.querySelector('.lk-compose__row');
+  if (!row || lkRec.active) return;
+  const has = !!(locker.draft || '').trim();
+  const right = has
+    ? `<button class="lk-send" data-action="lk-send" aria-label="Отправить" ${locker.busy ? 'disabled' : ''}>${lkI('send', 20)}</button>`
+    : `<button class="lk-cbtn is-recbtn" data-action="lk-rec-tap" aria-label="${(s.lockerRecMode || 'voice') === 'circle' ? 'Кружок · зажми' : 'Голосовое · зажми'}">${lkI((s.lockerRecMode || 'voice') === 'circle' ? 'cam' : 'mic')}</button>`;
+  [...row.querySelectorAll('.lk-send, .is-circle, .is-mic, .is-recbtn')].forEach(n => n.remove());
+  row.insertAdjacentHTML('beforeend', right);
 }
 
 const lkAnonMasks = {
@@ -97,6 +137,7 @@ const lkAnonShop = Object.keys(lkAnonMasks).filter(k => !lkAnonMasks[k].free);
 async function lkApi(method, route, body) {
   const headers = { 'Content-Type': 'application/json' };
   if (telegramWebApp?.initData) headers['X-Init-Data'] = telegramWebApp.initData;
+  if (s.staffCode) headers['X-Staff-Code'] = s.staffCode;
   const response = await fetch('/api/locker/' + route, { method, headers, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(15000) });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw Object.assign(new Error(data.error || 'error'), { status: response.status, code: data.error });
@@ -106,6 +147,7 @@ async function lkUpload(file) {
   if (file.size > 25 * 1024 * 1024) throw Object.assign(Error('too_large'), { code: 'too_large' });
   const headers = { 'Content-Type': file.type || 'application/octet-stream', 'X-File-Name': encodeURIComponent(file.name || 'file') };
   if (telegramWebApp?.initData) headers['X-Init-Data'] = telegramWebApp.initData;
+  if (s.staffCode) headers['X-Staff-Code'] = s.staffCode;
   const response = await fetch('/api/locker/upload', { method: 'POST', headers, body: file, signal: AbortSignal.timeout(180000) });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw Object.assign(Error(data.error || 'error'), { code: data.error });
@@ -127,7 +169,7 @@ function lkStats() {
   };
 }
 function lkError(error) {
-  const map = { telegram_required: 'Писать можно из Telegram', too_many_posts: 'Слишком часто — подожди немного', empty_post: 'Пустое сообщение', locker_not_configured: 'Раздевалка ещё не на сервере', too_large: 'Файл больше 25 МБ', bad_type: 'Такой файл нельзя отправить', forbidden: 'Нет доступа' };
+  const map = { telegram_required: 'Писать можно из Telegram', too_many_posts: 'Слишком часто — подожди немного', empty_post: 'Пустое сообщение', locker_not_configured: 'Раздевалка ещё не на сервере', too_large: 'Файл больше 25 МБ', bad_type: 'Такой файл нельзя отправить', forbidden: 'Нет доступа', staff_only: 'Нужен доступ тренера' };
   return map[error.code] || (error.name === 'TimeoutError' || error instanceof TypeError ? 'Нет связи' : 'Не получилось');
 }
 async function lkSync() {
@@ -264,19 +306,37 @@ function lkStoriesHtml() {
 }
 function lkPanelHtml() {
   if (!locker.panel) return '';
-  const tab = locker.panelTab;
-  const shop = `<button class="lk-panel__upload is-shop" data-action="lk-shop-toast" data-value="${tab}"><span>${lkI('lock', 18)}</span><span>Пак в ASA Game</span></button>`;
-  const grid = tab === 'emoji'
-    ? `<div class="lk-panel__emoji">${lkEmojis.map(e => `<button data-action="lk-emoji" data-value="${e}">${e}</button>`).join('')}${shop}</div>`
-    : tab === 'stickers'
-      ? `<div class="lk-panel__stickers">${lkStickers.map(st => `<button data-action="lk-sticker" data-value="${st[0]}" aria-label="${esc(st[1])}">${lkStickerSvg(st[0])}</button>`).join('')}<button class="lk-panel__upload" data-action="lk-shop-toast" data-value="make-sticker">${lkI('plus', 20)}<span>Свой стикер</span></button>${shop}</div>`
-      : `<div class="lk-panel__stickers">${lkAnimated.map(st => `<button data-action="lk-sticker" data-value="${st[0]}">${lkStickerSvg(st[0])}</button>`).join('')}<button class="lk-panel__upload" data-action="lk-pick" data-value="gif">${lkI('plus', 20)}<span>Свой GIF</span></button>${shop}</div>`;
+  const tab = locker.panelTab || 'emoji';
+  const packs = locker.packs || [];
+  const pack = packs.find(p => p.id === locker.packId) || packs[0];
+  if (tab === 'emoji') {
+    return `<div class="lk-panel">
+      <div class="lk-panel__head">
+        <div class="lk-panel__tabs">${[['emoji', 'Эмодзи'], ['stickers', 'Стикеры'], ['gif', 'GIF']].map(([k, l]) => `<button class="${tab === k ? 'is-on' : ''}" data-action="lk-panel-tab" data-value="${k}">${l}</button>`).join('')}</div>
+        <button class="lk-panel__close" data-action="lk-panel-close" aria-label="Закрыть">${lkI('close', 18)}</button>
+      </div>
+      <div class="lk-panel__emoji">${lkEmojis.map(e => `<button data-action="lk-emoji" data-value="${e}">${e}</button>`).join('')}</div>
+    </div>`;
+  }
+  if (tab === 'gif') {
+    return `<div class="lk-panel">
+      <div class="lk-panel__head">
+        <div class="lk-panel__tabs">${[['emoji', 'Эмодзи'], ['stickers', 'Стикеры'], ['gif', 'GIF']].map(([k, l]) => `<button class="${tab === k ? 'is-on' : ''}" data-action="lk-panel-tab" data-value="${k}">${l}</button>`).join('')}</div>
+        <button class="lk-panel__close" data-action="lk-panel-close" aria-label="Закрыть">${lkI('close', 18)}</button>
+      </div>
+      <div class="lk-panel__stickers">${lkAnimated.map(st => `<button data-action="lk-sticker" data-value="${st[0]}">${lkStickerSvg(st[0])}</button>`).join('')}<button class="lk-panel__upload" data-action="lk-pick" data-value="gif">${lkI('plus', 20)}<span>Свой GIF</span></button></div>
+    </div>`;
+  }
+  const stickers = pack?.owned === false
+    ? `<div class="lk-panel__locked"><b>${esc(pack?.title || 'Пак')}</b><p>${pack?.price ? pack.price + ' монет ASA Game' : 'Закрытый пак'}</p><button data-action="lk-pack-buy" data-value="${esc(pack?.id || '')}">Открыть пак</button></div>`
+    : `<div class="lk-panel__stickers">${(pack?.stickers || lkStickers.map(([id, label]) => ({ id, label }))).map(st => `<button data-action="lk-sticker" data-value="${esc(st.id)}" aria-label="${esc(st.label || st.id)}">${lkStickerSvg(st.id)}</button>`).join('')}${locker.packsAdmin ? `<button class="lk-panel__upload" data-action="lk-pack-add-sticker">${lkI('plus', 20)}<span>Добавить</span></button>` : ''}</div>`;
   return `<div class="lk-panel">
     <div class="lk-panel__head">
       <div class="lk-panel__tabs">${[['emoji', 'Эмодзи'], ['stickers', 'Стикеры'], ['gif', 'GIF']].map(([k, l]) => `<button class="${tab === k ? 'is-on' : ''}" data-action="lk-panel-tab" data-value="${k}">${l}</button>`).join('')}</div>
       <button class="lk-panel__close" data-action="lk-panel-close" aria-label="Закрыть">${lkI('close', 18)}</button>
     </div>
-    ${grid}
+    <div class="lk-panel__packs">${packs.map(pk => `<button class="${pk.id === (pack?.id) ? 'is-on' : ''} ${pk.owned === false ? 'is-lock' : ''}" data-action="lk-pack" data-value="${esc(pk.id)}">${pk.owned === false ? lkI('lock', 12) + ' ' : ''}${esc(pk.title)}${pk.price ? ` · ${pk.price}` : ''}</button>`).join('')}${locker.packsAdmin ? `<button data-action="lk-pack-new">${lkI('plus', 14)} Пак</button>` : ''}</div>
+    ${stickers}
   </div>`;
 }
 function lkComposerHtml() {
@@ -285,24 +345,26 @@ function lkComposerHtml() {
   if (lkRec.active) {
     const sec = Math.max(0, Math.floor((Date.now() - lkRec.started) / 1000));
     const clock = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+    const locked = !!lkRec.locked;
+    const hint = locked ? 'Запись закреплена' : '← отмена · ↑ закрепить';
     if (lkRec.mode === 'circle') {
-      return `<div class="lk-compose is-rec is-circle">
+      return `<div class="lk-compose is-rec is-circle ${locked ? 'is-locked' : 'is-hold'}">
         <div class="lk-circle-rec" id="lk-circle-rec">
           <video id="lk-circle-preview" playsinline muted autoplay></video>
           <div class="lk-circle-rec__ring"><b id="lk-rec-sec">${clock}</b></div>
           <div class="lk-circle-rec__bar">
             <button class="lk-cbtn is-trash" data-action="lk-rec-cancel" aria-label="Отменить">${lkI('trash', 22)}</button>
-            <small>Кружок</small>
-            <button class="lk-send is-rec" data-action="lk-rec-send" aria-label="Отправить" ${locker.busy ? 'disabled' : ''}>${lkI('send', 20)}</button>
+            <small>${hint}</small>
+            ${locked ? `<button class="lk-send is-rec" data-action="lk-rec-send" aria-label="Отправить" ${locker.busy ? 'disabled' : ''}>${lkI('send', 20)}</button>` : `<span class="lk-rec-holdmark">${lkI('cam', 18)}</span>`}
           </div>
         </div>
       </div>`;
     }
-    return `<div class="lk-compose is-rec">
+    return `<div class="lk-compose is-rec ${locked ? 'is-locked' : 'is-hold'}">
       <div class="lk-recbar">
         <button class="lk-cbtn is-trash" data-action="lk-rec-cancel" aria-label="Отменить">${lkI('trash', 22)}</button>
-        <div class="lk-recbar__main"><i class="lk-recbar__dot"></i><b id="lk-rec-sec">${clock}</b><span class="lk-recbar__wave" aria-hidden="true"><em></em><em></em><em></em><em></em><em></em></span></div>
-        <button class="lk-send is-rec" data-action="lk-rec-send" aria-label="Отправить" ${locker.busy ? 'disabled' : ''}>${lkI('send', 20)}</button>
+        <div class="lk-recbar__main"><i class="lk-recbar__dot"></i><b id="lk-rec-sec">${clock}</b><span class="lk-recbar__wave" aria-hidden="true"><em></em><em></em><em></em><em></em><em></em></span><small class="lk-recbar__hint">${hint}</small></div>
+        ${locked ? `<button class="lk-send is-rec" data-action="lk-rec-send" aria-label="Отправить" ${locker.busy ? 'disabled' : ''}>${lkI('send', 20)}</button>` : `<span class="lk-rec-holdmark">${lkI('mic', 18)}</span>`}
       </div>
     </div>`;
   }
@@ -314,7 +376,7 @@ function lkComposerHtml() {
       <div class="lk-input"><textarea id="lk-draft" rows="1" maxlength="4000" placeholder="Сообщение">${esc(locker.draft || '')}</textarea><button class="lk-cbtn ${locker.panel ? 'is-on' : ''}" data-action="lk-panel" aria-label="Эмодзи и стикеры">${lkI('smile')}</button></div>
       ${(locker.draft || '').trim()
         ? `<button class="lk-send" data-action="lk-send" aria-label="Отправить" ${locker.busy ? 'disabled' : ''}>${lkI('send', 20)}</button>`
-        : `<button class="lk-cbtn is-circle" data-action="lk-circle" aria-label="Кружок">${lkI('cam')}</button><button class="lk-cbtn is-mic" data-action="lk-voice" aria-label="Голосовое">${lkI('mic')}</button>`}
+        : `<button class="lk-cbtn is-recbtn" data-action="lk-rec-tap" aria-label="${(s.lockerRecMode || 'voice') === 'circle' ? 'Кружок · зажми' : 'Голосовое · зажми'}">${lkI((s.lockerRecMode || 'voice') === 'circle' ? 'cam' : 'mic')}</button>`}
     </div>
     ${lkPanelHtml()}
   </div>`;
@@ -521,17 +583,18 @@ function lkStudioRender() {
   if (!root) { root = document.createElement('div'); root.id = 'lk-studio-root'; root.className = 'product'; document.body.append(root); }
   const colors = ['#fff', '#29d4ee', '#ff5a36', '#ffe08a', '#7cf5d3', '#ff3d6e'];
   if (lkStudio.step === 'capture') {
-    root.innerHTML = `<div class="lk-studio" role="dialog" aria-label="Новая история">
-      <header class="lk-studio__top"><button data-action="lk-studio-close" aria-label="Закрыть">${lkI('close', 24)}</button><b>Stories</b><span></span></header>
-      <div class="lk-studio__stage is-cam">
+    root.innerHTML = `<div class="lk-studio lk-snap" role="dialog" aria-label="Новая история">
+      <button class="lk-snap__x" data-action="lk-studio-close" aria-label="Закрыть">${lkI('close', 22)}</button>
+      <button class="lk-snap__flip" data-action="lk-studio-flip" aria-label="Камера">${lkI('flip', 20)}</button>
+      <div class="lk-snap__cam">
         <video id="lk-studio-cam" class="lk-studio__cam ${lkStudio.facing === 'user' ? 'is-mirror' : ''}" autoplay muted playsinline></video>
-        <div class="lk-studio__hint">Сними кадр или выбери из галереи</div>
       </div>
-      <div class="lk-studio__dock">
-        <button class="lk-studio__side" data-action="lk-studio-gallery" aria-label="Галерея">${lkI('photo', 26)}<small>Галерея</small></button>
-        <button class="lk-studio__shutter" data-action="lk-studio-snap" aria-label="Снять"></button>
-        <button class="lk-studio__side" data-action="lk-studio-flip" aria-label="Камера">${lkI('flip', 26)}<small>Камера</small></button>
+      <div class="lk-snap__dock">
+        <button class="lk-snap__gallery" data-action="lk-studio-gallery" aria-label="Галерея">${lkI('photo', 22)}</button>
+        <button class="lk-snap__shutter" data-action="lk-studio-snap" aria-label="Снять"></button>
+        <span class="lk-snap__spacer"></span>
       </div>
+      <p class="lk-snap__tip">Как в Snapchat: кадр или галерея → текст и музыка → отправить</p>
     </div>`;
     if (lkStudio.stream) {
       const video = $('#lk-studio-cam');
@@ -540,36 +603,34 @@ function lkStudioRender() {
     return;
   }
   const ov = lkStudio.overlay;
-  root.innerHTML = `<div class="lk-studio is-edit" role="dialog" aria-label="Редактор истории">
-    <header class="lk-studio__top">
-      <button data-action="lk-studio-back" aria-label="Назад">${lkI('close', 24)}</button>
-      <b>Редактор</b>
-      <button class="lk-studio__send" data-action="lk-studio-publish" ${lkStudio.publishing ? 'disabled' : ''}>${lkStudio.publishing ? '…' : 'Опубликовать'}</button>
-    </header>
-    <div class="lk-studio__stage" id="lk-studio-canvas">
+  root.innerHTML = `<div class="lk-studio lk-snap is-edit" role="dialog" aria-label="Редактор истории">
+    <button class="lk-snap__x" data-action="lk-studio-back" aria-label="Назад">${lkI('close', 22)}</button>
+    <div class="lk-snap__stage" id="lk-studio-canvas">
       ${lkStudio.video
         ? `<video src="${esc(lkStudio.url)}" class="lk-studio__media" autoplay muted loop playsinline></video>`
         : `<img src="${esc(lkStudio.url || '')}" class="lk-studio__media" alt="">`}
-      ${ov.text || lkStudio.tool === 'text' ? `<button class="lk-studio__overlay ${ov.text ? '' : 'is-ghost'}" data-action="lk-studio-tool" data-value="text" style="left:${ov.x}%;top:${ov.y}%;color:${esc(ov.color)}">${esc(ov.text || 'Текст')}</button>` : ''}
+      ${ov.text || lkStudio.tool === 'text' ? `<button class="lk-studio__overlay ${ov.text ? '' : 'is-ghost'}" data-action="lk-studio-drag" style="left:${ov.x}%;top:${ov.y}%;color:${esc(ov.color)}">${esc(ov.text || 'Текст')}</button>` : ''}
       ${lkStudio.music ? `<div class="lk-studio__music">${lkI('music', 14)} ${esc(lkStudio.music.title)}</div>` : ''}
     </div>
-    <div class="lk-studio__tools">
-      <button class="${lkStudio.tool === 'text' ? 'is-on' : ''}" data-action="lk-studio-tool" data-value="text">${lkI('type', 22)}<small>Текст</small></button>
-      <button class="${lkStudio.tool === 'music' ? 'is-on' : ''}" data-action="lk-studio-tool" data-value="music">${lkI('music', 22)}<small>Музыка</small></button>
-      <button data-action="lk-studio-gallery">${lkI('photo', 22)}<small>Медиа</small></button>
-    </div>
-    ${lkStudio.tool === 'text' ? `<div class="lk-studio__sheet">
-      <textarea id="lk-studio-text" class="field" rows="2" maxlength="120" placeholder="Текст поверх фото">${esc(ov.text)}</textarea>
+    <aside class="lk-snap__rail">
+      <button class="${lkStudio.tool === 'text' ? 'is-on' : ''}" data-action="lk-studio-tool" data-value="text"><b>Aa</b><small>Текст</small></button>
+      <button class="${lkStudio.tool === 'music' ? 'is-on' : ''}" data-action="lk-studio-tool" data-value="music">${lkI('music', 18)}<small>Музыка</small></button>
+      <button data-action="lk-studio-gallery">${lkI('photo', 18)}<small>Медиа</small></button>
+    </aside>
+    <button class="lk-snap__send" data-action="lk-studio-publish" ${lkStudio.publishing ? 'disabled' : ''}>${lkStudio.publishing ? '…' : 'Ваша история'} ${lkI('send', 16)}</button>
+    ${lkStudio.tool === 'text' ? `<div class="lk-snap__drawer">
+      <input id="lk-studio-text" class="lk-snap__input" maxlength="120" placeholder="Напиши текст" value="${esc(ov.text)}">
       <div class="lk-studio__colors">${colors.map(c => `<button data-action="lk-studio-color" data-value="${c}" class="${ov.color === c ? 'is-on' : ''}" style="--c:${c}" aria-label="Цвет"></button>`).join('')}</div>
-      <label class="lk-studio__caption">Подпись внизу<textarea id="lk-studio-caption" class="field" rows="2" maxlength="200" placeholder="Необязательно">${esc(lkStudio.caption)}</textarea></label>
+      <input id="lk-studio-caption" class="lk-snap__input is-cap" maxlength="200" placeholder="Подпись (необязательно)" value="${esc(lkStudio.caption)}">
     </div>` : ''}
-    ${lkStudio.tool === 'music' ? `<div class="lk-studio__sheet">
+    ${lkStudio.tool === 'music' ? `<div class="lk-snap__drawer">
       <div class="lk-studio__tracks">
         <button class="${!lkStudio.music ? 'is-on' : ''}" data-action="lk-studio-music" data-value="">Без музыки</button>
         ${lkTracks.map(([id, title]) => `<button class="${lkStudio.music?.id === id ? 'is-on' : ''}" data-action="lk-studio-music" data-value="${id}">${lkI('music', 16)} ${esc(title)}</button>`).join('')}
       </div>
     </div>` : ''}
   </div>`;
+  if (lkStudio.tool === 'text') setTimeout(() => $('#lk-studio-text')?.focus(), 30);
 }
 async function lkStudioPublish() {
   if (!lkStudio.file || lkStudio.publishing) return;
@@ -597,14 +658,14 @@ async function lkStudioPublish() {
   }
 }
 
-const lkRec = { active: false, mode: 'voice', rec: null, chunks: [], stream: null, started: 0, busy: false, tick: 0 };
+const lkRec = { active: false, mode: 'voice', rec: null, chunks: [], stream: null, started: 0, busy: false, tick: 0, locked: false };
 function lkRecCleanup() {
   cancelAnimationFrame(lkRec.tick);
   try { if (lkRec.rec && lkRec.rec.state !== 'inactive') lkRec.rec.stop(); } catch {}
   lkRec.stream?.getTracks?.().forEach(tr => { try { tr.stop(); } catch {} });
   const preview = $('#lk-circle-preview');
   if (preview) preview.srcObject = null;
-  lkRec.active = false; lkRec.rec = null; lkRec.chunks = []; lkRec.stream = null; lkRec.busy = false; lkRec.tick = 0;
+  lkRec.active = false; lkRec.rec = null; lkRec.chunks = []; lkRec.stream = null; lkRec.busy = false; lkRec.tick = 0; lkRec.locked = false;
 }
 function lkRecMime(video) {
   if (video) {
@@ -644,7 +705,7 @@ async function lkRecStart(mode = 'voice') {
     let rec;
     try { rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined); }
     catch { rec = new MediaRecorder(stream); }
-    lkRec.active = true; lkRec.mode = mode; lkRec.rec = rec; lkRec.chunks = []; lkRec.stream = stream; lkRec.started = Date.now(); lkRec.busy = false;
+    lkRec.active = true; lkRec.mode = mode; lkRec.rec = rec; lkRec.chunks = []; lkRec.stream = stream; lkRec.started = Date.now(); lkRec.busy = false; lkRec.locked = false;
     rec.ondataavailable = e => { if (e.data?.size) lkRec.chunks.push(e.data); };
     rec.onerror = () => { toast('Ошибка записи'); lkRecCleanup(); render(); };
     rec.start(200);
@@ -710,6 +771,71 @@ async function lkRecFinish(send) {
   } catch (error) { toast(lkError(error)); }
   finally { locker.busy = false; lkRec.busy = false; render(); lkToBottom(); }
 }
+
+
+const lkHold = { timer: 0, startX: 0, startY: 0, armed: false, started: false, cancel: false };
+function lkRecMode() { return s.lockerRecMode === 'circle' ? 'circle' : 'voice'; }
+function lkRecToggleMode() {
+  s.lockerRecMode = lkRecMode() === 'circle' ? 'voice' : 'circle';
+  persist();
+  lkRefreshComposeRight();
+  toast(s.lockerRecMode === 'circle' ? 'Кружки — зажми кнопку' : 'Голосовые — зажми кнопку');
+}
+function lkHoldReset() {
+  clearTimeout(lkHold.timer);
+  lkHold.timer = 0; lkHold.armed = false; lkHold.started = false; lkHold.cancel = false;
+}
+async function lkHoldDown(e, btn) {
+  if (!btn || lkRec.active || locker.busy || (locker.draft || '').trim()) return;
+  e.preventDefault();
+  const pt = e.touches ? e.touches[0] : e;
+  lkHold.armed = true; lkHold.started = false; lkHold.cancel = false;
+  lkHold.startX = pt.clientX; lkHold.startY = pt.clientY;
+  lkHold.timer = setTimeout(async () => {
+    if (!lkHold.armed) return;
+    lkHold.started = true;
+    await lkRecStart(lkRecMode());
+  }, 160);
+}
+async function lkHoldMove(e) {
+  if (!lkHold.armed && !lkRec.active) return;
+  const pt = e.touches ? e.touches[0] : e;
+  if (!pt) return;
+  const dx = pt.clientX - lkHold.startX, dy = pt.clientY - lkHold.startY;
+  if (dx < -70) {
+    lkHold.cancel = true;
+    document.querySelector('.lk-compose.is-rec')?.classList.add('is-cancel');
+  } else {
+    document.querySelector('.lk-compose.is-rec')?.classList.remove('is-cancel');
+    lkHold.cancel = false;
+  }
+  if (dy < -70 && lkRec.active && !lkRec.locked) {
+    lkRec.locked = true;
+    render();
+    if (lkRec.mode === 'circle') {
+      const preview = $('#lk-circle-preview');
+      if (preview && lkRec.stream) { preview.srcObject = lkRec.stream; preview.play?.().catch(() => {}); }
+    }
+  }
+}
+async function lkHoldUp() {
+  if (!lkHold.armed && !lkRec.active) return;
+  const wasArmed = lkHold.armed, started = lkHold.started, cancel = lkHold.cancel;
+  clearTimeout(lkHold.timer); lkHold.timer = 0; lkHold.armed = false;
+  if (wasArmed && !started) { lkHoldReset(); lkRecToggleMode(); return; }
+  if (!lkRec.active) { lkHoldReset(); return; }
+  if (lkRec.locked) { lkHoldReset(); return; }
+  lkHoldReset();
+  await lkRecFinish(!cancel);
+}
+document.addEventListener('pointerdown', e => {
+  const btn = e.target.closest?.('.lk-cbtn.is-recbtn');
+  if (btn) lkHoldDown(e, btn);
+}, { passive: false });
+document.addEventListener('pointermove', e => { if (lkHold.armed || (lkRec.active && !lkRec.locked)) lkHoldMove(e); }, { passive: true });
+document.addEventListener('pointerup', () => lkHoldUp());
+document.addEventListener('pointercancel', () => lkHoldUp());
+document.addEventListener('contextmenu', e => { if (e.target.closest?.('.lk-cbtn.is-recbtn')) e.preventDefault(); });
 
 /* ---------- Sheets ---------- */
 function lkSheet(html) { modal(`<div class="cv3-sheet lk-sheet">${html}</div>`, 'locker'); }
@@ -791,7 +917,7 @@ function lkEditProfileSheet() {
 function lkPickFile(kind) {
   const input = document.createElement('input');
   input.type = 'file';
-  input.accept = ['media', 'story', 'post'].includes(kind) ? 'image/*,video/*' : kind === 'gif' ? 'image/gif' : '';
+  input.accept = ['media', 'story', 'post'].includes(kind) ? 'image/*,video/*' : kind === 'gif' || kind === 'pack-sticker' ? 'image/png,image/webp,image/jpeg,image/gif' : '';
   if (kind === 'media') input.multiple = true;
   input.onchange = () => lkHandleFiles(kind, [...input.files]);
   input.click();
@@ -800,6 +926,20 @@ async function lkHandleFiles(kind, files) {
   if (!files.length) return;
   if (kind === 'story') { if (!lkStudio.open) lkStudioOpen(); lkStudioUseFile(files[0]); return; }
   if (kind === 'post') { lkPreviewSheet(kind, files[0]); return; }
+  if (kind === 'pack-sticker') {
+    const packId = locker.packId;
+    if (!packId || packId === 'asa-core') { toast('Выбери свой пак, не ASA Core'); return; }
+    locker.busy = true; render();
+    try {
+      const media = await lkUpload(files[0]);
+      const label = (files[0].name || 'Стикер').replace(/\.[^.]+$/, '').slice(0, 40);
+      const data = await lkApi('POST', `stickers/packs/${packId}/items`, { media: media.id, label });
+      locker.packs = data.packs; locker.packsAdmin = true;
+      toast('Стикер добавлен в пак');
+    } catch (error) { toast(lkError(error)); }
+    finally { locker.busy = false; render(); }
+    return;
+  }
   locker.busy = true; toast(files.length > 1 ? `Отправляю файлы: ${files.length}` : 'Отправляю…');
   try {
     for (const file of files) {
@@ -862,7 +1002,12 @@ document.addEventListener('input', e => {
   if (e.target.id === 'lk-studio-text') {
     lkStudio.overlay.text = e.target.value.slice(0, 120);
     const ov = document.querySelector('.lk-studio__overlay');
-    if (ov) ov.textContent = lkStudio.overlay.text || 'Текст';
+    if (ov) {
+      ov.textContent = lkStudio.overlay.text || 'Текст';
+      ov.classList.toggle('is-ghost', !lkStudio.overlay.text);
+    } else if (lkStudio.overlay.text) {
+      lkStudioRender();
+    }
   }
   if (e.target.id === 'lk-studio-caption') lkStudio.caption = e.target.value.slice(0, 200);
 });
@@ -881,15 +1026,7 @@ function lkDraftWatch(e) {
   const had = !!(locker.draft || '').trim();
   const has = !!next.trim();
   locker.draft = next;
-  if (had !== has) {
-    const row = e.target.closest('.lk-compose__row');
-    if (!row) return;
-    const right = has
-      ? `<button class="lk-send" data-action="lk-send" aria-label="Отправить" ${locker.busy ? 'disabled' : ''}>${lkI('send', 20)}</button>`
-      : `<button class="lk-cbtn is-circle" data-action="lk-circle" aria-label="Кружок">${lkI('cam')}</button><button class="lk-cbtn is-mic" data-action="lk-voice" aria-label="Голосовое">${lkI('mic')}</button>`;
-    [...row.querySelectorAll('.lk-send, .is-circle, .is-mic')].forEach(n => n.remove());
-    row.insertAdjacentHTML('beforeend', right);
-  }
+  if (had !== has) lkRefreshComposeRight();
 }
 document.addEventListener('input', lkDraftWatch);
 
@@ -912,14 +1049,54 @@ handleAction = async function (a, v, el) {
   switch (a) {
     case 'lk-tab': locker.tab = v === 'league' ? 'league' : 'chat'; locker.other = null; locker.panel = ''; render(); scrollTo(0, 0); lkLoad(true); return;
     case 'lk-metric': locker.metric = v; render(); lkLoad(true); return;
-    case 'lk-panel': locker.panel = locker.panel ? '' : 'on'; render(); lkToBottom(); return;
+    case 'lk-panel':
+      locker.panel = locker.panel ? '' : 'on';
+      if (locker.panel) await lkLoadPacks();
+      render(); lkToBottom(); return;
     case 'lk-panel-close': locker.panel = ''; render(); return;
-    case 'lk-panel-tab': locker.panelTab = v; render(); lkToBottom(); return;
-    case 'lk-shop-toast': toast(v === 'make-sticker' ? 'Свои стикеры скоро в ASA Game за монеты' : 'Доп. паки эмодзи, стикеров и GIF — в ASA Game за монеты'); return;
-    case 'lk-emoji': { const t = $('#lk-draft'); locker.draft = (t?.value ?? locker.draft ?? '') + v; if (t) t.value = locker.draft; return; }
+    case 'lk-panel-tab': locker.panelTab = v; if (v === 'stickers') await lkLoadPacks(); render(); lkToBottom(); return;
+    case 'lk-shop-toast': toast(v === 'make-sticker' ? 'Свои стикеры — через пак админа или ASA Game' : 'Паки стикеров покупаются за монеты ASA Game'); return;
+    case 'lk-emoji': {
+      const box = $('#lk-draft');
+      locker.draft = (box?.value ?? locker.draft ?? '') + v;
+      if (box) { box.value = locker.draft; box.dispatchEvent(new Event('input', { bubbles: true })); }
+      else lkRefreshComposeRight();
+      return;
+    }
+    case 'lk-pack': locker.packId = v; render(); return;
+    case 'lk-pack-buy':
+      try {
+        const data = await lkApi('POST', 'stickers/buy', { packId: v });
+        locker.packs = data.packs; locker.packsAdmin = !!data.admin; locker.packId = v;
+        toast('Пак открыт. Покупка монетами — в ASA Game');
+        render();
+      } catch (error) { toast(lkError(error)); }
+      return;
+    case 'lk-pack-new':
+      if (!locker.packsAdmin) { toast('Нужен доступ тренера'); return; }
+      lkSheet(`<h2>Новый пак стикеров</h2>
+        <input id="lk-pack-title" class="field" maxlength="60" placeholder="Название пака">
+        <input id="lk-pack-price" class="field" type="number" min="0" max="50000" value="0" placeholder="Цена в монетах ASA Game">
+        ${actionBtn('Создать пак', 'lk-pack-create')}`);
+      return;
+    case 'lk-pack-create':
+      try {
+        const title = ($('#lk-pack-title')?.value || '').trim();
+        const price = Number($('#lk-pack-price')?.value || 0);
+        const data = await lkApi('POST', 'stickers/packs', { title, price });
+        locker.packs = data.packs; locker.packsAdmin = true;
+        locker.packId = data.packs.at(-1)?.id || locker.packId;
+        closeModal(); render(); toast('Пак создан');
+      } catch (error) { toast(lkError(error)); }
+      return;
+    case 'lk-pack-add-sticker':
+      if (!locker.packsAdmin) return;
+      lkPickFile('pack-sticker');
+      return;
     case 'lk-attach': lkAttachSheet(); return;
-    case 'lk-voice': lkRecStart('voice'); return;
-    case 'lk-circle': lkRecStart('circle'); return;
+    case 'lk-rec-tap': return;
+    case 'lk-voice': s.lockerRecMode = 'voice'; persist(); lkRefreshComposeRight(); return;
+    case 'lk-circle': s.lockerRecMode = 'circle'; persist(); lkRefreshComposeRight(); return;
     case 'lk-rec-cancel': await lkRecFinish(false); return;
     case 'lk-rec-send': await lkRecFinish(true); return;
     case 'lk-circle-play': {
@@ -1056,10 +1233,11 @@ handleAction = async function (a, v, el) {
       lkStudio.facing = lkStudio.facing === 'user' ? 'environment' : 'user';
       lkStudioStartCam().catch(() => toast('Не удалось переключить камеру'));
       return;
+    case 'lk-studio-drag': return;
     case 'lk-studio-tool':
       lkStudio.tool = lkStudio.tool === v ? '' : v;
+      if (v === 'text' && !lkStudio.overlay.text) { lkStudio.overlay.x = 50; lkStudio.overlay.y = 45; }
       lkStudioRender();
-      if (v === 'text') setTimeout(() => $('#lk-studio-text')?.focus(), 40);
       return;
     case 'lk-studio-color':
       lkStudio.overlay.color = v || '#fff';

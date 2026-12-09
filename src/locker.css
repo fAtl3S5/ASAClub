@@ -175,90 +175,56 @@
 #lk-story-root .lk-ava { --c1: #01002a; --c2: #03205a; flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 17px; background: linear-gradient(150deg, var(--c1), var(--c2)) }
 
 /* Snapchat/IG story studio */
-#lk-studio-root .lk-studio { position: fixed; inset: 0; z-index: 1100; display: grid; grid-template-rows: auto 1fr auto auto; background: #05070f; color: #fff; padding: calc(8px + env(safe-area-inset-top)) 0 calc(12px + env(safe-area-inset-bottom)) }
-#lk-studio-root .lk-studio__top { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 8px; padding: 4px 12px 10px; z-index: 3 }
-#lk-studio-root .lk-studio__top b { text-align: center; font: 800 15px/1 Manrope, sans-serif; letter-spacing: .02em }
-#lk-studio-root .lk-studio__top > button:first-child { width: 40px; height: 40px; border: 0; border-radius: 50%; background: rgba(255,255,255,.08); color: #fff; display: grid; place-items: center; cursor: pointer }
-#lk-studio-root .lk-studio__send { border: 0; border-radius: 999px; padding: 10px 16px; background: linear-gradient(135deg, #29d4ee, #5b8cff); color: #041018; font: 800 13px/1 Manrope, sans-serif; cursor: pointer }
-#lk-studio-root .lk-studio__send:disabled { opacity: .55 }
-#lk-studio-root .lk-studio__stage { position: relative; margin: 0 10px; border-radius: 22px; overflow: hidden; background: #0b1020; min-height: 0 }
-#lk-studio-root .lk-studio__stage.is-cam { display: grid }
+#lk-studio-root .lk-snap { position: fixed; inset: 0; z-index: 1100; background: #000; color: #fff; display: grid; grid-template-rows: 1fr auto; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom) }
+#lk-studio-root .lk-snap__x, #lk-studio-root .lk-snap__flip { position: absolute; top: calc(10px + env(safe-area-inset-top)); z-index: 5; width: 40px; height: 40px; border: 0; border-radius: 50%; background: rgba(0,0,0,.35); color: #fff; display: grid; place-items: center; cursor: pointer }
+#lk-studio-root .lk-snap__x { left: 12px }
+#lk-studio-root .lk-snap__flip { right: 12px }
+#lk-studio-root .lk-snap__cam, #lk-studio-root .lk-snap__stage { position: absolute; inset: 0; overflow: hidden; background: #05070f }
 #lk-studio-root .lk-studio__cam, #lk-studio-root .lk-studio__media { width: 100%; height: 100%; object-fit: cover; display: block; background: #000 }
 #lk-studio-root .lk-studio__cam.is-mirror { transform: scaleX(-1) }
-#lk-studio-root .lk-studio__hint { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); padding: 8px 14px; border-radius: 999px; background: rgba(0,0,0,.45); font: 600 12px/1 Manrope, sans-serif; white-space: nowrap }
+#lk-studio-root .lk-snap__dock { position: absolute; left: 0; right: 0; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 4; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 22px }
+#lk-studio-root .lk-snap__gallery { width: 48px; height: 48px; border-radius: 14px; border: 0; background: rgba(255,255,255,.14); color: #fff; display: grid; place-items: center; cursor: pointer; justify-self: start }
+#lk-studio-root .lk-snap__shutter { width: 76px; height: 76px; border-radius: 50%; border: 4px solid #fff; background: radial-gradient(circle at 50% 50%, #fff 0 58%, transparent 60%); box-shadow: 0 0 0 3px rgba(41,212,238,.35); cursor: pointer }
+#lk-studio-root .lk-snap__spacer { width: 48px; justify-self: end }
+#lk-studio-root .lk-snap__tip { position: absolute; left: 50%; bottom: calc(110px + env(safe-area-inset-bottom)); transform: translateX(-50%); margin: 0; padding: 8px 12px; border-radius: 999px; background: rgba(0,0,0,.45); font: 600 12px/1 Manrope, sans-serif; white-space: nowrap; z-index: 4 }
+#lk-studio-root .lk-snap.is-edit .lk-snap__stage { inset: 0 }
+#lk-studio-root .lk-snap__rail { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); z-index: 5; display: grid; gap: 10px }
+#lk-studio-root .lk-snap__rail button { width: 54px; min-height: 54px; border: 0; border-radius: 16px; background: rgba(8,12,24,.45); backdrop-filter: blur(10px); color: #fff; display: grid; place-items: center; gap: 2px; cursor: pointer; font: 800 16px/1 Manrope, sans-serif }
+#lk-studio-root .lk-snap__rail button small { font: 700 10px/1 Manrope, sans-serif; opacity: .85 }
+#lk-studio-root .lk-snap__rail button.is-on { background: rgba(41,212,238,.28); box-shadow: inset 0 0 0 1px rgba(41,212,238,.55) }
+#lk-studio-root .lk-snap__send { position: absolute; right: 14px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 6; border: 0; border-radius: 999px; padding: 12px 16px; display: inline-flex; align-items: center; gap: 8px; background: #fff; color: #041018; font: 800 13px/1 Manrope, sans-serif; cursor: pointer }
+#lk-studio-root .lk-snap__send:disabled { opacity: .55 }
+#lk-studio-root .lk-snap__drawer { position: absolute; left: 12px; right: 78px; bottom: calc(72px + env(safe-area-inset-bottom)); z-index: 6; padding: 12px; border-radius: 18px; background: rgba(8,12,24,.78); backdrop-filter: blur(14px); display: grid; gap: 10px }
+#lk-studio-root .lk-snap__input { width: 100%; border: 0; border-radius: 12px; padding: 12px 14px; background: rgba(255,255,255,.1); color: #fff; font: 700 16px/1.2 Manrope, sans-serif }
+#lk-studio-root .lk-snap__input.is-cap { font-size: 13px; font-weight: 600; opacity: .95 }
 #lk-studio-root .lk-studio__overlay.is-ghost { opacity: .45 }
-#lk-studio-root .lk-studio__overlay { position: absolute; transform: translate(-50%, -50%); z-index: 2; max-width: 82%; padding: .4em .6em; border: 0; border-radius: 12px; background: rgba(0,0,0,.28); font: 800 clamp(24px, 7vw, 36px)/1.15 Manrope, sans-serif; text-shadow: 0 2px 14px rgba(0,0,0,.5); cursor: grab; touch-action: none }
-#lk-studio-root .lk-studio__music { position: absolute; left: 14px; bottom: 16px; z-index: 2; display: inline-flex; align-items: center; gap: 7px; padding: 8px 12px; border-radius: 999px; background: rgba(8,12,24,.55); backdrop-filter: blur(10px); font: 700 12px/1 Manrope, sans-serif }
-#lk-studio-root .lk-studio__dock { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; padding: 18px 22px 8px }
-#lk-studio-root .lk-studio__side { justify-self: center; display: grid; justify-items: center; gap: 6px; border: 0; background: none; color: #fff; cursor: pointer; font: 700 11px/1 Manrope, sans-serif; opacity: .92 }
-#lk-studio-root .lk-studio__shutter { width: 74px; height: 74px; border-radius: 50%; border: 4px solid #fff; background: radial-gradient(circle at 50% 50%, #fff 0 58%, transparent 60%); box-shadow: 0 0 0 3px rgba(41,212,238,.35); cursor: pointer; justify-self: center }
-#lk-studio-root .lk-studio__tools { display: flex; justify-content: center; gap: 8px; padding: 12px 12px 4px }
-#lk-studio-root .lk-studio__tools button { min-width: 72px; display: grid; justify-items: center; gap: 5px; padding: 10px 12px; border: 0; border-radius: 16px; background: rgba(255,255,255,.08); color: #fff; cursor: pointer; font: 700 11px/1 Manrope, sans-serif }
-#lk-studio-root .lk-studio__tools button.is-on { background: rgba(41,212,238,.22); box-shadow: inset 0 0 0 1px rgba(41,212,238,.55) }
-#lk-studio-root .lk-studio__sheet { margin: 8px 12px 0; padding: 12px; border-radius: 18px; background: rgba(16,22,40,.92); display: grid; gap: 10px }
-#lk-studio-root .lk-studio__sheet .field { background: rgba(255,255,255,.06); color: #fff; border-color: rgba(255,255,255,.12) }
+#lk-studio-root .lk-studio__overlay { position: absolute; transform: translate(-50%, -50%); z-index: 2; max-width: 82%; padding: .4em .6em; border: 0; border-radius: 12px; background: rgba(0,0,0,.28); font: 800 clamp(24px, 7vw, 40px)/1.15 Manrope, sans-serif; text-shadow: 0 2px 14px rgba(0,0,0,.5); cursor: grab; touch-action: none }
+#lk-studio-root .lk-studio__music { position: absolute; left: 14px; bottom: 110px; z-index: 2; display: inline-flex; align-items: center; gap: 7px; padding: 8px 12px; border-radius: 999px; background: rgba(8,12,24,.55); backdrop-filter: blur(10px); font: 700 12px/1 Manrope, sans-serif }
 #lk-studio-root .lk-studio__colors { display: flex; gap: 8px; flex-wrap: wrap }
 #lk-studio-root .lk-studio__colors button { width: 28px; height: 28px; border-radius: 50%; border: 2px solid transparent; background: var(--c); cursor: pointer }
 #lk-studio-root .lk-studio__colors button.is-on { border-color: #fff; box-shadow: 0 0 0 2px rgba(41,212,238,.55) }
-#lk-studio-root .lk-studio__caption { display: grid; gap: 6px; font: 700 12px/1 Manrope, sans-serif; color: rgba(255,255,255,.72) }
 #lk-studio-root .lk-studio__tracks { display: grid; gap: 8px; max-height: 180px; overflow: auto }
 #lk-studio-root .lk-studio__tracks button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 12px 14px; border: 0; border-radius: 14px; background: rgba(255,255,255,.06); color: #fff; font: 700 13px/1 Manrope, sans-serif; cursor: pointer; text-align: left }
 #lk-studio-root .lk-studio__tracks button.is-on { background: rgba(41,212,238,.2); box-shadow: inset 0 0 0 1px rgba(41,212,238,.45) }
 
-/* Profile */
-.product .lk-back { display: inline-flex; align-items: center; gap: 4px; margin-bottom: 10px; padding: 0; border: 0; background: none; color: var(--asa-accent-ink); font: 700 13px Manrope, sans-serif; cursor: pointer }
-.product .lk-ig__head { display: flex; align-items: center; gap: 18px }
-.product .lk-ig__counts { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); text-align: center }
-.product .lk-ig__counts b { display: block; font: 700 19px Manrope, sans-serif }
-.product .lk-ig__counts small { font-size: 12px; color: var(--asa-muted) }
-.product .lk-ig__bio { display: grid; gap: 2px; margin: 12px 0 }
-.product .lk-ig__bio b { font-size: 15px } .product .lk-ig__bio b em { font-style: normal; color: var(--asa-accent-ink) }
-.product .lk-ig__bio small { font-size: 13px; color: var(--asa-muted) }
-.product .lk-ig__bio p { margin: 4px 0 0; font-size: 14px; line-height: 1.4; white-space: pre-wrap }
-.product .lk-ig__bio p.is-muted { color: var(--asa-muted) }
-.product .lk-ig__actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px }
-.product .lk-ig__actions button { margin: 0; min-height: 40px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px }
-.product .lk-ig__tabbar { display: grid; place-items: center; margin: 14px 0 2px; padding: 8px; border-top: 1px solid color-mix(in srgb, var(--asa-ink) 10%, transparent); color: var(--asa-ink) }
-.product .lk-ig__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin: 0 -16px }
-.product .lk-ig__grid button { position: relative; aspect-ratio: 1; padding: 0; border: 0; background: var(--asa-surface); cursor: pointer; overflow: hidden }
-.product .lk-ig__grid :is(img, video) { width: 100%; height: 100%; object-fit: cover; display: block }
-.product .lk-ig__grid i { position: absolute; top: 6px; right: 8px; color: #fff; font-style: normal; text-shadow: 0 1px 4px rgba(0,0,0,.6) }
-.product .lk-ig__none { display: grid; justify-items: center; gap: 6px; padding: 34px 20px; text-align: center; color: var(--asa-muted) }
-.product .lk-ig__none b { color: var(--asa-ink) } .product .lk-ig__none p { margin: 0; font-size: 13px }
-.product .lk-post :is(img, video) { display: block; width: 100%; border-radius: 14px }
-.product .lk-post__bar { display: flex; align-items: center; gap: 10px; margin: 10px 0 4px }
-.product .lk-post__bar small { flex: 1; color: var(--asa-muted) }
-.product .lk-post__bar button { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; color: var(--asa-ink); font: 700 15px Manrope, sans-serif; cursor: pointer }
-.product .lk-post__bar button.is-on { color: #e03131 }
-.product .lk-post__bar button.is-on svg { fill: currentColor }
-.product .lk-post p { margin: 0; font-size: 14px; line-height: 1.45; white-space: pre-wrap }
-
-/* Empty/skeleton/league */
-.product .lk-empty { display: grid; justify-items: center; gap: 6px; padding: 30px 16px; text-align: center }
-.product .lk-empty .lk-st { width: 120px; height: 120px }
-.product .lk-empty b { font-size: 16px } .product .lk-empty p { margin: 0; font-size: 13px; color: var(--asa-muted) }
-.product .lk-note { display: flex; gap: 8px; border-radius: 12px; padding: 10px 12px; font-size: 13px; margin: 0 0 10px; background: var(--asa-soft) }
-.product .lk-note.is-warn { background: color-mix(in srgb, #f07a2b 14%, var(--asa-surface)) }
-.product .lk-skeleton { display: grid; gap: 8px; padding: 8px 0 }
-.product .lk-skeleton i { width: 70%; height: 54px; border-radius: 18px; background: var(--asa-surface); animation: lk-fade 1.4s ease-in-out infinite }
-.product .lk-skeleton i.is-r { justify-self: end }
-.product .lk-myrank { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px }
-.product .lk-myrank > div { padding: 14px; border-radius: 16px; background: var(--asa-surface); display: grid; gap: 2px }
-.product .lk-myrank > div:first-child { color: #fff; background: var(--asa-grad-navy, #01002a) }
-.product .lk-myrank b { font: 600 30px Oswald, sans-serif }
-.product .lk-league { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px }
-.product .lk-league li { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px }
-.product .lk-league li.is-me { background: var(--asa-soft) }
-.product .lk-rank { width: 24px; text-align: center; font: 600 14px Oswald, sans-serif; color: var(--asa-muted) }
-.product .lk-who { display: grid; gap: 1px; min-width: 0; flex: 1 }
-.product .lk-who b { font-size: 14px } .product .lk-who small { font-size: 12px; color: var(--asa-muted) }
-.product .lk-val { font: 600 18px Oswald, sans-serif }
-
-/* Dark theme */
 :root[data-theme="dark"] .product .lk-bubble { background: #1c2438; box-shadow: none }
 :root[data-theme="dark"] .product .lk-row.is-mine .lk-bubble { background: #0f4c63 }
 :root[data-theme="dark"] .product .lk-row.is-mine .lk-meta, :root[data-theme="dark"] .product .lk-row.is-mine .lk-meta i { color: #9fe6f7 }
 :root[data-theme="dark"] .product .lk-bubble.is-bare { background: none }
+
+.product .lk-panel__packs { display: flex; gap: 6px; overflow-x: auto; padding: 6px 8px 0; scrollbar-width: none }
+.product .lk-panel__packs::-webkit-scrollbar { display: none }
+.product .lk-panel__packs button { flex: none; border: 0; border-radius: 999px; padding: 7px 12px; background: color-mix(in srgb, var(--asa-ink) 6%, transparent); color: var(--asa-ink); font: 700 12px Manrope, sans-serif; cursor: pointer }
+.product .lk-panel__packs button.is-on { background: color-mix(in srgb, var(--asa-accent) 28%, transparent) }
+.product .lk-panel__packs button.is-lock { opacity: .75 }
+.product .lk-panel__locked { display: grid; gap: 8px; place-items: center; padding: 24px 16px; text-align: center }
+.product .lk-panel__locked button { border: 0; border-radius: 999px; padding: 10px 16px; background: var(--asa-accent); color: var(--asa-navy, #01002a); font: 800 13px Manrope, sans-serif; cursor: pointer }
+.product .lk-cbtn.is-recbtn { color: var(--asa-muted); touch-action: none; user-select: none }
+.product .lk-cbtn.is-recbtn:active { color: #e03131 }
+.product .lk-compose.is-rec.is-cancel { outline: 2px solid #e03131 }
+.product .lk-recbar__hint { margin-left: auto; font: 700 11px Manrope, sans-serif; color: var(--asa-muted); white-space: nowrap }
+.product .lk-rec-holdmark { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: #e03131; color: #fff }
+
 :root[data-theme="dark"] .product :is(.lk-input, .lk-panel, .lk-replybar, .lk-reacts button, .lk-story__ring, .lk-compose.is-readonly p, .lk-asme.is-block) { background: #1c2438; box-shadow: none }
 :root[data-theme="dark"] .product .lk-compose { background: color-mix(in srgb, #090c1b 88%, transparent) }
 :root[data-theme="dark"] .product .lk-tabs button.is-on { background: #1c2438 }
