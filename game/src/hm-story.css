@@ -47,8 +47,18 @@
   height: 100%;
   overflow: hidden;
 }
-.hm-story[data-mode="offer"] .hm-story__stage,
-.hm-story[data-mode="title"] .hm-story__stage {
+.hm-story[data-mode="offer"] .hm-story__stage {
+  padding: 0;
+  place-items: stretch;
+}
+/* Name / confirm / form steps: no art, only room for top controls. */
+.hm-story[data-mode="title"] {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.hm-story[data-mode="title"] .hm-story__stage,
+.hm-story__stage[data-empty="1"] {
+  height: auto;
+  min-height: calc(48px + env(safe-area-inset-top));
   padding: 0;
   place-items: stretch;
 }
@@ -68,10 +78,6 @@
   object-fit: cover;
   object-position: center 18%;
   display: block;
-}
-.hm-story__hero--dim .hm-story__keyart {
-  filter: brightness(.7) saturate(.95);
-  object-position: center 28%;
 }
 .hm-story__hero-copy {
   position: absolute;
@@ -101,15 +107,6 @@
   object-position: center 18%;
   box-shadow: 0 24px 60px -28px rgba(0, 0, 0, .85), 0 0 0 1px rgba(255, 255, 255, .08);
   animation: hs-in .35s ease;
-}
-.hm-story[data-mode="title"] .hm-story__portrait {
-  width: min(78vw, 360px);
-  border-radius: 0;
-  height: 100%;
-  aspect-ratio: auto;
-  object-fit: cover;
-  object-position: center 20%;
-  box-shadow: none;
 }
 
 .hm-story__panel {
@@ -153,14 +150,24 @@
   color: var(--hs-muted);
   white-space: pre-wrap;
 }
-.hm-story[data-mode="offer"] .hm-story__panel,
-.hm-story[data-mode="title"] .hm-story__panel {
+.hm-story[data-mode="offer"] .hm-story__panel {
   gap: 10px;
   margin-top: 0;
   padding-top: 16px;
   border-radius: 22px 22px 0 0;
   background: #101a2e;
   box-shadow: none;
+}
+.hm-story[data-mode="title"] .hm-story__panel {
+  gap: 12px;
+  margin-top: 0;
+  height: 100%;
+  border-radius: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  padding-top: 8px;
+  align-content: start;
 }
 .hm-story[data-mode="offer"] .hm-story__text,
 .hm-story[data-mode="title"] .hm-story__text {

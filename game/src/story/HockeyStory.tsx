@@ -87,9 +87,6 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onComplete }: Pr
   const clubLocked = Boolean(createdClub?.created || save.clubName);
   const isTitle = scene.kind === 'offer' || scene.kind === 'confirm' || scene.kind === 'name';
   const mode = scene.kind === 'offer' ? 'offer' : isTitle ? 'title' : 'dialog';
-  const mikhailArt = storyPortrait('mikhail', scene.id === 'call_ring' ? 'neutral' : 'serious');
-  const showMikhailArt = scene.kind === 'name' || scene.input === 'heroName' || scene.id === 'call_ring';
-  const showFallbackKeyArt = !portraitSrc && !showMikhailArt && scene.kind !== 'offer';
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -177,7 +174,7 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onComplete }: Pr
         ) : <span />}
       </div>
 
-      <div className="hm-story__stage">
+      <div className="hm-story__stage" data-empty={scene.kind !== 'offer' && !portraitSrc ? '1' : undefined}>
         {scene.kind === 'offer' ? (
           <div className="hm-story__hero">
             <img className="hm-story__keyart" src={storyOfferKeyArt} alt="" />
@@ -186,14 +183,8 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onComplete }: Pr
               <h1 className="hm-story__title">Основание клуба</h1>
             </div>
           </div>
-        ) : showMikhailArt ? (
-          <img className="hm-story__portrait" src={mikhailArt} alt="Михаил Черкасов" />
         ) : portraitSrc ? (
           <img key={`${scene.speaker}-${scene.emotion}-${scene.id}`} className="hm-story__portrait" src={portraitSrc} alt={who} />
-        ) : showFallbackKeyArt ? (
-          <div className="hm-story__hero hm-story__hero--dim">
-            <img className="hm-story__keyart" src={storyOfferKeyArt} alt="" />
-          </div>
         ) : null}
       </div>
 
