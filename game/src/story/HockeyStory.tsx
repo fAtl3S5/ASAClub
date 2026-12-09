@@ -61,8 +61,12 @@ function choiceClass(scene: StoryScene, choice: StoryChoice, index: number) {
 export function HockeyStory({ uid, initialClub, onSkipToEditor, onComplete }: Props) {
   const [save, setSave] = useState<StorySave>(() => {
     const loaded = loadStory(uid);
+    // Resume mid-story exactly where the athlete left; only brand-new saves start at offer.
     if (loaded.status === 'idle') {
-      return saveStory(uid, { ...loaded, status: 'playing', sceneId: 'offer' });
+      return saveStory(uid, { ...loaded, status: 'playing', sceneId: loaded.sceneId || 'offer' });
+    }
+    if (loaded.status === 'playing' && !STORY[loaded.sceneId]) {
+      return saveStory(uid, { ...loaded, sceneId: 'offer' });
     }
     return loaded;
   });
@@ -83,14 +87,30 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onComplete }: Pr
   const clubLocked = Boolean(createdClub?.created || save.clubName);
   const isTitle = scene.kind === 'offer' || scene.kind === 'confirm' || scene.kind === 'name';
   const mode = scene.kind === 'offer' ? 'offer' : isTitle ? 'title' : 'dialog';
+  const mikhailArt = storyPortrait('mikhail', scene.id === 'call_ring' ? 'neutral' : 'serious');
+  const showMikhailArt = scene.kind === 'name' || scene.input === 'heroName' || scene.id === 'call_ring';
+  const showFallbackKeyArt = !portraitSrc && !showMikhailArt && scene.kind !== 'offer';
 
   useEffect(() => {
-    if (mode !== 'offer') return;
     window.scrollTo({ top: 0, behavior: 'auto' });
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => { document.body.style.overflow = prev; };
-  }, [mode]);
+  }, []);
+
+  // Flush the current scene if the athlete closes Telegram mid-run.
+  useEffect(() => {
+    const flush = () => {
+      try { saveStory(uid, { ...save, status: save.status === 'idle' ? 'playing' : save.status }); } catch { /* ignore */ }
+    };
+    const onHide = () => { if (document.visibilityState === 'hidden') flush(); };
+    window.addEventListener('pagehide', flush);
+    document.addEventListener('visibilitychange', onHide);
+    return () => {
+      window.removeEventListener('pagehide', flush);
+      document.removeEventListener('visibilitychange', onHide);
+    };
+  }, [uid, save]);
 
   function persist(next: StorySave) {
     const stored = saveStory(uid, next);
@@ -138,6 +158,7 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onComplete }: Pr
 
   function restart() {
     if (clubLocked) return;
+    if (!window.confirm('Сбросить сюжет и начать с начала?')) return;
     const fresh = saveStory(uid, { ...defaultSave(), status: 'playing', sceneId: 'offer' });
     setSave(fresh);
     setFirstName('');
@@ -148,9 +169,9 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onComplete }: Pr
   return (
     <div className="hm-story" data-bg={scene.bg || 'night'} data-mode={mode}>
       <div className="hm-story__top">
-        {!clubLocked ? (
+        {!clubLocked && scene.kind === 'offer' ? (
           <button type="button" onClick={restart}>Заново</button>
-        ) : <HockeyStoryAdminReset uid={uid} compact />}
+        ) : clubLocked ? <HockeyStoryAdminReset uid={uid} compact /> : <span />}
         {!clubLocked && scene.kind !== 'offer' ? (
           <button type="button" onClick={() => go('skip1')}>Без истории</button>
         ) : <span />}
@@ -165,8 +186,14 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onComplete }: Pr
               <h1 className="hm-story__title">Основание клуба</h1>
             </div>
           </div>
+        ) : showMikhailArt ? (
+          <img className="hm-story__portrait" src={mikhailArt} alt="Михаил Черкасов" />
         ) : portraitSrc ? (
           <img key={`${scene.speaker}-${scene.emotion}-${scene.id}`} className="hm-story__portrait" src={portraitSrc} alt={who} />
+        ) : showFallbackKeyArt ? (
+          <div className="hm-story__hero hm-story__hero--dim">
+            <img className="hm-story__keyart" src={storyOfferKeyArt} alt="" />
+          </div>
         ) : null}
       </div>
 

@@ -24,14 +24,26 @@ export type StorySave = {
 
 const KEY = (uid: string) => `asa.hm.story.v1:${uid || 'guest'}`;
 
-export function storyUidFromTelegram() {
+function readTelegramUserId(): string | null {
   try {
-    const tg = (window as unknown as { Telegram?: { WebApp?: { initDataUnsafe?: { user?: { id?: number } } } } }).Telegram?.WebApp;
-    const id = tg?.initDataUnsafe?.user?.id;
-    return id ? String(id) : 'guest';
+    const tg = (window as unknown as {
+      Telegram?: { WebApp?: { initData?: string; initDataUnsafe?: { user?: { id?: number } } } };
+    }).Telegram?.WebApp;
+    const unsafe = tg?.initDataUnsafe?.user?.id;
+    if (typeof unsafe === 'number' && Number.isSafeInteger(unsafe) && unsafe > 0) {
+      return String(unsafe);
+    }
+    const rawUser = new URLSearchParams(tg?.initData || '').get('user');
+    if (!rawUser) return null;
+    const id = JSON.parse(rawUser)?.id;
+    return typeof id === 'number' && Number.isSafeInteger(id) && id > 0 ? String(id) : null;
   } catch {
-    return 'guest';
+    return null;
   }
+}
+
+export function storyUidFromTelegram() {
+  return readTelegramUserId() || 'guest';
 }
 
 export const defaultFlags = (): StoryFlags => ({
@@ -43,24 +55,70 @@ export const defaultSave = (): StorySave => ({
   status: 'idle', sceneId: 'offer', heroName: '', heroLast: '', flags: defaultFlags(), updatedAt: Date.now(),
 });
 
-export function loadStory(uid: string): StorySave {
+function parseSave(raw: string | null): StorySave | null {
+  if (!raw) return null;
   try {
-    const raw = localStorage.getItem(KEY(uid));
-    if (!raw) return defaultSave();
-    return { ...defaultSave(), ...JSON.parse(raw), flags: { ...defaultFlags(), ...(JSON.parse(raw).flags || {}) } };
+    const parsed = JSON.parse(raw) as Partial<StorySave>;
+    return {
+      ...defaultSave(),
+      ...parsed,
+      flags: { ...defaultFlags(), ...(parsed.flags || {}) },
+      sceneId: typeof parsed.sceneId === 'string' && parsed.sceneId ? parsed.sceneId : 'offer',
+      status: parsed.status || 'idle',
+    };
   } catch {
-    return defaultSave();
+    return null;
   }
+}
+
+function readRaw(uid: string): StorySave | null {
+  try {
+    return parseSave(localStorage.getItem(KEY(uid)));
+  } catch {
+    return null;
+  }
+}
+
+/** Prefer the furthest in-progress save when Telegram id arrives after a guest session. */
+function migrateGuestProgress(uid: string): void {
+  if (!uid || uid === 'guest') return;
+  try {
+    const guest = readRaw('guest');
+    if (!guest) return;
+    const mine = readRaw(uid);
+    const guestPlaying = guest.status === 'playing' || guest.status === 'idle';
+    if (!guestPlaying) return;
+    if (!mine || mine.status === 'idle' || (mine.updatedAt || 0) < (guest.updatedAt || 0)) {
+      localStorage.setItem(KEY(uid), JSON.stringify({ ...guest, updatedAt: Date.now() }));
+    }
+    localStorage.removeItem(KEY('guest'));
+  } catch { /* ignore */ }
+}
+
+export function loadStory(uid: string): StorySave {
+  migrateGuestProgress(uid);
+  return readRaw(uid) || defaultSave();
 }
 
 export function saveStory(uid: string, save: StorySave) {
   const next = { ...save, updatedAt: Date.now() };
-  localStorage.setItem(KEY(uid), JSON.stringify(next));
+  try {
+    localStorage.setItem(KEY(uid), JSON.stringify(next));
+    // Keep a guest mirror only while Telegram id is still missing.
+    if (uid === 'guest') {
+      /* no-op */
+    } else {
+      try { localStorage.removeItem(KEY('guest')); } catch { /* ignore */ }
+    }
+  } catch { /* storage unavailable */ }
   return next;
 }
 
 export function clearStory(uid: string) {
-  try { localStorage.removeItem(KEY(uid)); } catch { /* ignore */ }
+  try {
+    localStorage.removeItem(KEY(uid));
+    localStorage.removeItem(KEY('guest'));
+  } catch { /* ignore */ }
   return defaultSave();
 }
 
@@ -75,6 +133,16 @@ export function setForceStory(uid: string, on: boolean) {
 
 export function isForceStory(uid: string) {
   try { return localStorage.getItem(FORCE_KEY(uid)) === '1'; } catch { return false; }
+}
+
+/** Unfinished founding story must reopen on the last saved scene. */
+export function shouldResumeStory(save: StorySave, clubCreated: boolean): boolean {
+  if (save.status === 'playing') {
+    if (!clubCreated) return true;
+    return Boolean(save.clubName);
+  }
+  if (clubCreated) return false;
+  return save.status !== 'skipped' && save.status !== 'done';
 }
 
 export function bump(flags: StoryFlags, key: keyof Pick<StoryFlags, 'trust' | 'money' | 'form' | 'rep'>, delta: number): StoryFlags {

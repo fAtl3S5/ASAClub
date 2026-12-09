@@ -5,7 +5,7 @@ import { clubApi, type ClubSettings } from '../api/hockey';
 import { ClubEditor } from './HockeyClub';
 import { HockeyClubContext } from './hockeyClubContext';
 import { HockeyStory } from '../story/HockeyStory';
-import { isForceStory, loadStory, setForceStory, storyUidFromTelegram } from '../story/storage';
+import { isForceStory, loadStory, setForceStory, shouldResumeStory, storyUidFromTelegram } from '../story/storage';
 import '../cardgame.css';
 import '../hockey-fonts.css';
 import '../hockey.css';
@@ -15,19 +15,16 @@ import './hockey-club-gate.css';
 
 function pickEntry(clubCreated: boolean, forceStoryQuery: boolean): 'story' | 'editor' | 'play' {
   const uid = storyUidFromTelegram();
+  const save = loadStory(uid);
   // Admin «сюжет заново» / ?story=1: open VN even if the club row still exists.
   if (forceStoryQuery || isForceStory(uid)) {
     if (!clubCreated) setForceStory(uid, false);
     return 'story';
   }
-  if (clubCreated) {
-    const save = loadStory(uid);
-    // Resume VN only if club was made inside an unfinished story run.
-    if (save.status === 'playing' && save.clubName) return 'story';
-    return 'play';
-  }
-  const save = loadStory(uid);
-  return save.status === 'skipped' ? 'editor' : 'story';
+  // Unfinished story always resumes on the last saved scene — before or after club create.
+  if (shouldResumeStory(save, clubCreated)) return 'story';
+  if (clubCreated) return 'play';
+  return 'editor';
 }
 
 /** Route boundary: no manager screen or its requests mount before a team exists. */
