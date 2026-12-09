@@ -26,7 +26,8 @@
 .hm-story[data-bg="ice"] { background: linear-gradient(160deg, #0c1c28, #1a3a4a 50%, #0a1820); }
 
 .hm-story[data-mode="offer"] {
-  grid-template-rows: minmax(0, 1fr) auto;
+  background: #101a2e;
+  grid-template-rows: auto minmax(0, 1fr);
 }
 .hm-story[data-mode="title"] {
   grid-template-rows: minmax(180px, 38svh) auto;
@@ -40,7 +41,7 @@
   min-height: 0;
 }
 .hm-story[data-mode="offer"] .hm-story__stage {
-  padding: 0;
+  padding: calc(8px + env(safe-area-inset-top)) 0 0;
   place-items: stretch;
 }
 .hm-story[data-mode="title"] .hm-story__stage {
@@ -48,22 +49,39 @@
   padding-bottom: 0;
 }
 
-.hm-story__keyart {
+.hm-story__hero {
+  position: relative;
   width: 100%;
-  height: 100%;
-  min-height: 48svh;
-  object-fit: cover;
-  object-position: center 28%;
-  display: block;
+  max-height: min(44svh, 360px);
+  overflow: hidden;
+  border-radius: 0 0 22px 22px;
   animation: hs-in .45s ease;
 }
-.hm-story[data-mode="offer"] .hm-story__stage::after {
-  content: '';
+.hm-story__keyart {
+  width: 100%;
+  height: min(44svh, 360px);
+  object-fit: cover;
+  object-position: center 35%;
+  display: block;
+}
+.hm-story__hero-copy {
   position: absolute;
-  inset: auto 0 0;
-  height: 42%;
-  pointer-events: none;
-  background: linear-gradient(180deg, transparent, rgba(7, 14, 28, .55) 42%, #101a2e 92%);
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  z-index: 2;
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(8, 16, 32, .28), rgba(8, 16, 32, .78));
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, .12);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, .28);
+}
+.hm-story__hero-copy .hm-story__kicker,
+.hm-story__hero-copy .hm-story__title {
+  text-shadow: 0 2px 12px rgba(0, 0, 0, .45);
 }
 
 .hm-story__portrait {
@@ -117,9 +135,12 @@
 }
 .hm-story[data-mode="offer"] .hm-story__panel {
   gap: 10px;
-  padding-top: 14px;
+  margin-top: -10px;
+  padding-top: 18px;
+  border-radius: 22px 22px 0 0;
   background: #101a2e;
   box-shadow: none;
+  align-content: start;
 }
 .hm-story[data-mode="offer"] .hm-story__text {
   color: rgba(244, 247, 251, .88);
@@ -204,7 +225,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .hm-story__portrait,
-  .hm-story__keyart { animation: none; }
+  .hm-story__hero { animation: none; }
 }
 
 /* Solid panel — hut theme washes out translucent reds. */

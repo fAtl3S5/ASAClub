@@ -150,7 +150,13 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onComplete }: Pr
 
       <div className="hm-story__stage">
         {scene.kind === 'offer' ? (
-          <img className="hm-story__keyart" src={storyOfferKeyArt} alt="Основание клуба ASA" />
+          <div className="hm-story__hero">
+            <img className="hm-story__keyart" src={storyOfferKeyArt} alt="" />
+            <div className="hm-story__hero-copy">
+              <p className="hm-story__kicker">ASA · сюжет</p>
+              <h1 className="hm-story__title">Основание клуба</h1>
+            </div>
+          </div>
         ) : portraitSrc ? (
           <img key={`${scene.speaker}-${scene.emotion}-${scene.id}`} className="hm-story__portrait" src={portraitSrc} alt={who} />
         ) : null}
@@ -158,12 +164,6 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onComplete }: Pr
 
       <div className="hm-story__panel">
         {hasCharacter ? <div className="hm-story__who">{who}</div> : null}
-        {scene.kind === 'offer' ? (
-          <>
-            <p className="hm-story__kicker">ASA · сюжет</p>
-            <h1 className="hm-story__title">Основание клуба</h1>
-          </>
-        ) : null}
         <p className="hm-story__text">{text}</p>
 
         {scene.kind === 'name' || scene.input === 'heroName' ? (
