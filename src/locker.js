@@ -266,7 +266,7 @@ function lkBody(m) {
   if (m.kind === 'gif' && media) html += `<img class="lk-gif" src="${esc(media.url)}" alt="GIF" loading="lazy">`;
   if (m.kind === 'video' && media) html += `<video class="lk-video" src="${esc(media.url)}" controls playsinline preload="metadata"></video>`;
   if (m.kind === 'file' && media) html += `<a class="lk-file" href="${esc(media.url)}" download="${esc(media.name)}"><span>${lkI('file', 22)}</span><span><b>${esc(media.name)}</b><small>${lkSize(media.size)} · скачать</small></span></a>`;
-  if (m.kind === 'voice' && media) html += `<div class="lk-voice"><span>${lkI('mic', 18)}</span><audio controls preload="metadata" src="${esc(media.url)}"></audio></div>`;
+  if (m.kind === 'voice' && media) html += `<button class="lk-voice" data-action="lk-voice-play" data-value="${esc(media.url)}" aria-label="Голосовое"><i class="lk-voice__play">${lkI('mic', 18)}</i><span class="lk-voice__wave" aria-hidden="true"><em></em><em></em><em></em><em></em><em></em><em></em><em></em><em></em></span><b class="lk-voice__time">0:00</b><audio preload="metadata" src="${esc(media.url)}" hidden></audio></button>`;
   if (m.kind === 'circle' && media) html += `<button class="lk-circle" data-action="lk-circle-play" data-value="${esc(media.url)}" aria-label="Кружок"><video src="${esc(media.url)}" playsinline muted loop preload="metadata"></video><i>${lkI('cam', 16)}</i></button>`;
   if (m.kind === 'sticker') {
     if (m.media?.url) html += `<span class="lk-st"><img src="${esc(m.media.url)}" alt="" width="150" height="150" decoding="async"></span>`;
@@ -288,8 +288,9 @@ function lkMessage(m, first, last) {
   const name = m.author?.name || 'Игрок';
   const who = m.author?.uid ? `data-action="lk-open-profile" data-value="${esc(m.author.uid)}"` : '';
   const ava = m.author ? { ...m.author, photo: m.author.photo } : {};
-  const meta = `<span class="lk-meta ${bare ? 'is-out' : ''}">${lkTime(m.createdAt)}${m.mine ? ' <i>✓✓</i>' : ''}</span>`;
-  return `<div class="lk-row ${m.mine ? 'is-mine' : ''} ${last ? 'is-last' : ''}" data-id="${esc(m.id)}">
+  const tick = !m.mine ? '' : m.pending ? ' <i class="is-wait">◷</i>' : m.failed ? ' <i class="is-fail">!</i>' : m.status === 'read' ? ' <i class="is-read">✓✓</i>' : ' <i class="is-sent">✓</i>';
+  const meta = `<span class="lk-meta ${bare ? 'is-out' : ''}">${lkTime(m.createdAt)}${tick}</span>`;
+  return `<div class="lk-row ${m.mine ? 'is-mine' : ''} ${last ? 'is-last' : ''} ${m.pending ? 'is-pending' : ''} ${m.failed ? 'is-failed' : ''}" data-id="${esc(m.id)}">
     ${m.mine ? '' : `<span class="lk-row__ava">${last ? `<button class="lk-ava-btn" ${who} aria-label="${esc(name)}">${lkAva(ava, 34)}</button>` : ''}</span>`}
     <div class="lk-col">
       <div class="lk-bubble ${bare ? 'is-bare' : ''} ${first ? 'is-first' : ''} ${last ? 'is-tail' : ''}" data-msg="${esc(m.id)}">
@@ -300,6 +301,7 @@ function lkMessage(m, first, last) {
       </div>
       ${bare ? meta : ''}
       ${m.reactions?.length ? `<div class="lk-reacts">${m.reactions.map(r => `<button class="${r.mine ? 'is-mine' : ''}" data-action="lk-react" data-value="${esc(m.id)}|${r.emoji}">${r.emoji} ${r.count}</button>`).join('')}</div>` : ''}
+      ${m.failed ? `<button class="lk-retry" data-action="lk-retry" data-value="${esc(m.id)}">Не отправилось · повторить</button>` : ''}
     </div>
   </div>`;
 }
@@ -576,7 +578,7 @@ function lkStoryShow() {
       ${music ? `<div class="lk-sv__music">${lkI('music', 14)} ${esc(music.title)}</div>` : ''}
     </div>
     ${item.text ? `<p class="lk-sv__text">${esc(item.text)}</p>` : ''}
-    ${ring.mine ? `<div class="lk-sv__views">${lkI('eye', 16)} ${item.views || 0}</div>` : ''}
+    ${ring.mine ? `<button class="lk-sv__views" data-action="lk-story-viewers" data-value="${esc(item.id)}">${lkI('eye', 16)} ${item.views || 0}</button>` : ''}
     ${!ring.mine && lkCanWrite() ? `<form class="lk-sv__reply"><input name="text" maxlength="400" placeholder="Ответить ${esc(ring.author.name)}…" autocomplete="off"><button type="submit" aria-label="Отправить">${lkI('send', 18)}</button></form>` : ''}
     <button class="lk-sv__nav is-prev" data-action="lk-story-prev" aria-label="Назад"></button>
     <button class="lk-sv__nav is-next" data-action="lk-story-next" aria-label="Дальше"></button>
@@ -1093,26 +1095,54 @@ document.addEventListener('input', e => {
 document.addEventListener('keydown', e => {
   if (e.target.id === 'lk-draft' && e.key === 'Enter' && !e.shiftKey && matchMedia('(pointer:fine)').matches) { e.preventDefault(); handleAction('lk-send', ''); }
 });
-let lkTap = { id: '', t: 0, menu: 0 };
-document.addEventListener('click', e => {
-  const bubble = e.target.closest('.lk-bubble');
-  if (!bubble || e.target.closest('a,button,video,audio,[data-action]')) return;
+const lkTap = { id: '', t: 0, press: 0, x: 0, y: 0, moved: false, swiped: false, bubble: null };
+document.addEventListener('pointerdown', e => {
+  const bubble = e.target.closest?.('.lk-bubble');
+  if (!bubble || e.target.closest('a,button,video,audio,input,textarea,[data-action]')) return;
+  if (e.target.closest?.('.lk-cbtn.is-recbtn')) return;
   const id = bubble.dataset.msg;
+  const pt = e;
+  lkTap.bubble = bubble; lkTap.id = id; lkTap.x = pt.clientX; lkTap.y = pt.clientY; lkTap.moved = false; lkTap.swiped = false;
+  clearTimeout(lkTap.press);
+  lkTap.press = setTimeout(() => {
+    if (!lkTap.moved && lkTap.id === id) {
+      lkTap.swiped = true;
+      lkMessageMenu(id);
+    }
+  }, 420);
+});
+document.addEventListener('pointermove', e => {
+  if (!lkTap.bubble) return;
+  const dx = e.clientX - lkTap.x, dy = e.clientY - lkTap.y;
+  if (Math.abs(dx) > 12 || Math.abs(dy) > 12) { lkTap.moved = true; clearTimeout(lkTap.press); }
+  if (dx > 72 && Math.abs(dy) < 48 && !lkTap.swiped && lkCanWrite()) {
+    lkTap.swiped = true; clearTimeout(lkTap.press);
+    lkTap.bubble.classList.add('is-swipe');
+    setTimeout(() => lkTap.bubble?.classList.remove('is-swipe'), 280);
+    handleAction('lk-reply', lkTap.id);
+    lkTap.bubble = null;
+  }
+}, { passive: true });
+document.addEventListener('pointerup', e => {
+  clearTimeout(lkTap.press);
+  const bubble = lkTap.bubble;
+  const id = lkTap.id;
+  const moved = lkTap.moved;
+  const swiped = lkTap.swiped;
+  lkTap.bubble = null;
+  if (!bubble || swiped || moved) return;
+  if (e.target.closest?.('a,button,video,audio,input,textarea,[data-action]')) return;
   const now = Date.now();
-  if (lkTap.id === id && now - lkTap.t < 320) {
-    clearTimeout(lkTap.menu);
-    lkTap = { id: '', t: 0, menu: 0 };
+  if (lkTap._last === id && now - lkTap.t < 320) {
+    lkTap._last = ''; lkTap.t = 0;
     handleAction('lk-react', id + '|❤️');
     bubble.classList.add('is-loved');
     setTimeout(() => bubble.classList.remove('is-loved'), 600);
     return;
   }
-  clearTimeout(lkTap.menu);
-  lkTap.id = id; lkTap.t = now;
-  lkTap.menu = setTimeout(() => {
-    if (lkTap.id === id) lkMessageMenu(id);
-  }, 280);
+  lkTap._last = id; lkTap.t = now;
 });
+document.addEventListener('pointercancel', () => { clearTimeout(lkTap.press); lkTap.bubble = null; });
 
 document.addEventListener('scroll', () => {
   if (current !== 'locker' || locker.tab !== 'chat') return;
@@ -1172,12 +1202,28 @@ const lkPrevAction = handleAction;
 handleAction = async function (a, v, el) {
   if (!a.startsWith('lk-')) return lkPrevAction(a, v, el);
   const post = async body => {
+    const tempId = 'tmp-' + Date.now();
+    const pending = {
+      id: tempId, kind: body.kind || 'text', text: body.text || body.question || '', deleted: false,
+      createdAt: Date.now(), mine: true, pending: true, status: 'sent',
+      author: { name: s.lockerMode === 'anon' ? (s.lockerAnonName || 'Аноним') : (s.name || 'Игрок'), uid: null },
+      media: null, sticker: body.sticker || null, reactions: [],
+      reply: locker.reply ? { id: locker.reply.id, name: locker.reply.name, text: locker.reply.text } : null,
+      poll: null, challenge: body.kind === 'challenge' ? { accepted: 0, mine: true } : null,
+    };
+    locker.messages = [...(locker.messages || []), pending];
+    locker.reply = null;
     locker.busy = true;
+    lkPaintChat(); lkToBottom();
     try {
-      const { message } = await lkApi('POST', 'chat', { ...body, replyTo: locker.reply?.id, profile: lkProfilePayload() });
-      locker.messages = [...(locker.messages || []), message]; locker.reply = null;
+      const { message } = await lkApi('POST', 'chat', { ...body, replyTo: pending.reply?.id, profile: lkProfilePayload() });
+      locker.messages = (locker.messages || []).map(m => m.id === tempId ? message : m);
       return true;
-    } catch (error) { toast(lkError(error)); return false; } finally { locker.busy = false; }
+    } catch (error) {
+      locker.messages = (locker.messages || []).map(m => m.id === tempId ? { ...m, pending: false, failed: true } : m);
+      toast(lkError(error));
+      return false;
+    } finally { locker.busy = false; lkPaintChat(); }
   };
   const update = message => { locker.messages = (locker.messages || []).map(m => m.id === message.id ? message : m); };
   switch (a) {
@@ -1332,7 +1378,54 @@ handleAction = async function (a, v, el) {
     case 'lk-send': {
       const text = ($('#lk-draft')?.value ?? locker.draft ?? '').trim();
       if (!text) return;
-      if (await post({ kind: 'text', text })) { locker.draft = ''; render(); lkToBottom(); $('#lk-draft')?.focus(); }
+      locker.draft = '';
+      const box = $('#lk-draft'); if (box) box.value = '';
+      lkRefreshComposeRight();
+      await post({ kind: 'text', text });
+      lkToBottom(); $('#lk-draft')?.focus();
+      return;
+    }
+    case 'lk-retry': {
+      const failed = (locker.messages || []).find(m => m.id === v && m.failed);
+      if (!failed) return;
+      locker.messages = (locker.messages || []).filter(m => m.id !== v);
+      locker.draft = failed.text || '';
+      render();
+      if (failed.text) await handleAction('lk-send', '');
+      return;
+    }
+    case 'lk-voice-play': {
+      const btn = el?.closest?.('.lk-voice') || document.querySelector(`.lk-voice[data-value="${CSS.escape(v)}"]`);
+      const audio = btn?.querySelector('audio');
+      if (!audio) return;
+      document.querySelectorAll('.lk-voice.is-play audio').forEach(a => { if (a !== audio) { a.pause(); a.parentElement?.classList.remove('is-play'); } });
+      if (audio.paused) {
+        audio.play().catch(() => toast('Не удалось воспроизвести'));
+        btn.classList.add('is-play');
+        const time = btn.querySelector('.lk-voice__time');
+        const tick = () => {
+          if (!btn.classList.contains('is-play')) return;
+          const cur = Math.floor(audio.currentTime || 0);
+          const dur = Math.floor(audio.duration || 0) || cur;
+          if (time) time.textContent = Math.floor(cur / 60) + ':' + String(cur % 60).padStart(2, '0') + (dur ? ' / ' + Math.floor(dur / 60) + ':' + String(dur % 60).padStart(2, '0') : '');
+          if (!audio.paused) requestAnimationFrame(tick);
+        };
+        audio.onended = () => btn.classList.remove('is-play');
+        requestAnimationFrame(tick);
+      } else {
+        audio.pause();
+        btn.classList.remove('is-play');
+      }
+      return;
+    }
+    case 'lk-story-viewers': {
+      const item = (locker.stories || []).flatMap(r => r.items || []).find(it => it.id === v);
+      const viewers = item?.viewers || [];
+      lkStoryPause(true);
+      lkSheet(`<h2>Просмотры · ${viewers.length}</h2>
+        ${viewers.length ? `<div class="lk-viewers">${viewers.map(a => a.uid
+          ? `<button data-action="lk-open-profile" data-value="${esc(a.uid)}">${lkAva(a, 36)}<span><b>${esc(a.name || 'Игрок')}</b></span></button>`
+          : `<div class="lk-viewers__anon">${lkAva(a, 36)}<span><b>${esc(a.name || 'Аноним')}</b></span></div>`).join('')}</div>` : '<p class="lk-hint">Пока никто не посмотрел</p>'}`);
       return;
     }
     case 'lk-sticker': await lkSendSticker(v); return;
@@ -1381,7 +1474,15 @@ handleAction = async function (a, v, el) {
       return;
     }
     case 'lk-delete': closeModal(); try { update((await lkApi('DELETE', `chat/${v}`)).message); lkPaintChat(); } catch (error) { toast(lkError(error)); } return;
-    case 'lk-jump': document.querySelector(`.lk-row[data-id="${CSS.escape(v)}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return;
+    case 'lk-jump': {
+      const node = document.querySelector(`.lk-row[data-id="${CSS.escape(v)}"]`);
+      if (node) {
+        node.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        node.classList.add('is-flash');
+        setTimeout(() => node.classList.remove('is-flash'), 1200);
+      }
+      return;
+    }
     case 'lk-view-photo': modal(`<div class="lk-photo-view"><img src="${esc(v)}" alt=""></div>`, 'locker'); return;
     case 'lk-identity': lkIdentitySheet(); return;
     case 'lk-mode':

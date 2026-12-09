@@ -63,17 +63,28 @@ function createChatRoutes({ data, store, author, userRecord, limited, now, readJ
     return { id: poll.id, question: poll.question, total, voted: poll.options.some(o => o.votes.includes(me)), options: poll.options.map(o => ({ label: o.label, count: o.votes.length, mine: o.votes.includes(me) })) };
   };
   const anonOf = uid => data.users[uid]?.profile?.mode === 'anon';
+  const latestReadByOthers = me => {
+    let max = 0;
+    for (const [uid, rec] of Object.entries(data.users || {})) {
+      if (uid === me) continue;
+      const at = Number(rec.lastReadAt || 0);
+      if (at > max) max = at;
+    }
+    return max;
+  };
   const messageView = (m, me) => {
     const reply = m.replyTo ? data.messages.find(x => x.id === m.replyTo) : null;
     const anon = m.anonymous ?? anonOf(m.uid);
+    const mine = m.uid === me;
     return {
       id: m.id, kind: m.kind, text: m.deleted ? '' : m.text, deleted: !!m.deleted, createdAt: m.createdAt,
-      mine: m.uid === me, author: { ...author(m.uid, anon), uid: anon ? null : m.uid },
+      mine, author: { ...author(m.uid, anon), uid: anon ? null : m.uid },
       media: m.deleted ? null : mediaView(m.media), sticker: m.sticker || null,
       poll: m.kind === 'poll' && !m.deleted ? pollView(m.pollId, me) : null,
       challenge: m.kind === 'challenge' && !m.deleted ? { accepted: (m.accepted || []).length, mine: (m.accepted || []).includes(me) } : null,
       reply: reply ? { id: reply.id, name: author(reply.uid, reply.anonymous ?? anonOf(reply.uid)).name, text: reply.deleted ? 'Удалено' : (reply.text || { photo: 'Фото', video: 'Видео', file: 'Файл', gif: 'GIF', sticker: 'Стикер', poll: 'Опрос', voice: 'Голосовое', circle: 'Кружок', challenge: 'Вызов' }[reply.kind] || '') } : null,
       reactions: CHAT_REACTIONS.map(e => ({ emoji: e, count: (m.reactions?.[e] || []).length, mine: (m.reactions?.[e] || []).includes(me) })).filter(r => r.count),
+      status: mine ? (m.createdAt <= latestReadByOthers(me) ? 'read' : 'sent') : undefined,
     };
   };
   const storyRings = me => {
@@ -85,7 +96,11 @@ function createChatRoutes({ data, store, author, userRecord, limited, now, readJ
     }
     return [...byUser].map(([uid, items]) => ({
       key: uid === me ? 'me' : items[0].id, mine: uid === me, author: author(uid, items[0].anonymous ?? anonOf(uid)),
-      items: items.map(st => ({ id: st.id, media: mediaView(st.media), text: st.text, overlay: st.overlay || null, music: st.music || null, createdAt: st.createdAt, views: uid === me ? (st.viewers || []).length : undefined })),
+      items: items.map(st => ({
+        id: st.id, media: mediaView(st.media), text: st.text, overlay: st.overlay || null, music: st.music || null, createdAt: st.createdAt,
+        views: uid === me ? (st.viewers || []).length : undefined,
+        viewers: uid === me ? (st.viewers || []).slice(-40).map(vid => ({ ...author(vid, anonOf(vid)), uid: anonOf(vid) ? null : vid })) : undefined,
+      })),
     })).sort((a, b) => (b.mine - a.mine) || b.items.at(-1).createdAt - a.items.at(-1).createdAt);
   };
   const igView = (post, me) => ({ id: post.id, media: mediaView(post.media), caption: post.caption, createdAt: post.createdAt, likes: (post.likes || []).length, liked: (post.likes || []).includes(me), mine: post.uid === me, author: author(post.uid, anonOf(post.uid)), uid: post.uid });
@@ -156,6 +171,7 @@ function createChatRoutes({ data, store, author, userRecord, limited, now, readJ
       return true;
     }
     if (pathname === '/api/locker/chat' && req.method === 'GET') {
+      if (me && data.users[me]) { data.users[me].lastReadAt = now(); store.save(); }
       const list = data.messages.slice(-150);
       json(res, 200, { messages: list.map(m => messageView(m, me)), signedIn: !!user, reactions: CHAT_REACTIONS });
       return true;
