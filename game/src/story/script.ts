@@ -79,12 +79,16 @@ export function storyPanel(scene: StoryScene): string {
   return panel(scene.id);
 }
 
+/**
+ * Founding campaign: comic beats + real manager missions
+ * (house → locker → collection → squad → market → base → play → finale).
+ */
 export const STORY: Record<string, StoryScene> = {
   offer: {
     id: 'offer', kind: 'offer', speaker: 'system', bg: 'arena',
-    text: 'Короткий сюжет с персонажами и выборами — или сразу к своей команде.',
+    text: 'Полный сюжет основания: дом, раздевалка, состав, база, рынок и матчи внутри хоккейного менеджера — или сразу к команде.',
     choices: [
-      { id: 'play', label: 'Начать сюжет', next: 'name' },
+      { id: 'play', label: 'Начать кампанию', next: 'name' },
       { id: 'skip', label: 'Сразу создать клуб', next: 'skip1' },
     ],
   },
@@ -172,29 +176,41 @@ export const STORY: Record<string, StoryScene> = {
   },
   club_done: {
     id: 'club_done', speaker: 'usaty', emotion: 'surprise', panel: 'panels/club_done.jpg',
-    text: '«{Клуб}». Хм. Звучит так, будто нас либо возненавидят, либо начнут бояться. Норм.',
+    text: '«{Клуб}». Хм. Звучит так, будто нас либо возненавидят, либо начнут бояться. Норм. Дальше — не сказки: дом, раздевалка, состав, база. Живой менеджер.',
+    next: 'act2',
+  },
+
+  /* —— Акт 2. Территория —— */
+  act2: {
+    id: 'act2', speaker: 'mikhail', emotion: 'serious', panel: 'panels/call_offer.jpg',
+    text: 'Клуб на бумаге ничего не стоит. Дом менеджера, раздевалка, город у арены — это и есть клуб. Пройди территорию сам.',
     next: 'mission_house',
   },
   mission_house: {
-    id: 'mission_house', kind: 'mission', speaker: 'usaty', emotion: 'happy', panel: 'panels/club_create.jpg',
-    text: 'У менеджера есть свой дом. Зайди, осмотрись — потом пойдём в живую раздевалку.',
+    id: 'mission_house', kind: 'mission', speaker: 'usaty', emotion: 'happy', panel: 'panels/mission_house.jpg',
+    text: 'Сначала дом. Это твой угол: посмотри комнаты, поставь хоть что-то своё. Потом — раздевалка.',
     mission: {
       route: '/house',
-      next: 'mission_locker',
-      cta: 'Открыть дом',
-      title: 'Дом менеджера',
-      hint: 'Зайди в дом, осмотрись, затем вернись к сюжету.',
+      next: 'house_back',
+      cta: 'Открыть дом менеджера',
+      title: 'Дом',
+      hint: 'Зайди в дом, осмотри комнаты / поставь вещь, затем вернись к сюжету.',
     },
   },
+  house_back: {
+    id: 'house_back', speaker: 'usaty', emotion: 'neutral', panel: 'panels/mission_house.jpg',
+    text: 'Жить можно. Теперь раздевалка — там пахнет потом и правдой, не презентациями.',
+    next: 'mission_locker',
+  },
   mission_locker: {
-    id: 'mission_locker', kind: 'mission', speaker: 'usaty', emotion: 'neutral', panel: 'panels/sanya.jpg',
-    text: 'Хватит болтать в коридоре. Зайди в раздевалку — это живое место клуба, не меню из презентации.',
+    id: 'mission_locker', kind: 'mission', speaker: 'usaty', emotion: 'neutral', panel: 'panels/mission_locker.jpg',
+    text: 'Открой раздевалку. Походи, глянь шкафы, форму, уют. Это штаб команды, не декорация.',
     mission: {
       route: '/locker',
       next: 'sanya',
       cta: 'Открыть раздевалку',
       title: 'Раздевалка',
-      hint: 'Осмотри раздевалку клуба, затем вернись к сюжету.',
+      hint: 'Осмотри раздевалку (и при желании поставь/купи мелочь), затем вернись к сюжету.',
     },
   },
   sanya: {
@@ -213,26 +229,73 @@ export const STORY: Record<string, StoryScene> = {
   },
   sanya3: {
     id: 'sanya3', speaker: 'usaty', emotion: 'angry', panel: 'panels/sanya3.jpg',
-    text: 'Я всё слышал!',
+    text: 'Я всё слышал! Ладно, шутки потом. Состав сам себя не соберёт.',
+    next: 'act3',
+  },
+
+  /* —— Акт 3. Люди на льду —— */
+  act3: {
+    id: 'act3', speaker: 'usaty', emotion: 'neutral', panel: 'panels/roster.jpg',
+    text: 'Черкасов выбил стартовый набор. Не звёзды. Но люди. Сначала глянь коллекцию — потом расставь на лёд.',
     next: 'roster',
   },
   roster: {
     id: 'roster', speaker: 'usaty', emotion: 'neutral', panel: 'panels/roster.jpg',
-    text: 'Черкасов выбил стартовый набор. Не звёзды. Но люди. Кого первым поставишь «лицом клуба»?',
+    text: 'Кого первым сделаешь «лицом клуба»? Это стиль, не приговор — но раздевалка запомнит.',
     choices: [
-      { id: 'lynx', label: '«Рысь» — быстрый форвард, горячая голова', next: 'fight', effects: [{ flag: 'first_pick', value: 'lynx' }, { flag: 'form', bump: ['form', 1] }] },
-      { id: 'pillar', label: '«Столб» — спокойный защитник', next: 'fight', effects: [{ flag: 'first_pick', value: 'pillar' }, { flag: 'trust', bump: ['trust', 1] }] },
-      { id: 'safe', label: '«Сейф» — вратарь-молчун', next: 'fight', effects: [{ flag: 'first_pick', value: 'safe' }, { flag: 'rep', bump: ['rep', 1] }] },
+      { id: 'lynx', label: '«Рысь» — быстрый форвард, горячая голова', next: 'mission_collection', effects: [{ flag: 'first_pick', value: 'lynx' }, { flag: 'form', bump: ['form', 1] }] },
+      { id: 'pillar', label: '«Столб» — спокойный защитник', next: 'mission_collection', effects: [{ flag: 'first_pick', value: 'pillar' }, { flag: 'trust', bump: ['trust', 1] }] },
+      { id: 'safe', label: '«Сейф» — вратарь-молчун', next: 'mission_collection', effects: [{ flag: 'first_pick', value: 'safe' }, { flag: 'rep', bump: ['rep', 1] }] },
     ],
+  },
+  mission_collection: {
+    id: 'mission_collection', kind: 'mission', speaker: 'usaty', emotion: 'neutral', panel: 'panels/mission_collection.jpg',
+    text: 'Открой коллекцию. Посмотри карточки, докупи или забери кого не хватает. Без людей на льду клуб — вывеска.',
+    mission: {
+      route: '/cardgame?tab=collection',
+      next: 'mission_squad',
+      cta: 'Открыть коллекцию',
+      title: 'Коллекция',
+      hint: 'Зайди в коллекцию / магазин игроков, затем вернись к сюжету.',
+    },
+  },
+  mission_squad: {
+    id: 'mission_squad', kind: 'mission', speaker: 'sanya', emotion: 'serious', panel: 'panels/mission_squad.jpg',
+    text: 'Теперь состав. Поставь кого видишь на роли. Мне плевать на красоту — нужен хоть один рабочий набор.',
+    mission: {
+      route: '/cardgame?tab=squad',
+      next: 'fight',
+      cta: 'Открыть состав',
+      title: 'Состав',
+      hint: 'Расставь игроков в составе, затем вернись к сюжету.',
+    },
   },
   fight: {
     id: 'fight', speaker: 'usaty', emotion: 'angry', bg: 'locker', panel: 'panels/fight.jpg',
     text: 'О, классика. Новичок орёт, что не будет кататься во вторую тройку. Саня уже достал чемодан. {Имя}, слово за тобой.',
     choices: [
-      { id: 'sanya', label: 'Поддержать Саню', next: 'sponsor', effects: [{ flag: 'sanya_ally', value: true }, { flag: 'trust', bump: ['trust', 1] }] },
-      { id: 'rookie', label: 'Дать новичку шанс в основе на матч', next: 'sponsor', effects: [{ flag: 'form', bump: ['form', 1] }, { flag: 'trust', bump: ['trust', -1] }] },
-      { id: 'both', label: 'Оба закроете рот и докажете на льду', next: 'sponsor', effects: [{ flag: 'rep', bump: ['rep', 1] }] },
+      { id: 'sanya', label: 'Поддержать Саню', next: 'act4', effects: [{ flag: 'sanya_ally', value: true }, { flag: 'trust', bump: ['trust', 1] }] },
+      { id: 'rookie', label: 'Дать новичку шанс в основе на матч', next: 'act4', effects: [{ flag: 'form', bump: ['form', 1] }, { flag: 'trust', bump: ['trust', -1] }] },
+      { id: 'both', label: 'Оба закроете рот и докажете на льду', next: 'act4', effects: [{ flag: 'rep', bump: ['rep', 1] }] },
     ],
+  },
+
+  /* —— Акт 4. Деньги —— */
+  act4: {
+    id: 'act4', speaker: 'usaty', emotion: 'serious', panel: 'panels/sponsor.jpg',
+    text: 'Пока вы орали, в офис приехал человек в дорогом пальто. И ещё: рынок не ждёт. Сначала глянь цены — потом спонсор.',
+    next: 'mission_market',
+  },
+  mission_market: {
+    id: 'mission_market', kind: 'mission', speaker: 'usaty', emotion: 'neutral', panel: 'panels/mission_market.jpg',
+    text: 'Открой рынок. Пойми, за сколько продают людей. Даже если ничего не купишь — цифры в голове должны быть.',
+    mission: {
+      route: '/cardgame?tab=market',
+      next: 'sponsor',
+      cta: 'Открыть рынок',
+      title: 'Рынок',
+      hint: 'Загляни на рынок трансферов, затем вернись к сюжету.',
+    },
   },
   sponsor: {
     id: 'sponsor', speaker: 'roman', emotion: 'serious', bg: 'office', panel: 'panels/sponsor.jpg',
@@ -253,18 +316,47 @@ export const STORY: Record<string, StoryScene> = {
     text: 'Первый матч сольют, если выйдешь «красотой». Поставь простую схему. И не пускай спонсора в раздевалку.',
     choices: [
       { id: 'who', label: 'Кто ты?', next: 'shadow_reply' },
-      { id: 'trust', label: 'Принято. Слушаю.', next: 'match', effects: [{ flag: 'shadow_trusted', value: true }] },
-      { id: 'no', label: 'Мне не нужны анонимы.', next: 'match', effects: [{ flag: 'shadow_trusted', value: false }] },
+      { id: 'trust', label: 'Принято. Слушаю.', next: 'act5', effects: [{ flag: 'shadow_trusted', value: true }] },
+      { id: 'no', label: 'Мне не нужны анонимы.', next: 'act5', effects: [{ flag: 'shadow_trusted', value: false }] },
     ],
   },
   shadow_reply: {
     id: 'shadow_reply', speaker: 'shadow', panel: 'panels/shadow_reply.jpg',
     text: 'Человек, который уже наступил на эти грабли.',
-    next: 'match',
+    next: 'act5',
+  },
+
+  /* —— Акт 5. База и первый матч —— */
+  act5: {
+    id: 'act5', speaker: 'usaty', emotion: 'serious', bg: 'arena', panel: 'panels/base.jpg',
+    text: 'Арена живая, но еле. Без базы матч будет стыдом. Сначала территория — потом сирена.',
+    next: 'mission_base',
+  },
+  mission_base: {
+    id: 'mission_base', kind: 'mission', speaker: 'usaty', emotion: 'neutral', panel: 'panels/mission_base.jpg',
+    text: 'Открой базу клуба. Арена, здания, город — поставь или прокачай первый шаг. Это уже менеджер, не комикс.',
+    mission: {
+      route: '/cardgame?tab=base',
+      next: 'mission_play',
+      cta: 'Открыть базу и арену',
+      title: 'База / арена',
+      hint: 'Зайди на базу клуба, сделай действие, затем вернись к сюжету.',
+    },
+  },
+  mission_play: {
+    id: 'mission_play', kind: 'mission', speaker: 'sanya', emotion: 'serious', panel: 'panels/mission_play.jpg',
+    text: 'Хватит готовиться. Выходи на матч. Нажми «Играть» на главной — и не геройствуй в первой смене.',
+    mission: {
+      route: '/cardgame?tab=play',
+      next: 'match',
+      cta: 'К матчу · Моя команда',
+      title: 'Первый матч',
+      hint: 'На экране «Моя команда» сыграй матч (кнопка «Играть»), затем вернись к сюжету.',
+    },
   },
   match: {
     id: 'match', speaker: 'usaty', emotion: 'serious', bg: 'ice', panel: 'panels/match.jpg',
-    text: 'Первый матч. Дышим. Не геройствуем. Середина игры — кризис. Саня орёт через бортик: «{Имя}, сейчас решай!»',
+    text: 'Середина игры — кризис. Саня орёт через бортик: «{Имя}, сейчас решай!»',
     choices: [
       { id: 'def', label: 'Держать оборону', next: 'match_end', effects: [{ flag: 'form', bump: ['form', 1] }] },
       { id: 'atk', label: 'Рискнуть атакой', next: 'match_end', effects: [{ flag: 'form', bump: ['form', 1] }] },
@@ -273,38 +365,40 @@ export const STORY: Record<string, StoryScene> = {
   },
   match_end: {
     id: 'match_end', speaker: 'mikhail', emotion: 'happy', panel: 'panels/match_end.jpg',
-    text: 'Первый матч — это не кубок. Это характер. Дальше будет тяжелее.',
-    next: 'base',
+    text: 'Первый матч — это не кубок. Это характер. Дальше будет тяжелее — и грязнее.',
+    next: 'act6',
   },
-  base: {
-    id: 'base', speaker: 'usaty', emotion: 'neutral', bg: 'arena', panel: 'panels/base.jpg',
-    text: 'Арена живая, но еле. Черкасов дал ресурс на один первый шаг. Сначала зайди на базу клуба своими ногами — потом решим, куда вложить.',
-    next: 'mission_base',
-  },
-  mission_base: {
-    id: 'mission_base', kind: 'mission', speaker: 'usaty', emotion: 'neutral', panel: 'panels/base.jpg',
-    text: 'Открой базу клуба. Поставь или посмотри первый объект — дом, арену, быт. Это уже не комикс, а твой менеджер.',
-    mission: {
-      route: '/cardgame?tab=base',
-      next: 'reveal',
-      cta: 'Открыть базу клуба',
-      title: 'База клуба',
-      hint: 'Зайди на базу, сделай первый шаг, затем вернись к сюжету.',
-    },
+
+  /* —— Акт 6. Тень и кризис —— */
+  act6: {
+    id: 'act6', speaker: 'usaty', emotion: 'surprise', panel: 'panels/reveal.jpg',
+    text: 'Стоп. Этот стиль в чате… Я жрал с этим человеком солёные огурцы после поражений три сезона.',
+    next: 'reveal',
   },
   reveal: {
     id: 'reveal', speaker: 'usaty', emotion: 'surprise', panel: 'panels/reveal.jpg',
-    text: 'Стоп. Этот стиль в чате… Я жрал с этим человеком солёные огурцы после поражений три сезона. Тень — не призрак. Это бывший менеджер нашего клуба. Тот, после кого мы почти умерли.',
+    text: 'Тень — не призрак. Это бывший менеджер нашего клуба. Тот, после кого мы почти умерли.',
     next: 'reveal2',
   },
   reveal2: {
     id: 'reveal2', speaker: 'shadow', panel: 'panels/reveal2.jpg',
     text: '…Значит, Усатый не разучился нюхать ложь. Да. Я слил клуб. Думал, что умнее всех. Теперь либо помогаю тебе не повторить, либо проверяю, не такой ли ты же.',
     choices: [
-      { id: 'kick', label: 'Выгнать из чата навсегда', next: 'crisis', effects: [{ flag: 'shadow_exposed', value: true }, { flag: 'shadow_trusted', value: false }] },
-      { id: 'keep', label: 'Оставить как советника под контролем', next: 'crisis', effects: [{ flag: 'shadow_exposed', value: true }] },
-      { id: 'earn', label: 'Заработай прощение делом', next: 'crisis', effects: [{ flag: 'shadow_exposed', value: true }, { flag: 'shadow_trusted', value: true }] },
+      { id: 'kick', label: 'Выгнать из чата навсегда', next: 'mission_locker_boost', effects: [{ flag: 'shadow_exposed', value: true }, { flag: 'shadow_trusted', value: false }] },
+      { id: 'keep', label: 'Оставить как советника под контролем', next: 'mission_locker_boost', effects: [{ flag: 'shadow_exposed', value: true }] },
+      { id: 'earn', label: 'Заработай прощение делом', next: 'mission_locker_boost', effects: [{ flag: 'shadow_exposed', value: true }, { flag: 'shadow_trusted', value: true }] },
     ],
+  },
+  mission_locker_boost: {
+    id: 'mission_locker_boost', kind: 'mission', speaker: 'sanya', emotion: 'serious', panel: 'panels/mission_locker.jpg',
+    text: 'Перед решающим давлением команде нужен быт. Вернись в раздевалку: подними уют или поставь то, чего не хватает.',
+    mission: {
+      route: '/locker',
+      next: 'crisis',
+      cta: 'Усилить раздевалку',
+      title: 'Быт раздевалки',
+      hint: 'Улучши раздевалку (уют / мебель), затем вернись к сюжету.',
+    },
   },
   crisis: {
     id: 'crisis', speaker: 'mikhail', emotion: 'serious', bg: 'office', panel: 'panels/crisis.jpg',
@@ -315,9 +409,27 @@ export const STORY: Record<string, StoryScene> = {
       { id: 'team', label: 'Команда: ключевое слово — Сане и Усатому', next: 'final_match', effects: [{ flag: 'crisis', value: 'team' }, { flag: 'trust', bump: ['trust', 2] }, { flag: 'sanya_ally', value: true }] },
     ],
   },
+
+  /* —— Акт 7. Финал —— */
   final_match: {
     id: 'final_match', speaker: 'sanya', emotion: 'serious', bg: 'ice', panel: 'panels/final_match.jpg',
-    text: 'Решающий матч. Последняя минута. {Имя}, clutch — твоё.',
+    text: 'Решающий матч. Проверь состав ещё раз — и выходи. Последняя минута будет твоей.',
+    next: 'mission_final',
+  },
+  mission_final: {
+    id: 'mission_final', kind: 'mission', speaker: 'sanya', emotion: 'serious', panel: 'panels/mission_final.jpg',
+    text: 'Открой «Моя команда», глянь состав при необходимости и сыграй решающий матч.',
+    mission: {
+      route: '/cardgame?tab=play',
+      next: 'final_call',
+      cta: 'К решающему матчу',
+      title: 'Решающий матч',
+      hint: 'Сыграй матч на «Моя команда», затем вернись к сюжету.',
+    },
+  },
+  final_call: {
+    id: 'final_call', speaker: 'sanya', emotion: 'serious', panel: 'panels/final_match.jpg',
+    text: 'Последняя минута. {Имя}, clutch — твоё.',
     choices: [
       { id: 'calm', label: 'Тайм-аут и спокойная схема', next: '__ending__' },
       { id: 'sanya', label: 'Персональное задание Сане', next: '__ending__' },
@@ -326,13 +438,13 @@ export const STORY: Record<string, StoryScene> = {
   },
   end_win: {
     id: 'end_win', kind: 'ending', speaker: 'mikhail', emotion: 'happy', panel: 'panels/end_win.jpg',
-    text: 'Клуб на ногах. Дальше — сам. Это уже твоя франшиза, {Имя Фамилия}. Сюжет основания закончен. Играй.',
-    choices: [{ id: 'go', label: 'В хоккейный менеджер', next: '__finish__' }],
+    text: 'Клуб на ногах: дом, раздевалка, состав, база, рынок, матчи — ты прошёл основание. Дальше франшиза твоя, {Имя Фамилия}. Играй.',
+    choices: [{ id: 'go', label: 'В свободный менеджер', next: '__finish__' }],
   },
   end_bitter: {
     id: 'end_bitter', kind: 'ending', speaker: 'mikhail', emotion: 'serious', panel: 'panels/end_bitter.jpg',
-    text: 'Менеджера проверяют не только кубками, {Имя}. Ты не сбежал и не продал душу за картинку. Сюжет основания закрыт. Клуб — твой. Дальше свободное плавание.',
-    choices: [{ id: 'go', label: 'В хоккейный менеджер', next: '__finish__' }],
+    text: 'Менеджера проверяют не только кубками, {Имя}. Ты не сбежал и прошёл территорию клуба. Сюжет основания закрыт. Дальше — свободное плавание.',
+    choices: [{ id: 'go', label: 'В свободный менеджер', next: '__finish__' }],
   },
 };
 
