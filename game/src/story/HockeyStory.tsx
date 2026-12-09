@@ -46,6 +46,17 @@ function applyEffects(flags: StoryFlags, effects?: StoryChoice['effects']): Stor
   return next;
 }
 
+function choiceClass(scene: StoryScene, choice: StoryChoice, index: number) {
+  const danger = choice.id === 'end'
+    || choice.id === 'more'
+    || (choice.id === 'yes' && (scene.id === 'skip2' || scene.id.startsWith('refuse')));
+  if (danger) return 'is-danger';
+  if (scene.kind === 'offer' && index === 0) return 'is-primary';
+  if (scene.kind === 'offer' && index === 1) return 'is-secondary';
+  if (index === 0 && (scene.kind === 'confirm' || scene.kind === 'ending')) return 'is-primary';
+  return undefined;
+}
+
 export function HockeyStory({ uid, initialClub, onSkipToEditor, onComplete }: Props) {
   const [save, setSave] = useState<StorySave>(() => {
     const loaded = loadStory(uid);
@@ -65,11 +76,12 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onComplete }: Pr
     () => fillText(scene.text, save.heroName, save.heroLast, save.clubName),
     [scene.text, save.heroName, save.heroLast, save.clubName],
   );
-  const portraitSrc = scene.speaker && scene.speaker !== 'system' && scene.speaker !== 'hero'
-    ? storyPortrait(scene.speaker, scene.emotion || 'neutral')
-    : '';
+  const hasCharacter = Boolean(scene.speaker && scene.speaker !== 'system' && scene.speaker !== 'hero');
+  const portraitSrc = hasCharacter ? storyPortrait(scene.speaker!, scene.emotion || 'neutral') : '';
   const who = scene.speaker ? speakerLabel(scene.speaker, save.heroName) : '';
   const clubLocked = Boolean(createdClub?.created || save.clubName);
+  const isTitle = scene.kind === 'offer' || scene.kind === 'confirm' || scene.kind === 'name';
+  const mode = scene.kind === 'offer' ? 'offer' : isTitle ? 'title' : 'dialog';
 
   function persist(next: StorySave) {
     const stored = saveStory(uid, next);
@@ -125,28 +137,34 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onComplete }: Pr
   }
 
   return (
-    <div className="hm-story" data-bg={scene.bg || 'night'}>
+    <div className="hm-story" data-bg={scene.bg || 'night'} data-mode={mode}>
       <div className="hm-story__top">
         {!clubLocked ? (
           <button type="button" onClick={restart}>Заново</button>
         ) : <HockeyStoryAdminReset uid={uid} compact />}
-        {!clubLocked ? (
+        {!clubLocked && scene.kind !== 'offer' ? (
           <button type="button" onClick={() => go('skip1')}>Без истории</button>
         ) : <span />}
       </div>
 
       <div className="hm-story__stage">
-        {portraitSrc ? (
+        {scene.kind === 'offer' ? (
+          <div className="hm-story__cast" aria-hidden>
+            <img className="hm-story__cast-photo is-left" src={storyPortrait('mikhail', 'serious')} alt="" />
+            <img className="hm-story__cast-photo is-right" src={storyPortrait('usaty', 'happy')} alt="" />
+            <div className="hm-story__brand">
+              <span>ASA</span>
+              <strong>Основание клуба</strong>
+            </div>
+          </div>
+        ) : portraitSrc ? (
           <img key={`${scene.speaker}-${scene.emotion}-${scene.id}`} className="hm-story__portrait" src={portraitSrc} alt={who} />
-        ) : (
-          <div className="hm-story__ghost" aria-hidden>{who ? who.slice(0, 1) : 'ASA'}</div>
-        )}
+        ) : null}
       </div>
 
       <div className="hm-story__panel">
-        {scene.speaker && scene.speaker !== 'system' ? (
-          <div className="hm-story__who">{who}</div>
-        ) : null}
+        {hasCharacter ? <div className="hm-story__who">{who}</div> : null}
+        {scene.kind === 'offer' ? <h1 className="hm-story__title">Хоккейный менеджер</h1> : null}
         <p className="hm-story__text">{text}</p>
 
         {scene.kind === 'name' || scene.input === 'heroName' ? (
@@ -203,17 +221,11 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onComplete }: Pr
 
         {scene.choices?.length && scene.kind !== 'club' && scene.kind !== 'name' && scene.input !== 'heroName' ? (
           <div className="hm-story__choices">
-            {scene.choices.map((c) => (
+            {scene.choices.map((c, index) => (
               <button
                 key={c.id}
                 type="button"
-                className={
-                  c.id === 'end'
-                  || c.id === 'more'
-                  || (c.id === 'yes' && (scene.id === 'skip2' || scene.id.startsWith('refuse')))
-                    ? 'is-danger'
-                    : undefined
-                }
+                className={choiceClass(scene, c, index)}
                 onClick={() => onChoice(c)}
               >
                 {fillText(c.label, save.heroName, save.heroLast, save.clubName)}

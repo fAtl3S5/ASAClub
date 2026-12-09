@@ -20,27 +20,33 @@ export type StoryScene = {
   input?: 'heroName';
 };
 
+const storyAsset = (path: string) => {
+  const base = String(import.meta.env.BASE_URL || '/');
+  const root = base.endsWith('/') ? base : `${base}/`;
+  return `${root}story/${path}`;
+};
+
 const portrait = (who: string, emotion: Emotion = 'neutral') => {
   const map: Record<string, Partial<Record<Emotion, string>> & { neutral: string }> = {
     mikhail: {
-      neutral: '/story/mikhail/neutral.png',
-      happy: '/story/mikhail/happy.jpg',
-      serious: '/story/mikhail/serious.jpg',
+      neutral: storyAsset('mikhail/neutral.png'),
+      happy: storyAsset('mikhail/happy.jpg'),
+      serious: storyAsset('mikhail/serious.jpg'),
     },
     usaty: {
-      neutral: '/story/usaty/neutral.png',
-      happy: '/story/usaty/happy.jpg',
-      angry: '/story/usaty/angry.jpg',
-      surprise: '/story/usaty/surprise.jpg',
-      serious: '/story/usaty/serious.jpg',
+      neutral: storyAsset('usaty/neutral.png'),
+      happy: storyAsset('usaty/happy.jpg'),
+      angry: storyAsset('usaty/angry.jpg'),
+      surprise: storyAsset('usaty/surprise.jpg'),
+      serious: storyAsset('usaty/serious.jpg'),
     },
     sanya: {
-      neutral: '/story/sanya/neutral.jpg',
-      happy: '/story/sanya/happy.jpg',
-      serious: '/story/sanya/serious.jpg',
+      neutral: storyAsset('sanya/neutral.jpg'),
+      happy: storyAsset('sanya/happy.jpg'),
+      serious: storyAsset('sanya/serious.jpg'),
     },
-    roman: { neutral: '/story/roman/neutral.jpg', serious: '/story/roman/neutral.jpg' },
-    shadow: { neutral: '/story/shadow/neutral.jpg' },
+    roman: { neutral: storyAsset('roman/neutral.jpg'), serious: storyAsset('roman/neutral.jpg') },
+    shadow: { neutral: storyAsset('shadow/neutral.jpg') },
   };
   const pack = map[who];
   if (!pack) return '';
@@ -51,32 +57,32 @@ export const storyPortrait = portrait;
 
 export const STORY: Record<string, StoryScene> = {
   offer: {
-    id: 'offer', kind: 'offer', speaker: 'system',
-    text: 'Хоккейный менеджер ASA. Можно пройти сюжет основания клуба — с персонажами, выборами и развязкой. Или сразу создать команду без истории.',
+    id: 'offer', kind: 'offer', speaker: 'system', bg: 'arena',
+    text: 'Основание клуба ASA.\nКороткий сюжет с Михаилом, Усатым и выборами — или сразу к своей команде.',
     choices: [
-      { id: 'play', label: 'Пройти сюжет', next: 'name' },
-      { id: 'skip', label: 'Без сюжета', next: 'skip1' },
+      { id: 'play', label: 'Начать сюжет', next: 'name' },
+      { id: 'skip', label: 'Сразу создать клуб', next: 'skip1' },
     ],
   },
   skip1: {
-    id: 'skip1', kind: 'confirm', speaker: 'system',
-    text: 'Отказаться от сюжета? Пока клуб не создан, историю ещё можно начать позже. После создания клуба — уже нельзя.',
+    id: 'skip1', kind: 'confirm', speaker: 'system', bg: 'night',
+    text: 'Точно без сюжета?\nПока клуб не создан, к истории ещё можно вернуться. После создания — уже нет.',
     choices: [
-      { id: 'back', label: 'Вернуться', next: 'offer' },
-      { id: 'more', label: 'Да, отказаться', next: 'skip2' },
+      { id: 'back', label: 'Вернуться к сюжету', next: 'offer' },
+      { id: 'more', label: 'Да, без сюжета', next: 'skip2' },
     ],
   },
   skip2: {
-    id: 'skip2', kind: 'confirm', speaker: 'system',
-    text: 'Ещё раз. Если откажешься и создашь клуб вручную — сюжет основания пройти будет нельзя. Точно без сюжета?',
+    id: 'skip2', kind: 'confirm', speaker: 'system', bg: 'night',
+    text: 'Последнее подтверждение.\nСоздашь клуб вручную — сюжет основания больше не откроется.',
     choices: [
-      { id: 'back', label: 'Нет, хочу сюжет', next: 'offer' },
+      { id: 'back', label: 'Хочу сюжет', next: 'offer' },
       { id: 'yes', label: 'Точно без сюжета', next: '__skip_editor__' },
     ],
   },
   name: {
-    id: 'name', kind: 'name', speaker: 'system',
-    text: 'Как зовут главного героя этой истории? Можно своё имя — так тебя будут звать в сюжете.',
+    id: 'name', kind: 'name', speaker: 'system', bg: 'night',
+    text: 'Как зовут героя?\nМожно своё имя — так к тебе будут обращаться в истории.',
     input: 'heroName', next: 'call_ring',
   },
   call_ring: {
