@@ -56,7 +56,7 @@ function createChatRoutes({ data, store, author, userRecord, limited, now, readJ
     }
     return [...byUser].map(([uid, items]) => ({
       key: uid === me ? 'me' : items[0].id, mine: uid === me, author: author(uid, items[0].anonymous ?? anonOf(uid)),
-      items: items.map(st => ({ id: st.id, media: mediaView(st.media), text: st.text, createdAt: st.createdAt, views: uid === me ? (st.viewers || []).length : undefined })),
+      items: items.map(st => ({ id: st.id, media: mediaView(st.media), text: st.text, overlay: st.overlay || null, music: st.music || null, createdAt: st.createdAt, views: uid === me ? (st.viewers || []).length : undefined })),
     })).sort((a, b) => (b.mine - a.mine) || b.items.at(-1).createdAt - a.items.at(-1).createdAt);
   };
   const igView = (post, me) => ({ id: post.id, media: mediaView(post.media), caption: post.caption, createdAt: post.createdAt, likes: (post.likes || []).length, liked: (post.likes || []).includes(me), mine: post.uid === me });
@@ -219,7 +219,16 @@ function createChatRoutes({ data, store, author, userRecord, limited, now, readJ
       const record = userRecord(user, body.profile);
       const media = ownMedia(body.media, me);
       if (!media || !['photo', 'video', 'gif'].includes(mediaKind(data.media[media].type))) { json(res, 400, { error: 'empty_post' }); return true; }
-      data.stories.push({ id: randomUUID(), uid: me, media, text: cleanText(body.text, 200), createdAt: now(), viewers: [], anonymous: record.profile.mode === 'anon' });
+      const overlayRaw = body.overlay && typeof body.overlay === 'object' ? body.overlay : null;
+      const overlay = overlayRaw && cleanText(overlayRaw.text, 120) ? {
+        text: cleanText(overlayRaw.text, 120),
+        color: ['#fff', '#29d4ee', '#ff5a36', '#ffe08a', '#7cf5d3', '#ff3d6e'].includes(overlayRaw.color) ? overlayRaw.color : '#fff',
+        x: Math.max(8, Math.min(92, Number(overlayRaw.x) || 50)),
+        y: Math.max(12, Math.min(88, Number(overlayRaw.y) || 72)),
+      } : null;
+      const musicRaw = body.music && typeof body.music === 'object' ? body.music : null;
+      const music = musicRaw && cleanText(musicRaw.id, 24) ? { id: cleanText(musicRaw.id, 24), title: cleanText(musicRaw.title, 60) || 'Трек' } : null;
+      data.stories.push({ id: randomUUID(), uid: me, media, text: cleanText(body.text, 200), overlay, music, createdAt: now(), viewers: [], anonymous: record.profile.mode === 'anon' });
       data.stories = data.stories.filter(st => now() - st.createdAt < STORY_TTL * 2).slice(-1000);
       store.save(); json(res, 201, { rings: storyRings(me) }); return true;
     }

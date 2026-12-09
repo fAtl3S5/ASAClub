@@ -35,6 +35,9 @@ const lkSvg = {
   mask: '<path d="M3 9c3-2 6-2 9 0 3-2 6-2 9 0-.5 5-3 8-5.5 8-2 0-2.5-2-3.5-2s-1.5 2-3.5 2C6 17 3.5 14 3 9Z"/><path d="M7.5 11.5h2m5 0h2"/>',
   mic: '<path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3Z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3"/>',
   cam: '<path d="M15 10 20 7v10l-5-3"/><rect x="3" y="7" width="13" height="10" rx="2"/>',
+  music: '<path d="M9 18V6l12-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+  type: '<path d="M4 6h16M12 6v14M8 20h8"/>',
+  flip: '<path d="M16 4h4v4M20 4 14 10M8 20H4v-4M4 20l6-6"/>',
   lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
 };
 const lkI = (name, size = 22) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${lkSvg[name]}</svg>`;
@@ -381,16 +384,38 @@ views.locker = views['13'] = () => {
 };
 
 /* ---------- Stories viewer ---------- */
-const lkStory = { ring: null, i: 0, timer: null };
+const lkStory = { ring: null, i: 0, timer: null, paused: false, hold: 0 };
+const lkTracks = [
+  ['ice', 'Cold Focus'],
+  ['arena', 'Arena Pulse'],
+  ['night', 'Night Skate'],
+  ['fire', 'Game Fire'],
+  ['calm', 'Recovery Calm'],
+];
+const lkStudio = {
+  open: false, step: 'capture', file: null, url: null, video: false,
+  caption: '', overlay: { text: '', color: '#fff', x: 50, y: 72 },
+  music: null, tool: '', facing: 'user', stream: null, publishing: false,
+};
 function lkAgo(time) {
   const m = Math.round((Date.now() - time) / 60000);
   return m < 1 ? 'сейчас' : m < 60 ? m + ' мин' : Math.round(m / 60) + ' ч';
 }
 function lkStoryClose() {
   clearTimeout(lkStory.timer);
+  lkStory.paused = false;
   $('#lk-story-root')?.remove();
   lkStory.ring = null;
   lkPaintChat();
+}
+function lkStoryPause(on) {
+  lkStory.paused = on;
+  const root = $('#lk-story-root');
+  root?.querySelector('.lk-sv')?.classList.toggle('is-paused', on);
+  const v = root?.querySelector('video');
+  if (v) { if (on) v.pause(); else v.play().catch(() => {}); }
+  if (on) clearTimeout(lkStory.timer);
+  else if (!v && lkStory.ring) lkStory.timer = setTimeout(() => lkStoryStep(1), 2500);
 }
 function lkStoryShow() {
   clearTimeout(lkStory.timer);
@@ -401,12 +426,18 @@ function lkStoryShow() {
   let root = $('#lk-story-root');
   if (!root) { root = document.createElement('div'); root.id = 'lk-story-root'; root.className = 'product'; document.body.append(root); }
   const video = item.media?.kind === 'video';
+  const ov = item.overlay?.text ? item.overlay : null;
+  const music = item.music?.title ? item.music : null;
   root.innerHTML = `<div class="lk-sv" role="dialog" aria-label="История">
     <div class="lk-sv__bars">${ring.items.map((_, i) => `<i class="${i < lkStory.i ? 'is-done' : i === lkStory.i ? 'is-now' : ''}"><b style="animation-duration:${video ? 15 : 6}s"></b></i>`).join('')}</div>
     <header class="lk-sv__head">${lkAva(ring.author, 34)}<span><b>${esc(ring.author.name)}</b><small>${lkAgo(item.createdAt)}</small></span>
       ${ring.mine ? `<button data-action="lk-story-del" data-value="${esc(item.id)}" aria-label="Удалить">${lkI('trash', 20)}</button>` : ''}
       <button data-action="lk-story-close" aria-label="Закрыть">${lkI('close', 24)}</button></header>
-    <div class="lk-sv__media">${video ? `<video src="${esc(item.media.url)}" autoplay playsinline></video>` : `<img src="${esc(item.media?.url || '')}" alt="">`}</div>
+    <div class="lk-sv__stage">
+      ${video ? `<video src="${esc(item.media.url)}" autoplay playsinline></video>` : `<img src="${esc(item.media?.url || '')}" alt="">`}
+      ${ov ? `<div class="lk-sv__overlay" style="left:${ov.x || 50}%;top:${ov.y || 72}%;color:${esc(ov.color || '#fff')}">${esc(ov.text)}</div>` : ''}
+      ${music ? `<div class="lk-sv__music">${lkI('music', 14)} ${esc(music.title)}</div>` : ''}
+    </div>
     ${item.text ? `<p class="lk-sv__text">${esc(item.text)}</p>` : ''}
     ${ring.mine ? `<div class="lk-sv__views">${lkI('eye', 16)} ${item.views || 0}</div>` : ''}
     <button class="lk-sv__nav is-prev" data-action="lk-story-prev" aria-label="Назад"></button>
@@ -425,6 +456,145 @@ function lkStoryStep(dir) {
     if (next && !next.mine) { lkStory.ring = next; lkStory.i = 0; } else { lkStoryClose(); return; }
   }
   lkStoryShow();
+}
+
+function lkStudioStopCam() {
+  try { lkStudio.stream?.getTracks().forEach(tr => tr.stop()); } catch {}
+  lkStudio.stream = null;
+}
+function lkStudioClose() {
+  lkStudioStopCam();
+  if (lkStudio.url) URL.revokeObjectURL(lkStudio.url);
+  Object.assign(lkStudio, { open: false, step: 'capture', file: null, url: null, video: false, caption: '', overlay: { text: '', color: '#fff', x: 50, y: 72 }, music: null, tool: '', publishing: false });
+  $('#lk-studio-root')?.remove();
+}
+function lkStudioOpen() {
+  if (!lkCanWrite()) { toast('Истории — из Telegram'); return; }
+  lkStoryClose();
+  lkStudioClose();
+  lkStudio.open = true;
+  lkStudio.step = 'capture';
+  lkStudioRender();
+  lkStudioStartCam().catch(() => {});
+}
+async function lkStudioStartCam() {
+  lkStudioStopCam();
+  if (!navigator.mediaDevices?.getUserMedia) return;
+  try {
+    lkStudio.stream = await navigator.mediaDevices.getUserMedia({
+      audio: false,
+      video: { facingMode: lkStudio.facing, width: { ideal: 1080 }, height: { ideal: 1920 } },
+    });
+    const video = $('#lk-studio-cam');
+    if (video) { video.srcObject = lkStudio.stream; await video.play().catch(() => {}); }
+  } catch {
+    lkStudio.stream = null;
+  }
+}
+function lkStudioUseFile(file) {
+  if (!file) return;
+  if (lkStudio.url) URL.revokeObjectURL(lkStudio.url);
+  lkStudioStopCam();
+  lkStudio.file = file;
+  lkStudio.url = URL.createObjectURL(file);
+  lkStudio.video = file.type.startsWith('video/');
+  lkStudio.step = 'edit';
+  lkStudio.tool = '';
+  lkStudioRender();
+}
+function lkStudioSnap() {
+  const video = $('#lk-studio-cam');
+  if (!video || !lkStudio.stream) { toast('Камера недоступна — возьми фото из галереи'); return; }
+  const canvas = document.createElement('canvas');
+  const w = video.videoWidth || 720, h = video.videoHeight || 1280;
+  canvas.width = w; canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  if (lkStudio.facing === 'user') { ctx.translate(w, 0); ctx.scale(-1, 1); }
+  ctx.drawImage(video, 0, 0, w, h);
+  canvas.toBlob(blob => {
+    if (!blob) { toast('Не удалось сделать кадр'); return; }
+    lkStudioUseFile(new File([blob], `story-${Date.now()}.jpg`, { type: 'image/jpeg' }));
+  }, 'image/jpeg', 0.92);
+}
+function lkStudioRender() {
+  let root = $('#lk-studio-root');
+  if (!root) { root = document.createElement('div'); root.id = 'lk-studio-root'; root.className = 'product'; document.body.append(root); }
+  const colors = ['#fff', '#29d4ee', '#ff5a36', '#ffe08a', '#7cf5d3', '#ff3d6e'];
+  if (lkStudio.step === 'capture') {
+    root.innerHTML = `<div class="lk-studio" role="dialog" aria-label="Новая история">
+      <header class="lk-studio__top"><button data-action="lk-studio-close" aria-label="Закрыть">${lkI('close', 24)}</button><b>Stories</b><span></span></header>
+      <div class="lk-studio__stage is-cam">
+        <video id="lk-studio-cam" class="lk-studio__cam ${lkStudio.facing === 'user' ? 'is-mirror' : ''}" autoplay muted playsinline></video>
+        <div class="lk-studio__hint">Сними кадр или выбери из галереи</div>
+      </div>
+      <div class="lk-studio__dock">
+        <button class="lk-studio__side" data-action="lk-studio-gallery" aria-label="Галерея">${lkI('photo', 26)}<small>Галерея</small></button>
+        <button class="lk-studio__shutter" data-action="lk-studio-snap" aria-label="Снять"></button>
+        <button class="lk-studio__side" data-action="lk-studio-flip" aria-label="Камера">${lkI('flip', 26)}<small>Камера</small></button>
+      </div>
+    </div>`;
+    if (lkStudio.stream) {
+      const video = $('#lk-studio-cam');
+      if (video) { video.srcObject = lkStudio.stream; video.play().catch(() => {}); }
+    }
+    return;
+  }
+  const ov = lkStudio.overlay;
+  root.innerHTML = `<div class="lk-studio is-edit" role="dialog" aria-label="Редактор истории">
+    <header class="lk-studio__top">
+      <button data-action="lk-studio-back" aria-label="Назад">${lkI('close', 24)}</button>
+      <b>Редактор</b>
+      <button class="lk-studio__send" data-action="lk-studio-publish" ${lkStudio.publishing ? 'disabled' : ''}>${lkStudio.publishing ? '…' : 'Опубликовать'}</button>
+    </header>
+    <div class="lk-studio__stage" id="lk-studio-canvas">
+      ${lkStudio.video
+        ? `<video src="${esc(lkStudio.url)}" class="lk-studio__media" autoplay muted loop playsinline></video>`
+        : `<img src="${esc(lkStudio.url || '')}" class="lk-studio__media" alt="">`}
+      ${ov.text || lkStudio.tool === 'text' ? `<button class="lk-studio__overlay ${ov.text ? '' : 'is-ghost'}" data-action="lk-studio-tool" data-value="text" style="left:${ov.x}%;top:${ov.y}%;color:${esc(ov.color)}">${esc(ov.text || 'Текст')}</button>` : ''}
+      ${lkStudio.music ? `<div class="lk-studio__music">${lkI('music', 14)} ${esc(lkStudio.music.title)}</div>` : ''}
+    </div>
+    <div class="lk-studio__tools">
+      <button class="${lkStudio.tool === 'text' ? 'is-on' : ''}" data-action="lk-studio-tool" data-value="text">${lkI('type', 22)}<small>Текст</small></button>
+      <button class="${lkStudio.tool === 'music' ? 'is-on' : ''}" data-action="lk-studio-tool" data-value="music">${lkI('music', 22)}<small>Музыка</small></button>
+      <button data-action="lk-studio-gallery">${lkI('photo', 22)}<small>Медиа</small></button>
+    </div>
+    ${lkStudio.tool === 'text' ? `<div class="lk-studio__sheet">
+      <textarea id="lk-studio-text" class="field" rows="2" maxlength="120" placeholder="Текст поверх фото">${esc(ov.text)}</textarea>
+      <div class="lk-studio__colors">${colors.map(c => `<button data-action="lk-studio-color" data-value="${c}" class="${ov.color === c ? 'is-on' : ''}" style="--c:${c}" aria-label="Цвет"></button>`).join('')}</div>
+      <label class="lk-studio__caption">Подпись внизу<textarea id="lk-studio-caption" class="field" rows="2" maxlength="200" placeholder="Необязательно">${esc(lkStudio.caption)}</textarea></label>
+    </div>` : ''}
+    ${lkStudio.tool === 'music' ? `<div class="lk-studio__sheet">
+      <div class="lk-studio__tracks">
+        <button class="${!lkStudio.music ? 'is-on' : ''}" data-action="lk-studio-music" data-value="">Без музыки</button>
+        ${lkTracks.map(([id, title]) => `<button class="${lkStudio.music?.id === id ? 'is-on' : ''}" data-action="lk-studio-music" data-value="${id}">${lkI('music', 16)} ${esc(title)}</button>`).join('')}
+      </div>
+    </div>` : ''}
+  </div>`;
+}
+async function lkStudioPublish() {
+  if (!lkStudio.file || lkStudio.publishing) return;
+  lkStudio.publishing = true;
+  lkStudioRender();
+  try {
+    const media = await lkUpload(lkStudio.file);
+    const overlay = lkStudio.overlay.text.trim()
+      ? { text: lkStudio.overlay.text.trim(), color: lkStudio.overlay.color, x: lkStudio.overlay.x, y: lkStudio.overlay.y }
+      : null;
+    locker.stories = (await lkApi('POST', 'stories', {
+      media: media.id,
+      text: lkStudio.caption.trim(),
+      overlay,
+      music: lkStudio.music,
+      profile: lkProfilePayload(),
+    })).rings;
+    lkStudioClose();
+    render();
+    toast('История опубликована на 24 часа');
+  } catch (error) {
+    toast(lkError(error));
+    lkStudio.publishing = false;
+    lkStudioRender();
+  }
 }
 
 const lkRec = { active: false, mode: 'voice', rec: null, chunks: [], stream: null, started: 0, busy: false, tick: 0 };
@@ -628,7 +798,8 @@ function lkPickFile(kind) {
 }
 async function lkHandleFiles(kind, files) {
   if (!files.length) return;
-  if (kind === 'story' || kind === 'post') { lkPreviewSheet(kind, files[0]); return; }
+  if (kind === 'story') { if (!lkStudio.open) lkStudioOpen(); lkStudioUseFile(files[0]); return; }
+  if (kind === 'post') { lkPreviewSheet(kind, files[0]); return; }
   locker.busy = true; toast(files.length > 1 ? `Отправляю файлы: ${files.length}` : 'Отправляю…');
   try {
     for (const file of files) {
@@ -652,12 +823,48 @@ function lkPreviewSheet(kind, file) {
     ${actionBtn(kind === 'story' ? 'Опубликовать историю' : 'Опубликовать', 'lk-publish')}`);
 }
 
+
+document.addEventListener('pointerdown', e => {
+  const stage = e.target.closest?.('#lk-studio-canvas');
+  if (stage && e.target.classList?.contains('lk-studio__overlay')) {
+    e.preventDefault();
+    const rect = stage.getBoundingClientRect();
+    const move = ev => {
+      lkStudio.overlay.x = Math.round(((ev.clientX - rect.left) / rect.width) * 100);
+      lkStudio.overlay.y = Math.round(((ev.clientY - rect.top) / rect.height) * 100);
+      e.target.style.left = lkStudio.overlay.x + '%';
+      e.target.style.top = lkStudio.overlay.y + '%';
+    };
+    const up = () => { document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); };
+    document.addEventListener('pointermove', move);
+    document.addEventListener('pointerup', up);
+    return;
+  }
+  if (e.target.closest?.('.lk-sv__nav') || e.target.closest?.('.lk-sv__head')) return;
+  if (e.target.closest?.('.lk-sv')) {
+    lkStory.hold = setTimeout(() => lkStoryPause(true), 180);
+  }
+});
+document.addEventListener('pointerup', () => {
+  if (lkStory.hold) clearTimeout(lkStory.hold);
+  if (lkStory.paused) lkStoryPause(false);
+});
+document.addEventListener('pointercancel', () => {
+  if (lkStory.hold) clearTimeout(lkStory.hold);
+  if (lkStory.paused) lkStoryPause(false);
+});
 /* ---------- Events ---------- */
 document.addEventListener('input', e => {
   if (e.target.id === 'lk-draft') {
     locker.draft = e.target.value;
     e.target.style.height = 'auto'; e.target.style.height = Math.min(140, e.target.scrollHeight) + 'px';
   }
+  if (e.target.id === 'lk-studio-text') {
+    lkStudio.overlay.text = e.target.value.slice(0, 120);
+    const ov = document.querySelector('.lk-studio__overlay');
+    if (ov) ov.textContent = lkStudio.overlay.text || 'Текст';
+  }
+  if (e.target.id === 'lk-studio-caption') lkStudio.caption = e.target.value.slice(0, 200);
 });
 document.addEventListener('keydown', e => {
   if (e.target.id === 'lk-draft' && e.key === 'Enter' && !e.shiftKey && matchMedia('(pointer:fine)').matches) { e.preventDefault(); handleAction('lk-send', ''); }
@@ -687,7 +894,7 @@ function lkDraftWatch(e) {
 document.addEventListener('input', lkDraftWatch);
 
 setInterval(() => {
-  if (current === 'locker' && locker.tab === 'chat' && !locker.other && !document.hidden && !activeModal && !lkStory.ring && !locker.loading) lkLoad();
+  if (current === 'locker' && locker.tab === 'chat' && !locker.other && !document.hidden && !activeModal && !lkStory.ring && !lkStudio.open && !locker.loading) lkLoad();
 }, 5000);
 
 const lkPrevAction = handleAction;
@@ -825,17 +1032,44 @@ handleAction = async function (a, v, el) {
     case 'lk-publish': {
       if (!lkPending) return;
       const { kind, file } = lkPending, caption = ($('#lk-caption')?.value || '').trim();
+      if (kind === 'story') { closeModal(); lkStudioOpen(); lkStudioUseFile(file); return; }
       if (el) el.disabled = true;
       try {
         const media = await lkUpload(file);
-        if (kind === 'story') locker.stories = (await lkApi('POST', 'stories', { media: media.id, text: caption, profile: lkProfilePayload() })).rings;
-        else locker.me = await lkApi('POST', 'me/posts', { media: media.id, caption, profile: lkProfilePayload() });
+        locker.me = await lkApi('POST', 'me/posts', { media: media.id, caption, profile: lkProfilePayload() });
         URL.revokeObjectURL(lkPending.url); lkPending = null;
-        closeModal(); render(); toast(kind === 'story' ? 'История опубликована на 24 часа' : 'Пост опубликован');
+        closeModal(); render(); toast('Пост опубликован');
       } catch (error) { toast(lkError(error)); if (el) el.disabled = false; }
       return;
     }
-    case 'lk-story-add': if (!lkCanWrite()) { toast('Истории — из Telegram'); return; } lkPickFile('story'); return;
+    case 'lk-story-add': lkStudioOpen(); return;
+    case 'lk-studio-close': lkStudioClose(); return;
+    case 'lk-studio-back':
+      if (lkStudio.url) URL.revokeObjectURL(lkStudio.url);
+      Object.assign(lkStudio, { step: 'capture', file: null, url: null, video: false, tool: '', publishing: false });
+      lkStudioRender();
+      lkStudioStartCam().catch(() => {});
+      return;
+    case 'lk-studio-gallery': lkPickFile('story'); return;
+    case 'lk-studio-snap': lkStudioSnap(); return;
+    case 'lk-studio-flip':
+      lkStudio.facing = lkStudio.facing === 'user' ? 'environment' : 'user';
+      lkStudioStartCam().catch(() => toast('Не удалось переключить камеру'));
+      return;
+    case 'lk-studio-tool':
+      lkStudio.tool = lkStudio.tool === v ? '' : v;
+      lkStudioRender();
+      if (v === 'text') setTimeout(() => $('#lk-studio-text')?.focus(), 40);
+      return;
+    case 'lk-studio-color':
+      lkStudio.overlay.color = v || '#fff';
+      lkStudioRender();
+      return;
+    case 'lk-studio-music':
+      lkStudio.music = v ? { id: v, title: lkTracks.find(x => x[0] === v)?.[1] || 'Трек' } : null;
+      lkStudioRender();
+      return;
+    case 'lk-studio-publish': await lkStudioPublish(); return;
     case 'lk-story-open': {
       const ring = (locker.stories || []).find(r => v === 'me' ? r.mine : r.key === v);
       if (!ring) return;
