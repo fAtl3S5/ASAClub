@@ -33,6 +33,8 @@ const lkSvg = {
   eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
   grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
   mask: '<path d="M3 9c3-2 6-2 9 0 3-2 6-2 9 0-.5 5-3 8-5.5 8-2 0-2.5-2-3.5-2s-1.5 2-3.5 2C6 17 3.5 14 3 9Z"/><path d="M7.5 11.5h2m5 0h2"/>',
+  mic: '<path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3Z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
 };
 const lkI = (name, size = 22) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${lkSvg[name]}</svg>`;
 
@@ -44,10 +46,24 @@ function lkStickerSvg(id) {
   const size = label.length > 8 ? 15 : label.length > 5 ? 19 : 26;
   return `<span class="lk-st ${anim ? 'is-' + anim[2] : ''}"><svg viewBox="0 0 120 120" role="img" aria-label="${esc(label)}">
     <defs><linearGradient id="g-${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs>
-    <g transform="rotate(-7 60 60)"><rect x="10" y="22" width="100" height="76" rx="22" fill="#fff"/><rect x="15" y="27" width="90" height="66" rx="18" fill="url(#g-${id})"/>
-    <g transform="translate(43 30) scale(.72)" stroke="#fff" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".95">${(v4Glyphs[ico] || '').replace(/class="f"/g, 'fill="rgba(255,255,255,.22)" stroke="none"')}</g>
-    <text x="60" y="${84 - (26 - size) / 3}" text-anchor="middle" font-family="Oswald, Impact, sans-serif" font-weight="700" font-size="${size}" fill="#fff" letter-spacing=".5">${esc(label)}</text></g></svg></span>`;
+    <g transform="rotate(-6 60 60)"><rect x="14" y="26" width="92" height="68" rx="20" fill="url(#g-${id})"/>
+    <g transform="translate(42 28) scale(.7)" stroke="#fff" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".95">${(v4Glyphs[ico] || '').replace(/class="f"/g, 'fill="rgba(255,255,255,.22)" stroke="none"')}</g>
+    <text x="60" y="${86 - (26 - size) / 3}" text-anchor="middle" font-family="Oswald, Impact, sans-serif" font-weight="700" font-size="${size}" fill="#fff" letter-spacing=".5">${esc(label)}</text></g></svg></span>`;
 }
+
+const lkAnonMasks = {
+  'mask-wolf': { free: true, label: 'Волк', svg: '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#1c2438" d="M8 20 4 8l12 6 8-8 8 8 12-6-4 12v10c0 8-7 14-16 14S8 38 8 30Z"/><path fill="#e8edf5" d="M17 26c2 0 3.5 1.4 3.5 3S19 32 17 32s-3.5-1.4-3.5-3 1.5-3 3.5-3Zm14 0c2 0 3.5 1.4 3.5 3S33 32 31 32s-3.5-1.4-3.5-3 1.5-3 3.5-3Z"/><path fill="#7cf5d3" d="M21 35c1.2 2 2.4 3 3 3s1.8-1 3-3"/></svg>' },
+  'mask-fox': { free: true, label: 'Лис', svg: '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#c45a1a" d="M6 18 2 6l14 8L24 4l8 10 14-8-4 12 2 8-8 14c-4 5-10 7-16 7s-12-2-16-7L4 26Z"/><path fill="#ffe0c2" d="M18 28h12l-2 10H20Z"/><circle cx="17" cy="24" r="2.4" fill="#1c1410"/><circle cx="31" cy="24" r="2.4" fill="#1c1410"/><path fill="#1c1410" d="M24 27v4"/></svg>' },
+  'mask-bear': { free: true, label: 'Медведь', svg: '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="12" cy="14" r="7" fill="#6b4423"/><circle cx="36" cy="14" r="7" fill="#6b4423"/><ellipse cx="24" cy="26" rx="16" ry="15" fill="#8a5a32"/><ellipse cx="24" cy="30" rx="8" ry="6" fill="#d7b48a"/><circle cx="17" cy="23" r="2.5" fill="#1c1410"/><circle cx="31" cy="23" r="2.5" fill="#1c1410"/><ellipse cx="24" cy="28" rx="2.2" ry="1.6" fill="#1c1410"/></svg>' },
+  'mask-hawk': { free: true, label: 'Ястреб', svg: '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#3d4a63" d="M8 22c0-10 7-18 16-18s16 8 16 18c0 4-1 7-3 10L24 46 11 32c-2-3-3-6-3-10Z"/><path fill="#f0c36a" d="M24 28 14 24l10-4 10 4Z"/><circle cx="17" cy="20" r="2.2" fill="#fff"/><circle cx="31" cy="20" r="2.2" fill="#fff"/><circle cx="17.5" cy="20.2" r="1" fill="#111"/><circle cx="31.5" cy="20.2" r="1" fill="#111"/></svg>' },
+  'mask-mask': { free: true, label: 'Маска', svg: '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#12162c" d="M4 18c4-4 9-5 14-2 3-3 7-4 12-2 5-2 10-1 14 2-.8 10-5 16-9 16-3 0-4-3-5.5-3S27 34 24 34s-4.5-3-5.5-3S16 34 13 34C9 34 4.8 28 4 18Z"/><path stroke="#7cf5d3" stroke-width="2.2" fill="none" d="M12 20h5M31 20h5"/><path fill="#7cf5d3" d="M20 27c1.3 2.2 2.6 3.2 4 3.2s2.7-1 4-3.2"/></svg>' },
+  'mask-tiger': { free: false, price: 120, label: 'Тигр', svg: '<svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="26" rx="16" ry="15" fill="#e08920"/><path fill="#1c1410" d="M16 14c2 4 4 5 8 5s6-1 8-5l-3 8H19Zm-2 14 3 2-3 3m20-5-3 2 3 3M22 28h4"/><circle cx="17" cy="24" r="2.2" fill="#1c1410"/><circle cx="31" cy="24" r="2.2" fill="#1c1410"/></svg>' },
+  'mask-ghost': { free: false, price: 90, label: 'Тень', svg: '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#5b6b8c" d="M10 20c0-9 6-16 14-16s14 7 14 16v18l-5-3-5 3-4-3-5 3-5-3-4 3Z"/><circle cx="18" cy="22" r="2.5" fill="#fff"/><circle cx="30" cy="22" r="2.5" fill="#fff"/></svg>' },
+  'mask-ninja': { free: false, price: 150, label: 'Ниндзя', svg: '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="16" fill="#1a1f2e"/><path fill="#7cf5d3" d="M8 22h32v6H8Z"/><circle cx="17" cy="25" r="2" fill="#0b1020"/><circle cx="31" cy="25" r="2" fill="#0b1020"/></svg>' },
+  'mask-shark': { free: false, price: 110, label: 'Акула', svg: '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#4d6d8c" d="M6 26c4-12 12-18 24-18 4 0 8 2 12 6l-4 4c2 2 4 5 4 8 0 8-8 14-18 14S6 34 6 26Z"/><path fill="#fff" d="M20 30h16l-2 4H22Z"/><circle cx="18" cy="22" r="2.2" fill="#0b1020"/></svg>' },
+};
+const lkAnonFree = Object.keys(lkAnonMasks).filter(k => lkAnonMasks[k].free);
+const lkAnonShop = Object.keys(lkAnonMasks).filter(k => !lkAnonMasks[k].free);
 
 async function lkApi(method, route, body) {
   const headers = { 'Content-Type': 'application/json' };
@@ -69,9 +85,9 @@ async function lkUpload(file) {
 function lkProfilePayload() {
   const c = typeof cv3Card === 'function' ? cv3Card() : {};
   return {
-    name: s.name, emoji: c.emoji, number: c.number, position: c.position || s.answers?.[2], team: c.team || s.team,
+    name: s.name, emoji: c.emoji, photo: c.photo || '', number: c.number, position: c.position || s.answers?.[2], team: c.team || s.team,
     theme: c.theme, bio: s.lockerBio || '', mode: s.lockerMode === 'anon' ? 'anon' : 'real',
-    anonName: s.lockerAnonName || 'Аноним', anonEmoji: s.lockerAnonEmoji || '🕶️',
+    anonName: s.lockerAnonName || 'Аноним', anonEmoji: s.lockerAnonEmoji || 'mask-wolf',
   };
 }
 function lkStats() {
@@ -130,6 +146,12 @@ function lkLinkify(text) {
   return esc(text).replace(/https:\/\/[^\s<]+/g, url => `<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>`);
 }
 function lkAva(a, size = 34) {
+  if (!a.anonymous && a.photo) {
+    return `<span class="lk-ava has-photo theme-${esc(a.theme || 'ice')}" style="--s:${size}px"><img src="${esc(a.photo)}" alt=""></span>`;
+  }
+  if (a.anonymous && lkAnonMasks[a.emoji]) {
+    return `<span class="lk-ava is-anon is-mask" style="--s:${size}px" title="${esc(lkAnonMasks[a.emoji].label)}">${lkAnonMasks[a.emoji].svg}</span>`;
+  }
   return `<span class="lk-ava ${a.anonymous ? 'is-anon' : 'theme-' + esc(a.theme || 'ice')}" style="--s:${size}px">${esc(a.emoji || '🏒')}</span>`;
 }
 const lkNameColor = name => ['#e5533d', '#d98a00', '#2f9e44', '#1c7ed6', '#7048e8', '#c2255c', '#0c8599'][[...String(name)].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 7];
@@ -141,6 +163,7 @@ function lkBody(m) {
   if (m.kind === 'gif' && media) html += `<img class="lk-gif" src="${esc(media.url)}" alt="GIF" loading="lazy">`;
   if (m.kind === 'video' && media) html += `<video class="lk-video" src="${esc(media.url)}" controls playsinline preload="metadata"></video>`;
   if (m.kind === 'file' && media) html += `<a class="lk-file" href="${esc(media.url)}" download="${esc(media.name)}"><span>${lkI('file', 22)}</span><span><b>${esc(media.name)}</b><small>${lkSize(media.size)} · скачать</small></span></a>`;
+  if (m.kind === 'voice' && media) html += `<div class="lk-voice"><span>${lkI('mic', 18)}</span><audio controls preload="metadata" src="${esc(media.url)}"></audio></div>`;
   if (m.kind === 'sticker') html += lkStickerSvg(m.sticker);
   if (m.kind === 'poll' && m.poll) {
     const p = m.poll;
@@ -157,15 +180,18 @@ function lkMessage(m, first, last) {
   const bare = (m.kind === 'sticker' || m.kind === 'gif') && !m.reply && !m.deleted;
   const name = m.author?.name || 'Игрок';
   const who = m.author?.uid ? `data-action="lk-open-profile" data-value="${esc(m.author.uid)}"` : '';
+  const ava = m.author ? { ...m.author, photo: m.author.photo } : {};
+  const meta = `<span class="lk-meta ${bare ? 'is-out' : ''}">${lkTime(m.createdAt)}${m.mine ? ' <i>✓✓</i>' : ''}</span>`;
   return `<div class="lk-row ${m.mine ? 'is-mine' : ''} ${last ? 'is-last' : ''}" data-id="${esc(m.id)}">
-    ${m.mine ? '' : `<span class="lk-row__ava">${last ? `<button class="lk-ava-btn" ${who} aria-label="${esc(name)}">${lkAva(m.author, 34)}</button>` : ''}</span>`}
+    ${m.mine ? '' : `<span class="lk-row__ava">${last ? `<button class="lk-ava-btn" ${who} aria-label="${esc(name)}">${lkAva(ava, 34)}</button>` : ''}</span>`}
     <div class="lk-col">
       <div class="lk-bubble ${bare ? 'is-bare' : ''} ${first ? 'is-first' : ''} ${last ? 'is-tail' : ''}" data-msg="${esc(m.id)}">
         ${!m.mine && first ? `<b class="lk-name" style="color:${lkNameColor(name)}">${esc(name)}${m.author.number ? ` <em>#${esc(m.author.number)}</em>` : ''}</b>` : ''}
         ${m.reply ? `<div class="lk-quote" data-action="lk-jump" data-value="${esc(m.reply.id)}"><b>${esc(m.reply.name)}</b><span>${esc(m.reply.text).slice(0, 90)}</span></div>` : ''}
         ${lkBody(m)}
-        <span class="lk-meta">${lkTime(m.createdAt)}${m.mine ? ' <i>✓✓</i>' : ''}</span>
+        ${bare ? '' : meta}
       </div>
+      ${bare ? meta : ''}
       ${m.reactions?.length ? `<div class="lk-reacts">${m.reactions.map(r => `<button class="${r.mine ? 'is-mine' : ''}" data-action="lk-react" data-value="${esc(m.id)}|${r.emoji}">${r.emoji} ${r.count}</button>`).join('')}</div>` : ''}
     </div>
   </div>`;
@@ -189,7 +215,7 @@ function lkStoriesHtml() {
   const mine = rings.find(r => r.mine);
   const seen = new Set(s.lockerSeen || []);
   const me = lkProfilePayload();
-  const myAva = { emoji: me.mode === 'anon' ? me.anonEmoji : me.emoji, theme: me.theme, anonymous: me.mode === 'anon' };
+  const myAva = { emoji: me.mode === 'anon' ? me.anonEmoji : me.emoji, photo: me.mode === 'anon' ? '' : me.photo, theme: me.theme, anonymous: me.mode === 'anon' };
   return `<div class="lk-stories" aria-label="Истории">
     <div class="lk-story is-me">
       <button class="lk-story__ring ${mine ? 'has-story' : ''}" data-action="${mine ? 'lk-story-open' : 'lk-story-add'}" data-value="me" aria-label="${mine ? 'Моя история' : 'Добавить историю'}">${lkAva(myAva, 58)}</button>
@@ -205,13 +231,17 @@ function lkStoriesHtml() {
 function lkPanelHtml() {
   if (!locker.panel) return '';
   const tab = locker.panelTab;
+  const shop = `<button class="lk-panel__upload is-shop" data-action="lk-shop-toast" data-value="${tab}"><span>${lkI('lock', 18)}</span><span>Пак в ASA Game</span></button>`;
   const grid = tab === 'emoji'
-    ? `<div class="lk-panel__emoji">${lkEmojis.map(e => `<button data-action="lk-emoji" data-value="${e}">${e}</button>`).join('')}</div>`
+    ? `<div class="lk-panel__emoji">${lkEmojis.map(e => `<button data-action="lk-emoji" data-value="${e}">${e}</button>`).join('')}${shop}</div>`
     : tab === 'stickers'
-      ? `<div class="lk-panel__stickers">${lkStickers.map(st => `<button data-action="lk-sticker" data-value="${st[0]}" aria-label="${esc(st[1])}">${lkStickerSvg(st[0])}</button>`).join('')}</div>`
-      : `<div class="lk-panel__stickers">${lkAnimated.map(st => `<button data-action="lk-sticker" data-value="${st[0]}">${lkStickerSvg(st[0])}</button>`).join('')}<button class="lk-panel__upload" data-action="lk-pick" data-value="gif">${lkI('plus', 20)}<span>Свой GIF</span></button></div>`;
+      ? `<div class="lk-panel__stickers">${lkStickers.map(st => `<button data-action="lk-sticker" data-value="${st[0]}" aria-label="${esc(st[1])}">${lkStickerSvg(st[0])}</button>`).join('')}<button class="lk-panel__upload" data-action="lk-shop-toast" data-value="make-sticker">${lkI('plus', 20)}<span>Свой стикер</span></button>${shop}</div>`
+      : `<div class="lk-panel__stickers">${lkAnimated.map(st => `<button data-action="lk-sticker" data-value="${st[0]}">${lkStickerSvg(st[0])}</button>`).join('')}<button class="lk-panel__upload" data-action="lk-pick" data-value="gif">${lkI('plus', 20)}<span>Свой GIF</span></button>${shop}</div>`;
   return `<div class="lk-panel">
-    <div class="lk-panel__tabs">${[['emoji', 'Эмодзи'], ['stickers', 'Стикеры'], ['gif', 'GIF']].map(([k, l]) => `<button class="${tab === k ? 'is-on' : ''}" data-action="lk-panel-tab" data-value="${k}">${l}</button>`).join('')}</div>
+    <div class="lk-panel__head">
+      <div class="lk-panel__tabs">${[['emoji', 'Эмодзи'], ['stickers', 'Стикеры'], ['gif', 'GIF']].map(([k, l]) => `<button class="${tab === k ? 'is-on' : ''}" data-action="lk-panel-tab" data-value="${k}">${l}</button>`).join('')}</div>
+      <button class="lk-panel__close" data-action="lk-panel-close" aria-label="Закрыть">${lkI('close', 18)}</button>
+    </div>
     ${grid}
   </div>`;
 }
@@ -252,7 +282,7 @@ function lkProfileHtml(view, own) {
   const p = view.profile || lkProfilePayload(), posts = view.posts || [];
   const anon = p.mode === 'anon';
   const name = anon ? (p.anonName || p.name || 'Аноним') : (p.name || s.name);
-  const ava = { emoji: anon ? (p.anonEmoji || p.emoji) : p.emoji, theme: p.theme, anonymous: anon };
+  const ava = { emoji: anon ? (p.anonEmoji || p.emoji) : p.emoji, photo: anon ? '' : (p.photo || ''), theme: p.theme, anonymous: anon };
   return `<section class="lk-ig">
     ${own ? '' : `<button class="lk-back" data-action="lk-close-profile">${icon('back', 16)} К чату</button>`}
     <header class="lk-ig__head">
@@ -281,13 +311,14 @@ function lkLeagueHtml() {
     ${data.top.length ? `<ol class="lk-league">${data.top.map(r => `<li class="${r.me ? 'is-me' : ''}"><span class="lk-rank">${r.rank}</span>${lkAva({ emoji: r.emoji }, 34)}<span class="lk-who"><b>${esc(r.name)}</b>${r.team ? `<small>${esc(r.team)}</small>` : ''}</span><b class="lk-val">${r.value}</b></li>`).join('')}</ol>` : `<div class="lk-empty"><b>Лига пока пустая</b><p>${esc(locker.error || 'Появится, когда атлеты начнут заходить.')}</p></div>`}`;
 }
 views.locker = views['13'] = () => {
-  const need = locker.tab === 'chat' ? locker.messages === null : locker.tab === 'league' ? !locker.league[locker.metric] : locker.tab === 'profile' ? !locker.me && lkCanWrite() : false;
+  if (locker.tab === 'profile') locker.tab = 'chat';
+  const need = locker.tab === 'chat' ? locker.messages === null : locker.tab === 'league' ? !locker.league[locker.metric] : false;
   if (need && !locker.loading) setTimeout(() => lkLoad(), 0);
   const body = locker.other ? lkProfileHtml(locker.other, false)
-    : locker.tab === 'chat' ? lkChatHtml() : locker.tab === 'profile' ? lkProfileHtml(locker.me, true) : lkLeagueHtml();
+    : locker.tab === 'chat' ? lkChatHtml() : lkLeagueHtml();
   return `<section class="page lk-page is-${locker.other ? 'profile' : locker.tab}">
     <header class="lk-head"><h1>Раздевалка</h1></header>
-    <div class="lk-tabs" role="tablist">${[['chat', 'Чат'], ['profile', 'Мой профиль'], ['league', 'Лиги']].map(([k, l]) => `<button role="tab" aria-selected="${locker.tab === k && !locker.other}" class="${locker.tab === k && !locker.other ? 'is-on' : ''}" data-action="lk-tab" data-value="${k}">${l}</button>`).join('')}</div>
+    <div class="lk-tabs" role="tablist">${[['chat', 'Чат'], ['league', 'Лиги']].map(([k, l]) => `<button role="tab" aria-selected="${locker.tab === k && !locker.other}" class="${locker.tab === k && !locker.other ? 'is-on' : ''}" data-action="lk-tab" data-value="${k}">${l}</button>`).join('')}</div>
     ${body}
   </section>`;
 };
@@ -339,6 +370,66 @@ function lkStoryStep(dir) {
   lkStoryShow();
 }
 
+let lkVoice = { rec: null, chunks: [], stream: null };
+async function lkStartVoice() {
+  if (!lkCanWrite()) { toast('Голосовые — из Telegram'); return; }
+  if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+    toast('Микрофон недоступен в этом браузере'); return;
+  }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const mime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus'
+      : MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm'
+      : MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : '';
+    const rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+    lkVoice = { rec, chunks: [], stream, started: Date.now() };
+    rec.ondataavailable = e => { if (e.data?.size) lkVoice.chunks.push(e.data); };
+    rec.start(250);
+    lkSheet(`<h2>Голосовое</h2>
+      <div class="lk-voice-rec"><span class="lk-voice-rec__dot"></span><b id="lk-voice-sec">0:00</b><small>Идёт запись…</small></div>
+      <div class="lk-voice-actions">
+        <button class="btn secondary" data-action="lk-voice-cancel">Отмена</button>
+        ${actionBtn('Отправить', 'lk-voice-send')}
+      </div>`);
+    const tick = () => {
+      const el = $('#lk-voice-sec');
+      if (!el || !lkVoice.rec) return;
+      const s = Math.floor((Date.now() - lkVoice.started) / 1000);
+      el.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+      if (lkVoice.rec) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  } catch {
+    toast('Нет доступа к микрофону');
+  }
+}
+function lkStopVoice() {
+  const { rec, stream } = lkVoice;
+  stream?.getTracks()?.forEach(tr => tr.stop());
+  if (rec && rec.state !== 'inactive') try { rec.stop(); } catch {}
+}
+async function lkSendVoice() {
+  const { rec, chunks } = lkVoice;
+  if (!rec) return;
+  await new Promise(resolve => {
+    if (rec.state === 'inactive') resolve();
+    else { rec.onstop = resolve; try { rec.stop(); } catch { resolve(); } }
+  });
+  lkVoice.stream?.getTracks()?.forEach(tr => tr.stop());
+  const type = rec.mimeType || 'audio/webm';
+  const blob = new Blob(chunks, { type });
+  lkVoice = { rec: null, chunks: [], stream: null };
+  if (blob.size < 400) { toast('Слишком коротко'); closeModal(); return; }
+  const file = new File([blob], 'voice.' + (type.includes('mp4') ? 'm4a' : 'webm'), { type });
+  try {
+    const media = await lkUpload(file);
+    const { message } = await lkApi('POST', 'chat', { kind: 'voice', media: media.id, profile: lkProfilePayload(), replyTo: locker.reply?.id });
+    locker.messages = [...(locker.messages || []), message];
+    locker.reply = null;
+    closeModal(); render(); lkToBottom();
+  } catch (error) { toast(lkError(error)); }
+}
+
 /* ---------- Sheets ---------- */
 function lkSheet(html) { modal(`<div class="cv3-sheet lk-sheet">${html}</div>`, 'locker'); }
 function lkMessageMenu(id) {
@@ -353,21 +444,59 @@ function lkMessageMenu(id) {
 }
 function lkAttachSheet() {
   lkSheet(`<h2>Отправить</h2><div class="lk-attach">
-    ${[['media', 'photo', 'Фото или видео', '#1c7ed6'], ['file', 'file', 'Файл', '#7048e8'], ['poll', 'poll', 'Опрос', '#2f9e44'], ['challenge', 'sword', 'Вызов', '#e5533d'], ['stickers', 'sticker', 'Стикер', '#d98a00'], ['gif', 'smile', 'GIF', '#0c8599']]
+    ${[['media', 'photo', 'Фото или видео', '#1c7ed6'], ['file', 'file', 'Файл', '#7048e8'], ['voice', 'mic', 'Голосовое', '#e03131'], ['poll', 'poll', 'Опрос', '#2f9e44'], ['challenge', 'sword', 'Вызов', '#e5533d'], ['stickers', 'sticker', 'Стикер', '#d98a00'], ['gif', 'smile', 'GIF', '#0c8599']]
       .map(([k, ic, l, c]) => `<button data-action="lk-attach-pick" data-value="${k}"><span style="background:${c}">${lkI(ic, 24)}</span><small>${l}</small></button>`).join('')}
   </div>`);
+}
+function lkMaskBtn(id) {
+  const m = lkAnonMasks[id];
+  if (!m) return '';
+  const on = (s.lockerAnonEmoji || 'mask-wolf') === id;
+  if (!m.free) {
+    return `<button type="button" class="lk-mask is-locked" data-action="lk-anon-shop" data-value="${id}" aria-label="${esc(m.label)} · ${m.price} монет">${m.svg}<i>${lkI('lock', 14)}</i><small>${m.price}</small></button>`;
+  }
+  return `<button type="button" class="lk-mask ${on ? 'is-on' : ''}" data-action="lk-anon-emoji" data-value="${id}" aria-label="${esc(m.label)}">${m.svg}</button>`;
 }
 function lkIdentitySheet() {
   const anon = s.lockerMode === 'anon', c = cv3Card();
   lkSheet(`<h2>Как тебя видят</h2>
     <div class="lk-ident">
-      <button class="${!anon ? 'is-on' : ''}" data-action="lk-mode" data-value="real">${lkAva({ emoji: c.emoji, theme: c.theme }, 44)}<span><b>${esc(s.name || 'Игрок')}</b><small>Настоящее имя и карточка</small></span></button>
-      <button class="${anon ? 'is-on' : ''}" data-action="lk-mode" data-value="anon">${lkAva({ emoji: s.lockerAnonEmoji || '🕶️', anonymous: true }, 44)}<span><b>${esc(s.lockerAnonName || 'Аноним')}</b><small>Вымышленный ник</small></span></button>
+      <button type="button" class="${!anon ? 'is-on' : ''}" data-action="lk-mode" data-value="real">${lkAva({ emoji: c.emoji, photo: c.photo, theme: c.theme }, 44)}<span><b>${esc(s.name || 'Игрок')}</b><small>Настоящее имя и карточка</small></span></button>
+      <button type="button" class="${anon ? 'is-on' : ''}" data-action="lk-mode" data-value="anon" id="lk-ident-anon">${lkAva({ emoji: s.lockerAnonEmoji || 'mask-wolf', anonymous: true }, 44)}<span><b id="lk-ident-anon-name">${esc(s.lockerAnonName || 'Аноним')}</b><small>Вымышленный ник</small></span></button>
     </div>
-    <label class="form-label" for="lk-anon-name">Ник для анонимного режима</label>
-    <input id="lk-anon-name" class="field" maxlength="40" value="${esc(s.lockerAnonName || '')}" placeholder="Например, Ночной волк">
-    <div class="lk-anon-emoji">${['🕶️', '🐺', '🦊', '🐻', '🦅', '🐯', '👻', '🤖', '🥷', '🦈'].map(e => `<button class="${(s.lockerAnonEmoji || '🕶️') === e ? 'is-on' : ''}" data-action="lk-anon-emoji" data-value="${e}">${e}</button>`).join('')}</div>
+    <div class="lk-ident-real" ${anon ? 'hidden' : ''}>
+      <div class="lk-card-preview">${c.photo ? `<img src="${esc(c.photo)}" alt="">` : `<span>${esc(c.emoji || '🏒')}</span>`}
+        <div><b>${esc(s.name || 'Игрок')}${c.number ? ` · #${esc(c.number)}` : ''}</b><small>${esc([c.position || s.answers?.[2] || 'Игрок', c.team || s.team].filter(Boolean).join(' · '))}</small></div>
+      </div>
+      <p class="lk-hint">Имя, фото и номер берутся из карточки атлета.</p>
+      ${goBtn('Настроить карточку', 'card-edit', 'secondary wide')}
+    </div>
+    <div class="lk-ident-anon" ${!anon ? 'hidden' : ''}>
+      <label class="form-label" for="lk-anon-name">Ник для анонима</label>
+      <input id="lk-anon-name" class="field" maxlength="40" value="${esc(s.lockerAnonName || '')}" placeholder="Например, Ночной волк" autocomplete="off">
+      <p class="lk-hint">Бесплатные маски · ещё можно купить за монеты ASA Game</p>
+      <div class="lk-anon-masks" id="lk-anon-masks">${lkAnonFree.map(lkMaskBtn).join('')}</div>
+      <div class="lk-anon-masks is-shop">${lkAnonShop.map(lkMaskBtn).join('')}</div>
+    </div>
     ${actionBtn('Готово', 'lk-identity-save')}`);
+  $('#lk-anon-name')?.addEventListener('input', e => {
+    const nameEl = $('#lk-ident-anon-name');
+    if (nameEl) nameEl.textContent = e.target.value.trim() || 'Аноним';
+  });
+}
+function lkRefreshIdentity() {
+  const root = $('#modal-root .lk-sheet');
+  if (!root) { lkIdentitySheet(); return; }
+  const anon = s.lockerMode === 'anon';
+  root.querySelectorAll('.lk-ident > button').forEach(btn => btn.classList.toggle('is-on', btn.dataset.value === (anon ? 'anon' : 'real')));
+  root.querySelector('.lk-ident-real')?.toggleAttribute('hidden', anon);
+  root.querySelector('.lk-ident-anon')?.toggleAttribute('hidden', !anon);
+  const anonAva = root.querySelector('#lk-ident-anon .lk-ava');
+  if (anonAva) anonAva.outerHTML = lkAva({ emoji: s.lockerAnonEmoji || 'mask-wolf', anonymous: true }, 44);
+  const nameEl = $('#lk-ident-anon-name');
+  if (nameEl) nameEl.textContent = ($('#lk-anon-name')?.value.trim() || s.lockerAnonName || 'Аноним');
+  const box = $('#lk-anon-masks');
+  if (box) box.innerHTML = lkAnonFree.map(lkMaskBtn).join('');
 }
 function lkEditProfileSheet() {
   lkSheet(`<h2>Профиль</h2>
@@ -446,15 +575,18 @@ handleAction = async function (a, v, el) {
   };
   const update = message => { locker.messages = (locker.messages || []).map(m => m.id === message.id ? message : m); };
   switch (a) {
-    case 'lk-tab': locker.tab = v; locker.other = null; locker.panel = ''; render(); scrollTo(0, 0); lkLoad(true); return;
+    case 'lk-tab': locker.tab = v === 'league' ? 'league' : 'chat'; locker.other = null; locker.panel = ''; render(); scrollTo(0, 0); lkLoad(true); return;
     case 'lk-metric': locker.metric = v; render(); lkLoad(true); return;
     case 'lk-panel': locker.panel = locker.panel ? '' : 'on'; render(); lkToBottom(); return;
+    case 'lk-panel-close': locker.panel = ''; render(); return;
     case 'lk-panel-tab': locker.panelTab = v; render(); lkToBottom(); return;
+    case 'lk-shop-toast': toast(v === 'make-sticker' ? 'Свои стикеры скоро в ASA Game за монеты' : 'Доп. паки эмодзи, стикеров и GIF — в ASA Game за монеты'); return;
     case 'lk-emoji': { const t = $('#lk-draft'); locker.draft = (t?.value ?? locker.draft ?? '') + v; if (t) t.value = locker.draft; return; }
     case 'lk-attach': lkAttachSheet(); return;
     case 'lk-attach-pick':
       closeModal();
       if (v === 'media' || v === 'file') { lkPickFile(v); return; }
+      if (v === 'voice') { lkStartVoice(); return; }
       if (v === 'stickers' || v === 'gif') { locker.panel = 'on'; locker.panelTab = v; render(); lkToBottom(); return; }
       if (v === 'poll') {
         lkSheet(`<h2>Опрос</h2><input id="lk-poll-q" class="field" maxlength="200" placeholder="Вопрос">
@@ -475,7 +607,7 @@ handleAction = async function (a, v, el) {
       if (await post({ kind: 'text', text })) { locker.draft = ''; render(); lkToBottom(); $('#lk-draft')?.focus(); }
       return;
     }
-    case 'lk-sticker': if (await post({ kind: 'sticker', sticker: v })) { render(); lkToBottom(); } return;
+    case 'lk-sticker': if (await post({ kind: 'sticker', sticker: v })) { locker.panel = ''; render(); lkToBottom(); } return;
     case 'lk-poll-send': {
       const question = ($('#lk-poll-q')?.value || '').trim();
       const options = [...document.querySelectorAll('.lk-poll-opt')].map(x => x.value.trim()).filter(Boolean);
@@ -511,7 +643,7 @@ handleAction = async function (a, v, el) {
     case 'lk-reply': {
       const m = (locker.messages || []).find(x => x.id === v);
       closeModal();
-      if (m) locker.reply = { id: m.id, name: m.author.name, text: m.text || { photo: 'Фото', video: 'Видео', file: m.media?.name || 'Файл', gif: 'GIF', sticker: 'Стикер', poll: 'Опрос' }[m.kind] || '' };
+      if (m) locker.reply = { id: m.id, name: m.author.name, text: m.text || { photo: 'Фото', video: 'Видео', file: m.media?.name || 'Файл', gif: 'GIF', sticker: 'Стикер', poll: 'Опрос', voice: 'Голосовое', challenge: 'Вызов' }[m.kind] || '' };
       render(); lkToBottom(); $('#lk-draft')?.focus(); return;
     }
     case 'lk-reply-cancel': locker.reply = null; render(); return;
@@ -524,10 +656,26 @@ handleAction = async function (a, v, el) {
     case 'lk-jump': document.querySelector(`.lk-row[data-id="${CSS.escape(v)}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return;
     case 'lk-view-photo': modal(`<div class="lk-photo-view"><img src="${esc(v)}" alt=""></div>`, 'locker'); return;
     case 'lk-identity': lkIdentitySheet(); return;
-    case 'lk-mode': s.lockerMode = v === 'anon' ? 'anon' : 'real'; s.lockerAnonName = $('#lk-anon-name')?.value.trim() || s.lockerAnonName || ''; persist(); lkIdentitySheet(); return;
-    case 'lk-anon-emoji': s.lockerAnonEmoji = v; s.lockerAnonName = $('#lk-anon-name')?.value.trim() || s.lockerAnonName || ''; persist(); lkIdentitySheet(); return;
+    case 'lk-mode':
+      s.lockerAnonName = $('#lk-anon-name')?.value.trim() || s.lockerAnonName || '';
+      s.lockerMode = v === 'anon' ? 'anon' : 'real';
+      persist();
+      lkRefreshIdentity();
+      return;
+    case 'lk-anon-emoji':
+      if (!lkAnonMasks[v]?.free) { toast('Эта маска покупается за монеты ASA Game'); return; }
+      s.lockerAnonEmoji = v;
+      s.lockerAnonName = $('#lk-anon-name')?.value.trim() || s.lockerAnonName || '';
+      persist();
+      lkRefreshIdentity();
+      return;
+    case 'lk-anon-shop': toast(`${lkAnonMasks[v]?.label || 'Маска'} — ${lkAnonMasks[v]?.price || '—'} монет в ASA Game`); return;
+    case 'lk-voice-cancel': lkStopVoice(); lkVoice = { rec: null, chunks: [], stream: null }; closeModal(); return;
+    case 'lk-voice-send': if (el) el.disabled = true; await lkSendVoice(); return;
     case 'lk-identity-save':
-      s.lockerAnonName = $('#lk-anon-name')?.value.trim() || s.lockerAnonName || ''; persist(); closeModal();
+      s.lockerAnonName = $('#lk-anon-name')?.value.trim() || s.lockerAnonName || '';
+      if (s.lockerMode === 'anon' && !lkAnonMasks[s.lockerAnonEmoji]?.free) s.lockerAnonEmoji = 'mask-wolf';
+      persist(); closeModal();
       locker.synced = false; await lkSync(); render();
       toast(s.lockerMode === 'anon' ? `Пишешь как ${s.lockerAnonName || 'Аноним'}` : 'Пишешь под своим именем');
       return;

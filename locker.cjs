@@ -22,11 +22,20 @@ function lockerConfig(env = process.env) {
 const cleanText = (value, max) => typeof value === 'string' ? value.replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').replace(/\n{3,}/g, '\n\n').trim().slice(0, max) : '';
 const clampInt = (value, max) => { const n = Math.round(Number(value)); return Number.isFinite(n) ? Math.max(0, Math.min(max, n)) : 0; };
 
+const ANON_MASKS = new Set(['mask-wolf', 'mask-fox', 'mask-bear', 'mask-hawk', 'mask-mask', 'mask-tiger', 'mask-ghost', 'mask-ninja', 'mask-shark']);
+function cleanAnonEmoji(raw) {
+  const id = cleanText(raw, 24);
+  if (ANON_MASKS.has(id)) return id;
+  const emoji = cleanText(raw, 8);
+  return emoji && !/[\p{L}\p{N}]/u.test(emoji) ? emoji : 'mask-wolf';
+}
 function cleanProfile(raw = {}, fallbackName) {
   const emoji = cleanText(raw.emoji, 8);
+  const photo = cleanText(raw.photo, 500);
   return {
     name: cleanText(raw.name, 40) || fallbackName || 'Игрок',
     emoji: emoji && !/[\p{L}\p{N}]/u.test(emoji) ? emoji : '🏒',
+    photo: /^https:\/\//.test(photo) ? photo.slice(0, 500) : '',
     number: cleanText(String(raw.number ?? ''), 2).replace(/\D/g, ''),
     position: cleanText(raw.position, 20),
     team: cleanText(raw.team, 60),
@@ -34,7 +43,7 @@ function cleanProfile(raw = {}, fallbackName) {
     bio: cleanText(raw.bio, 280),
     mode: raw.mode === 'anon' ? 'anon' : 'real',
     anonName: cleanText(raw.anonName, 40) || 'Аноним',
-    anonEmoji: cleanText(raw.anonEmoji, 8) || '🕶️',
+    anonEmoji: cleanAnonEmoji(raw.anonEmoji),
   };
 }
 function cleanStats(raw = {}) {
@@ -103,8 +112,8 @@ function createLockerHandler({ token, dataFile, now = () => Date.now() } = {}) {
   };
   const author = (uid, anonymous) => {
     const p = data.users[uid]?.profile || cleanProfile();
-    if (anonymous || p.mode === 'anon') return { name: p.anonName || 'Аноним', emoji: p.anonEmoji || '🕶️', anonymous: true, theme: 'night' };
-    return { name: p.name, emoji: p.emoji, number: p.number, position: p.position, team: p.team, theme: p.theme, bio: p.bio };
+    if (anonymous || p.mode === 'anon') return { name: p.anonName || 'Аноним', emoji: p.anonEmoji || 'mask-wolf', anonymous: true, theme: 'night' };
+    return { name: p.name, emoji: p.emoji, photo: p.photo || '', number: p.number, position: p.position, team: p.team, theme: p.theme, bio: p.bio };
   };
   const view = (post, me, withComments = false) => ({
     id: post.id, type: post.type, text: post.text, result: post.result, createdAt: post.createdAt,

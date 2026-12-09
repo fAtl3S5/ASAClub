@@ -2,7 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { randomUUID } = require('node:crypto');
 
-const MESSAGE_KINDS = ['text', 'photo', 'video', 'file', 'gif', 'sticker', 'poll', 'challenge'];
+const MESSAGE_KINDS = ['text', 'photo', 'video', 'file', 'gif', 'sticker', 'poll', 'challenge', 'voice'];
 const CHAT_REACTIONS = ['👍', '❤️', '🔥', '😂', '😮', '👏', '💪', '🏒'];
 const MAX_UPLOAD = 25 * 1024 * 1024;
 const MAX_MESSAGES = 5000;
@@ -15,6 +15,7 @@ function mediaKind(type) {
   if (/^image\/gif$/.test(type)) return 'gif';
   if (/^image\//.test(type)) return 'photo';
   if (/^video\//.test(type)) return 'video';
+  if (/^audio\//.test(type)) return 'voice';
   return 'file';
 }
 
@@ -42,7 +43,7 @@ function createChatRoutes({ data, store, author, userRecord, limited, now, readJ
       media: m.deleted ? null : mediaView(m.media), sticker: m.sticker || null,
       poll: m.kind === 'poll' && !m.deleted ? pollView(m.pollId, me) : null,
       challenge: m.kind === 'challenge' && !m.deleted ? { accepted: (m.accepted || []).length, mine: (m.accepted || []).includes(me) } : null,
-      reply: reply ? { id: reply.id, name: author(reply.uid, reply.anonymous ?? anonOf(reply.uid)).name, text: reply.deleted ? 'Удалено' : (reply.text || { photo: 'Фото', video: 'Видео', file: 'Файл', gif: 'GIF', sticker: 'Стикер', poll: 'Опрос' }[reply.kind] || '') } : null,
+      reply: reply ? { id: reply.id, name: author(reply.uid, reply.anonymous ?? anonOf(reply.uid)).name, text: reply.deleted ? 'Удалено' : (reply.text || { photo: 'Фото', video: 'Видео', file: 'Файл', gif: 'GIF', sticker: 'Стикер', poll: 'Опрос', voice: 'Голосовое', challenge: 'Вызов' }[reply.kind] || '') } : null,
       reactions: CHAT_REACTIONS.map(e => ({ emoji: e, count: (m.reactions?.[e] || []).length, mine: (m.reactions?.[e] || []).includes(me) })).filter(r => r.count),
     };
   };
@@ -137,7 +138,7 @@ function createChatRoutes({ data, store, author, userRecord, limited, now, readJ
       const kind = MESSAGE_KINDS.includes(body.kind) ? body.kind : 'text';
       const text = cleanText(body.text, 4000);
       const message = { id: randomUUID(), uid: me, kind, text, createdAt: now(), reactions: {}, anonymous: record.profile.mode === 'anon' };
-      if (['photo', 'video', 'file', 'gif'].includes(kind)) {
+      if (['photo', 'video', 'file', 'gif', 'voice'].includes(kind)) {
         message.media = ownMedia(body.media, me);
         if (!message.media) { json(res, 400, { error: 'empty_post' }); return true; }
       }
