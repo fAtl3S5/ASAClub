@@ -2,37 +2,37 @@
 
 /* ---------- ASA icon set: one line weight, duotone fill ---------- */
 const v4Glyphs = {
-  hockey: '<path class="f" d="M8 35.5c0-2 3.6-3.5 8-3.5s8 1.5 8 3.5-3.6 3.5-8 3.5-8-1.5-8-3.5Z"/><path d="M8 35.5c0-2 3.6-3.5 8-3.5s8 1.5 8 3.5-3.6 3.5-8 3.5-8-1.5-8-3.5Zm0 0V38c0 2 3.6 3.5 8 3.5s8-1.5 8-3.5v-2.5"/><path d="M38 6 27.5 33a4 4 0 0 0 3.7 5.5H42"/>',
-  ofp: '<path class="f" d="M12 28a12 12 0 1 0 24 0 12 12 0 0 0-24 0Z"/><path d="M12 28a12 12 0 1 0 24 0 12 12 0 0 0-24 0Z"/><path d="M16.5 19.5 15 12a3 3 0 0 1 3-3.5h12a3 3 0 0 1 3 3.5l-1.5 7.5"/><path d="M19.5 18.2 19 13h10l-.5 5.2"/>',
-  recovery: '<path class="f" d="M24 40S7 30 7 18.5A8.5 8.5 0 0 1 24 13a8.5 8.5 0 0 1 17 5.5C41 30 24 40 24 40Z"/><path d="M24 40S7 30 7 18.5A8.5 8.5 0 0 1 24 13a8.5 8.5 0 0 1 17 5.5C41 30 24 40 24 40Z"/><path d="M12 24h7l2.5-5 4 10 2.5-5H36"/>',
-  food: '<path class="f" d="M24 15c-3-3-10-3-12.5 2-3 6 .5 15 4.5 19 2.4 2.4 4.8 3 8 1.5 3.2 1.5 5.6.9 8-1.5 4-4 7.5-13 4.5-19C34 12 27 12 24 15Z"/><path d="M24 15c-3-3-10-3-12.5 2-3 6 .5 15 4.5 19 2.4 2.4 4.8 3 8 1.5 3.2 1.5 5.6.9 8-1.5 4-4 7.5-13 4.5-19C34 12 27 12 24 15Z"/><path d="M24 15c0-4 2-7 6-8.5"/><path d="M24 10c-2.5-3-6-3.5-8-2 1 3 4.5 4 8 2Z"/>',
-  mind: '<path class="f" d="M20 8a6 6 0 0 0-6 5 6 6 0 0 0-4 9.5A6.5 6.5 0 0 0 14 33a6 6 0 0 0 10 4V9.5A5.5 5.5 0 0 0 20 8Zm8 0a6 6 0 0 1 6 5 6 6 0 0 1 4 9.5A6.5 6.5 0 0 1 34 33a6 6 0 0 1-10 4V9.5A5.5 5.5 0 0 1 28 8Z"/><path d="M20 8a6 6 0 0 0-6 5 6 6 0 0 0-4 9.5A6.5 6.5 0 0 0 14 33a6 6 0 0 0 10 4V9.5A5.5 5.5 0 0 0 20 8Zm8 0a6 6 0 0 1 6 5 6 6 0 0 1 4 9.5A6.5 6.5 0 0 1 34 33a6 6 0 0 1-10 4V9.5A5.5 5.5 0 0 1 28 8Z"/><path d="M14 22c2.5 0 4 1.5 4 4m16-4c-2.5 0-4 1.5-4 4M18 15c1.5.5 2.5 2 2.5 3.5M30 15c-1.5.5-2.5 2-2.5 3.5"/>',
-  gear: '<path class="f" d="M8 28c0-11 7-19 17-19 8 0 15 6 15 15v4H26l-3 6H12c-2.2 0-4-1.8-4-4Z"/><path d="M8 28c0-11 7-19 17-19 8 0 15 6 15 15v4H26l-3 6H12c-2.2 0-4-1.8-4-4Z"/><path d="M26 28v8m4-8v8m4-8v8M26 36h10M19 15c-4 2-6 6-6 11"/>',
-  live: '<path class="f" d="M7 13h34v22H7z"/><rect x="7" y="13" width="34" height="22" rx="4"/><path d="m21 19 8 5-8 5Z"/><path d="M17 41h14M24 35v6"/>',
-  shot: '<path class="f" d="M28 33c0-2 3-3.5 7-3.5s7 1.5 7 3.5-3 3.5-7 3.5-7-1.5-7-3.5Z"/><path d="M28 33c0-2 3-3.5 7-3.5s7 1.5 7 3.5-3 3.5-7 3.5-7-1.5-7-3.5Z"/><path d="M6 18h14M4 25h18M9 32h12"/><path d="m30 8-6 14"/>',
-  skate: '<path class="f" d="M10 12h10l2 10c6 0 14 2 14 9v2H10Z"/><path d="M10 12h10l2 10c6 0 14 2 14 9v2H10Z"/><path d="M7 39h33a3 3 0 0 0 3-3M14 33v6m16-6v6"/><path d="M20 16h-4m6 6h-6"/>',
-  puck: '<path class="f" d="M14 33c0-2 3.6-3.5 8-3.5s8 1.5 8 3.5-3.6 3.5-8 3.5-8-1.5-8-3.5Z"/><path d="M14 33c0-2 3.6-3.5 8-3.5s8 1.5 8 3.5-3.6 3.5-8 3.5-8-1.5-8-3.5Z"/><path d="M8 16c4-6 12-8 18-6m8 4c3 3 5 7 5 11"/><path d="m33 11 1 3.5-3.5.5M37.5 21.5l1.5 3.5 3-2"/>',
-  tactics: '<path class="f" d="M7 9h34v30H7z"/><rect x="7" y="9" width="34" height="30" rx="4"/><path d="m13 15 5 5m0-5-5 5M30 28a3.5 3.5 0 1 0 7 0 3.5 3.5 0 0 0-7 0Z"/><path d="M18 26c3 0 6 1 8.5 3.5" stroke-dasharray="2.5 3"/><path d="m24 27 3 2.5-1 3.5"/>',
-  strength: '<path class="f" d="M12 16h5v16h-5zM31 16h5v16h-5z"/><path d="M12 16h5v16h-5zM31 16h5v16h-5zM6 20h6v8H6zM36 20h6v8h-6zM17 24h14"/>',
-  sleep: '<path class="f" d="M34 31A14 14 0 0 1 19 11a14 14 0 1 0 15 20Z"/><path d="M34 31A14 14 0 0 1 19 11a14 14 0 1 0 15 20Z"/><path d="M29 9h6l-6 7h6M37 17h4l-4 5h4"/>',
-  injury: '<path class="f" d="m11 27 16-16a6 6 0 0 1 9 9L20 36a6 6 0 0 1-9-9Z"/><path d="m11 27 16-16a6 6 0 0 1 9 9L20 36a6 6 0 0 1-9-9Z"/><path d="m18 20 10 10M22 22h.01M26 26h.01M22 26h.01M26 22h.01"/>',
-  season: '<path class="f" d="M8 12h32v28H8z"/><rect x="8" y="12" width="32" height="28" rx="4"/><path d="M8 20h32M16 8v8m16-8v8"/><path d="m19 30 3.5 3.5L30 26"/>',
+  hockey: '<path class="f" d="M19 5.5h7.5v24.5L16.5 41H8.5v-5.5h5.5L23 25V5.5Z"/><path d="M19 5.5h7.5v24.5L16.5 41H8.5v-5.5h5.5L23 25V5.5Z"/><path class="f" d="M29.5 35.5c0-1.7 2.8-3 6.3-3s6.3 1.3 6.3 3-2.8 3-6.3 3-6.3-1.3-6.3-3Z"/><path d="M29.5 35.5c0-1.7 2.8-3 6.3-3s6.3 1.3 6.3 3-2.8 3-6.3 3-6.3-1.3-6.3-3Z"/>',
+  ofp: '<path class="f" d="M18 14h12v4H18z"/><path d="M14 18h20v3.5c0 2-1 4-3 5.2L29 38H19l-2-11.3c-2-1.2-3-3.2-3-5.2V18Z"/><path d="M19 38h10M16.5 26h15"/><path d="M12 12h5v8h-5zM31 12h5v8h-5zM8 15h4v5H8zM36 15h4v5h-4z"/>',
+  recovery: '<path class="f" d="M24 41S8 31.5 8 19A9 9 0 0 1 24 12a9 9 0 0 1 16 7c0 12.5-16 22-16 22Z"/><path d="M24 41S8 31.5 8 19A9 9 0 0 1 24 12a9 9 0 0 1 16 7c0 12.5-16 22-16 22Z"/><path d="M13 22h7l3-6 4 12 3-6h6"/>',
+  food: '<path class="f" d="M16 10c0 5 3.5 8 8 8s8-3 8-8c-3 1-5.5 1-8 0-2.5 1-5 1-8 0Z"/><path d="M14 22h20a2 2 0 0 1 2 2v2H12v-2a2 2 0 0 1 2-2Z"/><path d="M13 26h22l-1.5 12a4 4 0 0 1-4 3.5H18.5a4 4 0 0 1-4-3.5L13 26Z"/>',
+  mind: '<path class="f" d="M17 11a7 7 0 0 0-7 8 7 7 0 0 0 4 12v5h10v-4a8 8 0 0 0 6-13 7 7 0 0 0-13-8Z"/><path d="M17 11a7 7 0 0 0-7 8 7 7 0 0 0 4 12v5h10v-4a8 8 0 0 0 6-13 7 7 0 0 0-13-8Z"/><path d="M20 22h.01M24 19h.01M28 22h.01M24 25h.01"/><path d="M31 34h7a4 4 0 0 0 0-8 5 5 0 0 0-4-4"/>',
+  gear: '<path class="f" d="M15 18a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z"/><path d="M15 18a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 5.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="M27 14h14v5l-4 2 2 4 5 1v5l-5 1-2 4 4 2v5H27l-2-4-4 1-1 5h-5l-1-5-4-1-2 4H8v-5l4-2-2-4-5-1v-5l5-1 2-4-4-2v-5h10l2 4 4-1 1-5h5l1 5 4 1 2-4Z"/>',
+  live: '<path class="f" d="M8 12h32a3 3 0 0 1 3 3v16a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V15a3 3 0 0 1 3-3Z"/><path d="m20 18 10 6-10 6V18Z"/><path d="M16 40h16M24 34v6"/>',
+  shot: '<path class="f" d="M29 34c0-1.7 2.8-3 6.2-3s6.2 1.3 6.2 3-2.8 3-6.2 3-6.2-1.3-6.2-3Z"/><path d="M29 34c0-1.7 2.8-3 6.2-3s6.2 1.3 6.2 3-2.8 3-6.2 3-6.2-1.3-6.2-3Z"/><path d="M6 16h15M5 23h18M8 30h14"/><path d="m28 8-5 14"/>',
+  skate: '<path class="f" d="M11 11h11l2 11c6.5 0 15 2.2 15 9.2V34H11Z"/><path d="M11 11h11l2 11c6.5 0 15 2.2 15 9.2V34H11Z"/><path d="M8 40h32a3 3 0 0 0 3-3M15 34v6m15-6v6"/><path d="M21 16h-4m6 6H17"/>',
+  puck: '<path class="f" d="M15 33c0-1.8 3.4-3.2 7.5-3.2s7.5 1.4 7.5 3.2-3.4 3.2-7.5 3.2S15 34.8 15 33Z"/><path d="M15 33c0-1.8 3.4-3.2 7.5-3.2s7.5 1.4 7.5 3.2-3.4 3.2-7.5 3.2S15 34.8 15 33Z"/><path d="M9 15c4.5-6 13-8.5 20-6"/><path d="M35 14c3.5 3 5.5 7.5 5.5 12"/><path d="m34 10 1.2 3.8-3.7.7M38 21.5l1.6 3.6 3.1-2.1"/>',
+  tactics: '<path class="f" d="M8 10h32a3 3 0 0 1 3 3v22a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V13a3 3 0 0 1 3-3Z"/><path d="m13 16 5 5m0-5-5 5"/><path d="M29 30a4 4 0 1 0 8 0 4 4 0 0 0-8 0Z"/><path d="M18 25c3.5.2 7.2 1.5 10 4" stroke-dasharray="2.8 3"/><path d="m25 27 3.2 2.2-.8 3.6"/>',
+  strength: '<path class="f" d="M13 15h5v18h-5zM30 15h5v18h-5z"/><path d="M13 15h5v18h-5zM30 15h5v18h-5zM7 19h6v10H7zM35 19h6v10h-6zM18 24h12"/>',
+  sleep: '<path class="f" d="M33 32A13.5 13.5 0 0 1 19 13a13.5 13.5 0 1 0 14 19Z"/><path d="M33 32A13.5 13.5 0 0 1 19 13a13.5 13.5 0 1 0 14 19Z"/><path d="M31 10.5 33.2 15 38 15.4l-3.5 3.2.9 4.6L31 20.8l-4.4 2.4.9-4.6-3.5-3.2 4.8-.4Z"/>',
+  injury: '<path class="f" d="m12 27 15-15a5.5 5.5 0 0 1 8 8L20 35a5.5 5.5 0 0 1-8-8Z"/><path d="m12 27 15-15a5.5 5.5 0 0 1 8 8L20 35a5.5 5.5 0 0 1-8-8Z"/><path d="m19 20 10 10"/>',
+  season: '<path class="f" d="M10 13h28a3 3 0 0 1 3 3v22a3 3 0 0 1-3 3H10a3 3 0 0 1-3-3V16a3 3 0 0 1 3-3Z"/><path d="M10 13h28a3 3 0 0 1 3 3v22a3 3 0 0 1-3 3H10a3 3 0 0 1-3-3V16a3 3 0 0 1 3-3ZM7 21h34"/><path d="M17 9v7m14-7v7"/><path d="m19 30 3.2 3.2L30 25.5"/>',
   mobility: '<path class="f" d="M24 12a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path d="M24 12a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path d="M10 20c5 1 9 1 14 1s9 0 14-1M24 21v8l-7 12m7-12 7 12"/>',
-  pill: '<path class="f" d="M14 30 30 14a7 7 0 0 1 10 10L24 40a7 7 0 0 1-10-10Z"/><path d="M14 30 30 14a7 7 0 0 1 10 10L24 40a7 7 0 0 1-10-10Z"/><path d="m22 22 10 10"/><path d="M9 9c2.5 0 4 1.5 4 4" />',
-  gameday: '<path class="f" d="M24 6 29 17l12 1.5-9 8 2.5 12L24 32.5 13.5 38.5 16 26.5l-9-8L19 17Z"/><path d="M24 6 29 17l12 1.5-9 8 2.5 12L24 32.5 13.5 38.5 16 26.5l-9-8L19 17Z"/>',
-  bowl: '<path class="f" d="M7 23h34a17 17 0 0 1-34 0Z"/><path d="M7 23h34a17 17 0 0 1-34 0Z"/><path d="M17 41h14M18 17c0-3 2-4 2-7m6 7c0-3 2-4 2-7"/>',
-  drop: '<path class="f" d="M24 6s13 14 13 23a13 13 0 0 1-26 0C11 20 24 6 24 6Z"/><path d="M24 6s13 14 13 23a13 13 0 0 1-26 0C11 20 24 6 24 6Z"/><path d="M18 30a6 6 0 0 0 6 6"/>',
-  plate: '<path class="f" d="M24 10a14 14 0 1 0 0 28 14 14 0 0 0 0-28Z"/><path d="M24 10a14 14 0 1 0 0 28 14 14 0 0 0 0-28Zm0 7a7 7 0 1 0 0 14 7 7 0 0 0 0-14Z"/><path d="M4 10v8a3 3 0 0 0 3 3v17M4 10v6m6-6v8a3 3 0 0 1-3 3M44 10v28m0-28c-3 2-4 6-4 10h4"/>',
-  shield: '<path class="f" d="M24 6 39 12v11c0 9-6.5 15.5-15 19-8.5-3.5-15-10-15-19V12Z"/><path d="M24 6 39 12v11c0 9-6.5 15.5-15 19-8.5-3.5-15-10-15-19V12Z"/><path d="m17 24 5 5 9-10"/>',
-  focus: '<path class="f" d="M24 8a16 16 0 1 0 0 32 16 16 0 0 0 0-32Z"/><path d="M24 8a16 16 0 1 0 0 32 16 16 0 0 0 0-32Zm0 8a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm0 7a1 1 0 1 0 0 2 1 1 0 0 0 0-2ZM24 4v6m0 28v6M4 24h6m28 0h6"/>',
-  wave: '<path class="f" d="M6 30c4-6 8-6 12 0s8 6 12 0 8-6 12 0v10H6Z"/><path d="M6 30c4-6 8-6 12 0s8 6 12 0 8-6 12 0M6 20c4-6 8-6 12 0s8 6 12 0 8-6 12 0"/>',
-  family: '<path class="f" d="M16 18a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm17 4a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"/><path d="M16 18a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm17 4a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM6 40v-6a10 10 0 0 1 20 0v6m2 0v-4a7 7 0 0 1 14 0v4"/>',
-  stick: '<path class="f" d="M30 6h5L22 37a4 4 0 0 1-3.7 2.5H8V34h10Z"/><path d="M30 6h5L22 37a4 4 0 0 1-3.7 2.5H8V34h10Z"/><path d="m26 15 5 2m-7 4 5 2"/>',
-  grid: '<path class="f" d="M8 8h13v13H8zM27 27h13v13H27z"/><path d="M8 8h13v13H8zM27 8h13v13H27zM8 27h13v13H8zM27 27h13v13H27z"/>',
-  target: '<path class="f" d="M24 8a16 16 0 1 0 0 32 16 16 0 0 0 0-32Z"/><path d="M24 8a16 16 0 1 0 0 32 16 16 0 0 0 0-32Zm0 7a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 6a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/><path d="M24 24 40 8m-6 0h6v6"/>',
-  sun: '<path class="f" d="M24 15a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z"/><path d="M24 15a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM24 5v4m0 30v4M5 24h4m30 0h4M10.5 10.5l3 3m21 21 3 3m0-27-3 3m-21 21-3 3"/>',
-  moon: '<path class="f" d="M37 30A15 15 0 0 1 20 9a15 15 0 1 0 17 21Z"/><path d="M37 30A15 15 0 0 1 20 9a15 15 0 1 0 17 21Z"/><path d="M33 8v6m-3-3h6"/>',
-  pulse: '<path class="f" d="M24 40S7 30 7 18.5A8.5 8.5 0 0 1 24 13a8.5 8.5 0 0 1 17 5.5C41 30 24 40 24 40Z"/><path d="M24 40S7 30 7 18.5A8.5 8.5 0 0 1 24 13a8.5 8.5 0 0 1 17 5.5C41 30 24 40 24 40Z"/><path d="M11 24h8l2.5-5 4 10 2.5-5H37"/>',
+  pill: '<path class="f" d="M15 29 29 15a6.5 6.5 0 0 1 9 9L24 38a6.5 6.5 0 0 1-9-9Z"/><path d="M15 29 29 15a6.5 6.5 0 0 1 9 9L24 38a6.5 6.5 0 0 1-9-9Z"/><path d="m22 22 9 9"/>',
+  gameday: '<path class="f" d="M24 7 28.5 17l11 1.4-8.2 7.4 2.2 11L24 31.5 14.5 36.8l2.2-11-8.2-7.4 11-1.4Z"/><path d="M24 7 28.5 17l11 1.4-8.2 7.4 2.2 11L24 31.5 14.5 36.8l2.2-11-8.2-7.4 11-1.4Z"/>',
+  bowl: '<path class="f" d="M8 23h32a16 16 0 0 1-32 0Z"/><path d="M8 23h32a16 16 0 0 1-32 0Z"/><path d="M18 40h12M19 16c0-3 2-4 2-7m6 7c0-3 2-4 2-7"/>',
+  drop: '<path class="f" d="M24 7s12 13 12 22a12 12 0 0 1-24 0C12 20 24 7 24 7Z"/><path d="M24 7s12 13 12 22a12 12 0 0 1-24 0C12 20 24 7 24 7Z"/><path d="M18 30a6 6 0 0 0 6 5.5"/>',
+  plate: '<path class="f" d="M24 11a13 13 0 1 0 0 26 13 13 0 0 0 0-26Z"/><path d="M24 11a13 13 0 1 0 0 26 13 13 0 0 0 0-26Zm0 6a7 7 0 1 0 0 14 7 7 0 0 0 0-14Z"/><path d="M5 11v7a2.5 2.5 0 0 0 2.5 2.5V38M5 11v5m5-5v7a2.5 2.5 0 0 1-2.5 2.5M43 11v27m0-27c-2.8 2-3.5 5.5-3.5 9H43"/>',
+  shield: '<path class="f" d="M24 7 38 12.5V23c0 8.5-6 14.8-14 18.2C16 37.8 10 31.5 10 23V12.5Z"/><path d="M24 7 38 12.5V23c0 8.5-6 14.8-14 18.2C16 37.8 10 31.5 10 23V12.5Z"/><path d="m17.5 23.5 4.8 4.8 8.5-9.5"/>',
+  focus: '<path class="f" d="M24 9a15 15 0 1 0 0 30 15 15 0 0 0 0-30Z"/><path d="M24 9a15 15 0 1 0 0 30 15 15 0 0 0 0-30Zm0 7a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm0 6.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Z"/><path d="M24 4v5m0 30v5M4 24h5m30 0h5"/>',
+  wave: '<path class="f" d="M6 30c4-6 8-6 12 0s8 6 12 0 8-6 12 0v9H6Z"/><path d="M6 30c4-6 8-6 12 0s8 6 12 0 8-6 12 0M6 20c4-6 8-6 12 0s8 6 12 0 8-6 12 0"/>',
+  family: '<path class="f" d="M16 18a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm17 3.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"/><path d="M16 18a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm17 3.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM6 40v-5.5a10 10 0 0 1 20 0V40m2 0v-3.5a7 7 0 0 1 14 0V40"/>',
+  stick: '<path class="f" d="M19 5.5h7.5v24.5L16.5 41H8.5v-5.5h5.5L23 25V5.5Z"/><path d="M19 5.5h7.5v24.5L16.5 41H8.5v-5.5h5.5L23 25V5.5Z"/><path class="f" d="M29.5 35.5c0-1.7 2.8-3 6.3-3s6.3 1.3 6.3 3-2.8 3-6.3 3-6.3-1.3-6.3-3Z"/><path d="M29.5 35.5c0-1.7 2.8-3 6.3-3s6.3 1.3 6.3 3-2.8 3-6.3 3-6.3-1.3-6.3-3Z"/>',
+  grid: '<path class="f" d="M9 9h13v13H9zM26 26h13v13H26z"/><path d="M9 9h13v13H9zM26 9h13v13H26zM9 26h13v13H9zM26 26h13v13H26z"/>',
+  target: '<path class="f" d="M24 9a15 15 0 1 0 0 30 15 15 0 0 0 0-30Z"/><path d="M24 9a15 15 0 1 0 0 30 15 15 0 0 0 0-30Zm0 6.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17Zm0 5.5a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/><path d="M24 24 39 9m-5.5 0H39v5.5"/>',
+  sun: '<path class="f" d="M24 16.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15Z"/><path d="M24 16.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15Z"/><path d="M24 8v3.2M24 36.8V40M8 24h3.2M36.8 24H40M12.8 12.8l2.3 2.3M32.9 32.9l2.3 2.3M32.9 12.8l2.3-2.3M12.8 35.2l2.3-2.3"/><path d="M14 34c3.2 3.5 7.4 5.5 10 5.5s6.8-2 10-5.5"/>',
+  moon: '<path class="f" d="M30.5 8.5A14.5 14.5 0 1 0 39 29.2 12 12 0 0 1 30.5 8.5Z"/><path d="M30.5 8.5A14.5 14.5 0 1 0 39 29.2 12 12 0 0 1 30.5 8.5Z"/><path d="m33.5 14.5 1 2.2 2.3.3-1.7 1.5.5 2.2-2.1-1.2-2.1 1.2.5-2.2-1.7-1.5 2.3-.3Z"/>',
+  pulse: '<path class="f" d="M24 41S8 31.5 8 19A9 9 0 0 1 24 12a9 9 0 0 1 16 7c0 12.5-16 22-16 22Z"/><path d="M24 41S8 31.5 8 19A9 9 0 0 1 24 12a9 9 0 0 1 16 7c0 12.5-16 22-16 22Z"/><path d="M12 23h7l2.8-6 3.8 12 2.6-6H36"/>',
 };
 function v4Icon(name, size = 28) {
   return `<svg class="v4-ico" width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${v4Glyphs[name] || v4Glyphs.grid}</svg>`;
@@ -72,7 +72,7 @@ function v4NextMonth() {
   return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
 }
 const v4Zones = () => academyDiagnostics.zones;
-const v4ZoneIcon = { 'Тело': 'recovery', 'Физика': 'ofp', 'Хоккей': 'hockey', 'Видео / Игра': 'tactics', 'Голова': 'mind' };
+const v4ZoneIcon = { 'Тело': 'pulse', 'Физика': 'strength', 'Хоккей': 'stick', 'Видео / Игра': 'tactics', 'Голова': 'focus' };
 
 function v4DiagCard() {
   const a = ensureAcademy();
@@ -122,7 +122,7 @@ function v4DiagList() {
     <div class="v4-zone-row" role="tablist">${zones.map(z => `<button role="tab" class="v4-zone ${z === zone ? 'is-on' : ''}" data-action="v4-diag-zone" data-value="${esc(z.zone)}">${v4Icon(v4ZoneIcon[z.zone] || 'grid', 22)}<span>${esc(z.zone)}</span></button>`).join('')}</div>
     <p class="v4-zone-focus">${esc(zone.problemFocus)}</p>
     <div class="v4-tests">${zone.tests.map(t => `<button class="v4-test" data-action="academy-test" data-value="${esc(t.id)}"><span><b>${esc(t.name)}</b><small>${esc(String(t.assesses).split(/[.;]/)[0])}</small></span>${icon('chevron', 16)}</button>`).join('')}</div>
-    <label class="v4-profile-pick"><span>Подбор материалов для</span><select class="field" id="academy-profile">${academyProfileOptions.map(p => `<option ${p === a.profile ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select></label>
+    <div class="v4-profile-pick"><span class="v4-profile-pick__ico">${v4Icon('grid', 18)}</span><div><small>Подбор материалов</small><select class="field" id="academy-profile">${academyProfileOptions.map(p => `<option ${p === a.profile ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select></div></div>
     ${v4StaffDiagPanel()}
   </section>`;
 }
@@ -173,7 +173,7 @@ function v4DailyBlock() {
 function v4TaskBlock() {
   const t = currentTask(), done = completed(), card = cv3MaterialFor(t.type);
   const body = String(t.description || t.action || '').trim();
-  const moduleIco = ({ hockey: 'hockey', ofp: 'ofp', recovery: 'recovery', mind: 'mind', food: 'food', gear: 'gear' }[t.type] || 'target');
+  const moduleIco = ({ hockey: 'stick', ofp: 'strength', recovery: 'pulse', mind: 'focus', food: 'bowl', gear: 'shield', physics: 'strength', body: 'pulse', video: 'tactics', game: 'tactics' }[String(t.type || '').toLowerCase()] || ({ 'физика': 'strength', 'хоккей': 'stick', 'тело': 'pulse', 'голова': 'focus' }[String(t.tag || '').toLowerCase()] || 'target'));
   return `<section class="v4-task ${done ? 'is-done' : ''}">
     <div class="v4-task__hero">
       <span class="v4-task__badge">${v4Icon(moduleIco, 22)}</span>
@@ -212,20 +212,20 @@ const v4HockeyTopics = [
   v4T('game', 'Игра и тактика', 'tactics', /1\s?[×x]\s?1|оборон|синей|вбрасыв|давлени|выход|позиц|зон|тактик|два в один|ближний|профиль .*игрок|роль|защитник|нападающ/i),
   v4T('goalie', 'Вратарская техника', 'shield', /вратар|ворот|блин|ловушк|сейв|баттерфляй|t-push|т-пуш|по-вратарски/i),
   v4T('body', 'Сила и физика', 'strength', /сил|мощн|кор\b|кор |трениров|межсезон|медбол|энерг|прыж|выносл|перетрен|зал|разминк/i),
-  v4T('head', 'Голова', 'mind', /стресс|настро|психолог|фокус|уверен|сломать|давлен|головой|глаз/i),
+  v4T('head', 'Голова', 'focus', /стресс|настро|психолог|фокус|уверен|сломать|давлен|головой|глаз/i),
   v4T('kit', 'Экипировка', 'stick', /клюшк|коньк|экипир|заточ/i),
   v4T('life', 'Питание и восстановление', 'bowl', /питан|углевод|сладк|съест|еда|перекус|сон|восстанов|hrv|вср|травм|диагноз/i),
 ];
 const v4Taxonomy = [
   { key: 'hockey', title: 'Хоккей', ico: 'hockey', tone: 'ice', match: c => ['нападающие', 'защитники', 'вратари', 'хоккей в деталях'].includes(c.sourceSection),
-    subs: [['forward', 'Нападающие', 'shot', 'нападающие'], ['defense', 'Защитники', 'shield', 'защитники'], ['goalie', 'Вратари', 'gear', 'вратари'], ['detail', 'В деталях', 'focus', 'хоккей в деталях']], topics: v4HockeyTopics },
-  { key: 'ofp', title: 'ОФП', ico: 'ofp', tone: 'volt', match: c => /офп|физик/i.test([c.sourceSection, c.section, c.catalogType].join(' ')),
+    subs: [['forward', 'Нападающие', 'shot', 'нападающие'], ['defense', 'Защитники', 'shield', 'защитники'], ['goalie', 'Вратари', 'shield', 'вратари'], ['detail', 'В деталях', 'focus', 'хоккей в деталях']], topics: v4HockeyTopics },
+  { key: 'ofp', title: 'ОФП', ico: 'strength', tone: 'volt', match: c => /офп|физик/i.test([c.sourceSection, c.section, c.catalogType].join(' ')),
     topics: [v4T('power', 'Сила и мощность', 'strength', /сил|мощн|прыж|рыв/i), v4T('speed', 'Скорость', 'skate', /скорост|старт|спринт/i), v4T('mob', 'Мобильность', 'mobility', /мобил|растяж|гибк/i)] },
-  { key: 'recovery', title: 'Восстановление', ico: 'recovery', tone: 'mint', match: c => ['реабилитация', 'биохакинг'].includes(c.sourceSection),
+  { key: 'recovery', title: 'Восстановление', ico: 'pulse', tone: 'mint', match: c => ['реабилитация', 'биохакинг'].includes(c.sourceSection),
     topics: [v4T('sleep', 'Сон', 'sleep', /сон|сна|спать|ночь|поздно/i), v4T('injury', 'Боль и травмы', 'injury', /бол|травм|реабил|пах|колен|спин|поясниц|стоп|суста|связ|просту/i), v4T('season', 'Межсезонье', 'season', /межсезон|фаза|сезон|выход на л/i), v4T('mob', 'Мобильность', 'mobility', /мобил|растяж|гибк|амплитуд/i), v4T('bio', 'Биохакинг и добавки', 'pill', /биохак|добав|креатин|гаджет|витамин/i), v4T('load', 'Нагрузка и кардио', 'pulse', /кардио|нагруз|перетрен|форм|усталост|выгоран|перегор/i)] },
-  { key: 'food', title: 'Питание', ico: 'food', tone: 'sun', match: c => c.sourceSection === 'питание',
+  { key: 'food', title: 'Питание', ico: 'bowl', tone: 'sun', match: c => c.sourceSection === 'питание',
     topics: [v4T('gameday', 'День игры', 'gameday', /игр|матч|перед|день/i), v4T('after', 'После тренировки', 'bowl', /после|восстанов|утро после|ужин/i), v4T('supp', 'Добавки', 'pill', /добав|кофеин|креатин|протеин|изотоник|витамин/i), v4T('water', 'Вода и напитки', 'drop', /вод|напит|изотоник|шейк|гидрат/i), v4T('base', 'База питания', 'plate', /.*/)] },
-  { key: 'mind', title: 'Психология', ico: 'mind', tone: 'violet', match: c => ['психология', 'личность атлета'].includes(c.sourceSection),
+  { key: 'mind', title: 'Психология', ico: 'focus', tone: 'violet', match: c => ['психология', 'личность атлета'].includes(c.sourceSection),
     topics: [v4T('conf', 'Уверенность', 'shield', /уверен|сомнен|миф/i), v4T('ready', 'Настрой на игру', 'focus', /настро|ритуал|подготов|матч|просмотр/i), v4T('errors', 'Ошибки и стресс', 'wave', /ошиб|стресс|давлен|перегруз|неудач|выгоран|темперамент/i), v4T('parents', 'Родителям', 'family', /родител|ребен|ребён|детск/i), v4T('growth', 'Рост и мотивация', 'gameday', /прогресс|мотив|потол|цел|дисциплин|запасн/i)] },
   { key: 'gear', title: 'Экипировка', ico: 'gear', tone: 'steel', match: c => c.sourceSection === 'экипировка',
     topics: [v4T('skates', 'Коньки', 'skate', /коньк|лезв|заточ/i), v4T('stick', 'Клюшки', 'stick', /клюшк|крюк|загиб/i), v4T('protect', 'Защита', 'shield', /шлем|защит|перчат|налок|нагрудн/i)] },

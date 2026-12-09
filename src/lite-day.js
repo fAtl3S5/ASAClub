@@ -327,12 +327,17 @@ function liteRoutineView(period) {
       <span class="routine-row__copy"><b>${esc(item.title)}</b>${item.timeLabel ? `<small>${esc(item.timeLabel)}</small>` : ''}${item.comment ? `<em>${esc(item.comment)}</em>` : ''}</span>
     </button>`;
   }).join('') || `<div class="lr-empty"><b>Пока пусто</b><p>Добавь свои шаги — утро и вечер под себя.</p></div>`;
+  const win = String(pack.window || '');
+  const winTime = (win.match(/(\d{1,2}:\d{2}\s*[–—-]\s*\d{1,2}:\d{2})/) || [])[1] || (period === 'morning' ? '06:00–10:00' : '18:00–23:00');
   return `<section class="page lite-routine-page">
     <header class="lite-screen-head lite-rt-head">
       <div class="lite-rt-head__ico ${period === 'morning' ? 'is-am' : 'is-pm'}">${liteRtIco(period, 30)}</div>
-      <div>
-        <div class="eyebrow">${completed}/${pack.items.length || 0} · ${esc(pack.window || (period === 'morning' ? 'после подъёма' : 'перед сном'))}</div>
+      <div class="lite-rt-head__txt">
         <h1>${period === 'morning' ? 'Утро' : 'Вечер'}</h1>
+        <div class="lite-rt-head__meta">
+          <span>${completed} из ${pack.items.length || 0}</span>
+          <span>${esc(winTime)}</span>
+        </div>
       </div>
     </header>
     <div class="cv3-seg lite-rt-seg" role="tablist" aria-label="Часть дня">

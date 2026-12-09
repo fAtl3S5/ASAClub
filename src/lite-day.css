@@ -699,3 +699,34 @@
 :root[data-theme="dark"] .product .lite-rt-head__ico.is-pm,
 :root[data-theme="dark"] .product .lite-rt-tab__ico.is-pm { background: linear-gradient(145deg, rgba(126,200,245,.35), rgba(41,212,238,.16)); color: #9fe6f7 }
 :root[data-theme="dark"] .product .v4-rt-btn__ico { box-shadow: none }
+
+/* Routine header meta */
+.product .lite-rt-head__txt { display: grid; gap: 6px; min-width: 0 }
+.product .lite-rt-head__txt h1 { margin: 0 }
+.product .lite-rt-head__meta { display: flex; flex-wrap: wrap; gap: 6px }
+.product .lite-rt-head__meta span {
+  display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px; border-radius: 999px;
+  background: color-mix(in srgb, #29d4ee 14%, transparent); color: var(--asa-accent-ink);
+  font: 800 11px Manrope, sans-serif;
+}
+.product .lite-rt-head__meta span:last-child { background: color-mix(in srgb, var(--asa-ink) 6%, transparent); color: var(--asa-muted) }
+
+/* Compact monitoring */
+.product .lm-page .lite-section { padding: 8px 0 !important; margin-bottom: 2px }
+.product .lm-page .lite-section__title { margin-bottom: 6px; font-size: 11px }
+.product .lm-row { gap: 6px; margin-top: 6px }
+.product .lm-cell > span { font-size: 10px }
+.product .lm-page .lm-cell .field { min-height: 38px !important; padding: 7px 10px !important; font-size: 14px !important; border-radius: 11px }
+.product .lm-page .lm-unit .field { padding-right: 24px !important }
+.product .lm-unit i { right: 8px; font-size: 10px }
+.product .lm-kcal b { min-height: 38px; font-size: 13px; border-radius: 11px }
+.product .lm-page .lite-score-row { grid-template-columns: minmax(88px, 108px) 1fr; gap: 8px; margin: 0 0 6px }
+.product .lm-page .lite-score-row > span { font-size: 12px }
+.product .lm-page .score-picker { gap: 5px }
+.product .lm-page .score-picker label { min-height: 42px }
+.product .lm-page .score-picker span { min-height: 42px; border-radius: 12px; font-size: 15px }
+.product .lm-page .score-picker--wide label { min-height: 42px }
+.product .lm-page .score-picker--wide span { min-height: 42px; font-size: 14px }
+.product .lm-page .lite-screen-head { margin-bottom: 8px }
+.product .lm-page .lite-screen-head h1 { font-size: 26px }
+.product .lm-page .subtitle { margin-top: 2px; font-size: 13px }
