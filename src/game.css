@@ -15,4 +15,10 @@
 .product.game-active .product-layout { min-height:0; height:var(--club-game-viewport,100dvh); overflow:hidden; }
 .product.game-active .product-main { padding-bottom:0; }
 .product.game-active .app-head { position:relative; }
+/* Phone keyboard inside the game iframe: keep Club tabs from covering the field. */
+body.game-keyboard .bottom-nav {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
 @media(max-width:600px) { .game-sections { grid-template-columns:1fr; } .game-sections .card { display:grid; grid-template-columns:28px 1fr; column-gap:14px; } .game-sections h3 { margin:0 0 6px; } .game-sections p { grid-column:2; } }

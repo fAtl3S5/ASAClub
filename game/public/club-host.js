@@ -34,6 +34,27 @@
     }
     if (event.data?.type === 'asa-club-progress') showClubProgress(event.data);
   });
+  // Hide Club's bottom tabs while a game field has the phone keyboard.
+  const isField = (el) => el instanceof HTMLElement && el.matches('input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]), textarea, select, [contenteditable="true"]');
+  let keyboardOpen = false;
+  const setKeyboard = (open) => {
+    if (keyboardOpen === !!open) return;
+    keyboardOpen = !!open;
+    try { parent.postMessage({ type: 'asa-game-keyboard', open: keyboardOpen }, location.origin); } catch { /* ignore */ }
+  };
+  document.addEventListener('focusin', (event) => {
+    if (isField(event.target)) setKeyboard(true);
+  });
+  document.addEventListener('focusout', () => {
+    setTimeout(() => { if (!isField(document.activeElement)) setKeyboard(false); }, 0);
+  });
+  window.visualViewport?.addEventListener('resize', () => {
+    if (!isField(document.activeElement)) return;
+    const view = window.visualViewport;
+    if (view && view.height < window.innerHeight * 0.82) setKeyboard(true);
+  });
+  window.addEventListener('pagehide', () => setKeyboard(false));
+
   if (!host) return;
   const inert = () => {};
   const zero = {top:0, bottom:0, left:0, right:0};
