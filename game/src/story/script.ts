@@ -14,6 +14,8 @@ export type StoryScene = {
   bg?: string;
   speaker?: SpeakerId;
   emotion?: Emotion;
+  /** Full-bleed comic panel under `public/story/panels/`. */
+  panel?: string;
   text: string;
   choices?: StoryChoice[];
   next?: string;
@@ -58,6 +60,15 @@ export const storyPortrait = portrait;
 /** Full-bleed key art for the founding-story title screen. */
 export const storyOfferKeyArt = storyAsset('offer/keyart-v4.jpg');
 
+const panel = (id: string) => storyAsset(`panels/${id}.jpg`);
+
+/** Comic panel for a story beat; empty for offer/name form steps. */
+export function storyPanel(scene: StoryScene): string {
+  if (scene.kind === 'offer' || scene.kind === 'name' || scene.input === 'heroName') return '';
+  if (scene.panel) return storyAsset(scene.panel);
+  return panel(scene.id);
+}
+
 export const STORY: Record<string, StoryScene> = {
   offer: {
     id: 'offer', kind: 'offer', speaker: 'system', bg: 'arena',
@@ -68,7 +79,7 @@ export const STORY: Record<string, StoryScene> = {
     ],
   },
   skip1: {
-    id: 'skip1', kind: 'confirm', speaker: 'system', bg: 'night',
+    id: 'skip1', kind: 'confirm', speaker: 'system', bg: 'night', panel: 'panels/skip1.jpg',
     text: 'Точно без сюжета?\nПока клуб не создан, к истории ещё можно вернуться. После создания — уже нет.',
     choices: [
       { id: 'back', label: 'Вернуться к сюжету', next: 'offer' },
@@ -76,7 +87,7 @@ export const STORY: Record<string, StoryScene> = {
     ],
   },
   skip2: {
-    id: 'skip2', kind: 'confirm', speaker: 'system', bg: 'night',
+    id: 'skip2', kind: 'confirm', speaker: 'system', bg: 'night', panel: 'panels/skip2.jpg',
     text: 'Последнее подтверждение.\nСоздашь клуб вручную — сюжет основания больше не откроется.',
     choices: [
       { id: 'back', label: 'Хочу сюжет', next: 'offer' },
@@ -89,7 +100,7 @@ export const STORY: Record<string, StoryScene> = {
     input: 'heroName', next: 'call_ring',
   },
   call_ring: {
-    id: 'call_ring', speaker: 'system', bg: 'night',
+    id: 'call_ring', speaker: 'system', bg: 'night', panel: 'panels/call_ring.jpg',
     text: '02:14. Ноутбук, код, тишина. Входящий вызов: Михаил Черкасов · Академия ASA.',
     choices: [
       { id: 'accept', label: 'Принять звонок', next: 'call_offer' },
@@ -97,12 +108,12 @@ export const STORY: Record<string, StoryScene> = {
     ],
   },
   call_again: {
-    id: 'call_again', speaker: 'mikhail', emotion: 'serious',
+    id: 'call_again', speaker: 'mikhail', emotion: 'serious', panel: 'panels/call_again.jpg',
     text: 'Я редко звоню дважды. Это не спам и не вакансия джуна.',
     next: 'call_offer',
   },
   call_offer: {
-    id: 'call_offer', speaker: 'mikhail', emotion: 'serious',
+    id: 'call_offer', speaker: 'mikhail', emotion: 'serious', panel: 'panels/call_offer.jpg',
     text: '{Имя}, меня зовут Михаил Черкасов. Академия ASA. У нас есть клуб, который вот-вот закроют. Нужен не звезда льда — человек, который умеет решать, когда всё горит. Предлагаю тебе возглавить клуб.',
     choices: [
       { id: 'yes', label: 'Звучит безумно. Я в деле.', next: 'arena' },
@@ -110,7 +121,7 @@ export const STORY: Record<string, StoryScene> = {
     ],
   },
   refuse1: {
-    id: 'refuse1', speaker: 'mikhail', emotion: 'serious',
+    id: 'refuse1', speaker: 'mikhail', emotion: 'serious', panel: 'panels/refuse1.jpg',
     text: 'Понял. Тогда клуб, скорее всего, добьют без тебя.',
     choices: [
       { id: 'back', label: 'Вернуться к предложению', next: 'call_offer' },
@@ -118,7 +129,7 @@ export const STORY: Record<string, StoryScene> = {
     ],
   },
   refuse2: {
-    id: 'refuse2', kind: 'confirm', speaker: 'system',
+    id: 'refuse2', kind: 'confirm', speaker: 'system', panel: 'panels/refuse2.jpg',
     text: 'Сюжет может закончиться прямо сейчас. Пока клуб не создан — ещё можно передумать. После создания клуба история основания закроется. Уверен?',
     choices: [
       { id: 'back', label: 'Нет, хочу сюжет', next: 'call_offer' },
@@ -126,12 +137,12 @@ export const STORY: Record<string, StoryScene> = {
     ],
   },
   early_end: {
-    id: 'early_end', kind: 'ending', speaker: 'system',
+    id: 'early_end', kind: 'ending', speaker: 'system', panel: 'panels/early_end.jpg',
     text: 'Ты остаёшься за ноутбуком. Клуб ASA ждёт другого менеджера. Хоккейный менеджер можно открыть без сюжетной кампании — пока клуб не создан, историю ещё можно начать с экрана входа.',
     choices: [{ id: 'out', label: 'К созданию клуба', next: '__skip_editor__' }],
   },
   arena: {
-    id: 'arena', speaker: 'usaty', emotion: 'happy', bg: 'arena',
+    id: 'arena', speaker: 'usaty', emotion: 'happy', bg: 'arena', panel: 'panels/arena.jpg',
     text: 'О. Живой. Я уж думал, Черкасов опять пришлёт стажёра с презентацией на сорок слайдов. Я Усатый. Тут смотрю, чтобы лёд не умер раньше клуба. Ты, значит, {Имя Фамилия}? Новый босс?',
     choices: [
       { id: 'a', label: 'Босс — громко. Давай без пафоса.', next: 'arena2', effects: [{ flag: 'trust', bump: ['trust', 1] }] },
@@ -140,22 +151,22 @@ export const STORY: Record<string, StoryScene> = {
     ],
   },
   arena2: {
-    id: 'arena2', speaker: 'usaty', emotion: 'neutral',
+    id: 'arena2', speaker: 'usaty', emotion: 'neutral', panel: 'panels/arena2.jpg',
     text: 'Правда простая: раздевалка злая, касса дырявая, город помнит старые победы и новые позоры. Черкасов сказал — клуб должен появиться по-настоящему. Имя, город, цвета, герб.',
     next: 'club_create',
   },
   club_create: {
-    id: 'club_create', kind: 'club', speaker: 'system',
+    id: 'club_create', kind: 'club', speaker: 'system', panel: 'panels/club_create.jpg',
     text: 'Создай клуб. Это настоящая команда хоккейного менеджера — после этого сюжет основания уже нельзя будет начать «с нуля» без клуба.',
     next: 'club_done',
   },
   club_done: {
-    id: 'club_done', speaker: 'usaty', emotion: 'surprise',
+    id: 'club_done', speaker: 'usaty', emotion: 'surprise', panel: 'panels/club_done.jpg',
     text: '«{Клуб}». Хм. Звучит так, будто нас либо возненавидят, либо начнут бояться. Норм.',
     next: 'sanya',
   },
   sanya: {
-    id: 'sanya', speaker: 'sanya', emotion: 'neutral', bg: 'locker',
+    id: 'sanya', speaker: 'sanya', emotion: 'neutral', bg: 'locker', panel: 'panels/sanya.jpg',
     text: 'Ты тот самый айтишник? Слушай, {Имя}, мне без разницы, сколько у тебя звёзд на GitHub. Тут считают только то, что происходит между сиренами.',
     choices: [
       { id: 'hard', label: 'Тогда покажи стандарт. Кто тянет — остаётся.', next: 'sanya2', effects: [{ flag: 'rep', bump: ['rep', 1] }] },
@@ -164,17 +175,17 @@ export const STORY: Record<string, StoryScene> = {
     ],
   },
   sanya2: {
-    id: 'sanya2', speaker: 'sanya', emotion: 'happy',
+    id: 'sanya2', speaker: 'sanya', emotion: 'happy', panel: 'panels/sanya2.jpg',
     text: 'Ладно. Первую неделю не геройствуй. Слушай лёд. И Усатого — он дурак только с виду.',
     next: 'sanya3',
   },
   sanya3: {
-    id: 'sanya3', speaker: 'usaty', emotion: 'angry',
+    id: 'sanya3', speaker: 'usaty', emotion: 'angry', panel: 'panels/sanya3.jpg',
     text: 'Я всё слышал!',
     next: 'roster',
   },
   roster: {
-    id: 'roster', speaker: 'usaty', emotion: 'neutral',
+    id: 'roster', speaker: 'usaty', emotion: 'neutral', panel: 'panels/roster.jpg',
     text: 'Черкасов выбил стартовый набор. Не звёзды. Но люди. Кого первым поставишь «лицом клуба»?',
     choices: [
       { id: 'lynx', label: '«Рысь» — быстрый форвард, горячая голова', next: 'fight', effects: [{ flag: 'first_pick', value: 'lynx' }, { flag: 'form', bump: ['form', 1] }] },
@@ -183,7 +194,7 @@ export const STORY: Record<string, StoryScene> = {
     ],
   },
   fight: {
-    id: 'fight', speaker: 'usaty', emotion: 'angry', bg: 'locker',
+    id: 'fight', speaker: 'usaty', emotion: 'angry', bg: 'locker', panel: 'panels/fight.jpg',
     text: 'О, классика. Новичок орёт, что не будет кататься во вторую тройку. Саня уже достал чемодан. {Имя}, слово за тобой.',
     choices: [
       { id: 'sanya', label: 'Поддержать Саню', next: 'sponsor', effects: [{ flag: 'sanya_ally', value: true }, { flag: 'trust', bump: ['trust', 1] }] },
@@ -192,12 +203,12 @@ export const STORY: Record<string, StoryScene> = {
     ],
   },
   sponsor: {
-    id: 'sponsor', speaker: 'roman', emotion: 'serious', bg: 'office',
+    id: 'sponsor', speaker: 'roman', emotion: 'serious', bg: 'office', panel: 'panels/sponsor.jpg',
     text: '{Имя Фамилия}. Коротко: клубу нужны деньги. Мне нужен результат и лояльность. Пакет спонсора — щедрый. Условия — жёсткие. Пресса слушает меня. Иногда раньше, чем вас.',
     next: 'shadow_hint',
   },
   shadow_hint: {
-    id: 'shadow_hint', speaker: 'shadow', emotion: 'neutral',
+    id: 'shadow_hint', speaker: 'shadow', emotion: 'neutral', panel: 'panels/shadow_hint.jpg',
     text: 'Не подписывай всё подряд. У этого человека цена всегда выше чека.',
     choices: [
       { id: 'take', label: 'Принять пакет Романа Борисовича', next: 'shadow_who', effects: [{ flag: 'sponsor_deal', value: true }, { flag: 'money', bump: ['money', 2] }, { flag: 'rep', bump: ['rep', -1] }] },
@@ -206,7 +217,7 @@ export const STORY: Record<string, StoryScene> = {
     ],
   },
   shadow_who: {
-    id: 'shadow_who', speaker: 'shadow',
+    id: 'shadow_who', speaker: 'shadow', panel: 'panels/shadow_who.jpg',
     text: 'Первый матч сольют, если выйдешь «красотой». Поставь простую схему. И не пускай спонсора в раздевалку.',
     choices: [
       { id: 'who', label: 'Кто ты?', next: 'shadow_reply' },
@@ -215,12 +226,12 @@ export const STORY: Record<string, StoryScene> = {
     ],
   },
   shadow_reply: {
-    id: 'shadow_reply', speaker: 'shadow',
+    id: 'shadow_reply', speaker: 'shadow', panel: 'panels/shadow_reply.jpg',
     text: 'Человек, который уже наступил на эти грабли.',
     next: 'match',
   },
   match: {
-    id: 'match', speaker: 'usaty', emotion: 'serious', bg: 'ice',
+    id: 'match', speaker: 'usaty', emotion: 'serious', bg: 'ice', panel: 'panels/match.jpg',
     text: 'Первый матч. Дышим. Не геройствуем. Середина игры — кризис. Саня орёт через бортик: «{Имя}, сейчас решай!»',
     choices: [
       { id: 'def', label: 'Держать оборону', next: 'match_end', effects: [{ flag: 'form', bump: ['form', 1] }] },
@@ -229,12 +240,12 @@ export const STORY: Record<string, StoryScene> = {
     ],
   },
   match_end: {
-    id: 'match_end', speaker: 'mikhail', emotion: 'happy',
+    id: 'match_end', speaker: 'mikhail', emotion: 'happy', panel: 'panels/match_end.jpg',
     text: 'Первый матч — это не кубок. Это характер. Дальше будет тяжелее.',
     next: 'base',
   },
   base: {
-    id: 'base', speaker: 'usaty', emotion: 'neutral', bg: 'arena',
+    id: 'base', speaker: 'usaty', emotion: 'neutral', bg: 'arena', panel: 'panels/base.jpg',
     text: 'Арена живая, но еле. Черкасов дал ресурс на один первый шаг. Куда вложим?',
     choices: [
       { id: 'media', label: 'Спонсор-точка / медиа', next: 'reveal', effects: [{ flag: 'money', bump: ['money', 1] }, { flag: 'rep', bump: ['rep', 1] }] },
@@ -243,12 +254,12 @@ export const STORY: Record<string, StoryScene> = {
     ],
   },
   reveal: {
-    id: 'reveal', speaker: 'usaty', emotion: 'surprise',
+    id: 'reveal', speaker: 'usaty', emotion: 'surprise', panel: 'panels/reveal.jpg',
     text: 'Стоп. Этот стиль в чате… Я жрал с этим человеком солёные огурцы после поражений три сезона. Тень — не призрак. Это бывший менеджер нашего клуба. Тот, после кого мы почти умерли.',
     next: 'reveal2',
   },
   reveal2: {
-    id: 'reveal2', speaker: 'shadow',
+    id: 'reveal2', speaker: 'shadow', panel: 'panels/reveal2.jpg',
     text: '…Значит, Усатый не разучился нюхать ложь. Да. Я слил клуб. Думал, что умнее всех. Теперь либо помогаю тебе не повторить, либо проверяю, не такой ли ты же.',
     choices: [
       { id: 'kick', label: 'Выгнать из чата навсегда', next: 'crisis', effects: [{ flag: 'shadow_exposed', value: true }, { flag: 'shadow_trusted', value: false }] },
@@ -257,7 +268,7 @@ export const STORY: Record<string, StoryScene> = {
     ],
   },
   crisis: {
-    id: 'crisis', speaker: 'mikhail', emotion: 'serious', bg: 'office',
+    id: 'crisis', speaker: 'mikhail', emotion: 'serious', bg: 'office', panel: 'panels/crisis.jpg',
     text: 'Это твоя развилка, {Имя}. Не моя. Перед решающим матчем все давят сразу — спонсор, пресса, раздевалка.',
     choices: [
       { id: 'honor', label: 'Честь: отказать токсичному давлению', next: 'final_match', effects: [{ flag: 'crisis', value: 'honor' }, { flag: 'rep', bump: ['rep', 2] }, { flag: 'trust', bump: ['trust', 1] }] },
@@ -266,7 +277,7 @@ export const STORY: Record<string, StoryScene> = {
     ],
   },
   final_match: {
-    id: 'final_match', speaker: 'sanya', emotion: 'serious', bg: 'ice',
+    id: 'final_match', speaker: 'sanya', emotion: 'serious', bg: 'ice', panel: 'panels/final_match.jpg',
     text: 'Решающий матч. Последняя минута. {Имя}, clutch — твоё.',
     choices: [
       { id: 'calm', label: 'Тайм-аут и спокойная схема', next: '__ending__' },
@@ -275,12 +286,12 @@ export const STORY: Record<string, StoryScene> = {
     ],
   },
   end_win: {
-    id: 'end_win', kind: 'ending', speaker: 'mikhail', emotion: 'happy',
+    id: 'end_win', kind: 'ending', speaker: 'mikhail', emotion: 'happy', panel: 'panels/end_win.jpg',
     text: 'Клуб на ногах. Дальше — сам. Это уже твоя франшиза, {Имя Фамилия}. Сюжет основания закончен. Играй.',
     choices: [{ id: 'go', label: 'В хоккейный менеджер', next: '__finish__' }],
   },
   end_bitter: {
-    id: 'end_bitter', kind: 'ending', speaker: 'mikhail', emotion: 'serious',
+    id: 'end_bitter', kind: 'ending', speaker: 'mikhail', emotion: 'serious', panel: 'panels/end_bitter.jpg',
     text: 'Менеджера проверяют не только кубками, {Имя}. Ты не сбежал и не продал душу за картинку. Сюжет основания закрыт. Клуб — твой. Дальше свободное плавание.',
     choices: [{ id: 'go', label: 'В хоккейный менеджер', next: '__finish__' }],
   },

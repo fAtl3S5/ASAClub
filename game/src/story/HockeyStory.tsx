@@ -9,7 +9,7 @@ import {
   scoreEnding,
   speakerLabel,
   storyOfferKeyArt,
-  storyPortrait,
+  storyPanel,
   type StoryChoice,
   type StoryScene,
 } from './script';
@@ -61,7 +61,6 @@ function choiceClass(scene: StoryScene, choice: StoryChoice, index: number) {
 export function HockeyStory({ uid, initialClub, onSkipToEditor, onComplete }: Props) {
   const [save, setSave] = useState<StorySave>(() => {
     const loaded = loadStory(uid);
-    // Resume mid-story exactly where the athlete left; only brand-new saves start at offer.
     if (loaded.status === 'idle') {
       return saveStory(uid, { ...loaded, status: 'playing', sceneId: loaded.sceneId || 'offer' });
     }
@@ -82,11 +81,16 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onComplete }: Pr
     [scene.text, save.heroName, save.heroLast, save.clubName],
   );
   const hasCharacter = Boolean(scene.speaker && scene.speaker !== 'system' && scene.speaker !== 'hero');
-  const portraitSrc = hasCharacter ? storyPortrait(scene.speaker!, scene.emotion || 'neutral') : '';
   const who = scene.speaker ? speakerLabel(scene.speaker, save.heroName) : '';
   const clubLocked = Boolean(createdClub?.created || save.clubName);
-  const isTitle = scene.kind === 'offer' || scene.kind === 'confirm' || scene.kind === 'name';
-  const mode = scene.kind === 'offer' ? 'offer' : isTitle ? 'title' : 'dialog';
+  const panelSrc = storyPanel(scene);
+  const mode = scene.kind === 'offer'
+    ? 'offer'
+    : scene.kind === 'name' || scene.input === 'heroName'
+      ? 'title'
+      : panelSrc
+        ? 'comic'
+        : 'title';
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -95,7 +99,6 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onComplete }: Pr
     return () => { document.body.style.overflow = prev; };
   }, []);
 
-  // Flush the current scene if the athlete closes Telegram mid-run.
   useEffect(() => {
     const flush = () => {
       try { saveStory(uid, { ...save, status: save.status === 'idle' ? 'playing' : save.status }); } catch { /* ignore */ }
@@ -163,6 +166,13 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onComplete }: Pr
     setCreatedClub(null);
   }
 
+  const showChoices = Boolean(
+    scene.choices?.length && scene.kind !== 'club' && scene.kind !== 'name' && scene.input !== 'heroName',
+  );
+  const showNext = Boolean(
+    !scene.choices?.length && scene.kind !== 'name' && scene.kind !== 'club' && scene.input !== 'heroName' && scene.next,
+  );
+
   return (
     <div className="hm-story" data-bg={scene.bg || 'night'} data-mode={mode}>
       <div className="hm-story__top">
@@ -174,7 +184,7 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onComplete }: Pr
         ) : <span />}
       </div>
 
-      <div className="hm-story__stage" data-empty={scene.kind !== 'offer' && !portraitSrc ? '1' : undefined}>
+      <div className="hm-story__stage" data-empty={mode === 'title' ? '1' : undefined}>
         {scene.kind === 'offer' ? (
           <div className="hm-story__hero">
             <img className="hm-story__keyart" src={storyOfferKeyArt} alt="" />
@@ -183,14 +193,27 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onComplete }: Pr
               <h1 className="hm-story__title">Основание клуба</h1>
             </div>
           </div>
-        ) : portraitSrc ? (
-          <img key={`${scene.speaker}-${scene.emotion}-${scene.id}`} className="hm-story__portrait" src={portraitSrc} alt={who} />
+        ) : panelSrc ? (
+          <>
+            <img
+              key={scene.id}
+              className="hm-story__panel-art"
+              src={panelSrc}
+              alt=""
+            />
+            <div className="hm-story__bubble" key={`${scene.id}-bubble`}>
+              {hasCharacter || scene.speaker === 'system' ? (
+                <div className="hm-story__who">{hasCharacter ? who : 'ASA'}</div>
+              ) : null}
+              <p className="hm-story__text">{text}</p>
+            </div>
+          </>
         ) : null}
       </div>
 
       <div className="hm-story__panel">
-        {hasCharacter ? <div className="hm-story__who">{who}</div> : null}
-        <p className="hm-story__text">{text}</p>
+        {mode === 'title' ? <p className="hm-story__text">{text}</p> : null}
+        {mode === 'offer' ? <p className="hm-story__text">{text}</p> : null}
 
         {scene.kind === 'name' || scene.input === 'heroName' ? (
           <form className="hm-story__fields" onSubmit={submitName}>
@@ -244,9 +267,9 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onComplete }: Pr
           </div>
         ) : null}
 
-        {scene.choices?.length && scene.kind !== 'club' && scene.kind !== 'name' && scene.input !== 'heroName' ? (
+        {showChoices ? (
           <div className="hm-story__choices">
-            {scene.choices.map((c, index) => (
+            {scene.choices!.map((c, index) => (
               <button
                 key={c.id}
                 type="button"
@@ -259,7 +282,7 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onComplete }: Pr
           </div>
         ) : null}
 
-        {!scene.choices?.length && scene.kind !== 'name' && scene.kind !== 'club' && scene.input !== 'heroName' && scene.next ? (
+        {showNext ? (
           <button type="button" className="hm-story__next" onClick={() => go(scene.next!)}>
             Дальше
           </button>
