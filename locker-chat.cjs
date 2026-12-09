@@ -147,6 +147,12 @@ function createChatRoutes({ data, store, author, userRecord, limited, now, readJ
       if (kind === 'sticker') {
         message.sticker = cleanText(body.sticker, 40).replace(/[^\w-]/g, '');
         if (!message.sticker) { json(res, 400, { error: 'empty_post' }); return true; }
+        const media = ownMedia(body.media, me);
+        if (media) {
+          const type = data.media[media].type || '';
+          if (!/^image\/(png|webp|jpe?g|gif)$/i.test(type)) { json(res, 400, { error: 'bad_type' }); return true; }
+          message.media = media;
+        }
       }
       if (kind === 'poll') {
         const question = cleanText(body.question || text, 200);

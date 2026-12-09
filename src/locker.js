@@ -39,17 +39,42 @@ const lkSvg = {
 };
 const lkI = (name, size = 22) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${lkSvg[name]}</svg>`;
 
+function lkStickerKey(id) {
+  const anim = lkAnimated.find(x => x[0] === id);
+  return anim ? anim[1] : id;
+}
+function lkStickerUrl(id) {
+  const key = lkStickerKey(id);
+  return (typeof lkStickerUrls !== 'undefined' && lkStickerUrls[key]) || '';
+}
 function lkStickerSvg(id) {
   const anim = lkAnimated.find(x => x[0] === id);
-  const st = lkStickers.find(x => x[0] === (anim ? anim[1] : id));
+  const key = anim ? anim[1] : id;
+  const st = lkStickers.find(x => x[0] === key);
   if (!st) return '';
-  const [, label, ico, c1, c2] = st;
-  const size = label.length > 8 ? 15 : label.length > 5 ? 19 : 26;
-  return `<span class="lk-st ${anim ? 'is-' + anim[2] : ''}"><svg viewBox="0 0 120 120" role="img" aria-label="${esc(label)}">
-    <defs><linearGradient id="g-${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs>
-    <g transform="rotate(-6 60 60)"><rect x="14" y="26" width="92" height="68" rx="20" fill="url(#g-${id})"/>
-    <g transform="translate(42 28) scale(.7)" stroke="#fff" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".95">${(v4Glyphs[ico] || '').replace(/class="f"/g, 'fill="rgba(255,255,255,.22)" stroke="none"')}</g>
-    <text x="60" y="${86 - (26 - size) / 3}" text-anchor="middle" font-family="Oswald, Impact, sans-serif" font-weight="700" font-size="${size}" fill="#fff" letter-spacing=".5">${esc(label)}</text></g></svg></span>`;
+  const url = lkStickerUrl(key);
+  const label = st[1];
+  if (url) return `<span class="lk-st ${anim ? 'is-' + anim[2] : ''}"><img src="${esc(url)}" alt="${esc(label)}" width="150" height="150" decoding="async"></span>`;
+  return `<span class="lk-st is-fallback" aria-label="${esc(label)}">${esc(label)}</span>`;
+}
+async function lkSendSticker(id) {
+  const key = lkStickerKey(id);
+  const url = lkStickerUrl(key);
+  locker.busy = true; render();
+  try {
+    let mediaId = null;
+    if (url) {
+      const blob = await fetch(url).then(r => r.blob());
+      const file = new File([blob], key + '.png', { type: 'image/png' });
+      mediaId = (await lkUpload(file)).id;
+    }
+    const body = { kind: 'sticker', sticker: id, profile: lkProfilePayload(), replyTo: locker.reply?.id };
+    if (mediaId) body.media = mediaId;
+    const { message } = await lkApi('POST', 'chat', body);
+    locker.messages = [...(locker.messages || []), message];
+    locker.reply = null; locker.panel = '';
+  } catch (error) { toast(lkError(error)); }
+  finally { locker.busy = false; render(); lkToBottom(); }
 }
 
 const lkAnonMasks = {
@@ -167,7 +192,10 @@ function lkBody(m) {
   if (m.kind === 'file' && media) html += `<a class="lk-file" href="${esc(media.url)}" download="${esc(media.name)}"><span>${lkI('file', 22)}</span><span><b>${esc(media.name)}</b><small>${lkSize(media.size)} · скачать</small></span></a>`;
   if (m.kind === 'voice' && media) html += `<div class="lk-voice"><span>${lkI('mic', 18)}</span><audio controls preload="metadata" src="${esc(media.url)}"></audio></div>`;
   if (m.kind === 'circle' && media) html += `<button class="lk-circle" data-action="lk-circle-play" data-value="${esc(media.url)}" aria-label="Кружок"><video src="${esc(media.url)}" playsinline muted loop preload="metadata"></video><i>${lkI('cam', 16)}</i></button>`;
-  if (m.kind === 'sticker') html += lkStickerSvg(m.sticker);
+  if (m.kind === 'sticker') {
+    if (m.media?.url) html += `<span class="lk-st"><img src="${esc(m.media.url)}" alt="" width="150" height="150" decoding="async"></span>`;
+    else html += lkStickerSvg(m.sticker);
+  }
   if (m.kind === 'poll' && m.poll) {
     const p = m.poll;
     html += `<div class="lk-poll"><small>Опрос · ${p.total} ${cv3Plural(p.total, 'голос', 'голоса', 'голосов')}</small><b>${esc(p.question)}</b>${p.options.map((o, i) => {
@@ -719,7 +747,7 @@ handleAction = async function (a, v, el) {
       if (await post({ kind: 'text', text })) { locker.draft = ''; render(); lkToBottom(); $('#lk-draft')?.focus(); }
       return;
     }
-    case 'lk-sticker': if (await post({ kind: 'sticker', sticker: v })) { locker.panel = ''; render(); lkToBottom(); } return;
+    case 'lk-sticker': await lkSendSticker(v); return;
     case 'lk-poll-send': {
       const question = ($('#lk-poll-q')?.value || '').trim();
       const options = [...document.querySelectorAll('.lk-poll-opt')].map(x => x.value.trim()).filter(Boolean);
