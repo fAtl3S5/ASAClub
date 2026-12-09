@@ -236,27 +236,49 @@ export const STORY: Record<string, StoryScene> = {
   /* —— Акт 3. Люди на льду —— */
   act3: {
     id: 'act3', speaker: 'usaty', emotion: 'neutral', panel: 'panels/roster.jpg',
-    text: 'Черкасов выбил стартовый набор. Не звёзды. Но люди. Сначала глянь коллекцию — потом расставь на лёд.',
-    next: 'roster',
+    text: 'Черкасов выбил стартовый набор. Не звёзды. Но люди. Сначала забери пак — потом решим, кто «лицо клуба».',
+    next: 'mission_starter',
+  },
+  mission_starter: {
+    id: 'mission_starter', kind: 'mission', speaker: 'usaty', emotion: 'happy', panel: 'panels/mission_collection.jpg',
+    text: 'Открой магазин паков. Забери стартовый набор / открой первый пак — без карточек дальше не о чем говорить.',
+    mission: {
+      route: '/cardgame?tab=shop&store=packs',
+      next: 'roster',
+      cta: 'Открыть паки',
+      title: 'Стартовый пак',
+      hint: 'Забери стартовый набор или открой пак, затем вернись к сюжету.',
+    },
   },
   roster: {
     id: 'roster', speaker: 'usaty', emotion: 'neutral', panel: 'panels/roster.jpg',
     text: 'Кого первым сделаешь «лицом клуба»? Это стиль, не приговор — но раздевалка запомнит.',
     choices: [
-      { id: 'lynx', label: '«Рысь» — быстрый форвард, горячая голова', next: 'mission_collection', effects: [{ flag: 'first_pick', value: 'lynx' }, { flag: 'form', bump: ['form', 1] }] },
-      { id: 'pillar', label: '«Столб» — спокойный защитник', next: 'mission_collection', effects: [{ flag: 'first_pick', value: 'pillar' }, { flag: 'trust', bump: ['trust', 1] }] },
-      { id: 'safe', label: '«Сейф» — вратарь-молчун', next: 'mission_collection', effects: [{ flag: 'first_pick', value: 'safe' }, { flag: 'rep', bump: ['rep', 1] }] },
+      { id: 'lynx', label: '«Рысь» — быстрый форвард, горячая голова', next: 'mission_shop', effects: [{ flag: 'first_pick', value: 'lynx' }, { flag: 'form', bump: ['form', 1] }] },
+      { id: 'pillar', label: '«Столб» — спокойный защитник', next: 'mission_shop', effects: [{ flag: 'first_pick', value: 'pillar' }, { flag: 'trust', bump: ['trust', 1] }] },
+      { id: 'safe', label: '«Сейф» — вратарь-молчун', next: 'mission_shop', effects: [{ flag: 'first_pick', value: 'safe' }, { flag: 'rep', bump: ['rep', 1] }] },
     ],
+  },
+  mission_shop: {
+    id: 'mission_shop', kind: 'mission', speaker: 'usaty', emotion: 'neutral', panel: 'panels/mission_market.jpg',
+    text: 'Зайди в каталог игроков. Если не хватает «лица» — купи. Если уже есть в коллекции — просто сверься и возвращайся.',
+    mission: {
+      route: '/cardgame?tab=shop&store=players',
+      next: 'mission_collection',
+      cta: 'Открыть каталог игроков',
+      title: 'Каталог',
+      hint: 'Посмотри / купи игрока в каталоге, затем вернись к сюжету.',
+    },
   },
   mission_collection: {
     id: 'mission_collection', kind: 'mission', speaker: 'usaty', emotion: 'neutral', panel: 'panels/mission_collection.jpg',
-    text: 'Открой коллекцию. Посмотри карточки, докупи или забери кого не хватает. Без людей на льду клуб — вывеска.',
+    text: 'Теперь коллекция. Отметь своих, прокачай кого надо — и пойдём ставить на лёд.',
     mission: {
       route: '/cardgame?tab=collection',
       next: 'mission_squad',
       cta: 'Открыть коллекцию',
       title: 'Коллекция',
-      hint: 'Зайди в коллекцию / магазин игроков, затем вернись к сюжету.',
+      hint: 'Зайди в коллекцию, затем вернись к сюжету.',
     },
   },
   mission_squad: {
@@ -345,13 +367,13 @@ export const STORY: Record<string, StoryScene> = {
   },
   mission_play: {
     id: 'mission_play', kind: 'mission', speaker: 'sanya', emotion: 'serious', panel: 'panels/mission_play.jpg',
-    text: 'Хватит готовиться. Выходи на матч. Нажми «Играть» на главной — и не геройствуй в первой смене.',
+    text: 'Хватит готовиться. Открой сезон и сыграй матч лестницы — живой, с периодами. Не геройствуй в первой смене.',
     mission: {
-      route: '/cardgame?tab=play',
+      route: '/cardgame?tab=season',
       next: 'match',
-      cta: 'К матчу · Моя команда',
+      cta: 'Открыть сезон · сыграть',
       title: 'Первый матч',
-      hint: 'На экране «Моя команда» сыграй матч (кнопка «Играть»), затем вернись к сюжету.',
+      hint: 'В сезоне сыграй матч (PvE), затем вернись к сюжету.',
     },
   },
   match: {
@@ -365,8 +387,30 @@ export const STORY: Record<string, StoryScene> = {
   },
   match_end: {
     id: 'match_end', speaker: 'mikhail', emotion: 'happy', panel: 'panels/match_end.jpg',
-    text: 'Первый матч — это не кубок. Это характер. Дальше будет тяжелее — и грязнее.',
-    next: 'act6',
+    text: 'Первый матч — это не кубок. Это характер. Забери, что заслужил, и готовься: дальше будет грязнее.',
+    next: 'mission_achievements',
+  },
+  mission_achievements: {
+    id: 'mission_achievements', kind: 'mission', speaker: 'mikhail', emotion: 'happy', panel: 'panels/match_end.jpg',
+    text: 'Открой достижения. Если есть награда после матча — забери. Менеджер, который забывает награды, кормит только спонсора.',
+    mission: {
+      route: '/cardgame?tab=achievements',
+      next: 'mission_perks',
+      cta: 'Открыть достижения',
+      title: 'Достижения',
+      hint: 'Забери награды в достижениях, затем вернись к сюжету.',
+    },
+  },
+  mission_perks: {
+    id: 'mission_perks', kind: 'mission', speaker: 'usaty', emotion: 'neutral', panel: 'panels/mission_squad.jpg',
+    text: 'И перки. Купи или надень хоть один бонус на карточку — мелочь, но на льду чувствуется.',
+    mission: {
+      route: '/cardgame?tab=shop&store=perks',
+      next: 'act6',
+      cta: 'Открыть перки',
+      title: 'Перки',
+      hint: 'Купи / надень перк в магазине, затем вернись к сюжету.',
+    },
   },
 
   /* —— Акт 6. Тень и кризис —— */
@@ -418,13 +462,13 @@ export const STORY: Record<string, StoryScene> = {
   },
   mission_final: {
     id: 'mission_final', kind: 'mission', speaker: 'sanya', emotion: 'serious', panel: 'panels/mission_final.jpg',
-    text: 'Открой «Моя команда», глянь состав при необходимости и сыграй решающий матч.',
+    text: 'Открой сезон. Глянь состав при необходимости и сыграй решающий матч лестницы.',
     mission: {
-      route: '/cardgame?tab=play',
+      route: '/cardgame?tab=season',
       next: 'final_call',
-      cta: 'К решающему матчу',
+      cta: 'К решающему матчу · сезон',
       title: 'Решающий матч',
-      hint: 'Сыграй матч на «Моя команда», затем вернись к сюжету.',
+      hint: 'Сыграй матч в сезоне, затем вернись к сюжету.',
     },
   },
   final_call: {
