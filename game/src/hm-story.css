@@ -1,0 +1,141 @@
+.hm-story {
+  --hs-ink: #f4f7fb;
+  --hs-muted: rgba(244, 247, 251, .72);
+  --hs-panel: rgba(8, 14, 28, .82);
+  --hs-line: rgba(41, 212, 238, .35);
+  --hs-accent: #29d4ee;
+  --hs-danger: #ff6b6b;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  color: var(--hs-ink);
+  background:
+    radial-gradient(120% 80% at 50% -10%, rgba(41, 212, 238, .18), transparent 55%),
+    linear-gradient(165deg, #07101f 0%, #0b1630 48%, #12091c 100%);
+  position: relative;
+  overflow: hidden;
+}
+.hm-story[data-bg="night"] { background: linear-gradient(160deg, #050814, #12182b 50%, #1a1020); }
+.hm-story[data-bg="arena"] { background: linear-gradient(160deg, #0a1424, #16304a 45%, #0d1a22); }
+.hm-story[data-bg="locker"] { background: linear-gradient(160deg, #1a1210, #2a1c18 50%, #120e18); }
+.hm-story[data-bg="office"] { background: linear-gradient(160deg, #10141c, #1c2433 55%, #0c1018); }
+.hm-story[data-bg="ice"] { background: linear-gradient(160deg, #0c1c28, #1a3a4a 50%, #0a1820); }
+
+.hm-story__stage {
+  position: relative;
+  display: grid;
+  place-items: end center;
+  padding: calc(18px + env(safe-area-inset-top)) 16px 12px;
+  min-height: 0;
+}
+.hm-story__portrait {
+  width: min(78vw, 340px);
+  aspect-ratio: 1;
+  border-radius: 28px;
+  object-fit: cover;
+  box-shadow: 0 24px 60px -28px rgba(0, 0, 0, .85), 0 0 0 1px rgba(255, 255, 255, .08);
+  animation: hs-in .35s ease;
+}
+.hm-story__ghost {
+  width: min(78vw, 340px);
+  aspect-ratio: 1;
+  border-radius: 28px;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, .04);
+  border: 1px dashed rgba(255, 255, 255, .14);
+  font: 800 42px/1 Manrope, sans-serif;
+  color: rgba(255, 255, 255, .35);
+}
+.hm-story__panel {
+  margin: 0 12px calc(14px + env(safe-area-inset-bottom));
+  padding: 16px 16px 14px;
+  border-radius: 22px;
+  background: var(--hs-panel);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, .08);
+  box-shadow: 0 18px 40px -24px #000;
+  display: grid;
+  gap: 12px;
+}
+.hm-story__who {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 800 12px/1 Manrope, sans-serif;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--hs-accent);
+}
+.hm-story__text {
+  margin: 0;
+  font: 600 17px/1.45 Manrope, sans-serif;
+  color: var(--hs-ink);
+  white-space: pre-wrap;
+}
+.hm-story__choices { display: grid; gap: 8px; }
+.hm-story__choices button,
+.hm-story__next,
+.hm-story__submit {
+  width: 100%;
+  border: 0;
+  border-radius: 14px;
+  padding: 13px 14px;
+  text-align: left;
+  font: 700 15px/1.3 Manrope, sans-serif;
+  background: rgba(255, 255, 255, .08);
+  color: var(--hs-ink);
+  cursor: pointer;
+}
+.hm-story__choices button:active,
+.hm-story__next:active,
+.hm-story__submit:active { transform: scale(.99); }
+.hm-story__choices button.is-danger { background: rgba(255, 107, 107, .16); color: #ffd4d4; }
+.hm-story__next,
+.hm-story__submit {
+  text-align: center;
+  background: linear-gradient(135deg, #29d4ee, #5b8cff);
+  color: #041018;
+}
+.hm-story__fields { display: grid; gap: 8px; }
+.hm-story__fields input {
+  width: 100%;
+  border: 1px solid rgba(255, 255, 255, .14);
+  border-radius: 12px;
+  padding: 12px 14px;
+  background: rgba(255, 255, 255, .06);
+  color: #fff;
+  font: 600 16px Manrope, sans-serif;
+}
+.hm-story__club {
+  margin-top: 4px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, .03);
+}
+.hm-story__top {
+  position: absolute;
+  top: calc(10px + env(safe-area-inset-top));
+  left: 12px;
+  right: 12px;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.hm-story__top button {
+  border: 0;
+  border-radius: 999px;
+  padding: 8px 12px;
+  background: rgba(0, 0, 0, .35);
+  color: #fff;
+  font: 700 12px Manrope, sans-serif;
+  cursor: pointer;
+}
+@keyframes hs-in {
+  from { opacity: 0; transform: translateY(10px) scale(.98); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hm-story__portrait { animation: none; }
+}
