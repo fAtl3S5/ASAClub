@@ -88,7 +88,18 @@ export const adminApi = {
   status: () => request<{ is_admin: boolean }>('/api/hockey/admin/status'),
   importPlayers: (dryRun: boolean) =>
     request<ImportReport>(`/api/hockey/admin/import?dry_run=${dryRun ? 'true' : 'false'}`, { method: 'POST' }),
+  /** Admin-only: wipe this account's hockey club so founding story can start again. */
+  resetClub: () =>
+    request<{ ok: boolean; created: boolean }>('/api/hockey/admin/reset-club', { method: 'POST' }),
 };
+
+/** Drop the display cache so the next club GET cannot resurrect a deleted club. */
+export function clearClubCache() {
+  try {
+    const key = clubCacheKey();
+    if (key) localStorage.removeItem(key);
+  } catch { /* storage unavailable */ }
+}
 
 export type HockeyState = { coins: number; owned_count: number; starter_claimed: boolean; energy: number; energy_max: number };
 export const matchApi = {

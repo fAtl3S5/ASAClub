@@ -49,6 +49,24 @@ export function saveStory(uid: string, save: StorySave) {
   return next;
 }
 
+export function clearStory(uid: string) {
+  try { localStorage.removeItem(KEY(uid)); } catch { /* ignore */ }
+  return defaultSave();
+}
+
+const FORCE_KEY = (uid: string) => `asa.hm.story.force:${uid || 'guest'}`;
+
+export function setForceStory(uid: string, on: boolean) {
+  try {
+    if (on) localStorage.setItem(FORCE_KEY(uid), '1');
+    else localStorage.removeItem(FORCE_KEY(uid));
+  } catch { /* ignore */ }
+}
+
+export function isForceStory(uid: string) {
+  try { return localStorage.getItem(FORCE_KEY(uid)) === '1'; } catch { return false; }
+}
+
 export function bump(flags: StoryFlags, key: keyof Pick<StoryFlags, 'trust' | 'money' | 'form' | 'rep'>, delta: number): StoryFlags {
   const n = Math.max(0, Math.min(3, (flags[key] as number) + delta));
   return { ...flags, [key]: n };

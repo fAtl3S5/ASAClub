@@ -1,6 +1,7 @@
 import { FormEvent, useMemo, useState } from 'react';
 import '../hm-story.css';
 import { ClubEditor } from '../components/HockeyClub';
+import { HockeyStoryAdminReset } from '../components/HockeyStoryAdminReset';
 import type { ClubSettings } from '../api/hockey';
 import {
   STORY,
@@ -128,7 +129,7 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onComplete }: Pr
       <div className="hm-story__top">
         {!clubLocked ? (
           <button type="button" onClick={restart}>Заново</button>
-        ) : <span />}
+        ) : <HockeyStoryAdminReset uid={uid} compact />}
         {!clubLocked ? (
           <button type="button" onClick={() => go('skip1')}>Без истории</button>
         ) : <span />}
@@ -176,13 +177,27 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onComplete }: Pr
 
         {scene.kind === 'club' ? (
           <div className="hm-story__club">
-            <ClubEditor
-              initialClub={createdClub || initialClub}
-              onCreated={(club) => {
-                setCreatedClub(club);
-                go(scene.next || 'club_done', { clubName: club.name });
-              }}
-            />
+            {(createdClub || initialClub).created ? (
+              <button
+                type="button"
+                className="hm-story__next"
+                onClick={() => {
+                  const club = createdClub || initialClub;
+                  setCreatedClub(club);
+                  go(scene.next || 'club_done', { clubName: club.name });
+                }}
+              >
+                Клуб «{(createdClub || initialClub).name}» уже есть — дальше
+              </button>
+            ) : (
+              <ClubEditor
+                initialClub={createdClub || initialClub}
+                onCreated={(club) => {
+                  setCreatedClub(club);
+                  go(scene.next || 'club_done', { clubName: club.name });
+                }}
+              />
+            )}
           </div>
         ) : null}
 

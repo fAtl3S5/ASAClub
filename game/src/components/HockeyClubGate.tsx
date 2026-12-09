@@ -5,7 +5,8 @@ import { clubApi, type ClubSettings } from '../api/hockey';
 import { ClubEditor } from './HockeyClub';
 import { HockeyClubContext } from './hockeyClubContext';
 import { HockeyStory } from '../story/HockeyStory';
-import { loadStory } from '../story/storage';
+import { HockeyStoryAdminReset } from './HockeyStoryAdminReset';
+import { isForceStory, loadStory, setForceStory } from '../story/storage';
 import '../cardgame.css';
 import '../hockey-fonts.css';
 import '../hockey.css';
@@ -24,13 +25,19 @@ function storyUid() {
 }
 
 function pickEntry(clubCreated: boolean): 'story' | 'editor' | 'play' {
+  const uid = storyUid();
+  // Admin «сюжет заново»: open VN even if the club row still exists (backend wipe pending).
+  if (isForceStory(uid)) {
+    if (!clubCreated) setForceStory(uid, false);
+    return 'story';
+  }
   if (clubCreated) {
-    const save = loadStory(storyUid());
+    const save = loadStory(uid);
     // Resume VN only if club was made inside an unfinished story run.
     if (save.status === 'playing' && save.clubName) return 'story';
     return 'play';
   }
-  const save = loadStory(storyUid());
+  const save = loadStory(uid);
   return save.status === 'skipped' ? 'editor' : 'story';
 }
 
@@ -76,7 +83,12 @@ export default function HockeyClubGate() {
   };
 
   if (club?.created && value && entry === 'play') {
-    return <HockeyClubContext.Provider value={value}><Outlet /></HockeyClubContext.Provider>;
+    return (
+      <HockeyClubContext.Provider value={value}>
+        <HockeyStoryAdminReset uid={storyUid()} />
+        <Outlet />
+      </HockeyClubContext.Provider>
+    );
   }
 
   if (!loading && !error && club && entry === 'story') {
