@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, Outlet, useNavigate } from 'react-router-dom';
+import { Link, Outlet, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, RefreshCw, ShieldCheck } from 'lucide-react';
 import { clubApi, type ClubSettings } from '../api/hockey';
 import { ClubEditor } from './HockeyClub';
 import { HockeyClubContext } from './hockeyClubContext';
 import { HockeyStory } from '../story/HockeyStory';
-import { HockeyStoryAdminReset } from './HockeyStoryAdminReset';
-import { isForceStory, loadStory, setForceStory } from '../story/storage';
+import { isForceStory, loadStory, setForceStory, storyUidFromTelegram } from '../story/storage';
 import '../cardgame.css';
 import '../hockey-fonts.css';
 import '../hockey.css';
@@ -14,20 +13,10 @@ import '../hockey-hut.css';
 import '../hm7-shell.css';
 import './hockey-club-gate.css';
 
-function storyUid() {
-  try {
-    const tg = (window as unknown as { Telegram?: { WebApp?: { initDataUnsafe?: { user?: { id?: number } } } } }).Telegram?.WebApp;
-    const id = tg?.initDataUnsafe?.user?.id;
-    return id ? String(id) : 'guest';
-  } catch {
-    return 'guest';
-  }
-}
-
-function pickEntry(clubCreated: boolean): 'story' | 'editor' | 'play' {
-  const uid = storyUid();
-  // Admin «сюжет заново»: open VN even if the club row still exists (backend wipe pending).
-  if (isForceStory(uid)) {
+function pickEntry(clubCreated: boolean, forceStoryQuery: boolean): 'story' | 'editor' | 'play' {
+  const uid = storyUidFromTelegram();
+  // Admin «сюжет заново» / ?story=1: open VN even if the club row still exists.
+  if (forceStoryQuery || isForceStory(uid)) {
     if (!clubCreated) setForceStory(uid, false);
     return 'story';
   }
@@ -49,6 +38,8 @@ export default function HockeyClubGate() {
   const [entry, setEntry] = useState<'story' | 'editor' | 'play' | null>(null);
   const generation = useRef(0), alive = useRef(true);
   const navigate = useNavigate();
+  const [search] = useSearchParams();
+  const forceStoryQuery = search.get('story') === '1';
   const checkClub = useCallback(async () => {
     const current = ++generation.current;
     setLoading(true); setError('');
@@ -57,12 +48,12 @@ export default function HockeyClubGate() {
       const result = await clubApi.get({ allowCached: false });
       if (alive.current && current === generation.current) {
         setClub(result);
-        setEntry((prev) => prev ?? pickEntry(!!result.created));
+        setEntry(pickEntry(!!result.created, forceStoryQuery));
       }
     } catch (e) {
       if (alive.current && current === generation.current) setError(e instanceof Error ? e.message : 'Не удалось загрузить команду.');
     } finally { if (alive.current && current === generation.current) setLoading(false); }
-  }, []);
+  }, [forceStoryQuery]);
   useEffect(() => {
     alive.current = true; void checkClub();
     return () => { alive.current = false; generation.current += 1; };
@@ -83,18 +74,13 @@ export default function HockeyClubGate() {
   };
 
   if (club?.created && value && entry === 'play') {
-    return (
-      <HockeyClubContext.Provider value={value}>
-        <HockeyStoryAdminReset uid={storyUid()} />
-        <Outlet />
-      </HockeyClubContext.Provider>
-    );
+    return <HockeyClubContext.Provider value={value}><Outlet /></HockeyClubContext.Provider>;
   }
 
   if (!loading && !error && club && entry === 'story') {
     return (
       <HockeyStory
-        uid={storyUid()}
+        uid={storyUidFromTelegram()}
         initialClub={club}
         onSkipToEditor={() => setEntry('editor')}
         onComplete={(saved) => {

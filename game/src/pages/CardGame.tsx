@@ -4,6 +4,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { matchApi } from '../api/hockey';
 import { useHockeyClub } from '../components/hockeyClubContext';
 import { Crest } from '../components/HockeyCrest';
+import { HockeyStoryAdminReset } from '../components/HockeyStoryAdminReset';
 import { preloadCampusSceneWhenIdle } from '../components/ClubCampus';
 import { isLowEndDevice, isLowPower } from '../lib/devicePerf';
 import type { NavigateFn } from '../components/HockeyUi';
@@ -15,6 +16,7 @@ import '../hockey-fonts.css';
 import '../hockey.css';
 import '../hockey-hut.css';
 import '../hm7-shell.css';
+import '../hm-story.css';
 
 // The base, squad and club settings open from «Моя команда». Keep legacy base URLs working without a duplicate tab.
 const MODES: [ManagerSection, string][] = [
@@ -129,6 +131,8 @@ export default function CardGame() {
             );
           })}
         </nav>
+
+        {tab === 'play' ? <HockeyStoryAdminReset auto={search.get('story') === '1'} /> : null}
 
         <div ref={panel}>
           <div key={tab} className={`hut-view from-${from}`}>

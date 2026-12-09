@@ -24,6 +24,16 @@ export type StorySave = {
 
 const KEY = (uid: string) => `asa.hm.story.v1:${uid || 'guest'}`;
 
+export function storyUidFromTelegram() {
+  try {
+    const tg = (window as unknown as { Telegram?: { WebApp?: { initDataUnsafe?: { user?: { id?: number } } } } }).Telegram?.WebApp;
+    const id = tg?.initDataUnsafe?.user?.id;
+    return id ? String(id) : 'guest';
+  } catch {
+    return 'guest';
+  }
+}
+
 export const defaultFlags = (): StoryFlags => ({
   trust: 1, money: 1, form: 1, rep: 1,
   sanya_ally: false, sponsor_deal: false, shadow_trusted: false, shadow_exposed: false,
