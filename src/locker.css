@@ -1,7 +1,7 @@
 /* Раздевалка — Telegram-style chat, stories, Instagram-style profile */
 .product .lk-page { padding-bottom: 0 }
 .product .lk-head h1 { margin: 0 0 10px; font-size: clamp(26px, 8vw, 34px); white-space: nowrap }
-.product .lk-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; margin-bottom: 12px; border-radius: 14px; background: color-mix(in srgb, var(--asa-ink) 6%, transparent) }
+.product .lk-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: 12px; border-radius: 14px; background: color-mix(in srgb, var(--asa-ink) 6%, transparent) }
 .product .lk-tabs button { min-height: 36px; border: 0; border-radius: 11px; background: none; color: var(--asa-muted); font: 700 13px Manrope, sans-serif; cursor: pointer; white-space: nowrap }
 .product .lk-tabs button.is-on { background: var(--asa-surface); color: var(--asa-ink); box-shadow: 0 2px 8px -4px rgba(1,0,42,.25) }
 
@@ -233,16 +233,20 @@
 .product .lk-ava { --s: 34px; width: var(--s); height: var(--s); font-size: calc(var(--s) * .5) }
 .product .lk-ava.has-photo { overflow: hidden; padding: 0 }
 .product .lk-ava.has-photo img { width: 100%; height: 100%; object-fit: cover; display: block }
-.product .lk-ava.is-mask { padding: 0; overflow: hidden; background: #0d1224 }
-.product .lk-ava.is-mask svg { width: 100%; height: 100%; display: block }
+.product .lk-ava.is-mask { padding: 0; overflow: hidden; background: var(--mask, #0d1224) center/cover no-repeat }
 .product .lk-anon-masks { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 0 0 12px }
 .product .lk-anon-masks.is-shop { opacity: .95 }
-.product .lk-mask { position: relative; aspect-ratio: 1; padding: 0; border: 2px solid transparent; border-radius: 14px; overflow: hidden; background: #12182c; cursor: pointer }
-.product .lk-mask svg { width: 100%; height: 100%; display: block }
-.product .lk-mask.is-on { border-color: var(--asa-accent) }
-.product .lk-mask.is-locked { filter: grayscale(.2) }
+.product .lk-mask { position: relative; aspect-ratio: 1; padding: 0; border: 2px solid transparent; border-radius: 14px; overflow: hidden; background: var(--mask, #12182c) center/cover no-repeat; cursor: pointer }
+.product .lk-mask.is-on { border-color: var(--asa-accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--asa-accent) 35%, transparent) }
+.product .lk-mask.is-locked { background: linear-gradient(145deg, #1a2140, #0d1224) }
+.product .lk-mask__ph { display: grid; place-items: center; width: 100%; height: 100%; font: 800 18px Oswald, sans-serif; color: rgba(255,255,255,.35) }
 .product .lk-mask.is-locked i { position: absolute; inset: auto 4px 18px auto; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: rgba(0,0,0,.55); color: #fff }
 .product .lk-mask.is-locked small { position: absolute; left: 0; right: 0; bottom: 3px; text-align: center; font: 800 10px Manrope, sans-serif; color: #ffe08a; text-shadow: 0 1px 2px #000 }
+.product .lk-ident-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin: 0 0 14px; border-radius: 14px; background: color-mix(in srgb, var(--asa-ink) 6%, transparent) }
+.product .lk-ident-seg button { min-height: 40px; border: 0; border-radius: 11px; background: none; color: var(--asa-muted); font: 700 13px Manrope, sans-serif; cursor: pointer }
+.product .lk-ident-seg button.is-on { background: var(--asa-surface); color: var(--asa-ink); box-shadow: 0 2px 8px -4px rgba(1,0,42,.25) }
+.product .lk-input .lk-cbtn.is-mic { color: var(--asa-muted) }
+.product .lk-input .lk-cbtn.is-mic:active { color: #e03131 }
 .product .lk-card-preview { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; padding: 10px 12px; border-radius: 16px; background: color-mix(in srgb, var(--asa-ink) 5%, transparent) }
 .product .lk-card-preview img, .product .lk-card-preview > span { width: 48px; height: 48px; border-radius: 14px; object-fit: cover; display: grid; place-items: center; background: #12164f; font-size: 24px; flex: none }
 .product .lk-card-preview div { display: grid; gap: 2px; min-width: 0 }

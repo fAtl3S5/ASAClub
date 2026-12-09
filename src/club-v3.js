@@ -367,23 +367,28 @@ views['11'] = views['12'] = () => {
   const xp14 = days14.map(d => ({ label: short(d), v: xpByDay[d] || 0, today: d === liteTodayKey() }));
   const routine28 = cv3DayKeys(28).map(d => ({ d, v: cv3RoutinePct(d) }));
   const tasks = Object.keys(s.completed).length, checkinCount = Object.keys(checkins).length, month = academyMonthProgress();
+  const routine7 = Math.round(routine28.slice(-7).reduce((a, x) => a + x.v, 0) / 7);
+  const xpSum = xp14.reduce((a, x) => a + x.v, 0);
   return `<section class="page cv3-progress-page">
-    ${title('Мой прогресс', 'Как меняются нагрузка, восстановление и дисциплина.')}
-    <div class="cv3-kpis">
-      <div><span>${icon('bolt', 16)}</span><b>${s.xp.toLocaleString('ru-RU')}</b><small>XP всего</small></div>
-      <div><span>${icon('fire', 16)}</span><b>${s.streak}</b><small>${cv3Plural(s.streak, 'день', 'дня', 'дней')} подряд</small></div>
-      <div><span>${icon('check', 16)}</span><b>${tasks}</b><small>заданий</small></div>
-      <div><span>${icon('heart', 16)}</span><b>${checkinCount}</b><small>мониторингов</small></div>
+    <header class="cv3-prog-hero">
+      <div><p class="eyebrow">СВОДКА</p><h1>Мой прогресс</h1></div>
+      <button class="cv3-prog-hero__xp" data-action="go" data-value="dossier" aria-label="Личное дело">${icon('bolt', 16)}<b>${s.xp.toLocaleString('ru-RU')}</b><small>XP</small></button>
+    </header>
+    <div class="cv3-kpis is-clean">
+      <div><b>${s.streak}</b><small>Серия · ${cv3Plural(s.streak, 'день', 'дня', 'дней')}</small></div>
+      <div><b>${tasks}</b><small>Заданий</small></div>
+      <div><b>${routine7}%</b><small>Рутина · 7 дней</small></div>
+      <div><b>${checkinCount}</b><small>Мониторингов</small></div>
     </div>
-    <div class="cv3-rings">${cv3Ring(routeCount(), 16, 'Маршрут')}${cv3Ring(month.done, month.total, 'Материалы недели')}${cv3Ring(routine28.slice(-7).reduce((a, x) => a + x.v, 0), 700, 'Рутина 7 дней')}</div>
-    <section class="cv3-chart-block"><div class="cv3-chart-head"><h2>XP по дням</h2><small>14 дней · ${xp14.reduce((a, x) => a + x.v, 0)} XP</small></div>${cv3BarChart(xp14)}</section>
-    <section class="cv3-chart-block"><div class="cv3-chart-head"><h2>Сон</h2><small>часы за ночь</small></div>${cv3LineChart([{ cls: 'is-a', points: days14.map(d => ({ label: short(d), v: cv3Num(checkins[d]?.sleepHours) })) }], { unit: 'ч', format: v => Math.round(v * 10) / 10 })}</section>
-    <section class="cv3-chart-block"><div class="cv3-chart-head"><h2>Самочувствие и энергия</h2><small><i class="cv3-key is-a"></i>самочувствие <i class="cv3-key is-b"></i>энергия</small></div>${cv3LineChart([{ cls: 'is-a', points: days14.map(d => ({ label: short(d), v: cv3Num(checkins[d]?.wellbeing1to5) })) }, { cls: 'is-b', points: days14.map(d => ({ label: short(d), v: cv3Num(checkins[d]?.energy1to5) })) }], { min: 1, max: 5 })}</section>
-    <section class="cv3-chart-block"><div class="cv3-chart-head"><h2>Рутина за 4 недели</h2><small>утро + вечер</small></div>
+    <div class="cv3-rings is-clean">${cv3Ring(routeCount(), 16, 'Маршрут')}${cv3Ring(month.done, month.total, 'Материалы')}${cv3Ring(routine7, 100, 'Рутина')}</div>
+    <section class="cv3-chart-card"><div class="cv3-chart-head"><h2>XP за 14 дней</h2><small>${xpSum} XP</small></div>${cv3BarChart(xp14)}</section>
+    <section class="cv3-chart-card"><div class="cv3-chart-head"><h2>Сон</h2><small>часы за ночь</small></div>${cv3LineChart([{ cls: 'is-a', points: days14.map(d => ({ label: short(d), v: cv3Num(checkins[d]?.sleepHours) })) }], { unit: 'ч', format: v => Math.round(v * 10) / 10 })}</section>
+    <section class="cv3-chart-card"><div class="cv3-chart-head"><h2>Самочувствие</h2><small><i class="cv3-key is-a"></i>форма <i class="cv3-key is-b"></i>энергия</small></div>${cv3LineChart([{ cls: 'is-a', points: days14.map(d => ({ label: short(d), v: cv3Num(checkins[d]?.wellbeing1to5) })) }, { cls: 'is-b', points: days14.map(d => ({ label: short(d), v: cv3Num(checkins[d]?.energy1to5) })) }], { min: 1, max: 5 })}</section>
+    <section class="cv3-chart-card"><div class="cv3-chart-head"><h2>Рутина · 4 недели</h2><small>утро + вечер</small></div>
       <div class="cv3-heat">${routine28.map(x => `<span class="cv3-heat__cell" style="--lvl:${x.v / 100}" title="${esc(cv3DayLabel(x.d))}: ${x.v}%"></span>`).join('')}</div>
       <div class="cv3-heat__legend"><span>меньше</span><i style="--lvl:.1"></i><i style="--lvl:.4"></i><i style="--lvl:.7"></i><i style="--lvl:1"></i><span>больше</span></div>
     </section>
-    ${goBtn('Открыть личное дело', 'dossier', 'secondary wide')}
+    ${goBtn('Личное дело · все замеры', 'dossier', 'secondary wide')}
   </section>`;
 };
 
