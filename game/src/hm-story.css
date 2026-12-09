@@ -405,11 +405,22 @@
 }
 .hm-story__choices button,
 .hm-story__next {
-  animation: hs-in .35s ease both;
+  animation: hs-in .55s ease both;
 }
-.hm-story__choices button:nth-child(2) { animation-delay: .05s; }
-.hm-story__choices button:nth-child(3) { animation-delay: .1s; }
-.hm-story__choices button:nth-child(4) { animation-delay: .15s; }
+.hm-story__choices button:nth-child(2) { animation-delay: .08s; }
+.hm-story__choices button:nth-child(3) { animation-delay: .16s; }
+.hm-story__choices button:nth-child(4) { animation-delay: .24s; }
+.hm-story[data-leaving="1"] .hm-story__stage,
+.hm-story[data-leaving="1"] .hm-story__panel {
+  opacity: 0;
+  transform: translateY(10px) scale(.985);
+  transition: opacity .36s ease, transform .36s ease;
+  pointer-events: none;
+}
+.hm-story:not([data-leaving="1"]) .hm-story__stage,
+.hm-story:not([data-leaving="1"]) .hm-story__panel {
+  transition: opacity .45s ease, transform .45s ease;
+}
 @media (prefers-reduced-motion: reduce) {
   .hm-story__portrait,
   .hm-story__hero,

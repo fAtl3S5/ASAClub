@@ -9,7 +9,7 @@ type Props = {
 };
 
 /** Comic dialogue that types out; tap/click finishes instantly. */
-export function StoryTypewriter({ text, className, cps = 38, onDone }: Props) {
+export function StoryTypewriter({ text, className, cps = 22, onDone }: Props) {
   const [shown, setShown] = useState(0);
   const [done, setDone] = useState(false);
   const reduce = useRef(false);
@@ -35,7 +35,8 @@ export function StoryTypewriter({ text, className, cps = 38, onDone }: Props) {
       return;
     }
     let i = 0;
-    const step = Math.max(1, Math.round(cps / 20));
+    const step = 1;
+    const tickMs = Math.max(22, Math.round(1000 / Math.max(12, cps)));
     const id = window.setInterval(() => {
       i = Math.min(text.length, i + step);
       setShown(i);
@@ -44,7 +45,7 @@ export function StoryTypewriter({ text, className, cps = 38, onDone }: Props) {
         setDone(true);
         onDone?.(true);
       }
-    }, 28);
+    }, tickMs);
     return () => window.clearInterval(id);
   }, [text, cps, onDone]);
 

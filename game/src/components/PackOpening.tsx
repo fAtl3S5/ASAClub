@@ -1,22 +1,20 @@
 import React, { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { hockeyApi, perkApi, seasonApi, type HockeyPlayer, type PackCard, type PackOpen, type PerkPackDrop, type PerkPackOpen } from '../api/hockey';
+import { perkApi, seasonApi, type PackCard, type PackOpen, type PerkPackDrop, type PerkPackOpen } from '../api/hockey';
 import { PerkBadge, perkBonusLine, usePerkCatalog } from './HockeyPerks';
 import { haptic } from './HockeyMotion';
 import { setSoundOn, sfx, soundOn } from './HockeySound';
 import { Volume2, VolumeX } from 'lucide-react';
-import { displayName, lastName, money, useReducedMotion } from './HockeyUi';
+import { displayName, money, useReducedMotion } from './HockeyUi';
 import { PlayerCard } from './PlayerCard';
 import { tierIdOf, type CardTierId } from './cardTier';
 import { flyCoins } from './CoinFlight';
 import { AsaMonogram } from './BrandMarks';
-import { LootReel, buildReel, type ReelItem, type ReelRarity } from './LootReel';
 import '../hm5-packs.css';
 import '../hm7-shell.css';
 
-// The opening in four stages: the sealed pack floats in the spotlight; on «Открыть» it shakes while a beam builds
-// (charge); the top card turns out of the light and the others arrive one by one (reveal); then the result with
-// its buttons (done). A rarer top card holds the charge longer and under a brighter beam.
-type Stage = 'sealed' | 'charge' | 'reel' | 'reveal' | 'done';
+// FIFA-style pack open: sealed foil on the ice → shake/charge → tear → walkout reveal → done.
+// No case-style reel: packs stay packs.
+type Stage = 'sealed' | 'charge' | 'reveal' | 'done';
 // 0 bronze, 1 silver, 2 gold, 3 elite, 4 legend (and icon): the tiers of cardTier.ts
 const CHARGE_MS = [1100, 1400, 2100, 2800, 3200];   // how long the pack shakes under the beam
 const HOLD_MS = [750, 900, 1300, 1700, 1900];       // the top card alone before the others start to arrive
@@ -169,52 +167,6 @@ function Arena() {
   );
 }
 
-// ---- the reel before the cards ----
-// The same tiers the server draws a pack by (hockey_season_domain.TIERS): rating → rarity of the cell.
-const REEL_TIERS: [string, ReelRarity, number, number][] = [['common', 'common', 0, 69], ['rare', 'rare', 70, 79], ['epic', 'epic', 80, 87], ['legend', 'legendary', 88, 99]];
-const reelRarityOf = (ovr: number | null): ReelRarity => REEL_TIERS.find(([, , lo, hi]) => (ovr ?? 0) >= lo && (ovr ?? 0) <= hi)?.[1] ?? 'common';
-
-// a cell of the reel shows the real card in its tier, small
-function ReelFace({ p }: { p: HockeyPlayer }) {
-  return <span className="hm8-reel-card"><PlayerCard p={p} size="xs" caption={false} eager /></span>;
-}
-const playerCell = (p: HockeyPlayer): ReelItem => ({ key: p.id, title: lastName(displayName(p)), rarity: reelRarityOf(p.ovr), node: <ReelFace p={p} /> });
-
-type ReelPool = { item: ReelItem; weight: number }[];
-// What can really come out of this pack, for the cells that pass by: real players of every rarity the pack can give,
-// each rarity as often as the pack's odds say. Loaded while the sealed pack is on screen.
-function usePackReelPool(packId: string, perks: boolean | undefined, catalog: ReturnType<typeof usePerkCatalog>): ReelPool {
-  const [pool, setPool] = useState<ReelPool>([]);
-  useEffect(() => {
-    let alive = true;
-    if (perks) {
-      perkApi.packs().then(list => {
-        const odds = list.find(x => x.id === packId)?.odds ?? { standard: 1, elite: 0 };
-        const all = Object.values(catalog);
-        const out: ReelPool = [];
-        (['standard', 'elite'] as const).forEach(kind => {
-          const items = all.filter(i => i.kind === kind);
-          items.forEach(i => out.push({ weight: (odds[kind] ?? 0) / items.length, item: {
-            key: i.id, title: i.name, rarity: kind === 'elite' ? 'legendary' : 'rare', node: <PerkBadge id={i.id} kind={kind} level={1} /> } }));
-        });
-        if (alive) setPool(out);
-      }).catch(() => undefined);
-      return () => { alive = false; };
-    }
-    seasonApi.packs().then(async list => {
-      const odds = list.find(x => x.id === packId)?.odds ?? {};
-      const out: ReelPool = [];
-      await Promise.all(REEL_TIERS.filter(([tier]) => (odds[tier] ?? 0) > 0).map(async ([tier, , lo, hi]) => {
-        const r = await hockeyApi.players({ minOvr: lo, maxOvr: hi, sort: 'name', limit: 24, offset: 0 });
-        r.items.forEach(p => out.push({ item: playerCell(p), weight: odds[tier] / Math.max(1, r.items.length) }));
-      }));
-      if (alive) setPool(out);
-    }).catch(() => undefined);
-    return () => { alive = false; };
-  }, [packId, perks, catalog]);
-  return pool;
-}
-
 // Opening a pack: the server call runs once per opening while the sealed pack floats (it spends the coins and
 // returns the cards); everything after that is only the show. A tap anywhere jumps to the result; reduced motion
 // shows the result at once. «Открыть ещё» buys and opens the same pack again inside the same overlay.
@@ -235,8 +187,6 @@ export function PackOpening({ packId, packName, premium, cards, perks, price, to
   const [skipped, setSkipped] = useState(false);
   const [sound, setSound] = useState(soundOn);
   const actions = useRef<HTMLDivElement>(null);
-  const catalog = usePerkCatalog();
-  const pool = usePackReelPool(packId, perks, catalog);
 
   // One request per opening. StrictMode mounts twice in development: the ref keeps the second mount from paying again.
   const requested = useRef(-1);
@@ -270,8 +220,8 @@ export function PackOpening({ packId, packName, premium, cards, perks, price, to
 
   // reduced motion: the result at once
   useEffect(() => { if (reduced && got) setStage('done'); }, [reduced, got]);
-  // «Открыть ещё»: the next pack opens by itself as soon as the server has answered
-  useEffect(() => { if (run > 0 && got && stage === 'sealed' && !reduced) setStage('reel'); }, [run, got, stage, reduced]);
+  // «Открыть ещё»: the next pack tears itself as soon as the server has answered
+  useEffect(() => { if (run > 0 && got && stage === 'sealed' && !reduced) setStage('charge'); }, [run, got, stage, reduced]);
 
   // charge: the foil rattles, then the pack gives way
   useEffect(() => {
@@ -292,37 +242,17 @@ export function PackOpening({ packId, packName, premium, cards, perks, price, to
     return () => timers.forEach(t => window.clearTimeout(t));
   }, [stage, rank, others, hold, perks]);
 
-  // The reel: built once per opening, when the spin starts. The prize under the marker is the pack's best card (or its
-  // best perk), exactly as the server returned it; the other cells are what the pack can give.
-  const reel = useMemo(() => {
-    if (stage !== 'reel') return null;
-    if (perks) {
-      const top = perkResult?.perks.find(d => d.kind === 'elite') ?? perkResult?.perks[0];
-      if (!top) return null;
-      const win: ReelItem = { key: top.item.perk_id, title: catalog[top.item.perk_id]?.name ?? 'Перк', rarity: top.kind === 'elite' ? 'legendary' : 'rare',
-        node: <PerkBadge id={top.item.perk_id} kind={top.kind} level={1} /> };
-      const own: ReelPool = (perkResult?.perks ?? []).map(d => ({ weight: 1, item: { key: d.item.perk_id, title: catalog[d.item.perk_id]?.name ?? 'Перк',
-        rarity: d.kind === 'elite' ? 'legendary' as const : 'rare' as const, node: <PerkBadge id={d.item.perk_id} kind={d.kind} level={1} /> } }));
-      return buildReel(pool.length ? pool : own, win);
-    }
-    if (!best || !result) return null;
-    const own: ReelPool = result.cards.map(c => ({ item: playerCell(c.player), weight: 1 }));
-    return buildReel(pool.length ? pool : own, playerCell(best.player));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stage, run]);
-  const reelDone = () => { sfx.tear(); haptic('medium'); setStage('reveal'); };
-
   const done = stage === 'done' && !!got;
   const flown = useRef(-1);
   useEffect(() => {
     if (done && result && result.refund > 0 && flown.current !== run) { flown.current = run; flyCoins(result.refund, actions.current); }
   }, [done, result, run]);
 
-  const start = () => { if (got && stage === 'sealed') { haptic('light'); setStage('reel'); } };
+  const start = () => { if (got && stage === 'sealed') { haptic('light'); setStage('charge'); } };
   const skip = () => {
     if (!got) return;
     if (stage === 'sealed') start();
-    else if (stage === 'charge' || stage === 'reel' || stage === 'reveal') { setSkipped(true); setStage('done'); }
+    else if (stage === 'charge' || stage === 'reveal') { setSkipped(true); setStage('done'); }
   };
   const again = () => {
     setResult(null); setPerkResult(null); setError(''); setSkipped(false); setStage('sealed'); setRun(r => r + 1);
@@ -352,13 +282,7 @@ export function PackOpening({ packId, packName, premium, cards, perks, price, to
         </button>
       </header>
 
-      {stage === 'reel' && reel && !error && (
-        <div className="hm7-pack-reel">
-          <LootReel key={run} items={reel.items} winIndex={reel.winIndex} onDone={reelDone} />
-        </div>
-      )}
-
-      {!opened && stage !== 'reel' && !error && (
+      {!opened && !error && (
         <div className="p5-sealed">
           <div className="p5-pack-wrap">
             <span className="p5-pack-shadow" aria-hidden="true" />
@@ -370,7 +294,7 @@ export function PackOpening({ packId, packName, premium, cards, perks, price, to
             </div>
           </div>
           <p className="p5-hint" role="status">
-            {!got ? 'Готовим пак…' : stage === 'charge' ? 'Открываем… нажмите, чтобы пропустить' : 'Пак ждёт на льду арены'}
+            {!got ? 'Готовим пак…' : stage === 'charge' ? 'Рвём фольгу… нажмите, чтобы пропустить' : 'Пак на льду. Жми «Открыть»'}
           </p>
           <button type="button" className="p5-btn primary" disabled={!got || stage !== 'sealed'}
             onClick={e => { e.stopPropagation(); start(); }}>

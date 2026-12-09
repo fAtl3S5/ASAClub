@@ -1,4 +1,4 @@
-import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
+import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import '../hm-story.css';
 import { ClubEditor } from '../components/HockeyClub';
@@ -101,7 +101,10 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onMissionStart, 
     initialClub.created ? initialClub : null,
   );
   const [typedDone, setTypedDone] = useState(true);
+  const [choicesReady, setChoicesReady] = useState(true);
+  const [leaving, setLeaving] = useState(false);
   const onTyped = useCallback((done: boolean) => setTypedDone(done), []);
+  const pendingGo = useRef<{ nextId: string; patch: Partial<StorySave>; base: StorySave } | null>(null);
 
   const scene: StoryScene = STORY[save.sceneId] || STORY.offer;
   const text = useMemo(
@@ -147,7 +150,16 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onMissionStart, 
 
   useEffect(() => {
     setTypedDone(!(mode === 'comic' || mode === 'offer'));
+    setChoicesReady(!(mode === 'comic' || mode === 'offer'));
+    setLeaving(false);
   }, [scene.id, mode]);
+
+  // Let the typed line settle before answers appear — stops the “machine-gun” jump.
+  useEffect(() => {
+    if (!typedDone || !(mode === 'comic' || mode === 'offer')) return undefined;
+    const t = window.setTimeout(() => setChoicesReady(true), 520);
+    return () => window.clearTimeout(t);
+  }, [typedDone, mode, scene.id]);
 
   function persist(next: StorySave) {
     const stored = saveStory(uid, next);
@@ -155,32 +167,56 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onMissionStart, 
     return stored;
   }
 
-  function go(nextId: string, patch: Partial<StorySave> = {}) {
+  function applyGo(base: StorySave, nextId: string, patch: Partial<StorySave> = {}) {
     if (nextId === '__skip_editor__') {
-      persist({ ...save, ...patch, status: 'skipped', sceneId: 'offer' });
+      persist({ ...base, ...patch, status: 'skipped', sceneId: 'offer' });
       onSkipToEditor();
       return;
     }
     if (nextId === '__finish__') {
-      persist({ ...save, ...patch, status: 'done' });
+      persist({ ...base, ...patch, status: 'done' });
       onComplete(createdClub);
       return;
     }
     if (nextId === '__ending__') {
-      const ending = scoreEnding(save.flags);
+      const mergedFlags = { ...base.flags, ...patch.flags };
+      const ending = scoreEnding(mergedFlags);
       persist({
-        ...save,
+        ...base,
         ...patch,
-        flags: { ...save.flags, ...patch.flags, ending },
+        flags: { ...mergedFlags, ending },
         sceneId: ending === 'win' ? 'end_win' : 'end_bitter',
         status: 'playing',
       });
       return;
     }
-    persist({ ...save, ...patch, sceneId: nextId, status: 'playing' });
+    persist({ ...base, ...patch, sceneId: nextId, status: 'playing' });
   }
 
+  function go(nextId: string, patch: Partial<StorySave> = {}) {
+    // Instant for leave-story / finish; soft fade for comic beats.
+    if (nextId === '__skip_editor__' || nextId === '__finish__') {
+      applyGo(save, nextId, patch);
+      return;
+    }
+    if (leaving) return;
+    pendingGo.current = { nextId, patch, base: save };
+    setLeaving(true);
+  }
+
+  useEffect(() => {
+    if (!leaving || !pendingGo.current) return undefined;
+    const { nextId, patch, base } = pendingGo.current;
+    const t = window.setTimeout(() => {
+      pendingGo.current = null;
+      applyGo(base, nextId, patch);
+    }, 380);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [leaving]);
+
   function onChoice(choice: StoryChoice) {
+    if (leaving) return;
     sfx.prepare();
     sfx.ui('tap');
     const flags = applyEffects(save.flags, choice.effects);
@@ -222,7 +258,7 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onMissionStart, 
     && scene.input !== 'heroName'
     && scene.next,
   );
-  const actionsReady = !useTypewriter || typedDone;
+  const actionsReady = (!useTypewriter || (typedDone && choicesReady)) && !leaving;
 
   function startMission() {
     if (!scene.mission) return;
@@ -245,7 +281,7 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onMissionStart, 
   }
 
   return (
-    <div className="hm-story" data-bg={scene.bg || 'night'} data-mode={mode}>
+    <div className="hm-story" data-bg={scene.bg || 'night'} data-mode={mode} data-leaving={leaving ? '1' : undefined}>
       <div className="hm-story__fx" aria-hidden="true">
         <span className="hm-story__fx-grain" />
         <span className="hm-story__fx-drift" />
