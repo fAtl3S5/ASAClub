@@ -28,6 +28,10 @@ export type StorySave = {
   /** Active in-manager quest while the comic is paused. */
   mission?: StoryMission;
   flags: StoryFlags;
+  /** Choice ids taken this run — used for echoes and gated answers. */
+  history?: string[];
+  /** Last chapter title card the player already saw. */
+  lastChapter?: string;
   updatedAt: number;
 };
 
@@ -61,7 +65,7 @@ export const defaultFlags = (): StoryFlags => ({
 });
 
 export const defaultSave = (): StorySave => ({
-  status: 'idle', sceneId: 'offer', heroName: '', heroLast: '', flags: defaultFlags(), updatedAt: Date.now(),
+  status: 'idle', sceneId: 'offer', heroName: '', heroLast: '', flags: defaultFlags(), history: [], updatedAt: Date.now(),
 });
 
 function parseSave(raw: string | null): StorySave | null {
@@ -72,6 +76,7 @@ function parseSave(raw: string | null): StorySave | null {
       ...defaultSave(),
       ...parsed,
       flags: { ...defaultFlags(), ...(parsed.flags || {}) },
+      history: Array.isArray(parsed.history) ? parsed.history.filter((x): x is string => typeof x === 'string') : [],
       sceneId: typeof parsed.sceneId === 'string' && parsed.sceneId ? parsed.sceneId : 'offer',
       status: parsed.status || 'idle',
     };

@@ -6,6 +6,14 @@ export type StoryChoice = {
   label: string;
   next: string;
   effects?: Array<{ flag: string; value?: boolean | string; bump?: [string, number] }>;
+  /** Soft lock: hide this answer unless the save matches. */
+  require?: {
+    flag?: string;
+    equals?: boolean | string | number;
+    min?: number;
+    history?: string;
+    notHistory?: string;
+  };
 };
 
 export type StoryMissionSpec = {
@@ -360,7 +368,7 @@ export const STORY: Record<string, StoryScene> = {
   },
   pick_react: {
     id: 'pick_react', speaker: 'sanya', emotion: 'serious', panel: 'panels/sanya2.jpg',
-    text: 'Ок. Лицо выбрали.\nТеперь не стыдно зайди в каталог и коллекцию — и поставь состав. Мне плевать на красоту схемы. Мне нужен рабочий набор.',
+    text: 'Ок. Лицо выбрали.{{pick:lynx|\n«Рысь»… ну, хоть не скучно.}}{{pick:pillar|\n«Столб». Спокойно. Мне нравится.}}{{pick:safe|\n«Сейф». Вратарь-молчун — это уже характер.}}\nТеперь каталог и коллекция — и состав. Мне плевать на красоту схемы. Мне нужен рабочий набор.',
     next: 'mission_shop',
   },
   mission_shop: {
@@ -696,36 +704,38 @@ export const STORY: Record<string, StoryScene> = {
   },
   final_call: {
     id: 'final_call', speaker: 'sanya', emotion: 'serious', panel: 'panels/final_match.jpg',
-    text: 'Последняя минута. {Имя}, сейчас — твоё.\nНе думай, как «правильно для сюжета». Думай, как для этих людей в раздевалке.',
+    text: 'Последняя минута. {Имя}, сейчас — твоё.\n{{if:sanya_ally|Я с тобой. До сирены.|Не подведи. Хотя бы сегодня.}} Не думай «как правильно для сюжета». Думай про этих людей в раздевалке.',
     choices: [
       { id: 'calm', label: 'Тайм-аут и спокойная схема', next: 'ending_bridge' },
-      { id: 'sanya', label: 'Персональное задание Сане', next: 'ending_bridge' },
-      { id: 'shadow', label: 'Ход по подсказке (если Тень ещё с нами)', next: 'ending_bridge' },
+      { id: 'sanya_play', label: 'Персональное задание Сане', next: 'ending_bridge', require: { flag: 'sanya_ally' } },
+      { id: 'sanya_cold', label: 'Сказать Сане: тащи — или уходи', next: 'ending_bridge', require: { flag: 'sanya_ally', equals: false } },
+      { id: 'shadow', label: 'Ход по подсказке Тени', next: 'ending_bridge', require: { flag: 'shadow_trusted' } },
+      { id: 'honor_line', label: 'Играть в свою честь — без чужих схем', next: 'ending_bridge', require: { history: 'honor' } },
     ],
   },
   ending_bridge: {
     id: 'ending_bridge', speaker: 'usaty', emotion: 'serious', panel: 'panels/match_end.jpg',
-    text: 'Сирена.\nКто-то орёт. Кто-то молчит. Я смотрю на табло и думаю: вот это уже не «онбординг». Это клуб.',
+    text: 'Сирена.\nКто-то орёт. Кто-то молчит. {{if:sponsor_deal|Роман уже пишет в прессу «наш клуб».|Пресса пока молчит — редкий подарок.}} Я смотрю на табло и думаю: вот это уже не «онбординг». Это клуб.',
     next: '__ending__',
   },
   end_win: {
     id: 'end_win', kind: 'ending', speaker: 'mikhail', emotion: 'happy', panel: 'panels/end_win.jpg',
-    text: 'Клуб на ногах: дом, раздевалка, состав, база, рынок, матчи — ты прошёл основание.\nНе идеально. Зато по-настоящему. Дальше франшиза твоя, {Имя Фамилия}. Играй.',
+    text: 'Клуб на ногах: дом, раздевалка, состав, база, рынок, матчи — ты прошёл основание.\nНе идеально. Зато по-настоящему. {{if:shadow_trusted|Тень осталась в чате — под контролем.|Тень вычеркнута. Иногда так чище.}} Дальше франшиза твоя, {Имя Фамилия}. Играй.',
     next: 'end_win2',
   },
   end_win2: {
     id: 'end_win2', kind: 'ending', speaker: 'usaty', emotion: 'happy', panel: 'panels/end_win.jpg',
-    text: 'И да. Если снова позвонит ночью какой-нибудь «друг клуба» — бери трубку.\nТолько сначала спроси у Санька, не врёт ли он. Шучу. Почти.',
+    text: 'И да. Если снова позвонит ночью какой-нибудь «друг клуба» — бери трубку.\nТолько сначала спроси у Санька, не врёт ли он. Шучу. Почти.{{had:drill|\nА спарринг тот — легенда раздевалки уже.}}',
     choices: [{ id: 'go', label: 'В свободный менеджер', next: '__finish__' }],
   },
   end_bitter: {
     id: 'end_bitter', kind: 'ending', speaker: 'mikhail', emotion: 'serious', panel: 'panels/end_bitter.jpg',
-    text: 'Менеджера проверяют не только кубками, {Имя}.\nТы не сбежал и прошёл территорию клуба. Сюжет основания закрыт — с шишками, компромиссами и людьми, которые тебя запомнили.',
+    text: 'Менеджера проверяют не только кубками, {Имя}.\nТы не сбежал и прошёл территорию клуба. {{if:sponsor_deal|Спонсор доволен цифрами. Раздевалка — не всегда.|Касса тощая, зато глаза живые.}} Сюжет основания закрыт.',
     next: 'end_bitter2',
   },
   end_bitter2: {
     id: 'end_bitter2', kind: 'ending', speaker: 'sanya', emotion: 'serious', panel: 'panels/end_bitter.jpg',
-    text: 'Чемодан пока не достаю.\nДальше — свободное плавание. Если опять начнёшь врать раздевалке, я найду тебя быстрее, чем Черкасов.',
+    text: '{{if:sanya_ally|Чемодан пока не достаю.|Чемодан рядом. На всякий.}} Дальше — свободное плавание. Если опять начнёшь врать раздевалке, я найду тебя быстрее, чем Черкасов.',
     choices: [{ id: 'go', label: 'В свободный менеджер', next: '__finish__' }],
   },
 };
