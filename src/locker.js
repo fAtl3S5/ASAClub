@@ -4,6 +4,7 @@ const locker = {
   tab: 'chat', messages: null, stories: null, me: null, other: null, league: {}, metric: 'discipline',
   error: '', loading: false, synced: false, draft: '', reply: null, panel: '', panelTab: 'emoji', busy: false,
   packs: null, packsAdmin: false, packId: 'asa-core',
+  feed: null, online: {}, mention: '', unreadAt: 0, fab: false,
 };
 const lkReactions = ['👍', '❤️', '🔥', '😂', '😮', '👏', '💪', '🏒'];
 const lkEmojis = '😀 😁 😂 🤣 😅 😊 😉 😍 😎 🤩 🥳 😏 🤔 🙄 😴 😤 😡 🥶 🤯 😱 🙈 💀 👻 🤝 👍 👎 👏 🙌 💪 🫡 🙏 ✌️ 🤙 👊 ❤️ 💙 🖤 💯 🔥 ⚡ ⭐ 🏆 🥇 🎯 🏒 🥅 ⛸️ 🧊 🏋️ 🏃 🥵 🧠 💤 💧 🍗 🍌 ☕ 🎉 🚀 📈 ⏱️ 🎥 📸'.split(' ');
@@ -39,6 +40,8 @@ const lkSvg = {
   music: '<path d="M9 18V6l12-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
   type: '<path d="M4 6h16M12 6v14M8 20h8"/>',
   flip: '<path d="M16 4h4v4M20 4 14 10M8 20H4v-4M4 20l6-6"/>',
+  at: '<circle cx="12" cy="12" r="9.5"/><path d="M16 12a4 4 0 1 1-1.2-2.9V14a2 2 0 0 0 3.5 1.3"/>',
+  pin: '<path d="M12 17v5M8 3h8l-1 7h3l-6 6-6-6h3Z"/>',
   lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
 };
 const lkI = (name, size = 22) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${lkSvg[name]}</svg>`;
@@ -189,7 +192,14 @@ async function lkLoad(force = false) {
       locker.messages = chat.messages; locker.stories = stories.rings; locker.error = '';
       locker.loading = false;
       if (changed) lkPaintChat(first);
+      const last = (locker.messages || []).at(-1);
+      if (last) { s.lockerReadAt = last.createdAt; persist(); }
       return;
+    }
+    if (locker.tab === 'feed') {
+      const data = await lkApi('GET', 'social');
+      locker.feed = data.posts || [];
+      locker.online = data.online || {};
     }
     if (locker.tab === 'league') locker.league[locker.metric] = await lkApi('GET', 'league?metric=' + locker.metric);
     if (locker.tab === 'profile') locker.me = await lkApi('GET', 'me');
@@ -214,7 +224,28 @@ function lkDay(t) {
 }
 function lkSize(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + ' МБ' : Math.max(1, Math.round(n / 1024)) + ' КБ'; }
 function lkLinkify(text) {
-  return esc(text).replace(/https:\/\/[^\s<]+/g, url => `<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>`);
+  return esc(text)
+    .replace(/https:\/\/[^\s<]+/g, url => `<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>`)
+    .replace(/(^|[\s(])@([\p{L}\p{N}_.]{2,32})/gu, (_, pre, name) => `${pre}<button class="lk-mention" data-action="lk-mention-open" data-value="${name}">@${name}</button>`);
+}
+function lkPeople() {
+  const map = new Map();
+  for (const m of locker.messages || []) {
+    if (m.author?.uid && m.author.name && !m.author.anonymous) map.set(m.author.uid, m.author);
+  }
+  for (const r of locker.stories || []) {
+    if (!r.mine && r.author?.name && r.key && r.key !== 'me') map.set(r.key, r.author);
+  }
+  return [...map.values()];
+}
+function lkOnlineLabel(uid) {
+  const t = locker.online?.[uid];
+  if (!t) return '';
+  const mins = Math.round((Date.now() - t) / 60000);
+  if (mins < 5) return 'в сети';
+  if (mins < 60) return 'был(а) ' + mins + ' мин назад';
+  if (mins < 1440) return 'был(а) ' + Math.round(mins / 60) + ' ч назад';
+  return '';
 }
 function lkAva(a, size = 34) {
   if (!a.anonymous && a.photo) {
@@ -276,15 +307,26 @@ function lkMessagesHtml() {
   const list = locker.messages;
   if (list === null) return `<div class="lk-skeleton"><i></i><i class="is-r"></i><i></i></div>`;
   if (!list.length) return `<div class="lk-empty"><span>${lkStickerSvg('a-gg')}</span><b>Здесь пока тихо</b><p>${esc(locker.error || 'Напиши первым — привет команде!')}</p></div>`;
+  const unreadAt = Number(s.lockerReadAt || 0);
+  let unreadMark = false;
+  if (!locker.unreadAt && unreadAt) {
+    const firstNew = list.findIndex(m => !m.mine && m.createdAt > unreadAt);
+    if (firstNew > 0) locker.unreadAt = list[firstNew].id;
+  }
   let html = '', day = '';
   list.forEach((m, i) => {
     const d = lkDay(m.createdAt);
-    if (d !== day) { html += `<div class="lk-day"><span>${d}</span></div>`; day = d; }
+    if (d !== day) { day = d; html += `<div class="lk-day"><span>${esc(d)}</span></div>`; }
+    if (!unreadMark && locker.unreadAt && m.id === locker.unreadAt) {
+      unreadMark = true;
+      html += `<div class="lk-unread"><span>Новые сообщения</span></div>`;
+    }
     const prev = list[i - 1], next = list[i + 1];
-    const same = (a, b) => a && b && a.mine === b.mine && a.author?.name === b.author?.name && lkDay(a.createdAt) === lkDay(b.createdAt) && Math.abs(a.createdAt - b.createdAt) < 5 * 60e3;
-    html += lkMessage(m, !same(prev, m), !same(m, next));
+    const first = !prev || prev.author?.name !== m.author?.name || prev.mine !== m.mine || m.createdAt - prev.createdAt > 300000;
+    const last = !next || next.author?.name !== m.author?.name || next.mine !== m.mine || next.createdAt - m.createdAt > 300000;
+    html += lkMessage(m, first, last);
   });
-  return (locker.error ? `<p class="lk-note is-warn">${esc(locker.error)}</p>` : '') + html;
+  return html;
 }
 function lkStoriesHtml() {
   const rings = locker.stories || [];
@@ -368,9 +410,12 @@ function lkComposerHtml() {
       </div>
     </div>`;
   }
+  const mention = locker.mention;
+  const mentionBox = mention ? `<div class="lk-mentions">${lkPeople().filter(p => p.name.toLowerCase().includes(mention.toLowerCase())).slice(0, 6).map(p => `<button data-action="lk-mention-pick" data-value="${esc(p.name)}">${lkAva(p, 28)}<span>${esc(p.name)}</span></button>`).join('') || '<small>Никого не нашли</small>'}</div>` : '';
   return `<div class="lk-compose">
     ${locker.reply ? `<div class="lk-replybar">${lkI('reply', 18)}<span><b>${esc(locker.reply.name)}</b><small>${esc(locker.reply.text).slice(0, 80)}</small></span><button data-action="lk-reply-cancel" aria-label="Отменить ответ">${lkI('close', 16)}</button></div>` : ''}
     <button class="lk-asme" data-action="lk-identity">${anon ? lkI('mask', 14) : ''}<span>Пишешь как <b>${esc(anon ? (s.lockerAnonName || 'Аноним') : (s.name || 'Игрок'))}</b></span><em>сменить</em></button>
+    ${mentionBox}
     <div class="lk-compose__row">
       <button class="lk-cbtn" data-action="lk-attach" aria-label="Прикрепить">${lkI('clip')}</button>
       <div class="lk-input"><textarea id="lk-draft" rows="1" maxlength="4000" placeholder="Сообщение">${esc(locker.draft || '')}</textarea><button class="lk-cbtn ${locker.panel ? 'is-on' : ''}" data-action="lk-panel" aria-label="Эмодзи и стикеры">${lkI('smile')}</button></div>
@@ -382,7 +427,30 @@ function lkComposerHtml() {
   </div>`;
 }
 function lkChatHtml() {
-  return `${lkStoriesHtml()}<div id="lk-msgs" class="lk-msgs">${lkMessagesHtml()}</div>${lkComposerHtml()}`;
+  return `${lkStoriesHtml()}<div id="lk-msgs" class="lk-msgs">${lkMessagesHtml()}</div>
+    <button class="lk-fab ${locker.fab ? 'is-on' : ''}" data-action="lk-to-bottom" aria-label="Вниз">${lkI('send', 18)}</button>
+    ${lkComposerHtml()}`;
+}
+function lkFeedHtml() {
+  const posts = locker.feed;
+  if (posts === null) return `<div class="lk-skeleton"><i></i><i></i><i></i></div>`;
+  if (!posts.length) return `<div class="lk-empty"><span>${lkStickerSvg('goal')}</span><b>Лента пока пустая</b><p>Опубликуй пост в профиле — и он появится здесь у всей команды.</p>${lkCanWrite() ? actionBtn('Сделать пост', 'lk-pick', 'primary', 'post') : ''}</div>`;
+  return `<div class="lk-feed">${posts.map(post => {
+    const a = post.author || {};
+    const online = lkOnlineLabel(post.uid);
+    return `<article class="lk-card">
+      <header class="lk-card__head">
+        <button class="lk-ava-btn" data-action="lk-open-profile" data-value="${esc(post.uid || '')}" aria-label="${esc(a.name || '')}">${lkAva(a, 40)}</button>
+        <div><b data-action="lk-open-profile" data-value="${esc(post.uid || '')}">${esc(a.name || 'Игрок')}</b>${online ? `<small class="is-online">${esc(online)}</small>` : `<small>${lkAgo(post.createdAt)}</small>`}</div>
+      </header>
+      <button class="lk-card__media" data-action="lk-feed-open" data-value="${esc(post.id)}">${post.media?.kind === 'video' ? `<video src="${esc(post.media.url)}" muted playsinline preload="metadata"></video>` : `<img src="${esc(post.media?.url || '')}" alt="" loading="lazy">`}</button>
+      <div class="lk-card__bar">
+        <button class="${post.liked ? 'is-on' : ''}" data-action="lk-feed-like" data-value="${esc(post.id)}">${lkI('heart', 22)} ${post.likes || 0}</button>
+        <button data-action="lk-feed-open" data-value="${esc(post.id)}">${lkI('smile', 20)} Комментарии</button>
+      </div>
+      ${post.caption ? `<p class="lk-card__cap"><b>${esc(a.name || '')}</b> ${lkLinkify(post.caption)}</p>` : ''}
+    </article>`;
+  }).join('')}</div>`;
 }
 function lkNearBottom() { const el = document.scrollingElement; return el.scrollHeight - el.scrollTop - innerHeight < 220; }
 function lkToBottom() { requestAnimationFrame(() => { const el = document.scrollingElement; el.scrollTop = el.scrollHeight; }); }
@@ -418,9 +486,12 @@ function lkProfileHtml(view, own) {
     <div class="lk-ig__bio">
       <b>${esc(name)}${!anon && p.number ? ` <em>#${esc(p.number)}</em>` : ''}</b>
       ${!anon && (p.position || p.team) ? `<small>${esc([p.position, p.team].filter(Boolean).join(' · '))}</small>` : ''}
+      ${!own && locker._profileUid && lkOnlineLabel(locker._profileUid) ? `<small class="is-online">${esc(lkOnlineLabel(locker._profileUid))}</small>` : ''}
       ${p.bio ? `<p>${esc(p.bio)}</p>` : own ? `<p class="is-muted">Расскажи о себе — позиция, цели, команда.</p>` : ''}
     </div>
-    ${own ? `<div class="lk-ig__actions">${actionBtn('Редактировать', 'lk-edit-profile', 'secondary')}${actionBtn(`${lkI('plus', 16)} Новый пост`, 'lk-pick', 'primary', 'post')}</div>` : ''}
+    ${own
+      ? `<div class="lk-ig__actions">${actionBtn('Редактировать', 'lk-edit-profile', 'secondary')}${actionBtn(`${lkI('plus', 16)} Новый пост`, 'lk-pick', 'primary', 'post')}</div>`
+      : (lkCanWrite() ? `<div class="lk-ig__actions">${actionBtn('Упомянуть в чате', 'lk-dm', 'primary', name)}</div>` : '')}
     <div class="lk-ig__tabbar">${lkI('grid', 20)}</div>
     ${posts.length ? `<div class="lk-ig__grid">${posts.map(post => `<button data-action="lk-post-open" data-value="${esc(post.id)}">${post.media?.kind === 'video' ? `<video src="${esc(post.media.url)}" muted playsinline preload="metadata"></video><i>▶</i>` : `<img src="${esc(post.media?.url || '')}" alt="" loading="lazy">`}</button>`).join('')}</div>` : `<div class="lk-ig__none">${lkI('photo', 34)}<b>${own ? 'Поделись первым фото' : 'Пока нет постов'}</b>${own ? '<p>Тренировка, экипировка, победа — всё, чем гордишься.</p>' : ''}</div>`}
   </section>`;
@@ -433,14 +504,18 @@ function lkLeagueHtml() {
     ${data.top.length ? `<ol class="lk-league">${data.top.map(r => `<li class="${r.me ? 'is-me' : ''}"><span class="lk-rank">${r.rank}</span>${lkAva({ emoji: r.emoji }, 34)}<span class="lk-who"><b>${esc(r.name)}</b>${r.team ? `<small>${esc(r.team)}</small>` : ''}</span><b class="lk-val">${r.value}</b></li>`).join('')}</ol>` : `<div class="lk-empty"><b>Лига пока пустая</b><p>${esc(locker.error || 'Появится, когда атлеты начнут заходить.')}</p></div>`}`;
 }
 views.locker = views['13'] = () => {
-  if (locker.tab === 'profile') locker.tab = 'chat';
-  const need = locker.tab === 'chat' ? locker.messages === null : locker.tab === 'league' ? !locker.league[locker.metric] : false;
+  if (locker.tab === 'profile') locker.tab = 'feed';
+  const need = locker.tab === 'chat' ? locker.messages === null
+    : locker.tab === 'feed' ? locker.feed === null
+    : locker.tab === 'league' ? !locker.league[locker.metric] : false;
   if (need && !locker.loading) setTimeout(() => lkLoad(), 0);
   const body = locker.other ? lkProfileHtml(locker.other, false)
-    : locker.tab === 'chat' ? lkChatHtml() : lkLeagueHtml();
+    : locker.tab === 'chat' ? lkChatHtml()
+    : locker.tab === 'feed' ? lkFeedHtml()
+    : lkLeagueHtml();
   return `<section class="page lk-page is-${locker.other ? 'profile' : locker.tab}">
     <header class="lk-head"><h1>Раздевалка</h1></header>
-    <div class="lk-tabs" role="tablist">${[['chat', 'Чат'], ['league', 'Лиги']].map(([k, l]) => `<button role="tab" aria-selected="${locker.tab === k && !locker.other}" class="${locker.tab === k && !locker.other ? 'is-on' : ''}" data-action="lk-tab" data-value="${k}">${l}</button>`).join('')}</div>
+    <div class="lk-tabs" role="tablist">${[['chat', 'Чат'], ['feed', 'Лента'], ['league', 'Лиги']].map(([k, l]) => `<button role="tab" aria-selected="${locker.tab === k && !locker.other}" class="${locker.tab === k && !locker.other ? 'is-on' : ''}" data-action="lk-tab" data-value="${k}">${l}</button>`).join('')}</div>
     ${body}
   </section>`;
 };
@@ -502,12 +577,14 @@ function lkStoryShow() {
     </div>
     ${item.text ? `<p class="lk-sv__text">${esc(item.text)}</p>` : ''}
     ${ring.mine ? `<div class="lk-sv__views">${lkI('eye', 16)} ${item.views || 0}</div>` : ''}
+    ${!ring.mine && lkCanWrite() ? `<form class="lk-sv__reply"><input name="text" maxlength="400" placeholder="Ответить ${esc(ring.author.name)}…" autocomplete="off"><button type="submit" aria-label="Отправить">${lkI('send', 18)}</button></form>` : ''}
     <button class="lk-sv__nav is-prev" data-action="lk-story-prev" aria-label="Назад"></button>
     <button class="lk-sv__nav is-next" data-action="lk-story-next" aria-label="Дальше"></button>
   </div>`;
   const v = root.querySelector('video');
   if (v) v.onended = () => lkStoryStep(1);
   else lkStory.timer = setTimeout(() => lkStoryStep(1), 6000);
+  root.querySelector('.lk-sv__reply input')?.addEventListener('focus', () => lkStoryPause(true));
 }
 function lkStoryStep(dir) {
   const rings = locker.stories || [];
@@ -845,6 +922,8 @@ function lkMessageMenu(id) {
   lkSheet(`<div class="lk-menu__reacts">${lkReactions.map(e => `<button data-action="lk-react" data-value="${esc(id)}|${e}">${e}</button>`).join('')}</div>
     <div class="lk-menu">
       ${lkCanWrite() ? `<button data-action="lk-reply" data-value="${esc(id)}">${lkI('reply', 20)}<span>Ответить</span></button>` : ''}
+      ${lkCanWrite() ? `<button data-action="lk-forward" data-value="${esc(id)}">${lkI('send', 20)}<span>Переслать в чат</span></button>` : ''}
+      ${!m.mine && m.author?.uid ? `<button data-action="lk-open-profile" data-value="${esc(m.author.uid)}">${lkI('eye', 20)}<span>Профиль</span></button>` : ''}
       ${m.text ? `<button data-action="lk-copy" data-value="${esc(id)}">${lkI('copy', 20)}<span>Копировать текст</span></button>` : ''}
       ${m.mine ? `<button class="is-danger" data-action="lk-delete" data-value="${esc(id)}">${lkI('trash', 20)}<span>Удалить</span></button>` : ''}
     </div>`);
@@ -1014,10 +1093,53 @@ document.addEventListener('input', e => {
 document.addEventListener('keydown', e => {
   if (e.target.id === 'lk-draft' && e.key === 'Enter' && !e.shiftKey && matchMedia('(pointer:fine)').matches) { e.preventDefault(); handleAction('lk-send', ''); }
 });
+let lkTap = { id: '', t: 0, menu: 0 };
 document.addEventListener('click', e => {
   const bubble = e.target.closest('.lk-bubble');
-  if (!bubble || e.target.closest('a,button,video,[data-action]')) return;
-  lkMessageMenu(bubble.dataset.msg);
+  if (!bubble || e.target.closest('a,button,video,audio,[data-action]')) return;
+  const id = bubble.dataset.msg;
+  const now = Date.now();
+  if (lkTap.id === id && now - lkTap.t < 320) {
+    clearTimeout(lkTap.menu);
+    lkTap = { id: '', t: 0, menu: 0 };
+    handleAction('lk-react', id + '|❤️');
+    bubble.classList.add('is-loved');
+    setTimeout(() => bubble.classList.remove('is-loved'), 600);
+    return;
+  }
+  clearTimeout(lkTap.menu);
+  lkTap.id = id; lkTap.t = now;
+  lkTap.menu = setTimeout(() => {
+    if (lkTap.id === id) lkMessageMenu(id);
+  }, 280);
+});
+
+document.addEventListener('scroll', () => {
+  if (current !== 'locker' || locker.tab !== 'chat') return;
+  const fab = document.querySelector('.lk-fab');
+  if (!fab) return;
+  const on = !lkNearBottom();
+  locker.fab = on;
+  fab.classList.toggle('is-on', on);
+}, { passive: true });
+
+document.addEventListener('submit', async e => {
+  const form = e.target.closest?.('.lk-sv__reply');
+  if (!form) return;
+  e.preventDefault();
+  const text = (new FormData(form).get('text') || '').toString().trim();
+  if (!text || !lkStory.ring) return;
+  const name = lkStory.ring.author?.name || 'Игрок';
+  const storyId = lkStory.ring.items[lkStory.i]?.id || '';
+  lkStoryClose();
+  locker.tab = 'chat';
+  locker.reply = null;
+  locker.draft = (text.startsWith('@') ? text : ('@' + name.replace(/\s+/g, '_') + ' ' + text));
+  render();
+  lkToBottom();
+  await handleAction('lk-send', '');
+  // attach soft context in text only; storyId kept for future deep-link
+  void storyId;
 });
 
 function lkDraftWatch(e) {
@@ -1027,6 +1149,18 @@ function lkDraftWatch(e) {
   const has = !!next.trim();
   locker.draft = next;
   if (had !== has) lkRefreshComposeRight();
+  const at = next.slice(0, e.target.selectionStart || next.length).match(/@([\p{L}\p{N}_.]{0,32})$/u);
+  const nextMention = at ? at[1] : '';
+  if (nextMention !== locker.mention) {
+    locker.mention = nextMention;
+    const box = document.querySelector('.lk-compose');
+    if (box) {
+      const old = box.querySelector('.lk-mentions');
+      const html = locker.mention !== '' ? `<div class="lk-mentions">${lkPeople().filter(p => p.name.toLowerCase().includes(locker.mention.toLowerCase())).slice(0, 6).map(p => `<button data-action="lk-mention-pick" data-value="${esc(p.name)}">${lkAva(p, 28)}<span>${esc(p.name)}</span></button>`).join('') || '<small>Никого не нашли</small>'}</div>` : '';
+      if (old) old.outerHTML = html || '';
+      else if (html) box.querySelector('.lk-asme')?.insertAdjacentHTML('afterend', html);
+    }
+  }
 }
 document.addEventListener('input', lkDraftWatch);
 
@@ -1047,7 +1181,77 @@ handleAction = async function (a, v, el) {
   };
   const update = message => { locker.messages = (locker.messages || []).map(m => m.id === message.id ? message : m); };
   switch (a) {
-    case 'lk-tab': locker.tab = v === 'league' ? 'league' : 'chat'; locker.other = null; locker.panel = ''; render(); scrollTo(0, 0); lkLoad(true); return;
+    case 'lk-tab':
+      locker.tab = v === 'league' ? 'league' : v === 'feed' ? 'feed' : 'chat';
+      locker.other = null; locker.panel = ''; locker.unreadAt = 0;
+      render(); scrollTo(0, 0); lkLoad(true); return;
+    case 'lk-to-bottom': lkToBottom(); locker.fab = false; document.querySelector('.lk-fab')?.classList.remove('is-on'); return;
+    case 'lk-mention-pick': {
+      const box = $('#lk-draft');
+      const cur = box?.value ?? locker.draft ?? '';
+      locker.draft = cur.replace(/@([\p{L}\p{N}_.]{0,32})$/u, '@' + v + ' ');
+      locker.mention = '';
+      if (box) { box.value = locker.draft; box.focus(); box.dispatchEvent(new Event('input', { bubbles: true })); }
+      else render();
+      return;
+    }
+    case 'lk-mention-open': {
+      const person = lkPeople().find(p => p.name.replace(/\s+/g, '_').toLowerCase() === v.toLowerCase() || p.name.toLowerCase() === v.toLowerCase());
+      if (person?.uid) { handleAction('lk-open-profile', person.uid); return; }
+      toast('@' + v);
+      return;
+    }
+    case 'lk-dm':
+      locker.other = null; locker.tab = 'chat';
+      locker.draft = '@' + String(v || '').replace(/\s+/g, '_') + ' ';
+      locker.mention = '';
+      render(); lkToBottom(); $('#lk-draft')?.focus();
+      return;
+    case 'lk-forward': {
+      const m = (locker.messages || []).find(x => x.id === v);
+      if (!m) return;
+      closeModal();
+      const label = m.text || { photo: 'Фото', video: 'Видео', sticker: 'Стикер', voice: 'Голосовое', circle: 'Кружок', gif: 'GIF', poll: 'Опрос', challenge: 'Вызов', file: 'Файл' }[m.kind] || 'Сообщение';
+      locker.draft = '↪ ' + (m.author?.name || 'Игрок') + ': ' + label;
+      locker.reply = { id: m.id, name: m.author?.name || 'Игрок', text: label };
+      render(); lkToBottom(); $('#lk-draft')?.focus();
+      return;
+    }
+    case 'lk-feed-like':
+      try {
+        const { post } = await lkApi('POST', `posts-ig/${v}/like`);
+        locker.feed = (locker.feed || []).map(p => p.id === post.id ? { ...p, ...post } : p);
+        if (locker.me?.posts) locker.me.posts = locker.me.posts.map(p => p.id === post.id ? { ...p, ...post } : p);
+        document.querySelectorAll(`[data-action="lk-feed-like"][data-value="${CSS.escape(post.id)}"]`).forEach(btn => {
+          btn.classList.toggle('is-on', !!post.liked);
+          btn.innerHTML = `${lkI('heart', 22)} ${post.likes || 0}`;
+        });
+        if (!activeModal && locker.tab === 'feed') render();
+      } catch (error) { toast(lkError(error)); }
+      return;
+    case 'lk-feed-open': {
+      try {
+        const { post } = await lkApi('GET', `posts-ig/${v}`);
+        modal(`<div class="lk-post">${post.media?.kind === 'video' ? `<video src="${esc(post.media.url)}" controls playsinline></video>` : `<img src="${esc(post.media?.url || '')}" alt="">`}
+          <div class="lk-post__bar"><button class="${post.liked ? 'is-on' : ''}" data-action="lk-feed-like" data-value="${esc(post.id)}">${lkI('heart', 22)} ${post.likes}</button><small>${esc(post.author?.name || '')}</small></div>
+          ${post.caption ? `<p class="lk-post__cap">${lkLinkify(post.caption)}</p>` : ''}
+          <div class="lk-post__comments">${(post.comments || []).map(c => `<div class="lk-post__c"><b>${esc(c.author?.name || '')}</b><span>${esc(c.text)}</span></div>`).join('') || '<p class="lk-hint">Пока нет комментариев</p>'}
+          ${lkCanWrite() ? `<div class="lk-post__add"><input id="lk-feed-comment" class="field" maxlength="500" placeholder="Комментарий"><button data-action="lk-feed-comment" data-value="${esc(post.id)}">Отправить</button></div>` : ''}
+        </div>`);
+      } catch (error) { toast(lkError(error)); }
+      return;
+    }
+    case 'lk-feed-comment': {
+      const text = ($('#lk-feed-comment')?.value || '').trim();
+      if (!text) return;
+      try {
+        const { post } = await lkApi('POST', `posts-ig/${v}/comments`, { text, profile: lkProfilePayload() });
+        closeModal();
+        handleAction('lk-feed-open', post.id);
+        if (locker.feed) locker.feed = locker.feed.map(p => p.id === post.id ? { ...p, ...post } : p);
+      } catch (error) { toast(lkError(error)); }
+      return;
+    }
     case 'lk-metric': locker.metric = v; render(); lkLoad(true); return;
     case 'lk-panel':
       locker.panel = locker.panel ? '' : 'on';
@@ -1261,10 +1465,18 @@ handleAction = async function (a, v, el) {
       try { locker.stories = (await lkApi('DELETE', `stories/${v}`)).rings; } catch (error) { toast(lkError(error)); }
       lkStoryClose(); return;
     case 'lk-open-profile':
+      closeModal();
+      locker._profileUid = v;
       locker.other = { profile: null, posts: [] }; render(); scrollTo(0, 0);
-      try { locker.other = await lkApi('GET', `profiles/${v}`); } catch (error) { toast(lkError(error)); locker.other = null; }
+      try {
+        locker.other = await lkApi('GET', `profiles/${v}`);
+        if (!Object.keys(locker.online || {}).length) {
+          const social = await lkApi('GET', 'social').catch(() => null);
+          if (social?.online) locker.online = social.online;
+        }
+      } catch (error) { toast(lkError(error)); locker.other = null; locker._profileUid = ''; }
       render(); return;
-    case 'lk-close-profile': locker.other = null; render(); lkToBottom(); return;
+    case 'lk-close-profile': locker.other = null; locker._profileUid = ''; render(); lkToBottom(); return;
     case 'lk-post-open': {
       const view = locker.other || locker.me, p = view?.posts?.find(x => x.id === v);
       if (!p) return;

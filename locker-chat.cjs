@@ -88,7 +88,7 @@ function createChatRoutes({ data, store, author, userRecord, limited, now, readJ
       items: items.map(st => ({ id: st.id, media: mediaView(st.media), text: st.text, overlay: st.overlay || null, music: st.music || null, createdAt: st.createdAt, views: uid === me ? (st.viewers || []).length : undefined })),
     })).sort((a, b) => (b.mine - a.mine) || b.items.at(-1).createdAt - a.items.at(-1).createdAt);
   };
-  const igView = (post, me) => ({ id: post.id, media: mediaView(post.media), caption: post.caption, createdAt: post.createdAt, likes: (post.likes || []).length, liked: (post.likes || []).includes(me), mine: post.uid === me });
+  const igView = (post, me) => ({ id: post.id, media: mediaView(post.media), caption: post.caption, createdAt: post.createdAt, likes: (post.likes || []).length, liked: (post.likes || []).includes(me), mine: post.uid === me, author: author(post.uid, anonOf(post.uid)), uid: post.uid });
   const profileView = (uid, me) => {
     const record = data.users[uid];
     if (!record) return null;
@@ -276,6 +276,18 @@ function createChatRoutes({ data, store, author, userRecord, limited, now, readJ
         store.save(); json(res, 200, { rings: storyRings(me) }); return true;
       }
     }
+    if (pathname === '/api/locker/social' && req.method === 'GET') {
+      const posts = data.igPosts
+        .filter(p => !p.deleted && mediaView(p.media) && !(data.users[p.uid]?.profile?.mode === 'anon'))
+        .slice()
+        .sort((a, b) => b.createdAt - a.createdAt)
+        .slice(0, 60)
+        .map(p => igView(p, me));
+      const online = {};
+      for (const m of data.messages.slice(-400)) online[m.uid] = Math.max(online[m.uid] || 0, m.createdAt);
+      for (const st of data.stories.slice(-200)) online[st.uid] = Math.max(online[st.uid] || 0, st.createdAt);
+      json(res, 200, { posts, online }); return true;
+    }
     if (pathname === '/api/locker/me' && req.method === 'GET') {
       json(res, 200, me && data.users[me] ? { signedIn: true, ...profileView(me, me) } : { signedIn: !!user, profile: null, posts: [] });
       return true;
@@ -294,7 +306,7 @@ function createChatRoutes({ data, store, author, userRecord, limited, now, readJ
       data.igPosts.push({ id: randomUUID(), uid: me, media, caption: cleanText(body.caption, 1000), createdAt: now(), likes: [] });
       store.save(); json(res, 201, profileView(me, me)); return true;
     }
-    const igMatch = pathname.match(/^\/api\/locker\/posts-ig\/([\w-]{36})(?:\/(like))?$/);
+    const igMatch = pathname.match(/^\/api\/locker\/posts-ig\/([\w-]{36})(?:\/(like|comments))?$/);
     if (igMatch) {
       const post = data.igPosts.find(p => p.id === igMatch[1] && !p.deleted);
       if (!post) { json(res, 404, { error: 'not_found' }); return true; }
@@ -303,6 +315,25 @@ function createChatRoutes({ data, store, author, userRecord, limited, now, readJ
         const at = post.likes.indexOf(me);
         if (at >= 0) post.likes.splice(at, 1); else post.likes.push(me);
         store.save(); json(res, 200, { post: igView(post, me) }); return true;
+      }
+      if (req.method === 'POST' && igMatch[2] === 'comments') {
+        if (!me) { json(res, 401, { error: 'telegram_required' }); return true; }
+        if (limited(me, 'comment')) { json(res, 429, { error: 'too_many_posts' }); return true; }
+        const body = await readJson(req);
+        userRecord(user, body.profile);
+        const text = cleanText(body.text, 500);
+        if (!text) { json(res, 400, { error: 'empty_post' }); return true; }
+        post.comments ??= [];
+        post.comments.push({ id: randomUUID(), uid: me, text, createdAt: now() });
+        if (post.comments.length > 200) post.comments.splice(0, post.comments.length - 200);
+        store.save();
+        json(res, 201, { post: { ...igView(post, me), comments: post.comments.slice(-40).map(c => ({ id: c.id, text: c.text, createdAt: c.createdAt, author: author(c.uid, anonOf(c.uid)), mine: c.uid === me })) } });
+        return true;
+      }
+      if (req.method === 'GET' && !igMatch[2]) {
+        post.comments ??= [];
+        json(res, 200, { post: { ...igView(post, me), comments: post.comments.slice(-40).map(c => ({ id: c.id, text: c.text, createdAt: c.createdAt, author: author(c.uid, anonOf(c.uid)), mine: c.uid === me })) } });
+        return true;
       }
       if (req.method === 'DELETE' && !igMatch[2]) {
         if (post.uid !== me) { json(res, 403, { error: 'forbidden' }); return true; }

@@ -1,7 +1,7 @@
 /* Раздевалка — Telegram-style chat, stories, Instagram-style profile */
 .product .lk-page { padding-bottom: 0 }
 .product .lk-head h1 { margin: 0 0 10px; font-size: clamp(26px, 8vw, 34px); white-space: nowrap }
-.product .lk-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: 12px; border-radius: 14px; background: color-mix(in srgb, var(--asa-ink) 6%, transparent) }
+.product .lk-tabs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: 12px; border-radius: 14px; background: color-mix(in srgb, var(--asa-ink) 6%, transparent) }
 .product .lk-tabs button { min-height: 36px; border: 0; border-radius: 11px; background: none; color: var(--asa-muted); font: 700 13px Manrope, sans-serif; cursor: pointer; white-space: nowrap }
 .product .lk-tabs button.is-on { background: var(--asa-surface); color: var(--asa-ink); box-shadow: 0 2px 8px -4px rgba(1,0,42,.25) }
 
@@ -295,3 +295,42 @@
 @keyframes lk-voice-pulse { 50% { transform: scale(1.25); opacity: .55 } }
 @keyframes lk-wave { 50% { transform: scaleY(.45) } }
 @media (prefers-reduced-motion: reduce) { .product .lk-recbar__dot, .product .lk-recbar__wave em { animation: none } }
+
+
+.product .lk-unread { display: grid; place-items: center; margin: 10px 0 6px }
+.product .lk-unread span { padding: 4px 12px; border-radius: 999px; background: color-mix(in srgb, #29d4ee 22%, transparent); color: var(--asa-accent-ink, #0a6f85); font: 800 11px Manrope, sans-serif }
+.product .lk-mention { border: 0; padding: 0; background: none; color: #0a7bd1; font: inherit; font-weight: 800; cursor: pointer }
+.product .lk-mentions { display: grid; gap: 2px; margin: 0 0 8px; padding: 6px; border-radius: 14px; background: var(--asa-surface); max-height: 160px; overflow: auto }
+.product .lk-mentions button { display: flex; align-items: center; gap: 10px; border: 0; border-radius: 10px; padding: 8px 10px; background: none; color: var(--asa-ink); font: 700 14px Manrope, sans-serif; cursor: pointer; text-align: left }
+.product .lk-mentions button:active { background: color-mix(in srgb, var(--asa-ink) 6%, transparent) }
+.product .lk-mentions small { padding: 8px; color: var(--asa-muted) }
+.product .lk-fab { position: fixed; right: 16px; bottom: calc(170px + env(safe-area-inset-bottom)); z-index: 6; width: 44px; height: 44px; border: 0; border-radius: 50%; display: grid; place-items: center; background: var(--asa-surface); color: var(--asa-ink); box-shadow: 0 8px 24px -10px rgba(1,0,42,.45); opacity: 0; pointer-events: none; transform: translateY(8px) rotate(90deg); transition: .2s }
+.product .lk-fab.is-on { opacity: 1; pointer-events: auto; transform: translateY(0) rotate(90deg) }
+.product .lk-bubble.is-loved::before { content: '❤️'; position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%) scale(.4); font-size: 54px; opacity: 0; animation: lk-love .55s ease-out forwards; pointer-events: none; z-index: 3 }
+@keyframes lk-love { 30% { opacity: 1; transform: translate(-50%, -60%) scale(1.15) } 100% { opacity: 0; transform: translate(-50%, -90%) scale(.8) } }
+.product .lk-feed { display: grid; gap: 16px; padding: 4px 0 24px }
+.product .lk-card { border-radius: 18px; background: var(--asa-surface); overflow: hidden; box-shadow: 0 8px 24px -18px rgba(1,0,42,.35) }
+.product .lk-card__head { display: flex; align-items: center; gap: 10px; padding: 12px 12px 8px }
+.product .lk-card__head > div { display: grid; gap: 2px; min-width: 0 }
+.product .lk-card__head b { font-size: 14px; cursor: pointer }
+.product .lk-card__head small { color: var(--asa-muted); font-size: 12px }
+.product .lk-card__head small.is-online { color: #2f9e44; font-weight: 700 }
+.product .lk-card__media { display: block; width: 100%; padding: 0; border: 0; background: #0b1020; cursor: pointer }
+.product .lk-card__media :is(img, video) { display: block; width: 100%; aspect-ratio: 1; object-fit: cover }
+.product .lk-card__bar { display: flex; gap: 8px; padding: 8px 10px }
+.product .lk-card__bar button { border: 0; border-radius: 999px; padding: 8px 12px; background: color-mix(in srgb, var(--asa-ink) 5%, transparent); color: var(--asa-ink); font: 700 13px Manrope, sans-serif; cursor: pointer; display: inline-flex; align-items: center; gap: 6px }
+.product .lk-card__bar button.is-on { color: #e03131; background: color-mix(in srgb, #e03131 12%, transparent) }
+.product .lk-card__cap { margin: 0 12px 14px; font-size: 14px; line-height: 1.4 }
+.product .lk-card__cap b { margin-right: 6px }
+.product .lk-post__comments { display: grid; gap: 8px; margin-top: 12px; max-height: 220px; overflow: auto }
+.product .lk-post__c { display: grid; gap: 2px; font-size: 14px }
+.product .lk-post__c b { font-size: 12px }
+.product .lk-post__add { display: flex; gap: 8px; margin-top: 12px }
+.product .lk-post__add .field { flex: 1 }
+.product .lk-post__add button { border: 0; border-radius: 12px; padding: 0 14px; background: var(--asa-accent); color: var(--asa-navy, #01002a); font: 800 13px Manrope, sans-serif; cursor: pointer }
+#lk-story-root .lk-sv__reply { position: relative; z-index: 4; display: flex; gap: 8px; margin: 10px 12px 0; padding: 6px; border-radius: 999px; background: rgba(255,255,255,.12) }
+#lk-story-root .lk-sv__reply input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: #fff; padding: 10px 12px; font: 600 14px Manrope, sans-serif }
+#lk-story-root .lk-sv__reply input::placeholder { color: rgba(255,255,255,.55) }
+#lk-story-root .lk-sv__reply button { width: 40px; height: 40px; border: 0; border-radius: 50%; background: #fff; color: #041018; display: grid; place-items: center; cursor: pointer }
+
+.product .lk-ig__bio small.is-online { color: #2f9e44; font-weight: 700 }
