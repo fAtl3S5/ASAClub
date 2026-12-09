@@ -71,7 +71,7 @@ function liteRoutineComplete(period, day = liteTodayKey()) {
 }
 function liteRtIco(period, size = 22) {
   if (typeof v4Icon !== 'function') return '';
-  return v4Icon(period === 'morning' ? 'sun' : 'moon', size);
+  return period === 'morning' ? (typeof v4Art === 'function' ? v4Art('sun', 'v4-art is-rt') : v4Icon('sun', size)) : v4Icon('moon', size);
 }
 function liteRoutineItemSheet(period, item = null) {
   const it = item || { id: '', title: '', timeLabel: '', comment: '', section: '' };

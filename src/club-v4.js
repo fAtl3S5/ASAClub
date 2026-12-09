@@ -37,6 +37,12 @@ const v4Glyphs = {
 function v4Icon(name, size = 28) {
   return `<svg class="v4-ico" width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${v4Glyphs[name] || v4Glyphs.grid}</svg>`;
 }
+function v4Art(name, cls = 'v4-art') {
+  return `<span class="${cls}" style="--art:var(--ico-${name})" aria-hidden="true"></span>`;
+}
+function v4MatArt(key) {
+  return `var(--mat-${key})`;
+}
 
 /* ---------- Header: progress instead of theme toggle ---------- */
 const v4Render = render;
@@ -153,8 +159,11 @@ views.diagnose = () => {
 function v4RoutineBtn(period) {
   const items = liteRoutineItems(period), done = Object.values(liteRoutineDoneMap(period)).filter(Boolean).length;
   const full = items.length && done >= items.length;
+  const ico = period === 'morning'
+    ? `<span class="v4-rt-btn__ico is-art">${v4Art('sun', 'v4-art is-rt')}</span>`
+    : `<span class="v4-rt-btn__ico">${v4Icon('moon', 22)}</span>`;
   return `<button class="v4-rt-btn ${full ? 'is-done' : ''} is-${period}" data-action="go" data-value="routine-${period}">
-    <span class="v4-rt-btn__ico">${v4Icon(period === 'morning' ? 'sun' : 'moon', 22)}</span>
+    ${ico}
     <span class="v4-rt-btn__txt"><b>${period === 'morning' ? 'Утро' : 'Вечер'}</b><small>${full ? 'Готово' : `${done} из ${items.length}`}</small></span>
     <span class="v4-rt-btn__bar"><i style="width:${items.length ? Math.round(done / items.length * 100) : 0}%"></i></span>
   </button>`;
@@ -173,10 +182,12 @@ function v4DailyBlock() {
 function v4TaskBlock() {
   const t = currentTask(), done = completed(), card = cv3MaterialFor(t.type);
   const body = String(t.description || t.action || '').trim();
-  const moduleIco = ({ hockey: 'stick', ofp: 'strength', recovery: 'pulse', mind: 'focus', food: 'bowl', gear: 'shield', physics: 'strength', body: 'pulse', video: 'tactics', game: 'tactics' }[String(t.type || '').toLowerCase()] || ({ 'физика': 'strength', 'хоккей': 'stick', 'тело': 'pulse', 'голова': 'focus' }[String(t.tag || '').toLowerCase()] || 'target'));
+  const moduleKey = String(t.type || '').toLowerCase();
+  const moduleIco = ({ hockey: 'stick', ofp: 'strength', recovery: 'pulse', mind: 'focus', food: 'bowl', gear: 'shield', physics: 'strength', body: 'pulse', video: 'tactics', game: 'tactics' }[moduleKey] || ({ 'физика': 'strength', 'хоккей': 'stick', 'тело': 'pulse', 'голова': 'focus' }[String(t.tag || '').toLowerCase()] || 'target'));
+  const moduleArt = moduleKey === 'hockey' || String(t.tag || '').toLowerCase() === 'хоккей';
   return `<section class="v4-task ${done ? 'is-done' : ''}">
     <div class="v4-task__hero">
-      <span class="v4-task__badge">${v4Icon(moduleIco, 22)}</span>
+      <span class="v4-task__badge">${moduleArt ? v4Art('hockey', 'v4-art is-task') : v4Icon(moduleIco, 22)}</span>
       <div class="v4-task__hero-txt">
         <small>Задание дня</small>
         <b>${esc(t.tag || 'Хоккей')}</b>
@@ -247,14 +258,18 @@ function v4ListFor(b, sub) {
   return sub ? list.filter(c => c.sourceSection === sub[3]) : list;
 }
 const v4Count = n => `${n} ${cv3Plural(n, 'материал', 'материала', 'материалов')}`;
-function v4Tile(action, value, ico, label, count, tone) {
-  return `<button class="v4-tile tone-${tone}" data-action="${action}" data-value="${esc(value)}"><span class="v4-tile__ico">${v4Icon(ico, 30)}</span><b>${esc(label)}</b><small>${v4Count(count)}</small></button>`;
+function v4Tile(action, value, ico, label, count, tone, art) {
+  if (art) {
+    return `<button class="v4-tile has-art tone-${tone}" style="--tile:${v4MatArt(art)}" data-action="${action}" data-value="${esc(value)}"><b>${esc(label)}</b><small>${v4Count(count)}</small></button>`;
+  }
+  return `<button class="v4-tile tone-${tone}" data-action="${action}" data-value="${esc(value)}"><span class="v4-tile__ico">${ico === 'hockey' || ico === 'stick' ? v4Art('hockey', 'v4-art is-tile') : v4Icon(ico, 30)}</span><b>${esc(label)}</b><small>${v4Count(count)}</small></button>`;
 }
 function v4Crumbs(parts) {
   return `<nav class="v4-crumbs">${parts.map(([label, go], i) => i < parts.length - 1 ? `<button data-action="${go[0]}" data-value="${esc(go[1])}">${esc(label)}</button><span>/</span>` : `<b>${esc(label)}</b>`).join('')}</nav>`;
 }
 function v4Hero(b, title, count) {
-  return `<header class="v4-mhero tone-${b.tone}"><span class="v4-mhero__ico">${v4Icon(b.ico, 34)}</span><div><h1>${esc(title)}</h1><small>${v4Count(count)}</small></div></header>`;
+  const art = b.key ? ` style="--tile:${v4MatArt(b.key)}"` : '';
+  return `<header class="v4-mhero has-art tone-${b.tone}"${art}><div><h1>${esc(title)}</h1><small>${v4Count(count)}</small></div></header>`;
 }
 function v4TopicGrid(b, list) {
   const topics = v4TopicsFor(list, b.topics || []);
@@ -262,7 +277,7 @@ function v4TopicGrid(b, list) {
   return `<div class="v4-tiles">${topics.map(t => v4Tile('v4-topic', t.key, t.ico, t.label, t.items.length, b.tone)).join('')}</div>`;
 }
 function v4BlocksGrid() {
-  return `<div class="v4-tiles is-blocks">${v4Taxonomy.map(b => v4Tile('v4-block', b.key, b.ico, b.title, cv3AllMaterials().filter(b.match).length, b.tone)).join('')}</div>
+  return `<div class="v4-tiles is-blocks">${v4Taxonomy.map(b => v4Tile('v4-block', b.key, b.ico, b.title, cv3AllMaterials().filter(b.match).length, b.tone, b.key)).join('')}</div>
     ${cv3IsStaff() ? actionBtn('+ Новый материал', 'cv3-mat-new', 'secondary wide') : ''}`;
 }
 views.library = views.saved = () => `<section class="page v4-lib">
