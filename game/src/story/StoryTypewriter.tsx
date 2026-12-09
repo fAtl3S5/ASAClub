@@ -9,7 +9,7 @@ type Props = {
 };
 
 /** Comic dialogue that types out; tap/click finishes instantly. */
-export function StoryTypewriter({ text, className, cps = 22, onDone }: Props) {
+export function StoryTypewriter({ text, className, cps = 18, onDone }: Props) {
   const [shown, setShown] = useState(0);
   const [done, setDone] = useState(false);
   const reduce = useRef(false);

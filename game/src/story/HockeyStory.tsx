@@ -157,7 +157,7 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onMissionStart, 
   // Let the typed line settle before answers appear — stops the “machine-gun” jump.
   useEffect(() => {
     if (!typedDone || !(mode === 'comic' || mode === 'offer')) return undefined;
-    const t = window.setTimeout(() => setChoicesReady(true), 520);
+    const t = window.setTimeout(() => setChoicesReady(true), 780);
     return () => window.clearTimeout(t);
   }, [typedDone, mode, scene.id]);
 
@@ -210,7 +210,7 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onMissionStart, 
     const t = window.setTimeout(() => {
       pendingGo.current = null;
       applyGo(base, nextId, patch);
-    }, 380);
+    }, 520);
     return () => window.clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [leaving]);

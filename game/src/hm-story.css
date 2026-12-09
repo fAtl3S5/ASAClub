@@ -413,13 +413,13 @@
 .hm-story[data-leaving="1"] .hm-story__stage,
 .hm-story[data-leaving="1"] .hm-story__panel {
   opacity: 0;
-  transform: translateY(10px) scale(.985);
-  transition: opacity .36s ease, transform .36s ease;
+  transform: translateY(12px) scale(.98);
+  transition: opacity .48s ease, transform .48s ease;
   pointer-events: none;
 }
 .hm-story:not([data-leaving="1"]) .hm-story__stage,
 .hm-story:not([data-leaving="1"]) .hm-story__panel {
-  transition: opacity .45s ease, transform .45s ease;
+  transition: opacity .55s ease, transform .55s ease;
 }
 @media (prefers-reduced-motion: reduce) {
   .hm-story__portrait,
