@@ -260,10 +260,33 @@
 .product .lk-row.is-mine .lk-meta.is-out { background: color-mix(in srgb, #01002a 55%, transparent) }
 .product .lk-voice { display: flex; align-items: center; gap: 8px; min-width: 180px; max-width: 240px; padding: 4px 0 }
 .product .lk-voice audio { flex: 1; height: 32px; max-width: 100% }
-.product .lk-voice-rec { display: grid; justify-items: center; gap: 6px; padding: 18px 10px; margin-bottom: 12px; border-radius: 18px; background: color-mix(in srgb, #e03131 10%, transparent) }
-.product .lk-voice-rec__dot { width: 14px; height: 14px; border-radius: 50%; background: #e03131; animation: lk-voice-pulse 1s ease-in-out infinite }
-.product .lk-voice-rec b { font: 800 28px/1 Oswald, sans-serif }
-.product .lk-voice-rec small { color: var(--asa-muted) }
-.product .lk-voice-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px }
+.product .lk-cbtn.is-mic, .product .lk-cbtn.is-circle { color: var(--asa-muted) }
+.product .lk-cbtn.is-mic:active, .product .lk-cbtn.is-circle:active { color: var(--asa-accent-ink) }
+.product .lk-compose.is-rec { padding-top: 8px }
+.product .lk-recbar { display: flex; align-items: center; gap: 8px; min-height: 48px }
+.product .lk-recbar__main { flex: 1; display: flex; align-items: center; gap: 10px; min-width: 0; padding: 0 4px }
+.product .lk-recbar__dot { width: 10px; height: 10px; border-radius: 50%; background: #e03131; flex: none; animation: lk-voice-pulse 1s ease-in-out infinite }
+.product .lk-recbar b { font: 800 18px/1 Oswald, sans-serif; color: var(--asa-ink); min-width: 42px }
+.product .lk-recbar__wave { display: flex; align-items: end; gap: 3px; height: 18px; flex: 1 }
+.product .lk-recbar__wave em { display: block; width: 3px; border-radius: 2px; background: #e03131; animation: lk-wave 1s ease-in-out infinite; font-style: normal }
+.product .lk-recbar__wave em:nth-child(1) { height: 40%; animation-delay: 0s }
+.product .lk-recbar__wave em:nth-child(2) { height: 80%; animation-delay: .1s }
+.product .lk-recbar__wave em:nth-child(3) { height: 55%; animation-delay: .2s }
+.product .lk-recbar__wave em:nth-child(4) { height: 95%; animation-delay: .05s }
+.product .lk-recbar__wave em:nth-child(5) { height: 45%; animation-delay: .15s }
+.product .lk-cbtn.is-trash { color: #e03131 }
+.product .lk-send.is-rec { background: #e03131; color: #fff; box-shadow: 0 6px 16px -8px #e03131 }
+.product .lk-circle-rec { position: relative; display: grid; justify-items: center; gap: 12px; padding: 8px 0 4px }
+.product .lk-circle-rec video { width: min(220px, 70vw); height: min(220px, 70vw); border-radius: 50%; object-fit: cover; background: #000; box-shadow: 0 0 0 3px #e03131, 0 16px 40px -20px rgba(0,0,0,.55); transform: scaleX(-1) }
+.product .lk-circle-rec__ring { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); padding: 4px 10px; border-radius: 999px; background: rgba(0,0,0,.55); color: #fff }
+.product .lk-circle-rec__ring b { font: 800 14px Oswald, sans-serif }
+.product .lk-circle-rec__bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; max-width: 280px }
+.product .lk-circle-rec__bar small { color: var(--asa-muted); font: 700 12px Manrope, sans-serif }
+.product .lk-circle { position: relative; width: 180px; height: 180px; padding: 0; border: 0; border-radius: 50%; overflow: hidden; background: #000; cursor: pointer; box-shadow: 0 8px 24px -14px rgba(0,0,0,.5) }
+.product .lk-circle video { width: 100%; height: 100%; object-fit: cover; display: block }
+.product .lk-circle i { position: absolute; right: 10px; bottom: 10px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: rgba(0,0,0,.55); color: #fff; pointer-events: none }
+.product .lk-circle.is-play i { display: none }
+.product .lk-row.is-mine .lk-circle { margin-left: auto }
 @keyframes lk-voice-pulse { 50% { transform: scale(1.25); opacity: .55 } }
-@media (prefers-reduced-motion: reduce) { .product .lk-voice-rec__dot { animation: none } }
+@keyframes lk-wave { 50% { transform: scaleY(.45) } }
+@media (prefers-reduced-motion: reduce) { .product .lk-recbar__dot, .product .lk-recbar__wave em { animation: none } }

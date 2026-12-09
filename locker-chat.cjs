@@ -2,7 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { randomUUID } = require('node:crypto');
 
-const MESSAGE_KINDS = ['text', 'photo', 'video', 'file', 'gif', 'sticker', 'poll', 'challenge', 'voice'];
+const MESSAGE_KINDS = ['text', 'photo', 'video', 'file', 'gif', 'sticker', 'poll', 'challenge', 'voice', 'circle'];
 const CHAT_REACTIONS = ['👍', '❤️', '🔥', '😂', '😮', '👏', '💪', '🏒'];
 const MAX_UPLOAD = 25 * 1024 * 1024;
 const MAX_MESSAGES = 5000;
@@ -43,7 +43,7 @@ function createChatRoutes({ data, store, author, userRecord, limited, now, readJ
       media: m.deleted ? null : mediaView(m.media), sticker: m.sticker || null,
       poll: m.kind === 'poll' && !m.deleted ? pollView(m.pollId, me) : null,
       challenge: m.kind === 'challenge' && !m.deleted ? { accepted: (m.accepted || []).length, mine: (m.accepted || []).includes(me) } : null,
-      reply: reply ? { id: reply.id, name: author(reply.uid, reply.anonymous ?? anonOf(reply.uid)).name, text: reply.deleted ? 'Удалено' : (reply.text || { photo: 'Фото', video: 'Видео', file: 'Файл', gif: 'GIF', sticker: 'Стикер', poll: 'Опрос', voice: 'Голосовое', challenge: 'Вызов' }[reply.kind] || '') } : null,
+      reply: reply ? { id: reply.id, name: author(reply.uid, reply.anonymous ?? anonOf(reply.uid)).name, text: reply.deleted ? 'Удалено' : (reply.text || { photo: 'Фото', video: 'Видео', file: 'Файл', gif: 'GIF', sticker: 'Стикер', poll: 'Опрос', voice: 'Голосовое', circle: 'Кружок', challenge: 'Вызов' }[reply.kind] || '') } : null,
       reactions: CHAT_REACTIONS.map(e => ({ emoji: e, count: (m.reactions?.[e] || []).length, mine: (m.reactions?.[e] || []).includes(me) })).filter(r => r.count),
     };
   };
@@ -138,9 +138,11 @@ function createChatRoutes({ data, store, author, userRecord, limited, now, readJ
       const kind = MESSAGE_KINDS.includes(body.kind) ? body.kind : 'text';
       const text = cleanText(body.text, 4000);
       const message = { id: randomUUID(), uid: me, kind, text, createdAt: now(), reactions: {}, anonymous: record.profile.mode === 'anon' };
-      if (['photo', 'video', 'file', 'gif', 'voice'].includes(kind)) {
+      if (['photo', 'video', 'file', 'gif', 'voice', 'circle'].includes(kind)) {
         message.media = ownMedia(body.media, me);
         if (!message.media) { json(res, 400, { error: 'empty_post' }); return true; }
+        if (kind === 'circle' && mediaKind(data.media[message.media].type) !== 'video') { json(res, 400, { error: 'bad_type' }); return true; }
+        if (kind === 'voice' && mediaKind(data.media[message.media].type) !== 'voice') { json(res, 400, { error: 'bad_type' }); return true; }
       }
       if (kind === 'sticker') {
         message.sticker = cleanText(body.sticker, 40).replace(/[^\w-]/g, '');

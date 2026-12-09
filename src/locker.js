@@ -34,6 +34,7 @@ const lkSvg = {
   grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
   mask: '<path d="M3 9c3-2 6-2 9 0 3-2 6-2 9 0-.5 5-3 8-5.5 8-2 0-2.5-2-3.5-2s-1.5 2-3.5 2C6 17 3.5 14 3 9Z"/><path d="M7.5 11.5h2m5 0h2"/>',
   mic: '<path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3Z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3"/>',
+  cam: '<path d="M15 10 20 7v10l-5-3"/><rect x="3" y="7" width="13" height="10" rx="2"/>',
   lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
 };
 const lkI = (name, size = 22) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${lkSvg[name]}</svg>`;
@@ -165,6 +166,7 @@ function lkBody(m) {
   if (m.kind === 'video' && media) html += `<video class="lk-video" src="${esc(media.url)}" controls playsinline preload="metadata"></video>`;
   if (m.kind === 'file' && media) html += `<a class="lk-file" href="${esc(media.url)}" download="${esc(media.name)}"><span>${lkI('file', 22)}</span><span><b>${esc(media.name)}</b><small>${lkSize(media.size)} · скачать</small></span></a>`;
   if (m.kind === 'voice' && media) html += `<div class="lk-voice"><span>${lkI('mic', 18)}</span><audio controls preload="metadata" src="${esc(media.url)}"></audio></div>`;
+  if (m.kind === 'circle' && media) html += `<button class="lk-circle" data-action="lk-circle-play" data-value="${esc(media.url)}" aria-label="Кружок"><video src="${esc(media.url)}" playsinline muted loop preload="metadata"></video><i>${lkI('cam', 16)}</i></button>`;
   if (m.kind === 'sticker') html += lkStickerSvg(m.sticker);
   if (m.kind === 'poll' && m.poll) {
     const p = m.poll;
@@ -178,7 +180,7 @@ function lkBody(m) {
   return html;
 }
 function lkMessage(m, first, last) {
-  const bare = (m.kind === 'sticker' || m.kind === 'gif') && !m.reply && !m.deleted;
+  const bare = (m.kind === 'sticker' || m.kind === 'gif' || m.kind === 'circle') && !m.reply && !m.deleted;
   const name = m.author?.name || 'Игрок';
   const who = m.author?.uid ? `data-action="lk-open-profile" data-value="${esc(m.author.uid)}"` : '';
   const ava = m.author ? { ...m.author, photo: m.author.photo } : {};
@@ -249,13 +251,39 @@ function lkPanelHtml() {
 function lkComposerHtml() {
   if (!lkCanWrite()) return `<div class="lk-compose is-readonly"><p>${icon('info', 15)} Читать можно здесь. Писать — из Telegram-бота ASA.</p></div>`;
   const anon = s.lockerMode === 'anon';
+  if (lkRec.active) {
+    const sec = Math.max(0, Math.floor((Date.now() - lkRec.started) / 1000));
+    const clock = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+    if (lkRec.mode === 'circle') {
+      return `<div class="lk-compose is-rec is-circle">
+        <div class="lk-circle-rec" id="lk-circle-rec">
+          <video id="lk-circle-preview" playsinline muted autoplay></video>
+          <div class="lk-circle-rec__ring"><b id="lk-rec-sec">${clock}</b></div>
+          <div class="lk-circle-rec__bar">
+            <button class="lk-cbtn is-trash" data-action="lk-rec-cancel" aria-label="Отменить">${lkI('trash', 22)}</button>
+            <small>Кружок</small>
+            <button class="lk-send is-rec" data-action="lk-rec-send" aria-label="Отправить" ${locker.busy ? 'disabled' : ''}>${lkI('send', 20)}</button>
+          </div>
+        </div>
+      </div>`;
+    }
+    return `<div class="lk-compose is-rec">
+      <div class="lk-recbar">
+        <button class="lk-cbtn is-trash" data-action="lk-rec-cancel" aria-label="Отменить">${lkI('trash', 22)}</button>
+        <div class="lk-recbar__main"><i class="lk-recbar__dot"></i><b id="lk-rec-sec">${clock}</b><span class="lk-recbar__wave" aria-hidden="true"><em></em><em></em><em></em><em></em><em></em></span></div>
+        <button class="lk-send is-rec" data-action="lk-rec-send" aria-label="Отправить" ${locker.busy ? 'disabled' : ''}>${lkI('send', 20)}</button>
+      </div>
+    </div>`;
+  }
   return `<div class="lk-compose">
     ${locker.reply ? `<div class="lk-replybar">${lkI('reply', 18)}<span><b>${esc(locker.reply.name)}</b><small>${esc(locker.reply.text).slice(0, 80)}</small></span><button data-action="lk-reply-cancel" aria-label="Отменить ответ">${lkI('close', 16)}</button></div>` : ''}
     <button class="lk-asme" data-action="lk-identity">${anon ? lkI('mask', 14) : ''}<span>Пишешь как <b>${esc(anon ? (s.lockerAnonName || 'Аноним') : (s.name || 'Игрок'))}</b></span><em>сменить</em></button>
     <div class="lk-compose__row">
       <button class="lk-cbtn" data-action="lk-attach" aria-label="Прикрепить">${lkI('clip')}</button>
-      <div class="lk-input"><textarea id="lk-draft" rows="1" maxlength="4000" placeholder="Сообщение">${esc(locker.draft || '')}</textarea><button class="lk-cbtn ${locker.panel ? 'is-on' : ''}" data-action="lk-panel" aria-label="Эмодзи и стикеры">${lkI('smile')}</button><button class="lk-cbtn is-mic" data-action="lk-voice" aria-label="Голосовое сообщение">${lkI('mic')}</button></div>
-      <button class="lk-send" data-action="lk-send" aria-label="Отправить" ${locker.busy ? 'disabled' : ''}>${lkI('send', 20)}</button>
+      <div class="lk-input"><textarea id="lk-draft" rows="1" maxlength="4000" placeholder="Сообщение">${esc(locker.draft || '')}</textarea><button class="lk-cbtn ${locker.panel ? 'is-on' : ''}" data-action="lk-panel" aria-label="Эмодзи и стикеры">${lkI('smile')}</button></div>
+      ${(locker.draft || '').trim()
+        ? `<button class="lk-send" data-action="lk-send" aria-label="Отправить" ${locker.busy ? 'disabled' : ''}>${lkI('send', 20)}</button>`
+        : `<button class="lk-cbtn is-circle" data-action="lk-circle" aria-label="Кружок">${lkI('cam')}</button><button class="lk-cbtn is-mic" data-action="lk-voice" aria-label="Голосовое">${lkI('mic')}</button>`}
     </div>
     ${lkPanelHtml()}
   </div>`;
@@ -371,64 +399,118 @@ function lkStoryStep(dir) {
   lkStoryShow();
 }
 
-let lkVoice = { rec: null, chunks: [], stream: null };
-async function lkStartVoice() {
-  if (!lkCanWrite()) { toast('Голосовые — из Telegram'); return; }
+const lkRec = { active: false, mode: 'voice', rec: null, chunks: [], stream: null, started: 0, busy: false, tick: 0 };
+function lkRecCleanup() {
+  cancelAnimationFrame(lkRec.tick);
+  try { if (lkRec.rec && lkRec.rec.state !== 'inactive') lkRec.rec.stop(); } catch {}
+  lkRec.stream?.getTracks?.().forEach(tr => { try { tr.stop(); } catch {} });
+  const preview = $('#lk-circle-preview');
+  if (preview) preview.srcObject = null;
+  lkRec.active = false; lkRec.rec = null; lkRec.chunks = []; lkRec.stream = null; lkRec.busy = false; lkRec.tick = 0;
+}
+function lkRecMime(video) {
+  if (video) {
+    if (MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus')) return 'video/webm;codecs=vp9,opus';
+    if (MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus')) return 'video/webm;codecs=vp8,opus';
+    if (MediaRecorder.isTypeSupported('video/webm')) return 'video/webm';
+    if (MediaRecorder.isTypeSupported('video/mp4')) return 'video/mp4';
+    return '';
+  }
+  if (MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) return 'audio/webm;codecs=opus';
+  if (MediaRecorder.isTypeSupported('audio/webm')) return 'audio/webm';
+  if (MediaRecorder.isTypeSupported('audio/mp4')) return 'audio/mp4';
+  return '';
+}
+function lkRecTick() {
+  const el = $('#lk-rec-sec');
+  if (!el || !lkRec.active) return;
+  const sec = Math.max(0, Math.floor((Date.now() - lkRec.started) / 1000));
+  el.textContent = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+  if (lkRec.mode === 'circle' && sec >= 60) { lkRecFinish(true); return; }
+  if (lkRec.mode === 'voice' && sec >= 600) { lkRecFinish(true); return; }
+  lkRec.tick = requestAnimationFrame(lkRecTick);
+}
+async function lkRecStart(mode = 'voice') {
+  if (!lkCanWrite()) { toast(mode === 'circle' ? 'Кружки — из Telegram' : 'Голосовые — из Telegram'); return; }
   if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
-    toast('Микрофон недоступен в этом браузере'); return;
+    toast(mode === 'circle' ? 'Камера недоступна' : 'Микрофон недоступен'); return;
   }
+  if (lkRec.active || lkRec.busy || locker.busy) return;
+  lkRecCleanup();
+  locker.panel = '';
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    const mime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus'
-      : MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm'
-      : MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : '';
-    const rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
-    lkVoice = { rec, chunks: [], stream, started: Date.now() };
-    rec.ondataavailable = e => { if (e.data?.size) lkVoice.chunks.push(e.data); };
-    rec.start(250);
-    lkSheet(`<h2>Голосовое</h2>
-      <div class="lk-voice-rec"><span class="lk-voice-rec__dot"></span><b id="lk-voice-sec">0:00</b><small>Идёт запись…</small></div>
-      <div class="lk-voice-actions">
-        <button class="btn secondary" data-action="lk-voice-cancel">Отмена</button>
-        ${actionBtn('Отправить', 'lk-voice-send')}
-      </div>`);
-    const tick = () => {
-      const el = $('#lk-voice-sec');
-      if (!el || !lkVoice.rec) return;
-      const s = Math.floor((Date.now() - lkVoice.started) / 1000);
-      el.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
-      if (lkVoice.rec) requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-  } catch {
-    toast('Нет доступа к микрофону');
+    const stream = await navigator.mediaDevices.getUserMedia(mode === 'circle'
+      ? { audio: true, video: { facingMode: 'user', width: { ideal: 480 }, height: { ideal: 480 } } }
+      : { audio: true });
+    const mime = lkRecMime(mode === 'circle');
+    let rec;
+    try { rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined); }
+    catch { rec = new MediaRecorder(stream); }
+    lkRec.active = true; lkRec.mode = mode; lkRec.rec = rec; lkRec.chunks = []; lkRec.stream = stream; lkRec.started = Date.now(); lkRec.busy = false;
+    rec.ondataavailable = e => { if (e.data?.size) lkRec.chunks.push(e.data); };
+    rec.onerror = () => { toast('Ошибка записи'); lkRecCleanup(); render(); };
+    rec.start(200);
+    render();
+    if (mode === 'circle') {
+      const preview = $('#lk-circle-preview');
+      if (preview) { preview.srcObject = stream; preview.muted = true; preview.playsInline = true; preview.play?.().catch(() => {}); }
+    }
+    lkRec.tick = requestAnimationFrame(lkRecTick);
+  } catch (error) {
+    lkRecCleanup();
+    const name = String(error?.name || '');
+    toast(name === 'NotAllowedError' ? 'Нет доступа к ' + (mode === 'circle' ? 'камере' : 'микрофону')
+      : name === 'NotFoundError' ? (mode === 'circle' ? 'Камера не найдена' : 'Микрофон не найден')
+      : 'Не удалось начать запись');
+    render();
   }
 }
-function lkStopVoice() {
-  const { rec, stream } = lkVoice;
-  stream?.getTracks()?.forEach(tr => tr.stop());
-  if (rec && rec.state !== 'inactive') try { rec.stop(); } catch {}
-}
-async function lkSendVoice() {
-  const { rec, chunks } = lkVoice;
-  if (!rec) return;
-  await new Promise(resolve => {
-    if (rec.state === 'inactive') resolve();
-    else { rec.onstop = resolve; try { rec.stop(); } catch { resolve(); } }
+function lkRecStopBlob() {
+  return new Promise(resolve => {
+    const { rec, chunks, stream } = lkRec;
+    if (!rec) { resolve(null); return; }
+    const finish = () => {
+      stream?.getTracks?.().forEach(tr => { try { tr.stop(); } catch {} });
+      const type = rec.mimeType || (lkRec.mode === 'circle' ? 'video/webm' : 'audio/webm');
+      const blob = new Blob(chunks.slice(), { type });
+      resolve({ blob, type });
+    };
+    if (rec.state === 'inactive') finish();
+    else {
+      rec.onstop = finish;
+      try { rec.stop(); } catch { finish(); }
+    }
   });
-  lkVoice.stream?.getTracks()?.forEach(tr => tr.stop());
-  const type = rec.mimeType || 'audio/webm';
-  const blob = new Blob(chunks, { type });
-  lkVoice = { rec: null, chunks: [], stream: null };
-  if (blob.size < 400) { toast('Слишком коротко'); closeModal(); return; }
-  const file = new File([blob], 'voice.' + (type.includes('mp4') ? 'm4a' : 'webm'), { type });
+}
+async function lkRecFinish(send) {
+  if (!lkRec.active || lkRec.busy) return;
+  lkRec.busy = true;
+  cancelAnimationFrame(lkRec.tick);
+  const mode = lkRec.mode;
+  const started = lkRec.started;
+  const result = await lkRecStopBlob();
+  lkRec.active = false; lkRec.rec = null; lkRec.chunks = []; lkRec.stream = null;
+  const preview = $('#lk-circle-preview');
+  if (preview) preview.srcObject = null;
+  if (!send || !result) { lkRec.busy = false; render(); return; }
+  const elapsed = Date.now() - started;
+  if (elapsed < 500 || result.blob.size < 600) {
+    lkRec.busy = false;
+    toast('Слишком коротко');
+    render();
+    return;
+  }
+  const ext = result.type.includes('mp4') ? (mode === 'circle' ? 'mp4' : 'm4a') : 'webm';
+  const file = new File([result.blob], (mode === 'circle' ? 'circle.' : 'voice.') + ext, { type: result.type });
+  locker.busy = true;
+  render();
   try {
     const media = await lkUpload(file);
-    const { message } = await lkApi('POST', 'chat', { kind: 'voice', media: media.id, profile: lkProfilePayload(), replyTo: locker.reply?.id });
+    const { message } = await lkApi('POST', 'chat', { kind: mode === 'circle' ? 'circle' : 'voice', media: media.id, profile: lkProfilePayload(), replyTo: locker.reply?.id });
     locker.messages = [...(locker.messages || []), message];
     locker.reply = null;
-    closeModal(); render(); lkToBottom();
   } catch (error) { toast(lkError(error)); }
+  finally { locker.busy = false; lkRec.busy = false; render(); lkToBottom(); }
 }
 
 /* ---------- Sheets ---------- */
@@ -557,6 +639,25 @@ document.addEventListener('click', e => {
   if (!bubble || e.target.closest('a,button,video,[data-action]')) return;
   lkMessageMenu(bubble.dataset.msg);
 });
+
+function lkDraftWatch(e) {
+  if (e.target?.id !== 'lk-draft' || lkRec.active) return;
+  const next = e.target.value;
+  const had = !!(locker.draft || '').trim();
+  const has = !!next.trim();
+  locker.draft = next;
+  if (had !== has) {
+    const row = e.target.closest('.lk-compose__row');
+    if (!row) return;
+    const right = has
+      ? `<button class="lk-send" data-action="lk-send" aria-label="Отправить" ${locker.busy ? 'disabled' : ''}>${lkI('send', 20)}</button>`
+      : `<button class="lk-cbtn is-circle" data-action="lk-circle" aria-label="Кружок">${lkI('cam')}</button><button class="lk-cbtn is-mic" data-action="lk-voice" aria-label="Голосовое">${lkI('mic')}</button>`;
+    [...row.querySelectorAll('.lk-send, .is-circle, .is-mic')].forEach(n => n.remove());
+    row.insertAdjacentHTML('beforeend', right);
+  }
+}
+document.addEventListener('input', lkDraftWatch);
+
 setInterval(() => {
   if (current === 'locker' && locker.tab === 'chat' && !locker.other && !document.hidden && !activeModal && !lkStory.ring && !locker.loading) lkLoad();
 }, 5000);
@@ -582,7 +683,19 @@ handleAction = async function (a, v, el) {
     case 'lk-shop-toast': toast(v === 'make-sticker' ? 'Свои стикеры скоро в ASA Game за монеты' : 'Доп. паки эмодзи, стикеров и GIF — в ASA Game за монеты'); return;
     case 'lk-emoji': { const t = $('#lk-draft'); locker.draft = (t?.value ?? locker.draft ?? '') + v; if (t) t.value = locker.draft; return; }
     case 'lk-attach': lkAttachSheet(); return;
-    case 'lk-voice': lkStartVoice(); return;
+    case 'lk-voice': lkRecStart('voice'); return;
+    case 'lk-circle': lkRecStart('circle'); return;
+    case 'lk-rec-cancel': await lkRecFinish(false); return;
+    case 'lk-rec-send': await lkRecFinish(true); return;
+    case 'lk-circle-play': {
+      const btn = el?.closest?.('.lk-circle') || document.querySelector(`.lk-circle[data-value="${CSS.escape(v)}"]`);
+      const vid = btn?.querySelector('video');
+      if (!vid) return;
+      document.querySelectorAll('.lk-circle video').forEach(x => { if (x !== vid) { x.pause(); x.muted = true; x.parentElement?.classList.remove('is-play'); } });
+      if (vid.paused) { vid.muted = false; vid.play().catch(() => {}); btn.classList.add('is-play'); }
+      else { vid.pause(); vid.currentTime = 0; vid.muted = true; btn.classList.remove('is-play'); }
+      return;
+    }
     case 'lk-attach-pick':
       closeModal();
       if (v === 'media' || v === 'file') { lkPickFile(v); return; }
@@ -642,7 +755,7 @@ handleAction = async function (a, v, el) {
     case 'lk-reply': {
       const m = (locker.messages || []).find(x => x.id === v);
       closeModal();
-      if (m) locker.reply = { id: m.id, name: m.author.name, text: m.text || { photo: 'Фото', video: 'Видео', file: m.media?.name || 'Файл', gif: 'GIF', sticker: 'Стикер', poll: 'Опрос', voice: 'Голосовое', challenge: 'Вызов' }[m.kind] || '' };
+      if (m) locker.reply = { id: m.id, name: m.author.name, text: m.text || { photo: 'Фото', video: 'Видео', file: m.media?.name || 'Файл', gif: 'GIF', sticker: 'Стикер', poll: 'Опрос', voice: 'Голосовое', circle: 'Кружок', challenge: 'Вызов' }[m.kind] || '' };
       render(); lkToBottom(); $('#lk-draft')?.focus(); return;
     }
     case 'lk-reply-cancel': locker.reply = null; render(); return;
@@ -669,8 +782,6 @@ handleAction = async function (a, v, el) {
       lkRefreshIdentity();
       return;
     case 'lk-anon-shop': toast(`${lkAnonMasks[v]?.label || 'Маска'} — ${lkAnonMasks[v]?.price || '—'} монет в ASA Game`); return;
-    case 'lk-voice-cancel': lkStopVoice(); lkVoice = { rec: null, chunks: [], stream: null }; closeModal(); return;
-    case 'lk-voice-send': if (el) el.disabled = true; await lkSendVoice(); return;
     case 'lk-identity-save':
       s.lockerAnonName = $('#lk-anon-name')?.value.trim() || s.lockerAnonName || '';
       if (s.lockerMode === 'anon' && !lkAnonMasks[s.lockerAnonEmoji]?.free) s.lockerAnonEmoji = 'mask-wolf';
