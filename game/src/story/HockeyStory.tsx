@@ -1,4 +1,4 @@
-import { FormEvent, useMemo, useState } from 'react';
+import { FormEvent, useEffect, useMemo, useState } from 'react';
 import '../hm-story.css';
 import { ClubEditor } from '../components/HockeyClub';
 import { HockeyStoryAdminReset } from '../components/HockeyStoryAdminReset';
@@ -83,6 +83,14 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onComplete }: Pr
   const clubLocked = Boolean(createdClub?.created || save.clubName);
   const isTitle = scene.kind === 'offer' || scene.kind === 'confirm' || scene.kind === 'name';
   const mode = scene.kind === 'offer' ? 'offer' : isTitle ? 'title' : 'dialog';
+
+  useEffect(() => {
+    if (mode !== 'offer') return;
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = prev; };
+  }, [mode]);
 
   function persist(next: StorySave) {
     const stored = saveStory(uid, next);

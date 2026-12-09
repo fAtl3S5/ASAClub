@@ -27,7 +27,20 @@
 
 .hm-story[data-mode="offer"] {
   background: #101a2e;
-  grid-template-rows: auto minmax(0, 1fr);
+  /* Lock to the viewport so the offer cannot scroll into empty black. */
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  z-index: 40;
+  min-height: 0;
+  height: 100svh;
+  height: 100dvh;
+  max-height: 100svh;
+  max-height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  grid-template-rows: minmax(0, 1fr) auto;
 }
 .hm-story[data-mode="title"] {
   grid-template-rows: minmax(180px, 38svh) auto;
@@ -41,8 +54,11 @@
   min-height: 0;
 }
 .hm-story[data-mode="offer"] .hm-story__stage {
-  padding: calc(8px + env(safe-area-inset-top)) 0 0;
+  padding: 0;
   place-items: stretch;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
 }
 .hm-story[data-mode="title"] .hm-story__stage {
   place-items: center;
@@ -57,12 +73,21 @@
   border-radius: 0 0 22px 22px;
   animation: hs-in .45s ease;
 }
+.hm-story[data-mode="offer"] .hm-story__hero {
+  height: 100%;
+  max-height: none;
+  border-radius: 0;
+}
 .hm-story__keyart {
   width: 100%;
   height: min(58svh, 520px);
   object-fit: cover;
   object-position: center 22%;
   display: block;
+}
+.hm-story[data-mode="offer"] .hm-story__keyart {
+  height: 100%;
+  object-position: center 18%;
 }
 .hm-story__hero-copy {
   position: absolute;
@@ -135,12 +160,13 @@
 }
 .hm-story[data-mode="offer"] .hm-story__panel {
   gap: 10px;
-  margin-top: -10px;
-  padding-top: 18px;
+  margin-top: 0;
+  padding-top: 16px;
   border-radius: 22px 22px 0 0;
   background: #101a2e;
   box-shadow: none;
   align-content: start;
+  flex-shrink: 0;
 }
 .hm-story[data-mode="offer"] .hm-story__text {
   color: rgba(244, 247, 251, .88);
