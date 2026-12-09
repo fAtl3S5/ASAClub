@@ -56,7 +56,7 @@ const portrait = (who: string, emotion: Emotion = 'neutral') => {
 export const storyPortrait = portrait;
 
 /** Full-bleed key art for the founding-story title screen. */
-export const storyOfferKeyArt = storyAsset('offer/keyart-v3.jpg');
+export const storyOfferKeyArt = storyAsset('offer/keyart-v4.jpg');
 
 export const STORY: Record<string, StoryScene> = {
   offer: {

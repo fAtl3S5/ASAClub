@@ -52,16 +52,16 @@
 .hm-story__hero {
   position: relative;
   width: 100%;
-  max-height: min(44svh, 360px);
+  max-height: min(58svh, 520px);
   overflow: hidden;
   border-radius: 0 0 22px 22px;
   animation: hs-in .45s ease;
 }
 .hm-story__keyart {
   width: 100%;
-  height: min(44svh, 360px);
+  height: min(58svh, 520px);
   object-fit: cover;
-  object-position: center 35%;
+  object-position: center 22%;
   display: block;
 }
 .hm-story__hero-copy {
