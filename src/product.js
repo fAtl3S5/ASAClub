@@ -39,7 +39,7 @@ for(const id of ['technical','migration','3','product','light','method','techniq
 views['6']=()=>unavailable('Видео-разбор','Разбор появится после публикации видео тренера.');
 views['9']=productStats;views['10']=productRoute;views['12']=productStats;
 views.streak=()=>page(`${title('Моя серия','Регулярность складывается из маленьких шагов.')}<div class="card"><div class="large-number">${s.streak}</div><p class="subtitle">дней с выполненными заданиями подряд</p></div>${goBtn('К заданию','4')}`);
-const productQuestionnaire=views['1'];views['1']=()=>productQuestionnaire().replace('В демо можно ввести @parent_demo.','Контакт сохраняется только на этом устройстве.');
+const productQuestionnaire=views['1'];views['1']=()=>productQuestionnaire().replace('В демо можно ввести @parent_demo.','Контакт родителя увидят тренер и админ в кабинете игрока.');
 const productReady=views['2'];views['2']=()=>productReady().replace('Начать бесплатно','Начать маршрут').replace('Первая неделя без оплаты','Маршрут доступен в раннем доступе').replaceAll('Доступна бесплатно','Можно начинать').replaceAll('После бесплатной недели','После предыдущей недели');
 views.test=()=>page(`${title(baselineMode||!s.startTestDone?'Стартовый замер':'Результат этапа','10 метров со старта')}<div class="card"><p class="subtitle">Введи свой результат в секундах. Используй одинаковые условия для исходного и повторного замера.</p><label class="form-label" for="test-result">Результат, с</label><input class="field" id="test-result" type="number" inputmode="decimal" min="0.1" max="30" step="0.01" placeholder="Например, 2.80" value="${baselineMode&&s.startTestDone?s.baseline:''}"><p id="form-error" class="error-text"></p>${actionBtn('Сохранить результат','save-test')}</div><p class="privacy-note">Замер сохраняется в твоей личной статистике.</p>`);
 const productLibrary=views.library,productSavedLibrary=views.saved;
@@ -47,9 +47,12 @@ views.library=()=>productLibrary().replace('class="page"','class="page library-p
 render=function(){
  enhanceState();if(!views[current])current='4';
  const active=productActive(),name=current==='4'?'Твой личный Club':extraNames[current]||screens.find(x=>x[0]===current)?.[1]||'ASA Club';
+ const hideNav=['welcome','1','2'].includes(current);
  document.title=(current==='welcome'?'ASA Club':name+' — ASA Club');
+ document.body.classList.toggle('onboarding',hideNav);
  const tabs=productTabs.map(([id,ic,label])=>`<button class="${active===id?'active':''}" data-action="go" data-value="${id}" ${active===id?'aria-current="page"':''}>${icon(ic,22)}<span>${label}</span></button>`).join('');
  $('#desktop-nav').innerHTML=tabs;$('#bottom-nav').innerHTML=tabs;
+ $('#bottom-nav').hidden=hideNav;$('#bottom-nav').style.display=hideNav?'none':'';
  $('#app-head').innerHTML=`${productTabs.some(x=>x[0]===current)||current==='welcome'?asaBrandMark():'<button class="head-back" data-action="back">'+icon('back',20)+' Назад</button>'}<span class="head-context">${esc(name)}</span><div class="head-actions">${asaThemeToggle()}<button class="icon-btn" data-action="go" data-value="library" aria-label="Поиск материалов">${icon('search',21)}</button><button class="avatar blue" data-action="go" data-value="profile" aria-label="Личный кабинет">${esc(productInitials())}</button></div>`;
  $('#app').innerHTML=(!navigator.onLine?'<div class="offline-banner">Нет сети. Записи сохраняются на этом устройстве.</div>':'')+views[current]();
  if(current==='7'){$('#coach-question').value=s.coachDraft||'';if($('#pain-detail'))$('#pain-detail').value=s.painDraft||''}

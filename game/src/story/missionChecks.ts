@@ -38,10 +38,10 @@ const byTitle: Record<string, MissionCheck> = {
   },
   'Каталог': {
     id: 'catalog',
-    label: 'Каталог игроков доступен',
+    label: 'Открой каталог и посмотри игроков',
     check: async () => {
-      const catalog = await hockeyApi.players({ limit: 1 }).catch(() => null);
-      return catalog !== null;
+      // Soft: catalog tab opened this session (mission bar listens for catalog_visited).
+      try { return sessionStorage.getItem('asa-story-catalog') === '1'; } catch { return false; }
     },
   },
   'Дом': {

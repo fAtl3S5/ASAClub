@@ -1,6 +1,7 @@
 import { CLUB_JINGLE_NAME, sfx } from '../components/HockeySound';
 import type { StoryFlags, StorySave } from './storage';
 import { saveStory } from './storage';
+import { INTERVIEW_GEAR, MANAGER_STYLES } from './foundingProfile';
 
 /** Cosmetic / chrome unlocks earned by the founding campaign (client-side skins). */
 export const STORY_UNLOCKS = {
@@ -36,10 +37,10 @@ export function grantUnlocks(uid: string, save: StorySave, ids: StoryUnlockId[])
 /** Milestone unlocks based on scene / ending flags. */
 export function unlocksForScene(sceneId: string, flags: StoryFlags): StoryUnlockId[] {
   const out: StoryUnlockId[] = [];
-  if (sceneId === 'club_done' || sceneId === 'club_done2') out.push(STORY_UNLOCKS.theme_ice);
-  if (sceneId === 'sanya2' || sceneId === 'sanya3') out.push(STORY_UNLOCKS.theme_locker);
-  if (sceneId === 'match_end') out.push(STORY_UNLOCKS.theme_gold);
-  if (sceneId === 'reveal2' || sceneId === 'reveal3') out.push(STORY_UNLOCKS.theme_shadow);
+  if (['club_done', 'club_done2', 'season_club_done'].includes(sceneId)) out.push(STORY_UNLOCKS.theme_ice);
+  if (['sanya2', 'sanya3', 'season_sanya'].includes(sceneId)) out.push(STORY_UNLOCKS.theme_locker);
+  if (['match_end', 'season_first_result'].includes(sceneId)) out.push(STORY_UNLOCKS.theme_gold);
+  if (['reveal2', 'reveal3', 'season_shadow_reveal'].includes(sceneId)) out.push(STORY_UNLOCKS.theme_shadow);
   if (flags.crisis === 'honor') out.push(STORY_UNLOCKS.theme_honor);
   if (flags.crisis === 'calc') out.push(STORY_UNLOCKS.theme_calc);
   if (flags.crisis === 'team') out.push(STORY_UNLOCKS.theme_team);
@@ -70,10 +71,29 @@ export function activeStoryTheme(save: StorySave): string {
 export function campaignRecap(save: StorySave): string[] {
   const history = new Set(save.history || []);
   const lines: string[] = [];
-  lines.push(`Менеджер: ${save.heroName} ${save.heroLast}`.trim());
+  const founding = save.sceneId.startsWith('season_');
+  if (founding) {
+    lines.push('Генеральный менеджер утверждён');
+    if (save.matches?.final) lines.push(`Решающий матч · ${save.matches.final.opponent}: ${save.matches.final.score.join(':')}`);
+  }
+  const name = `${save.heroName} ${save.heroLast}`.trim();
+  if (name) lines.push(`Менеджер: ${name}`);
   if (save.clubName) lines.push(`Клуб: «${save.clubName}»`);
   lines.push(`Доверие ${save.flags.trust}/3 · Репутация ${save.flags.rep}/3`);
   lines.push(`Игра ${save.flags.form}/3 · Касса ${save.flags.money}/3`);
+  if (founding) {
+    const style = save.flags.manager_style;
+    if (style) lines.push(`Стиль управления: ${MANAGER_STYLES[style].title}`);
+    const badges = INTERVIEW_GEAR.filter(item => save.gear?.includes(item.id)).map(item => item.badge);
+    if (badges.length) lines.push(`Нашивки: ${badges.join(', ')}`);
+    if (history.has('counter_deal')) lines.push('Первый договор: отчёт и реклама, без права решать за тренера');
+    else if (history.has('full_deal')) lines.push('Первый договор: спонсор получил право согласовывать состав');
+    else if (history.has('no_deal')) lines.push('Первый договор: предложение спонсора отклонено');
+    if (history.has('away_rink')) lines.push('Лёд: матч перенесён на соседний каток');
+    else if (history.has('repair')) lines.push('Лёд: оплачен срочный ремонт');
+    else if (history.has('swap')) lines.push('Лёд: клубы обменялись домашними датами');
+    return lines;
+  }
   if (save.flags.first_pick) {
     const map = { lynx: 'Рысь', pillar: 'Столб', safe: 'Сейф' } as const;
     lines.push(`Лицо клуба: ${map[save.flags.first_pick]}`);

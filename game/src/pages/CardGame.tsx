@@ -110,7 +110,7 @@ export default function CardGame() {
           {tab === 'play'
             ? <Link className="hm7-back" to="/play" aria-label="Назад к играм" title="Назад к играм"><BackArrow /></Link>
             : <button type="button" className="hm7-back" aria-label="Назад: моя команда" title="Назад" onClick={() => goTo('play')}><BackArrow /></button>}
-          <button type="button" className="hm7-club" onClick={() => goTo('club')}
+          <button type="button" className="hm7-club" onClick={() => goTo('club')} title={club?.created ? club.name : undefined}
             aria-label={club?.created ? `Клуб ${club.name}. Изменить название, герб и цвета` : 'Создать клуб'}>
             {club?.created && <Crest emblem={club.emblem} crest={club.crest} color1={club.color1_hex} color2={club.color2_hex} size={24} />}
             <b>{club?.created ? club.name : club ? 'Создать клуб' : 'Хоккейный клуб'}</b>
@@ -133,7 +133,7 @@ export default function CardGame() {
           })}
         </nav>
 
-        {tab === 'play' ? <HockeyStoryAdminReset auto={search.get('story') === '1'} /> : null}
+        {tab === 'play' ? <HockeyStoryAdminReset /> : null}
         <StoryMissionBar />
 
         <div ref={panel}>

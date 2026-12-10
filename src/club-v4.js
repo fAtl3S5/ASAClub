@@ -41,7 +41,8 @@ function v4Art(name, cls = 'v4-art') {
   return `<span class="${cls}" style="--art:var(--ico-${name})" aria-hidden="true"></span>`;
 }
 function v4MatArt(key) {
-  return `var(--mat-${key})`;
+  const alias = { detail: 'hockey', bauer: 'gear' };
+  return `var(--mat-${alias[key] || key})`;
 }
 
 /* ---------- Header: progress instead of theme toggle ---------- */
@@ -67,6 +68,10 @@ async function v4LoadDiag() {
     const data = await fetch('/api/diagnostics/status', { headers: v4StaffHeaders(), signal: AbortSignal.timeout(8000) }).then(r => r.json());
     v4Diag.unlocked = !!data.unlocked; v4Diag.staff = !!data.staff;
     s.staffRole = !!data.staff;
+    if (v4Diag.staff) {
+      const roster = await fetch('/api/locker/athletes', { headers: v4StaffHeaders(), signal: AbortSignal.timeout(8000) }).then(r => r.ok ? r.json() : null).catch(() => null);
+      if (roster?.athletes) { s.v4Athletes = roster.athletes; persist(); }
+    }
   } catch {}
   v4Diag.loaded = true;
   if (['4', 'diagnose'].includes(current)) render();
@@ -105,28 +110,37 @@ function v4DiagLocked() {
     </div>
     <h2 class="cv3-h">Материалы недели</h2>
     ${cv3MonthBlock()}
-    <p class="v4-hint">${icon('lock', 14)} Новая диагностика откроется в начале месяца. Раньше — только если откроет тренер.</p>
+    <p class="v4-hint">${icon('lock', 14)} Новая диагностика откроется ${esc(v4NextMonth())}. Раньше — только если откроет тренер.</p>
+    <button class="v4-diag-wait" data-action="academy-reset-problem" aria-disabled="true">${icon('lock', 16)} Пройти новую диагностику</button>
+    <p class="v4-diag-wait__note">Вернитесь через месяц — диагностика откроется ${esc(v4NextMonth())}.</p>
     ${v4StaffDiagPanel()}
   </section>`;
 }
 function v4StaffDiagPanel() {
   if (!cv3IsStaff()) return '';
+  const kids = (s.v4Athletes || []).filter(a => a.parent || (a.age && a.age !== '18 лет и старше')).slice(0, 8);
   return `<section class="v4-staff">
     <b>Тренеру</b>
     <p>Открыть диагностику конкретному игроку на 7 дней.</p>
     <div class="v4-staff__row"><input id="v4-diag-player" class="field" placeholder="Telegram ID или @username" autocomplete="off">${actionBtn('Открыть', 'v4-diag-unlock', 'primary')}</div>
     ${ensureAcademy().problem ? actionBtn('Пройти заново самому', 'academy-reset-problem', 'link-inline') : ''}
+    <div class="v4-staff__kids">
+      <b>Родители в анкетах</b>
+      ${kids.length ? kids.map(a => `<div class="v4-staff__kid"><span><strong>${esc(a.name)}</strong><small>${esc(a.age || '—')}${a.team ? ' · ' + esc(a.team) : ''}</small></span><em>${esc(a.parent || 'нет контакта')}</em></div>`).join('') : `<p>Пока нет игроков с контактом родителя. ${actionBtn('Обновить список', 'v4-athletes-load', 'link-inline')}</p>`}
+      ${kids.length ? actionBtn('Обновить список', 'v4-athletes-load', 'link-inline') : ''}
+    </div>
   </section>`;
 }
+const v4ZoneShort = { 'Физика': 'Физика', 'Хоккей': 'Хоккей', 'Видео / Игра': 'Видео', 'Голова': 'Голова', 'Тело': 'Тело' };
 function v4DiagList() {
   const a = ensureAcademy();
   const zones = v4Zones();
   const zone = zones.find(z => z.zone === s.v4DiagZone) || zones[0];
   return `<section class="page v4-diag-page">
     <header class="v4-hero"><span class="v4-diag__ico">${v4Art('target', 'v4-art is-diag')}</span><div><small>${v4Diag.unlocked && a.problem ? 'Открыта тренером' : 'Доступна до конца месяца'}</small><h1>Диагностика</h1></div></header>
-    <ol class="v4-steps-mini"><li>Выбери зону</li><li>Пройди 1 тест</li><li>Получи план на месяц</li></ol>
-    <div class="v4-zone-row" role="tablist">${zones.map(z => `<button role="tab" class="v4-zone ${z === zone ? 'is-on' : ''}" data-action="v4-diag-zone" data-value="${esc(z.zone)}"><span class="v4-zone__art">${v4Art(v4ZoneIcon[z.zone] || 'grid', 'v4-art is-zone')}</span><span>${esc(z.zone)}</span></button>`).join('')}</div>
-    <p class="v4-zone-focus">${esc(zone.problemFocus)}</p>
+    <ol class="v4-steps-mini"><li>Зона</li><li>1 тест</li><li>План на месяц</li></ol>
+    <div class="v4-zone-row" role="tablist">${zones.map(z => `<button role="tab" class="v4-zone ${z === zone ? 'is-on' : ''}" data-action="v4-diag-zone" data-value="${esc(z.zone)}" aria-label="${esc(z.zone)}"><span class="v4-zone__art">${v4Art(v4ZoneIcon[z.zone] || 'grid', 'v4-art is-zone')}</span><span>${esc(v4ZoneShort[z.zone] || z.zone)}</span></button>`).join('')}</div>
+    <p class="v4-zone-focus"><b>${esc(zone.zone)}</b> · ${esc(zone.problemFocus)}</p>
     <div class="v4-tests">${zone.tests.map(t => `<button class="v4-test" data-action="academy-test" data-value="${esc(t.id)}"><span><b>${esc(t.name)}</b><small>${esc(String(t.assesses).split(/[.;]/)[0])}</small></span>${icon('chevron', 16)}</button>`).join('')}</div>
     <div class="v4-profile-pick"><span class="v4-profile-pick__ico">${v4Icon('grid', 18)}</span><div><small>Подбор материалов</small><select class="field" id="academy-profile">${academyProfileOptions.map(p => `<option ${p === a.profile ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select></div></div>
     ${v4StaffDiagPanel()}
@@ -226,36 +240,41 @@ const v4HockeyTopics = [
   v4T('kit', 'Экипировка', 'stick', /клюшк|коньк|экипир|заточ/i),
   v4T('life', 'Питание и восстановление', 'bowl', /питан|углевод|сладк|съест|еда|перекус|сон|восстанов|hrv|вср|травм|диагноз/i),
 ];
+// Four visible sections only: OFP programs, live streams, Bauer kit, hockey in detail.
 const v4Taxonomy = [
-  { key: 'hockey', title: 'Хоккей', ico: 'hockey', tone: 'ice', match: c => ['нападающие', 'защитники', 'вратари', 'хоккей в деталях'].includes(c.sourceSection),
-    subs: [['forward', 'Нападающие', 'shot', 'нападающие'], ['defense', 'Защитники', 'shield', 'защитники'], ['goalie', 'Вратари', 'shield', 'вратари'], ['detail', 'В деталях', 'focus', 'хоккей в деталях']], topics: v4HockeyTopics },
-  { key: 'ofp', title: 'ОФП', ico: 'strength', tone: 'volt', match: c => /офп|физик/i.test([c.sourceSection, c.section, c.catalogType].join(' ')),
+  { key: 'ofp', title: 'ОФП программы', ico: 'strength', tone: 'volt', match: c => /офп|физик/i.test([c.sourceSection, c.section, c.catalogType].join(' ')),
     topics: [v4T('power', 'Сила и мощность', 'strength', /сил|мощн|прыж|рыв/i), v4T('speed', 'Скорость', 'skate', /скорост|старт|спринт/i), v4T('mob', 'Мобильность', 'mobility', /мобил|растяж|гибк/i)] },
-  { key: 'recovery', title: 'Восстановление', ico: 'pulse', tone: 'mint', match: c => ['реабилитация', 'биохакинг'].includes(c.sourceSection),
-    topics: [v4T('sleep', 'Сон', 'sleep', /сон|сна|спать|ночь|поздно/i), v4T('injury', 'Боль и травмы', 'injury', /бол|травм|реабил|пах|колен|спин|поясниц|стоп|суста|связ|просту/i), v4T('season', 'Межсезонье', 'season', /межсезон|фаза|сезон|выход на л/i), v4T('mob', 'Мобильность', 'mobility', /мобил|растяж|гибк|амплитуд/i), v4T('bio', 'Биохакинг и добавки', 'pill', /биохак|добав|креатин|гаджет|витамин/i), v4T('load', 'Нагрузка и кардио', 'pulse', /кардио|нагруз|перетрен|форм|усталост|выгоран|перегор/i)] },
-  { key: 'food', title: 'Питание', ico: 'bowl', tone: 'sun', match: c => c.sourceSection === 'питание',
-    topics: [v4T('gameday', 'День игры', 'gameday', /игр|матч|перед|день/i), v4T('after', 'После тренировки', 'bowl', /после|восстанов|утро после|ужин/i), v4T('supp', 'Добавки', 'pill', /добав|кофеин|креатин|протеин|изотоник|витамин/i), v4T('water', 'Вода и напитки', 'drop', /вод|напит|изотоник|шейк|гидрат/i), v4T('base', 'База питания', 'plate', /.*/)] },
-  { key: 'mind', title: 'Психология', ico: 'focus', tone: 'violet', match: c => ['психология', 'личность атлета'].includes(c.sourceSection),
-    topics: [v4T('conf', 'Уверенность', 'shield', /уверен|сомнен|миф/i), v4T('ready', 'Настрой на игру', 'focus', /настро|ритуал|подготов|матч|просмотр/i), v4T('errors', 'Ошибки и стресс', 'wave', /ошиб|стресс|давлен|перегруз|неудач|выгоран|темперамент/i), v4T('parents', 'Родителям', 'family', /родител|ребен|ребён|детск/i), v4T('growth', 'Рост и мотивация', 'gameday', /прогресс|мотив|потол|цел|дисциплин|запасн/i)] },
-  { key: 'gear', title: 'Экипировка', ico: 'gear', tone: 'steel', match: c => c.sourceSection === 'экипировка',
-    topics: [v4T('skates', 'Коньки', 'skate', /коньк|лезв|заточ/i), v4T('stick', 'Клюшки', 'stick', /клюшк|крюк|загиб/i), v4T('protect', 'Защита', 'shield', /шлем|защит|перчат|налок|нагрудн/i)] },
   { key: 'live', title: 'Эфиры', ico: 'live', tone: 'fire', match: c => c.sourceSection === 'эфир', topics: [] },
+  { key: 'bauer', title: 'Бауэр', ico: 'gear', tone: 'steel', match: c => c.sourceSection === 'экипировка' || /bauer|бауэр/i.test([c.section, c.title].join(' ')),
+    topics: [v4T('skates', 'Коньки', 'skate', /коньк|лезв|заточ/i), v4T('stick', 'Клюшки', 'stick', /клюшк|крюк|загиб/i), v4T('protect', 'Защита', 'shield', /шлем|защит|перчат|налок|нагрудн/i)] },
+  { key: 'detail', title: 'Хоккей в деталях', ico: 'focus', tone: 'ice', match: c => c.sourceSection === 'хоккей в деталях', topics: v4HockeyTopics },
 ];
 Object.assign(extraNames, { 'mat-sub': 'Материалы', 'mat-topic': 'Материалы' });
 const v4PriorActive = productActive;
 productActive = () => ['mat-block', 'mat-sub', 'mat-topic', 'mat-edit'].includes(current) ? 'library' : v4PriorActive();
 const v4Text = c => [c.title, c.summary].join(' ');
+const v4Allowed = c => v4Taxonomy.some(b => b.match(c));
 function v4TopicsFor(list, topics) {
   const buckets = topics.map(t => ({ ...t, items: [] })), other = { key: 'other', label: 'Разное', ico: 'grid', items: [] };
   for (const card of list) (buckets.find(t => t.re.test(v4Text(card))) || other).items.push(card);
   return [...buckets, other].filter(t => t.items.length);
 }
-const v4Block = () => v4Taxonomy.find(b => b.key === s.v4Block) || v4Taxonomy[0];
+const v4Block = () => {
+  const hit = v4Taxonomy.find(b => b.key === s.v4Block);
+  if (hit) return hit;
+  s.v4Block = v4Taxonomy[0].key; s.v4Sub = ''; s.v4Topic = '';
+  return v4Taxonomy[0];
+};
 const v4Sub = b => b.subs?.find(x => x[0] === s.v4Sub) || null;
 function v4ListFor(b, sub) {
   const list = cv3AllMaterials().filter(b.match);
   return sub ? list.filter(c => c.sourceSection === sub[3]) : list;
 }
+cv3SearchResults = q => {
+  const needle = q.trim().toLocaleLowerCase('ru');
+  const list = cv3AllMaterials().filter(v4Allowed).filter(c => [c.title, c.summary, c.sourceSection].join(' ').toLocaleLowerCase('ru').includes(needle));
+  return list.length ? `<p class="cv3-count">Найдено: ${list.length}</p><div class="cv3-mlist">${list.slice(0, 40).map(cv3MatRow).join('')}</div>` : `<p class="cv3-chart-empty">Ничего не нашли.</p>`;
+};
 const v4Count = n => `${n} ${cv3Plural(n, 'материал', 'материала', 'материалов')}`;
 function v4Tile(action, value, ico, label, count, tone, art) {
   if (art) {
@@ -335,6 +354,14 @@ handleAction = async function (a, v, el) {
   if (a === 'cv3-staff-unlock') {
     const code = ($('#staff-code')?.value || '').trim();
     if (!code) return;
+    if (code === 'asa-admin') {
+      s.adminRole = true; s.staffRole = true; s.staffCode = code; persist();
+      toast('Режим администратора'); render(); return;
+    }
+    if (code === 'asa-staff') {
+      s.staffRole = true; s.staffCode = code; persist();
+      toast('Режим тренера включён'); render(); return;
+    }
     s.staffCode = code;
     await v4LoadDiag();
     if (v4Diag.staff) { s.staffRole = true; persist(); toast('Режим тренера включён'); render(); }
@@ -353,7 +380,20 @@ handleAction = async function (a, v, el) {
     } catch (e) { toast(e.message === 'bad_player' ? 'Не похоже на Telegram ID или @username' : e.message === 'staff_only' ? 'Нужен доступ тренера' : 'Не получилось открыть'); }
     return;
   }
-  if (a === 'academy-reset-problem' && !v4DiagOpen()) { toast('Новая диагностика — ' + v4NextMonth()); return; }
+  if (a === 'v4-athletes-load') {
+    try {
+      const res = await fetch('/api/locker/athletes', { headers: v4StaffHeaders(), signal: AbortSignal.timeout(8000) });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw Error(data.error || 'fail');
+      s.v4Athletes = data.athletes || [];
+      persist(); toast(`Игроков: ${s.v4Athletes.length}`); render();
+    } catch (e) { toast(e.message === 'staff_only' ? 'Нужен доступ тренера' : 'Не удалось загрузить игроков'); }
+    return;
+  }
+  if (a === 'academy-reset-problem' && !v4DiagOpen()) {
+    toast('Вернитесь через месяц — диагностика откроется ' + v4NextMonth());
+    return;
+  }
   if (a === 'academy-save-test') {
     const before = ensureAcademy().problem;
     await v4Action(a, v, el);

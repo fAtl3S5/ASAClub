@@ -8,6 +8,8 @@ import { sfx, clubGoalJingle } from './HockeySound';
 import { useReducedMotion } from './HockeyUi';
 import { MatchStage } from './match3d/MatchStage';
 import { useGameViewport } from '../lib/gameViewport';
+import { emitStoryProgress } from '../story/events';
+import { recordStoryMatch, storyUidFromTelegram } from '../story/storage';
 import '../hm6-match.css';
 import '../hm7-play.css';
 import '../hm8-match.css';
@@ -19,6 +21,11 @@ export function MatchPortal({ children }: { children: ReactNode }) {
 }
 
 const errText = (e: unknown) => (e as Error).message || 'Не получилось. Попробуйте ещё раз.';
+
+function reportCampaignMatch(match: LadderPlayed['match']) {
+  const { opponent, score, won } = match;
+  if (recordStoryMatch(storyUidFromTelegram(), { opponent, score, won })) emitStoryProgress('match_played');
+}
 
 // The five tactics: one plain line, one plus, one minus. They say what the engine really does (hockey_sim.TACTICS).
 export const TACTICS: { id: Tactic; title: string; short: string; line: string; plus: string; minus: string; Icon: LucideIcon }[] = [
@@ -297,7 +304,10 @@ export default function HockeyMatchScreen({ data, onClose, onFinished }: Props) 
     setM(r);
     setEvents(prev => (all ? r.events : [...prev, ...r.events]));
     setNextTactic(r.tactic); setNextGoalie(r.goalie); setTimeoutOn(false);
-    if (r.done && r.match) setFinal(r as LadderPlayed);
+    if (r.done && r.match) {
+      reportCampaignMatch(r.match);
+      setFinal(r as LadderPlayed);
+    }
   }, []);
 
   const start = async () => {
@@ -314,7 +324,11 @@ export default function HockeyMatchScreen({ data, onClose, onFinished }: Props) 
   const quick = async () => {
     if (busy) return;
     setBusy(true); setError(''); haptic('medium');
-    try { onFinished(await ladderApi.play(tactic), false); }
+    try {
+      const result = await ladderApi.play(tactic);
+      reportCampaignMatch(result.match);
+      onFinished(result, false);
+    }
     catch (e) { setError(errText(e)); setBusy(false); }
   };
   const resume = async () => {

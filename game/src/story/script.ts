@@ -1,3 +1,8 @@
+import { FOUNDING_SEASON } from './foundingSeason';
+import type { StoryChapterId } from './chapters';
+import { FOUNDING_OFFER, type InterviewAnswer, type InterviewGear } from './foundingProfile';
+import type { StoryMatchSlot } from './storage';
+
 export type Emotion = 'neutral' | 'happy' | 'serious' | 'angry' | 'surprise';
 export type SpeakerId = 'system' | 'hero' | 'mikhail' | 'usaty' | 'sanya' | 'roman' | 'shadow';
 
@@ -5,6 +10,7 @@ export type StoryChoice = {
   id: string;
   label: string;
   next: string;
+  interview?: InterviewAnswer;
   effects?: Array<{ flag: string; value?: boolean | string; bump?: [string, number] }>;
   /** Soft lock: hide this answer unless the save matches. */
   require?: {
@@ -22,16 +28,22 @@ export type StoryMissionSpec = {
   cta: string;
   title: string;
   hint: string;
+  matchSlot?: StoryMatchSlot;
 };
 
 export type StoryScene = {
   id: string;
-  kind?: 'dialog' | 'name' | 'club' | 'ending' | 'offer' | 'confirm' | 'mission' | 'summary';
+  kind?: 'dialog' | 'name' | 'club' | 'ending' | 'offer' | 'confirm' | 'mission' | 'summary' | 'gear';
+  chapter?: StoryChapterId;
+  cue?: 'tv' | 'phone' | 'failure';
+  continueLabel?: string;
   bg?: string;
   speaker?: SpeakerId;
   emotion?: Emotion;
   /** Full-bleed comic panel under `public/story/panels/`. */
   panel?: string;
+  /** Skip this insert if the player didn't bring the corresponding item. */
+  needsGear?: InterviewGear;
   text: string;
   choices?: StoryChoice[];
   next?: string;
@@ -80,8 +92,9 @@ const panel = (id: string) => storyAsset(`panels/${id}.jpg`);
 
 /** Comic panel for a story beat; empty for offer/name form steps. */
 export function storyPanel(scene: StoryScene): string {
-  if (scene.kind === 'offer' || scene.kind === 'name' || scene.input === 'heroName') return '';
   if (scene.panel) return storyAsset(scene.panel);
+  if (scene.kind === 'name' || scene.input === 'heroName') return '';
+  if (scene.kind === 'offer') return storyOfferKeyArt;
   return panel(scene.id);
 }
 
@@ -90,6 +103,7 @@ export function storyPanel(scene: StoryScene): string {
  * with real manager missions woven between beats (not instead of them).
  */
 export const STORY: Record<string, StoryScene> = {
+  ...FOUNDING_SEASON,
   /* —— Завязка —— */
   offer: {
     id: 'offer', kind: 'offer', speaker: 'system', bg: 'arena',
@@ -103,15 +117,15 @@ export const STORY: Record<string, StoryScene> = {
     id: 'skip1', kind: 'confirm', speaker: 'system', bg: 'night', panel: 'panels/skip1.jpg',
     text: 'Точно без истории?\nПока клуб не создан — ещё можно вернуться. После создания этот пролог уже не откроется.',
     choices: [
-      { id: 'back', label: 'Ладно, давай сюжет', next: 'offer' },
+      { id: 'back', label: 'Ладно, давай сюжет', next: FOUNDING_OFFER },
       { id: 'more', label: 'Да, без сюжета', next: 'skip2' },
     ],
   },
   skip2: {
-    id: 'skip2', kind: 'confirm', speaker: 'system', bg: 'night', panel: 'panels/skip2.jpg',
+    id: 'skip2', kind: 'confirm', speaker: 'system', bg: 'night', panel: 'panels/early_end.jpg',
     text: 'Последний раз.\nСоздашь клуб вручную — звонок Черкасова, Усатый, Саня и вся эта каша останутся за кадром.',
     choices: [
-      { id: 'back', label: 'Стоп. Хочу сюжет', next: 'offer' },
+      { id: 'back', label: 'Стоп. Хочу сюжет', next: FOUNDING_OFFER },
       { id: 'yes', label: 'Ок, без сюжета', next: '__skip_editor__' },
     ],
   },
@@ -289,7 +303,7 @@ export const STORY: Record<string, StoryScene> = {
       next: 'house_back',
       cta: 'Открыть дом менеджера',
       title: 'Дом',
-      hint: 'Зайди в дом, осмотри комнаты / поставь вещь, затем вернись к сюжету.',
+      hint: '1) Открой дом  2) Осмотри комнаты или поставь вещь  3) Жми «К сюжету» наверху.',
     },
   },
   house_back: {
@@ -305,7 +319,7 @@ export const STORY: Record<string, StoryScene> = {
       next: 'sanya',
       cta: 'Открыть раздевалку',
       title: 'Раздевалка',
-      hint: 'Осмотри раздевалку, затем вернись к сюжету.',
+      hint: '1) Открой раздевалку  2) Походи по шкафам / уюту  3) Жми «К сюжету».',
     },
   },
 
@@ -349,7 +363,7 @@ export const STORY: Record<string, StoryScene> = {
       next: 'starter_back',
       cta: 'Открыть паки',
       title: 'Стартовый пак',
-      hint: 'Забери стартовый набор или открой пак, затем вернись к сюжету.',
+      hint: '1) Открой «Паки»  2) Забери стартовый набор (или открой пак)  3) Жми «К сюжету».',
     },
   },
   starter_back: {
@@ -379,7 +393,7 @@ export const STORY: Record<string, StoryScene> = {
       next: 'mission_collection',
       cta: 'Открыть каталог',
       title: 'Каталог',
-      hint: 'Посмотри / купи игрока, затем вернись к сюжету.',
+      hint: '1) Открой «Каталог»  2) Полистай / купи при желании  3) Жми «К сюжету».',
     },
   },
   mission_collection: {
@@ -390,7 +404,7 @@ export const STORY: Record<string, StoryScene> = {
       next: 'mission_squad',
       cta: 'Открыть коллекцию',
       title: 'Коллекция',
-      hint: 'Зайди в коллекцию, затем вернись к сюжету.',
+      hint: '1) Открой коллекцию  2) Глянь своих игроков  3) Жми «К сюжету».',
     },
   },
   mission_squad: {
@@ -401,7 +415,7 @@ export const STORY: Record<string, StoryScene> = {
       next: 'fight',
       cta: 'Открыть состав',
       title: 'Состав',
-      hint: 'Расставь игроков в составе, затем вернись к сюжету.',
+      hint: '1) Открой состав  2) Поставь игроков на роли  3) Жми «К сюжету».',
     },
   },
 
@@ -451,7 +465,7 @@ export const STORY: Record<string, StoryScene> = {
       next: 'sponsor_intro',
       cta: 'Открыть рынок',
       title: 'Рынок',
-      hint: 'Загляни на рынок трансферов, затем вернись к сюжету.',
+      hint: '1) Открой рынок  2) Глянь цены  3) Жми «К сюжету».',
     },
   },
   sponsor_intro: {
@@ -532,7 +546,7 @@ export const STORY: Record<string, StoryScene> = {
       next: 'base_back',
       cta: 'Открыть базу и арену',
       title: 'База / арена',
-      hint: 'Зайди на базу клуба, сделай действие, затем вернись к сюжету.',
+      hint: '1) Открой базу / арену  2) Глянь здания или сделай шаг  3) Жми «К сюжету».',
     },
   },
   base_back: {
@@ -548,7 +562,7 @@ export const STORY: Record<string, StoryScene> = {
       next: 'match',
       cta: 'Открыть сезон · сыграть',
       title: 'Первый матч',
-      hint: 'В сезоне сыграй матч (PvE), затем вернись к сюжету.',
+      hint: '1) Открой сезон  2) Сыграй матч лестницы  3) Жми «К сюжету».',
     },
   },
   match: {
@@ -594,7 +608,7 @@ export const STORY: Record<string, StoryScene> = {
       next: 'mission_perks',
       cta: 'Открыть достижения',
       title: 'Достижения',
-      hint: 'Забери награды в достижениях, затем вернись к сюжету.',
+      hint: '1) Открой достижения  2) Забери награду, если есть  3) Жми «К сюжету».',
     },
   },
   mission_perks: {
@@ -605,7 +619,7 @@ export const STORY: Record<string, StoryScene> = {
       next: 'act6',
       cta: 'Открыть перки',
       title: 'Перки',
-      hint: 'Купи / надень перк в магазине, затем вернись к сюжету.',
+      hint: '1) Открой перки в магазине  2) Купи или надень  3) Жми «К сюжету».',
     },
   },
 
@@ -657,7 +671,7 @@ export const STORY: Record<string, StoryScene> = {
       next: 'crisis',
       cta: 'Усилить раздевалку',
       title: 'Быт раздевалки',
-      hint: 'Улучши раздевалку (уют / мебель), затем вернись к сюжету.',
+      hint: '1) Открой раздевалку  2) Подними уют или поставь мебель  3) Жми «К сюжету».',
     },
   },
 
@@ -699,7 +713,7 @@ export const STORY: Record<string, StoryScene> = {
       next: 'final_call',
       cta: 'К решающему матчу · сезон',
       title: 'Решающий матч',
-      hint: 'Сыграй матч в сезоне, затем вернись к сюжету.',
+      hint: '1) Открой сезон  2) Сыграй ещё один матч  3) Жми «К сюжету».',
     },
   },
   final_call: {
