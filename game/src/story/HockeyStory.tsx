@@ -73,6 +73,20 @@ function choiceClass(scene: StoryScene, choice: StoryChoice, index: number) {
   return undefined;
 }
 
+function preparePanel(url: string, priority: 'auto' | 'low') {
+  const image = new Image();
+  image.fetchPriority = priority;
+  const ready = new Promise<void>((resolve) => {
+    image.onerror = () => resolve();
+    image.onload = () => {
+      if (typeof image.decode === 'function') void image.decode().then(resolve, resolve);
+      else resolve();
+    };
+  });
+  image.src = url;
+  return { url, image, ready };
+}
+
 export function HockeyStory({ uid, initialClub, onSkipToEditor, onMissionStart, onComplete }: Props) {
   const navigate = useNavigate();
   const [save, setSave] = useState<StorySave>(() => {
@@ -94,8 +108,8 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onMissionStart, 
   const [readyScene, setReadyScene] = useState<string | null>(null);
   const [leaving, setLeaving] = useState(false);
   const [chapterCard, setChapterCard] = useState<null | { title: string; line: string; n: number }>(null);
-  const transition = useRef<number | null>(null);
-  const warmed = useRef(new Set<string>());
+  const transition = useRef<null | { timer: number }>(null);
+  const warmed = useRef<ReturnType<typeof preparePanel> | null>(null);
 
   const resolved = useMemo(() => resolveScene(save), [save]);
   const scene = resolved.scene;
@@ -137,21 +151,17 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onMissionStart, 
       document.body.style.overflow = prev;
       ambience.stop();
       music.stop();
-      if (transition.current !== null) window.clearTimeout(transition.current);
+      if (transition.current) window.clearTimeout(transition.current.timer);
+      transition.current = null;
     };
   }, []);
 
   // Warm only the next unambiguous panel; branches load once the player picks one.
   useEffect(() => {
     const next = scene.next && STORY[scene.next];
-    if (!next || scene.choices?.length) return;
-    const url = storyPanel(next);
-    if (!url || url === panelSrc || warmed.current.has(url)) return;
-    const image = new Image();
-    image.fetchPriority = 'low';
-    image.onload = () => warmed.current.add(url);
-    image.src = url;
-    return () => { image.onload = null; };
+    const url = next && !scene.choices?.length ? storyPanel(next) : '';
+    if (!url || url === panelSrc) warmed.current = null;
+    else if (warmed.current?.url !== url) warmed.current = preparePanel(url, 'low');
   }, [scene, panelSrc]);
 
   // Ambient bed by scene backdrop — arena murmur on ice/arena, quiet elsewhere.
@@ -215,18 +225,35 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onMissionStart, 
     }
     // The animation is cosmetic: closing the app mid-fade still resumes at the committed scene.
     const stored = saveStory(uid, grantUnlocks(uid, next, unlocksForScene(next.sceneId, next.flags)));
+    const pending = { timer: 0 };
+    transition.current = pending;
     const show = () => {
+      if (transition.current !== pending) return;
+      window.clearTimeout(pending.timer);
       transition.current = null;
       setRevealedScene(null);
       setReadyScene(null);
       setSave(stored);
       setLeaving(false);
     };
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) show();
-    else {
-      setLeaving(true);
-      transition.current = window.setTimeout(show, 520);
-    }
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const upcoming = STORY[stored.sceneId];
+    const url = upcoming ? storyPanel(upcoming) : '';
+    const prep = url && url !== panelSrc
+      ? (warmed.current?.url === url ? warmed.current : preparePanel(url, 'auto'))
+      : null;
+    if (reduced && !prep) { show(); return; }
+    setLeaving(true);
+    const earliest = performance.now() + (reduced ? 0 : 240);
+    // Keep the old image visible while the next loads, with a fallback for slow or failed requests.
+    pending.timer = window.setTimeout(show, prep ? 800 : 240);
+    if (prep) void prep.ready.then(() => {
+      if (transition.current !== pending) return;
+      window.clearTimeout(pending.timer);
+      const delay = earliest - performance.now();
+      if (delay <= 0) show();
+      else pending.timer = window.setTimeout(show, delay);
+    });
   }
 
   function onChoice(choice: StoryChoice) {
