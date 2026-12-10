@@ -64,35 +64,48 @@ export function StoryMissionBar() {
   const here = new URLSearchParams(location.search);
   const onTarget = location.pathname === missionPath && [...new URLSearchParams(missionSearch)].every(([key, value]) => here.get(key) === value);
 
+  const primary = done
+    ? { label: 'К сюжету · задание сделано', action: () => {
+      sfx.ui('reward');
+      completeStoryMission(storyUidFromTelegram());
+      navigate('/cardgame?tab=play&storyResume=1', { replace: true });
+    } }
+    : onTarget
+      ? { label: checkLabel ? `Сделай: ${checkLabel}` : 'Сделай действие в этом разделе', action: null }
+      : { label: 'К заданию', action: () => { sfx.ui('open'); navigate(save.mission!.route); } };
+
   return (
     <div className={`hm-story-mission${done ? ' is-ready' : ''}`} role="status">
       <div>
-        <b>Кампания · {title}</b>
+        <b>Сейчас · {title}</b>
         <p>{progressHint || hint}</p>
         {checkLabel ? (
           <p className="hm-story-mission__check">
-            {done ? `Готово: ${checkLabel}` : `В процессе: ${checkLabel}`}
+            {done ? `Готово: ${checkLabel}` : `Нужно: ${checkLabel}`}
           </p>
         ) : null}
       </div>
-      {!onTarget && !done && (
-        <button type="button" className="hm-story-mission__btn" onClick={() => navigate(save.mission!.route)}>
-          К заданию
-        </button>
-      )}
-      <button
-        type="button"
-        className="hm-story-mission__btn"
-        onClick={() => {
-          sfx.prepare();
-          sfx.ui(done ? 'reward' : 'open');
-          const uid = storyUidFromTelegram();
-          completeStoryMission(uid);
-          navigate('/cardgame?tab=play&storyResume=1', { replace: true });
-        }}
-      >
-        {done ? 'Задание сделано · к сюжету' : save.mission.matchSlot ? 'Продолжить без результата' : 'Вернуться к сюжету'}
-      </button>
+      <div className="hm-story-mission__actions">
+        {primary.action ? (
+          <button type="button" className="hm-story-mission__btn" onClick={primary.action}>{primary.label}</button>
+        ) : (
+          <p className="hm-story-mission__wait">{primary.label}</p>
+        )}
+        {!done && (
+          <button
+            type="button"
+            className="hm-story-mission__btn is-soft"
+            onClick={() => {
+              sfx.prepare();
+              sfx.ui('open');
+              completeStoryMission(storyUidFromTelegram());
+              navigate('/cardgame?tab=play&storyResume=1', { replace: true });
+            }}
+          >
+            {save.mission.matchSlot ? 'Продолжить без результата' : 'Вернуться к сюжету'}
+          </button>
+        )}
+      </div>
     </div>
   );
 }

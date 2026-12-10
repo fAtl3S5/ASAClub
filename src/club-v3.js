@@ -190,7 +190,7 @@ const cv3Blocks = [
 ];
 const cv3MatOverrides = () => (s.cv3MatOverrides ||= {});
 const cv3AllMaterials = () => academyMaterials.materials.map(c => ({ ...c, ...cv3MatOverrides()[c.id] }));
-const cv3IsStaff = () => !!(s.staffRole || (typeof accessIsStaff === 'function' && accessIsStaff()));
+const cv3IsStaff = () => !!(s.staffRole || s.adminRole || (typeof accessIsStaff === 'function' && accessIsStaff()));
 const cv3PriorActive = productActive;
 productActive = () => ['mat-block', 'mat-edit'].includes(current) ? 'library' : cv3PriorActive();
 function cv3MatRow(card) {
@@ -488,7 +488,16 @@ views.profile = () => {
     <div class="cv3-card-actions">${goBtn(`${icon('settings', 16)} Редактировать карточку`, 'card-edit', 'primary')}${actionBtn(`${icon('send', 16)} Поделиться`, 'cv3-card-share', 'secondary')}</div>
     ${goals.length || c.idol ? `<section class="cv3-block"><div class="cv3-block__head"><h2>Цели на сезон</h2></div>${goals.length ? `<ol class="cv3-goals">${goals.map(g => `<li>${esc(g)}</li>`).join('')}</ol>` : ''}${c.idol ? `<p class="cv3-muted">Кумир: <b>${esc(c.idol)}</b></p>` : ''}</section>` : ''}
     <nav class="cv3-menu" aria-label="Личный кабинет">
-      ${[['heart', 'Личное дело', 'dossier', 'Все замеры и сравнение'], ['stats', 'Мой прогресс', '11', 'Графики и диаграммы'], ['layers', 'Мои заметки', 'notes', 'Наблюдения к заданиям'], ['shield', 'Доступ и подписка', 'subscription', ensureAccess().plan === 'game_only' ? 'Только ASA Game' : 'Club + ASA Game'], ['settings', 'Настройки', 'settings', 'Имя, тема, уведомления'], ['info', 'О приложении', 'about', '']].map(([ic, label, id, hint]) => `<button class="cv3-menu__row" data-action="go" data-value="${id}">${icon(ic, 18)}<span><b>${label}</b>${hint ? `<small>${esc(hint)}</small>` : ''}</span>${icon('chevron', 16)}</button>`).join('')}
+      ${[
+        ['heart', 'Личное дело', 'dossier', 'Все замеры и сравнение'],
+        ['stats', 'Мой прогресс', '11', 'Графики и диаграммы'],
+        ['layers', 'Мои заметки', 'notes', 'Наблюдения к заданиям'],
+        ['shield', 'Доступ и подписка', 'subscription', ensureAccess().plan === 'game_only' ? 'Только ASA Game' : 'Club + ASA Game'],
+        ['user', 'Кабинет тренера', 'staff-desk', (typeof accessIsCoach === 'function' && accessIsCoach()) || s.staffRole || s.adminRole ? 'Диагностика и игроки' : 'Вход по коду тренера'],
+        ['lock', 'Кабинет администратора', 'admin-desk', s.adminRole ? 'Доступ и контент Club' : 'Вход по коду администратора'],
+        ['settings', 'Настройки', 'settings', 'Имя, тема, уведомления'],
+        ['info', 'О приложении', 'about', ''],
+      ].map(([ic, label, id, hint]) => `<button class="cv3-menu__row" data-action="go" data-value="${id}">${icon(ic, 18)}<span><b>${label}</b>${hint ? `<small>${esc(hint)}</small>` : ''}</span>${icon('chevron', 16)}</button>`).join('')}
     </nav>
     ${asaTelegram?.user ? `<p class="cv3-note">${icon('check', 14)} Telegram подключён${asaTelegram.user.username ? ' · @' + esc(asaTelegram.user.username) : ''}</p>` : ''}
     ${localNotice()}
@@ -602,8 +611,18 @@ handleAction = async function (a, v, el) {
   }
   if (a === 'cv3-staff-unlock') {
     const code = ($('#staff-code')?.value || v || '').trim();
-    if (code === 'asa-staff') { s.staffRole = true; persist(); toast('Режим тренера'); render(); }
-    else toast('Неверный код');
+    if (code === 'asa-staff' || code === 'asa-admin') {
+      s.staffRole = true;
+      if (code === 'asa-admin') s.adminRole = true;
+      persist(); toast(code === 'asa-admin' ? 'Режим администратора' : 'Режим тренера'); render();
+    } else toast('Неверный код');
+    return;
+  }
+  if (a === 'access-admin-unlock') {
+    const code = ($('#admin-code')?.value || v || '').trim();
+    if (code === 'asa-admin') {
+      s.adminRole = true; s.staffRole = true; persist(); toast('Режим администратора'); render();
+    } else toast('Неверный код');
     return;
   }
   if (a === 'cv3-block') { s.cv3Block = v; s.cv3Sub = ''; s.cv3Shown = 20; s.cv3OpenGroups = []; persist(); navigate('mat-block'); return; }

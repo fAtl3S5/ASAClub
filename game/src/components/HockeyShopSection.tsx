@@ -100,6 +100,8 @@ export default function HockeyShopSection({ onChanged, view = 'store' }: { onCha
   const catalogue = view === 'store' && page === 'players';
   useEffect(() => {
     if (!catalogue) return undefined;
+    try { sessionStorage.setItem('asa-story-catalog', '1'); } catch { /* ignore */ }
+    emitStoryProgress('catalog_visited');
     const t = window.setTimeout(() => { void loadPlayers(); }, 250);
     return () => window.clearTimeout(t);
   }, [position, query, catalogue, filters]);

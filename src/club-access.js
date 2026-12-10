@@ -62,7 +62,7 @@ function accessProductActive() {
   if (['library', 'saved', 'material-card'].includes(current)) return 'library';
   if (current === 'locker' || current === '13') return 'locker';
   if (current === '16') return '16';
-  if (current === 'subscription' || current === 'access') return 'profile';
+  if (current === 'subscription' || current === 'access' || current === 'staff-desk' || current === 'admin-desk') return 'profile';
   return 'profile';
 }
 function accessQueueReward(kind, key, meta = {}) {
@@ -193,12 +193,79 @@ function accessSubscriptionView() {
   `);
 }
 
-Object.assign(extraNames, { subscription: 'Доступ', access: 'Доступ' });
+Object.assign(extraNames, { subscription: 'Доступ', access: 'Доступ', 'staff-desk': 'Кабинет тренера', 'admin-desk': 'Кабинет администратора' });
 ensureAccess();
 accessApplyTabs();
 
+function accessIsStaff() {
+  return !!(s.staffRole || s.adminRole || (typeof v4Diag !== 'undefined' && v4Diag.staff));
+}
+function accessIsAdmin() {
+  return !!s.adminRole;
+}
+function accessIsCoach() {
+  return accessIsStaff();
+}
+
 views.subscription = accessSubscriptionView;
 views.access = accessSubscriptionView;
+
+/** Coach desk: diagnostics unlock, athlete list, materials edit entry. */
+views['staff-desk'] = () => {
+  if (!accessIsCoach()) {
+    return page(`${title('Кабинет тренера', 'Нужен код тренера или доступ из Telegram.')}
+      <div class="card"><p class="subtitle">Введите код тренера, чтобы открыть диагностику игрокам и править материалы.</p>
+      <div class="v4-staff__row"><input id="staff-code" class="field" placeholder="Код тренера" autocomplete="off">${actionBtn('Войти', 'cv3-staff-unlock', 'primary')}</div></div>
+      ${goBtn('Назад', 'profile', 'secondary wide')}`);
+  }
+  const kids = (s.v4Athletes || []).slice(0, 12);
+  return page(`${title('Кабинет тренера', 'Диагностика, игроки и материалы.')}
+    <div class="card"><div class="eyebrow">СЕГОДНЯ</div><h3>Что сделать</h3>
+      <ol class="v4-howto"><li>Открой диагностику нужному игроку</li><li>Проверь материалы ОФП / эфиры / Бауэр / хоккей в деталях</li><li>Загляни в Раздевалку — ленту и стикеры</li></ol>
+    </div>
+    <div class="card"><b>Диагностика игроку</b><p class="subtitle">Откроет новую диагностику на 7 дней.</p>
+      <div class="v4-staff__row"><input id="v4-diag-player" class="field" placeholder="Telegram ID или @username" autocomplete="off">${actionBtn('Открыть', 'v4-diag-unlock', 'primary')}</div>
+      ${actionBtn('Обновить список игроков', 'v4-athletes-load', 'link-inline')}
+    </div>
+    <div class="card"><b>Игроки</b>
+      ${kids.length ? `<div class="v4-staff__kids">${kids.map(a => `<div class="v4-staff__kid"><span><strong>${esc(a.name)}</strong><small>${esc(a.age || '—')}${a.team ? ' · ' + esc(a.team) : ''}</small></span><em>${esc(a.parent || '')}</em></div>`).join('')}</div>` : '<p class="subtitle">Список пуст. Нажми «Обновить список игроков».</p>'}
+    </div>
+    <div class="access-reward-actions">
+      ${goBtn('Материалы', 'library', 'primary wide')}
+      ${goBtn('Раздевалка', 'locker', 'secondary wide')}
+      ${goBtn('Диагностика', 'diagnose', 'secondary wide')}
+      ${accessIsAdmin() ? goBtn('Кабинет администратора', 'admin-desk', 'link-inline') : ''}
+    </div>
+    ${goBtn('В профиль', 'profile', 'link-inline')}
+  `);
+};
+
+/** Admin desk: broader Club controls — coach tools plus access and content. */
+views['admin-desk'] = () => {
+  if (!accessIsAdmin()) {
+    return page(`${title('Кабинет администратора', 'Нужен код администратора.')}
+      <div class="card"><p class="subtitle">Админ видит кабинет тренера и управление доступом Club.</p>
+      <div class="v4-staff__row"><input id="admin-code" class="field" placeholder="Код администратора" autocomplete="off">${actionBtn('Войти', 'access-admin-unlock', 'primary')}</div></div>
+      ${goBtn('Кабинет тренера', 'staff-desk', 'secondary wide')}
+      ${goBtn('Назад', 'profile', 'link-inline')}`);
+  }
+  const plan = accessPlan();
+  return page(`${title('Кабинет администратора', 'Доступ, контент и тренерские инструменты.')}
+    <div class="card result-card"><div class="eyebrow">ДОСТУП CLUB</div><h2>${plan === 'full' ? 'Полный Club + Game' : plan === 'game_only' ? 'Только ASA Game' : 'Нет доступа'}</h2>
+      <p class="subtitle">Тарифы пока переключаются вручную для проверки. Оплата через бота подключится отдельно.</p>
+      ${goBtn('Тарифы и доступ', 'subscription', 'secondary wide')}
+    </div>
+    <div class="card"><b>Контент</b><p class="subtitle">Материалы академии: ОФП, эфиры, Бауэр, хоккей в деталях. Медиа подтянется после выгрузки из Telegram.</p>
+      ${goBtn('Открыть материалы', 'library', 'primary wide')}
+      ${actionBtn('+ Новый материал', 'cv3-mat-new', 'secondary wide')}
+    </div>
+    <div class="card"><b>Команда</b><p class="subtitle">Те же инструменты, что у тренера: диагностика и список игроков.</p>
+      ${goBtn('Кабинет тренера', 'staff-desk', 'secondary wide')}
+      ${goBtn('Раздевалка', 'locker', 'secondary wide')}
+    </div>
+    ${goBtn('В профиль', 'profile', 'link-inline')}
+  `);
+};
 
 const priorAccessActive = productActive;
 productActive = () => accessProductActive() || priorAccessActive();
@@ -209,7 +276,7 @@ navigate = function (id, back = false) {
   accessApplyTabs();
   // Normalize unknown routes before the access gate (app.js would otherwise fall back to Today).
   if (!screens.some(v => v[0] === id) && !extraNames[id] && !views[id]) id = '4';
-  const openAllowed = new Set(['subscription', 'access', 'profile', 'settings', 'welcome', '16']);
+  const openAllowed = new Set(['subscription', 'access', 'profile', 'settings', 'welcome', '16', 'staff-desk', 'admin-desk']);
   if (!accessAllowsClub() && accessClubScreens().has(id) && !openAllowed.has(id)) {
     accessNavigate('subscription', back);
     toast('Этот раздел доступен в полном Club');
@@ -269,6 +336,36 @@ handleAction = async function (action, value, element) {
     else if (last?.reason === 'need_telegram') toast('Откройте Club из Telegram для синхронизации');
     else toast('Пока не удалось синхронизировать — попробуйте позже');
     render();
+    return;
+  }
+  if (action === 'access-admin-unlock') {
+    const code = ($('#admin-code')?.value || value || '').trim();
+    if (!code) return;
+    if (code === 'asa-admin') {
+      s.adminRole = true;
+      s.staffRole = true;
+      persist();
+      toast('Кабинет администратора открыт');
+      navigate('admin-desk');
+      return;
+    }
+    // Same staff API gate: admin code may match STAFF_CODE while ADMIN_CODE is not yet wired.
+    s.staffCode = code;
+    try {
+      if (typeof v4LoadDiag === 'function') await v4LoadDiag();
+      if (typeof v4Diag !== 'undefined' && v4Diag.staff) {
+        s.adminRole = true;
+        s.staffRole = true;
+        persist();
+        toast('Кабинет администратора открыт');
+        navigate('admin-desk');
+        return;
+      }
+    } catch { /* fall through */ }
+    s.staffCode = '';
+    s.adminRole = false;
+    persist();
+    toast('Неверный код администратора');
     return;
   }
   await accessAction(action, value, element);

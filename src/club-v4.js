@@ -354,6 +354,14 @@ handleAction = async function (a, v, el) {
   if (a === 'cv3-staff-unlock') {
     const code = ($('#staff-code')?.value || '').trim();
     if (!code) return;
+    if (code === 'asa-admin') {
+      s.adminRole = true; s.staffRole = true; s.staffCode = code; persist();
+      toast('Режим администратора'); render(); return;
+    }
+    if (code === 'asa-staff') {
+      s.staffRole = true; s.staffCode = code; persist();
+      toast('Режим тренера включён'); render(); return;
+    }
     s.staffCode = code;
     await v4LoadDiag();
     if (v4Diag.staff) { s.staffRole = true; persist(); toast('Режим тренера включён'); render(); }

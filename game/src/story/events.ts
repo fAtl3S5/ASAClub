@@ -2,6 +2,7 @@
 export type StoryMissionEvent =
   | 'starter_claimed'
   | 'pack_opened'
+  | 'catalog_visited'
   | 'squad_placed'
   | 'house_visited'
   | 'house_placed'
@@ -18,6 +19,7 @@ export const STORY_MISSION_PROGRESS_EVENT = 'asa-story-mission-progress';
 const EVENT_LABELS: Record<StoryMissionEvent, string> = {
   starter_claimed: 'Стартовый набор получен',
   pack_opened: 'Пак открыт',
+  catalog_visited: 'Каталог открыт',
   squad_placed: 'Игрок поставлен в состав',
   house_visited: 'Дом открыт',
   house_placed: 'Предмет поставлен в доме',
@@ -54,7 +56,7 @@ export function storyProgressLabel(event: StoryMissionEvent): string {
 /** Map mission titles → events that satisfy them. */
 export const MISSION_EVENTS: Record<string, StoryMissionEvent[]> = {
   'Стартовый пак': ['starter_claimed', 'pack_opened'],
-  'Каталог': ['pack_opened'],
+  'Каталог': ['catalog_visited'],
   'Коллекция': ['pack_opened', 'squad_placed'],
   'Состав': ['squad_placed'],
   'Дом': ['house_visited', 'house_placed'],

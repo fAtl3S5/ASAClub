@@ -542,10 +542,19 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onMissionStart, 
         ) : null}
 
         {scene.kind === 'mission' && scene.mission ? (
-          <button type="button" className="hm-story__next" disabled={leaving || !actionsReady}
-            data-waiting={!actionsReady ? '' : undefined} onClick={startMission}>
-            {scene.mission.cta}
-          </button>
+          <div className="hm-story__quest" data-waiting={!actionsReady ? '' : undefined}>
+            <small>Задание</small>
+            <b>{scene.mission.title}</b>
+            <p>{scene.mission.hint}</p>
+            <ol>
+              <li>Жми кнопку ниже — откроется нужный раздел</li>
+              <li>Сделай шаг из подсказки</li>
+              <li>Вернись кнопкой «К сюжету» наверху</li>
+            </ol>
+            <button type="button" className="hm-story__next" disabled={leaving || !actionsReady} onClick={startMission}>
+              {scene.mission.cta}
+            </button>
+          </div>
         ) : null}
 
         {showChoices ? (
