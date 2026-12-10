@@ -15,7 +15,7 @@ const entry = buildSync({
 const loaded = { exports: {} };
 new Function('module', 'exports', entry)(loaded, loaded.exports);
 const { STORY, FOUNDING_SHOTS, defaultSave, storyPanel, resolveScene, managerStyle, shouldResumeStory, campaignEnding,
-  loadStory, saveStory, recordStoryMatch, completeStoryMission } = loaded.exports;
+  loadStory, saveStory, restartStory, recordStoryMatch, completeStoryMission } = loaded.exports;
 
 test('every founding scene is reachable and has its own illustration', () => {
   const seen = new Set();
@@ -175,6 +175,20 @@ test('active campaign fixtures store one actual result and restore the intended 
     assert.equal(shouldResumeStory(paused, true), false);
     assert.equal(paused.sceneId, back.sceneId);
     assert.deepEqual(paused.matches.final, match);
+    const restarted = restartStory(id, { ...paused, clubName: 'ASA', heroName: 'Глеб', lastChapter: 'finale',
+      history: ['repair'], unlocks: ['badge_founder'], flags: { ...paused.flags, crisis: 'calc' } });
+    const fresh = loadStory(id);
+    assert.equal(fresh.status, 'playing');
+    assert.equal(fresh.sceneId, defaultSave().sceneId);
+    assert.equal(fresh.heroName, '');
+    assert.equal(fresh.clubName, undefined);
+    assert.equal(fresh.lastChapter, undefined);
+    assert.equal(fresh.matches.final, undefined);
+    assert.equal(fresh.flags.crisis, undefined);
+    assert.deepEqual(fresh.gear, []);
+    assert.deepEqual(fresh.history, []);
+    assert.deepEqual(fresh.unlocks, ['badge_founder']);
+    assert.equal(restarted.sceneId, fresh.sceneId);
     data.set(`asa.hm.story.v1:${id}`, JSON.stringify({ status: 'playing', sceneId: 'sponsor', clubName: 'ASA' }));
     assert.equal(loadStory(id).sceneId, 'sponsor');
   } finally {

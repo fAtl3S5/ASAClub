@@ -151,6 +151,11 @@ export function saveStory(uid: string, save: StorySave) {
   return next;
 }
 
+/** Start a fresh comic run without touching the club or previously earned unlocks. */
+export function restartStory(uid: string, previous: StorySave) {
+  return saveStory(uid, { ...defaultSave(), status: 'playing', unlocks: previous.unlocks });
+}
+
 export function clearStory(uid: string) {
   try {
     localStorage.removeItem(KEY(uid));

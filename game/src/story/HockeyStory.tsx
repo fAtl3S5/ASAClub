@@ -25,8 +25,8 @@ import {
 } from './rewards';
 import {
   bump,
-  defaultSave,
   loadStory,
+  restartStory,
   saveStory,
   setForceStory,
   type StoryFlags,
@@ -90,7 +90,7 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onMissionStart, 
   const [save, setSave] = useState<StorySave>(() => {
     const loaded = loadStory(uid);
     if (loaded.status === 'idle' || loaded.status === 'done' || loaded.status === 'skipped' || loaded.sceneId === 'offer') {
-      return saveStory(uid, { ...defaultSave(), unlocks: loaded.unlocks, status: 'playing', sceneId: FOUNDING_OFFER });
+      return restartStory(uid, loaded);
     }
     if ((loaded.status === 'playing' || loaded.status === 'mission') && !STORY[loaded.sceneId]) {
       return saveStory(uid, { ...loaded, status: 'playing', sceneId: FOUNDING_OFFER, mission: undefined });
@@ -111,11 +111,15 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onMissionStart, 
   const [chapterCard, setChapterCard] = useState<null | { title: string; line: string; n: number }>(null);
   const transition = useRef<null | { timer: number }>(null);
   const warmed = useRef<ReturnType<typeof preparePanel> | null>(null);
+  const restartDialog = useRef<HTMLDialogElement>(null);
 
   const resolved = useMemo(() => resolveScene(save), [save]);
   const scene = resolved.scene;
   const typedDone = revealedScene === scene.id;
-  const onTyped = useCallback((done: boolean) => setRevealedScene(done ? scene.id : null), [scene.id]);
+  const onTyped = useCallback((done: boolean, instant?: boolean) => {
+    setRevealedScene(done ? scene.id : null);
+    if (instant) setReadyScene(scene.id);
+  }, [scene.id]);
   const text = resolved.text;
   const hasCharacter = Boolean(scene.speaker && scene.speaker !== 'system' && scene.speaker !== 'hero');
   const who = scene.speaker ? speakerLabel(scene.speaker, save.heroName) : '';
@@ -193,10 +197,10 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onMissionStart, 
   }, [resolved.chapter.id, scene.kind, scene.id, save.lastChapter, uid]);
 
   useEffect(() => {
-    if (!typedDone || !useTypewriter) return undefined;
+    if (!typedDone || !useTypewriter || readyScene === scene.id) return undefined;
     const t = window.setTimeout(() => setReadyScene(scene.id), window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 550);
     return () => window.clearTimeout(t);
-  }, [typedDone, useTypewriter, scene.id]);
+  }, [typedDone, useTypewriter, scene.id, readyScene]);
 
   function persist(next: StorySave) {
     const stored = saveStory(uid, next);
@@ -281,14 +285,13 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onMissionStart, 
   }
 
   function restart() {
-    if (clubLocked || leaving) return;
-    if (!window.confirm('Сбросить сюжет и начать с начала?')) return;
-    const fresh = saveStory(uid, { ...defaultSave(), status: 'playing' });
-    setSave(fresh);
+    if (transition.current !== null || chapterCard) return;
+    restartDialog.current?.close();
+    setSave(restartStory(uid, save));
     setFirstName('');
     setLastName('');
-    setCreatedClub(null);
-    setChapterCard(null);
+    setRevealedScene(null);
+    setReadyScene(null);
   }
 
   function pause() {
@@ -362,9 +365,7 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onMissionStart, 
       ) : null}
 
       <div className="hm-story__top">
-        {!clubLocked && scene.kind === 'offer' ? (
-          <button type="button" onClick={restart}>Заново</button>
-        ) : createdClub ? (
+        {createdClub ? (
           <button type="button" disabled={leaving || !!chapterCard} onClick={pause}>В клуб</button>
         ) : <span />}
         {showHud ? (
@@ -373,10 +374,25 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onMissionStart, 
             <i style={{ width: `${resolved.progress}%` }} />
           </div>
         ) : <span />}
-        {!clubLocked && scene.kind !== 'offer' && scene.kind !== 'summary' ? (
-          <button type="button" disabled={leaving || !!chapterCard} onClick={() => go('skip1')}>Без истории</button>
-        ) : <span />}
+        <div className="hm-story__top-actions">
+          {scene.id !== FOUNDING_OFFER && (
+            <button type="button" disabled={leaving || !!chapterCard}
+              onClick={() => restartDialog.current?.showModal()}>Сюжет заново</button>
+          )}
+          {!clubLocked && scene.kind !== 'offer' && scene.kind !== 'summary' && (
+            <button type="button" disabled={leaving || !!chapterCard} onClick={() => go('skip1')}>Без истории</button>
+          )}
+        </div>
       </div>
+
+      <dialog ref={restartDialog} className="hm-story__restart" aria-labelledby="hm-story-restart-title">
+        <h2 id="hm-story-restart-title">Начать сюжет заново?</h2>
+        <p>Пройденные сцены и решения сбросятся. Клуб, состав и награды останутся.</p>
+        <form method="dialog" className="hm-story__restart-actions">
+          <button type="submit" autoFocus>Отмена</button>
+          <button type="button" onClick={restart}>Начать с начала</button>
+        </form>
+      </dialog>
 
       {showHud ? (
         <div className="hm-story__meters" aria-label="Состояние кампании">
@@ -409,17 +425,17 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onMissionStart, 
               />
               {scene.cue && <span className="hm-story__scene-light" aria-hidden="true" />}
             </div>
-            {!nameForm && <div className="hm-story__bubble" key={`${scene.id}-bubble`}>
-              <div className="hm-story__bubble-head">
-                {portraitSrc ? (
-                  <img className="hm-story__face" src={portraitSrc} alt="" decoding="async" />
+            {!nameForm && (
+              <StoryTypewriter key={scene.id} text={text} className="hm-story__text"
+                containerClassName="hm-story__bubble" onDone={onTyped} paused={!!chapterCard}
+                heading={hasCharacter || scene.speaker === 'system' ? (
+                  <div className="hm-story__bubble-head">
+                    {portraitSrc && <img className="hm-story__face" src={portraitSrc} alt="" decoding="async" />}
+                    <div className="hm-story__who">{hasCharacter ? who : 'ASA'}</div>
+                  </div>
                 ) : null}
-                {hasCharacter || scene.speaker === 'system' ? (
-                  <div className="hm-story__who">{hasCharacter ? who : 'ASA'}</div>
-                ) : null}
-              </div>
-              <StoryTypewriter text={text} className="hm-story__text" onDone={onTyped} />
-            </div>}
+              />
+            )}
           </>
         ) : null}
       </div>
@@ -429,8 +445,9 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onMissionStart, 
         {mode === 'offer' ? (
           <StoryTypewriter key={scene.id} text={text} className="hm-story__text" onDone={onTyped} />
         ) : null}
-        {recapLines && actionsReady ? (
-          <section className="hm-story__recap-wrap" aria-labelledby="campaign-recap-title">
+        {recapLines ? (
+          <section className="hm-story__recap-wrap" data-waiting={!actionsReady ? '' : undefined}
+            aria-labelledby="campaign-recap-title">
             <h2 id="campaign-recap-title">Итоги кампании</h2>
             <ul className="hm-story__recap">
               {recapLines.slice(0, recapHighlights).map((line) => <li key={line}>{line}</li>)}
@@ -446,8 +463,8 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onMissionStart, 
           </section>
         ) : null}
 
-        {scene.kind === 'gear' && actionsReady && (
-          <fieldset className="hm-story__gear" disabled={leaving}>
+        {scene.kind === 'gear' && (
+          <fieldset className="hm-story__gear" disabled={leaving || !actionsReady} data-waiting={!actionsReady ? '' : undefined}>
             <legend>Можно взять несколько вещей</legend>
             {INTERVIEW_GEAR.map((item) => (
               <label key={item.id}>
@@ -524,19 +541,20 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onMissionStart, 
           </div>
         ) : null}
 
-        {scene.kind === 'mission' && scene.mission && actionsReady ? (
-          <button type="button" className="hm-story__next" disabled={leaving} onClick={startMission}>
+        {scene.kind === 'mission' && scene.mission ? (
+          <button type="button" className="hm-story__next" disabled={leaving || !actionsReady}
+            data-waiting={!actionsReady ? '' : undefined} onClick={startMission}>
             {scene.mission.cta}
           </button>
         ) : null}
 
-        {showChoices && actionsReady ? (
-          <div className="hm-story__choices">
+        {showChoices ? (
+          <div className="hm-story__choices" data-waiting={!actionsReady ? '' : undefined}>
             {resolved.choices.map((c, index) => (
               <button
                 key={c.id}
                 type="button"
-                disabled={leaving}
+                disabled={leaving || !actionsReady}
                 className={choiceClass(scene, c, index)}
                 onClick={() => onChoice(c)}
               >
@@ -546,18 +564,19 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onMissionStart, 
           </div>
         ) : null}
 
-        {showNext && actionsReady ? (
+        {showNext ? (
           <button
             type="button"
-            disabled={leaving}
+            disabled={leaving || !actionsReady}
+            data-waiting={!actionsReady ? '' : undefined}
             className="hm-story__next"
             onClick={() => { sfx.prepare(); sfx.ui('tap'); go(scene.next!); }}
           >
             {scene.continueLabel || 'Дальше'}
           </button>
         ) : null}
-        {showHud && actionsReady && (gearItems.length > 0 || profile) ? (
-          <details className="hm-story__badges" key={scene.id}>
+        {showHud && (gearItems.length > 0 || profile) ? (
+          <details className="hm-story__badges" key={scene.id} data-waiting={!actionsReady ? '' : undefined}>
             <summary>{profile ? profile.title : 'Собеседование'} · {gearItems.length + Number(!!profile)}</summary>
             <ul>
               {gearItems.map(item => <li key={item.id}>{item.badge}</li>)}

@@ -139,7 +139,6 @@
     0 18px 40px rgba(0, 0, 0, .42),
     0 0 0 1px rgba(8, 18, 36, .08);
   animation: hs-bubble .4s cubic-bezier(.2,.8,.2,1);
-  cursor: pointer;
 }
 .hm-story__caret {
   display: inline-block;
@@ -150,13 +149,17 @@
   background: #0a6f8a;
   animation: hs-caret .7s steps(1) infinite;
 }
-.hm-story__tap-hint {
-  display: block;
-  margin-top: 6px;
+.hm-story__reveal {
   padding: 6px 0;
   border: 0;
   background: none;
   cursor: pointer;
+  justify-self: start;
+  text-align: left;
+}
+.hm-story [data-typing] { cursor: pointer; }
+.hm-story__reveal:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.hm-story__tap-hint {
   font: 700 11px/1 Manrope, sans-serif;
   letter-spacing: .04em;
   text-transform: uppercase;
@@ -478,6 +481,35 @@
   cursor: pointer;
   flex: 0 0 auto;
 }
+.hm-story__top-actions {
+  display: flex;
+  gap: 6px;
+}
+.hm-story__restart {
+  width: min(360px, calc(100% - 24px));
+  margin: auto;
+  padding: 20px;
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 18px;
+  color: var(--hs-ink);
+  background: #101a2e;
+  font: 600 14px/1.45 Manrope, sans-serif;
+}
+.hm-story__restart::backdrop { background: rgba(3, 7, 15, .78); }
+.hm-story__restart h2 { margin: 0; font: 800 17px/1.35 Unbounded, Manrope, sans-serif; }
+.hm-story__restart p { margin: 10px 0 16px; }
+.hm-story__restart-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.hm-story__restart-actions button {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  color: var(--hs-ink);
+  background: #213356;
+  font: inherit;
+  cursor: pointer;
+}
+.hm-story__restart-actions button:last-child { background: var(--hs-accent); color: #0a1220; }
 .hm-story__progress {
   flex: 1 1 auto;
   min-width: 0;
@@ -645,13 +677,11 @@
   0%, 49% { opacity: 1; }
   50%, 100% { opacity: 0; }
 }
-.hm-story__choices button,
-.hm-story__next {
-  animation: hs-in .55s ease both;
-}
-.hm-story__choices button:nth-child(2) { animation-delay: .08s; }
-.hm-story__choices button:nth-child(3) { animation-delay: .16s; }
-.hm-story__choices button:nth-child(4) { animation-delay: .24s; }
+/* Reserve space so a reveal cannot move an action under a second tap. */
+.hm-story__panel [data-waiting] { visibility: hidden; }
+.hm-story__choices:not([data-waiting]) button,
+.hm-story__next:not([data-waiting]) { animation: hs-action-in .2s ease both; }
+@keyframes hs-action-in { from { opacity: .7; } to { opacity: 1; } }
 .hm-story[data-leaving="1"] .hm-story__stage,
 .hm-story[data-leaving="1"] .hm-story__panel {
   opacity: .84;
