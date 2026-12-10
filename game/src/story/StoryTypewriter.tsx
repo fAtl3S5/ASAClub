@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 type Props = {
   text: string;
   className?: string;
-  /** Characters revealed per tick; higher = faster. */
+  /** Characters per second. */
   cps?: number;
   onDone?: (done: boolean) => void;
 };
@@ -13,6 +13,7 @@ export function StoryTypewriter({ text, className, cps = 18, onDone }: Props) {
   const [shown, setShown] = useState(0);
   const [done, setDone] = useState(false);
   const reduce = useRef(false);
+  const timer = useRef<number | null>(null);
 
   useEffect(() => {
     reduce.current = typeof window !== 'undefined'
@@ -37,11 +38,12 @@ export function StoryTypewriter({ text, className, cps = 18, onDone }: Props) {
     let i = 0;
     const step = 1;
     const tickMs = Math.max(22, Math.round(1000 / Math.max(12, cps)));
-    const id = window.setInterval(() => {
+    const id = timer.current = window.setInterval(() => {
       i = Math.min(text.length, i + step);
       setShown(i);
       if (i >= text.length) {
         window.clearInterval(id);
+        timer.current = null;
         setDone(true);
         onDone?.(true);
       }
@@ -51,20 +53,21 @@ export function StoryTypewriter({ text, className, cps = 18, onDone }: Props) {
 
   function finish() {
     if (done) return;
+    if (timer.current !== null) window.clearInterval(timer.current);
+    timer.current = null;
     setShown(text.length);
     setDone(true);
     onDone?.(true);
   }
 
   return (
-    <p
-      className={className}
-      onClick={finish}
-      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') finish(); }}
-      role="text"
-    >
-      {text.slice(0, shown)}
-      {!done ? <span className="hm-story__caret" aria-hidden="true" /> : null}
-    </p>
+    <div>
+      <p className={className} onClick={finish}>
+        <span className="hm-story__sr-only">{text}</span>
+        <span aria-hidden="true">{text.slice(0, shown)}</span>
+        {!done ? <span className="hm-story__caret" aria-hidden="true" /> : null}
+      </p>
+      {!done && <button className="hm-story__tap-hint" type="button" onClick={finish}>Показать весь текст</button>}
+    </div>
   );
 }

@@ -21,7 +21,7 @@ async function detectAdmin(): Promise<boolean> {
 
 export async function runStoryAdminReset(uid: string) {
   clearStory(uid);
-  saveStory(uid, { ...defaultSave(), status: 'playing', sceneId: 'offer' });
+  saveStory(uid, { ...defaultSave(), status: 'playing' });
   setForceStory(uid, true);
   clearClubCache();
   let serverError = '';

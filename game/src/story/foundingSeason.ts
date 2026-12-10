@@ -1,0 +1,124 @@
+import type { StoryChapterId } from './chapters';
+import type { StoryChoice, StoryMissionSpec, StoryScene } from './script';
+import type { InterviewAnswer } from './foundingProfile';
+
+const panel = (name: string) => `panels/${name}.jpg`;
+const art = (name: string) => `panels/campaign-${name}.webp`;
+const s = (id: string, chapter: StoryChapterId, image: string, speaker: StoryScene['speaker'], text: string, next?: string, more?: Partial<StoryScene>): StoryScene =>
+  ({ id: `season_${id}`, chapter, panel: image, speaker, text, next: next && (next.startsWith('__') ? next : `season_${next}`), ...more });
+const c = (id: string, label: string, next: string, extra?: Pick<StoryChoice, 'effects' | 'require' | 'interview'>): StoryChoice =>
+  ({ id, label, next: next.startsWith('__') ? next : `season_${next}`, ...extra });
+const bump = (key: 'trust' | 'money' | 'form' | 'rep', delta: number): NonNullable<StoryChoice['effects']>[number] =>
+  ({ flag: key, bump: [key, delta] });
+const set = (flag: string, value: string | boolean): NonNullable<StoryChoice['effects']>[number] => ({ flag, value });
+const answer = (id: InterviewAnswer, text: string, next: string) => c(id, text, next, { interview: id });
+const m = (id: string, chapter: StoryChapterId, image: string, speaker: StoryScene['speaker'], text: string, route: string, next: string, title: string, cta: string, hint: string, matchSlot?: StoryMissionSpec['matchSlot']) =>
+  s(id, chapter, image, speaker, text, undefined, { kind: 'mission', mission: { route, next: `season_${next}`, title, cta, hint, matchSlot } });
+
+const tv = art('tv'), gear = art('gear'), office = art('interview'), captain = art('captain'), breakdown = art('breakdown');
+const rink = panel('arena'), coach = panel('arena2'), roman = panel('sponsor'), chat = panel('shadow_hint');
+
+const scenes = [
+  s('offer', 'intro', tv, 'system', 'Новый сезон. До первой сирены с тобой ещё успеют поссориться тренер, капитан и человек, который платит за лёд.', undefined, {
+    kind: 'offer', choices: [c('start', 'Начать историю', 'tv'), { id: 'skip', label: 'Без сюжета', next: 'skip1' }],
+  }),
+  s('tv', 'intro', tv, 'system', 'На телевизоре до сирены восемь секунд. Тренер снимает вратаря. Ты тянешься за пультом — и тут на столе загорается телефон: «Неизвестный номер».', 'phone', { cue: 'tv' }),
+  s('phone', 'call', tv, 'system', 'Мимо ворот. Телефон всё ещё звонит. Комментатор уже успел обвинить защитников.', 'hello', { cue: 'phone', continueLabel: 'Взять трубку' }),
+  s('hello', 'call', tv, 'mikhail', 'Добрый вечер. Михаил Черкасов, основатель Академии АСА. Хоккей смотришь? Скажи, что не наши опять пропустили.', 'offer_job'),
+  s('offer_job', 'call', tv, 'mikhail', 'Мы открываем в городе клуб. Из тех, кто тут ещё понимает хоккей, я бы в первую очередь позвал Романа Борисовича. Но на эту должность его пригласить не можем. Возьмёшься за клуб как генеральный менеджер?', undefined, {
+    choices: [c('accept_job', 'Да. Давайте попробуем', 'appointment'), c('decline_job', 'Нет, спасибо', 'decline_reaction')],
+  }),
+  s('decline_reaction', 'call', tv, 'mikhail', 'Понял. Извини, что на концовке. Если увидишь повтор, скажи потом: там правда было вне игры?', 'decline_tv'),
+  s('decline_tv', 'call', tv, 'system', 'Ты кладёшь трубку. В повторе никакого «вне игры» не было. Диктор обещает разбор после рекламы, а ты идёшь греть чай. С дивана, кстати, ты бы тоже взял тайм-аут.', undefined, {
+    kind: 'ending', choices: [c('credits', 'Конец · вернуться к играм', '__decline__')],
+  }),
+  s('appointment', 'call', tv, 'mikhail', 'Тогда завтра в десять у арены. Вход со двора, рядом с воротами для заливочной машины. Прежнего клуба уже нет, но раздевалка от него осталась. С чего бы ты начал? Подумай, завтра спрошу.', 'gear'),
+  s('gear', 'call', gear, 'hero', 'На стуле кепка, на тумбочке блокнот. Коньки с прошлой зимы стоят у двери. Что захватить на встречу?', 'name', { kind: 'gear' }),
+  s('name', 'arena', art('passage'), 'system', 'На проходной просят записать имя и фамилию для пропуска.', 'interview_gear', { kind: 'name', input: 'heroName' }),
+  s('interview_gear', 'arena', office, 'mikhail', 'Проходи, {Имя}. Вода слева. Кофе тоже был слева, но пришёл Усатый.\n{ВещиНаСобеседовании}', 'interview_tactics'),
+  s('interview_tactics', 'arena', office, 'mikhail', 'Первый вопрос. Ведём в одну шайбу, играть семь минут. Их первое звено нас возит, наше уже дважды не сменилось. Как будем играть?', undefined, { choices: [
+    answer('analyst', 'Закрою центр и поменяю пары под их первое звено', 'interview_goal'),
+    answer('coach', 'Возьму паузу, дам ребятам отдышаться и договорюсь, кто выходит', 'interview_goal'),
+    answer('bold', 'Подниму прессинг. Пусть теперь они попробуют смениться', 'interview_goal'),
+  ] }),
+  s('interview_goal', 'arena', office, 'mikhail', 'Второй. Бюджет на один сезон. Что должно остаться после него, чтобы ты считал, что мы не зря открылись?', undefined, { choices: [
+    answer('analyst', 'Клуб без долгов и состав, который не надо собирать заново', 'interview_people'),
+    answer('coach', 'Команда, в которую местные ребята сами захотят прийти', 'interview_people'),
+    answer('bold', 'Место в плей-офф. И билеты, за которыми стоят в очереди', 'interview_people'),
+  ] }),
+  s('interview_people', 'arena', office, 'mikhail', 'Последний. Твой лучший защитник не пришёл на тренировку. Тренер требует посадить его на лавку. До игры сутки. Что сделаешь?', undefined, { choices: [
+    answer('analyst', 'Сверю правила и подготовлю замену, пока мы выясняем причину', 'interview_result'),
+    answer('coach', 'Позвоню ему сам. При команде разбираться не буду', 'interview_result'),
+    answer('bold', 'Дам сыграть запасному. После матча поговорю с обоими', 'interview_result'),
+  ] }),
+  s('interview_result', 'arena', office, 'mikhail', '{РеакцияНаСобеседовании}', 'contract'),
+  s('contract', 'arena', office, 'mikhail', 'Вот договор. До конца первого круга ты исполняющий обязанности. Ты собираешь команду, отвечаешь за деньги и один раз в неделю приносишь мне цифры. После круга решим, убираем ли из договора эти два слова.', undefined, {
+    choices: [c('sign', 'Подписать контракт', 'meet_sanya')],
+  }),
+  s('meet_sanya', 'locker', captain, 'mikhail', 'Знакомьтесь. Это Саня, наш капитан. Тридцать пять лет, половину карьеры отстоял за товарищей в штрафном боксе. На лёд уже не выходит. Раздевалка, музыка и люди — к нему.', 'sanya', { bg: 'locker' }),
+  s('sanya', 'locker', captain, 'sanya', 'Кто оставил колонку на ста процентах? А, я. Ладно. С правилами просто: музыку не трогай, про деньги говори как есть. Я на прошлом сборе три недели врал пацанам, что зарплата уже идёт.', 'meet_coach', { bg: 'locker', emotion: 'serious' }),
+  s('meet_coach', 'locker', coach, 'mikhail', 'А это Усатый. Он тренер. Если скажет, что арена открывается с восьми, не верь: к восьми он уже кого-нибудь выгнал со льда.', 'empty_roster'),
+  s('empty_roster', 'roster', coach, 'usaty', 'Генеральный менеджер, да? Великолепно. Генерал есть, армии нет. За лето все ушли. Из старых один Саня, и у него единственный действующий контракт с колонкой. Ну что, поднимем список?', 'club', { emotion: 'happy' }),
+  s('club', 'roster', panel('club_create'), 'usaty', 'Для заявки нужны название, город и цвета. У тебя руки свободны? Заполни. У меня свободен только левый ус.', 'club_done', { kind: 'club' }),
+  s('club_done', 'roster', panel('club_done'), 'usaty', '«{Клуб}». Годится. Отправляй заявку, пока в федерации не выяснили, что я опять заполнил прошлогодний бланк.', 'starter'),
+  m('starter', 'roster', panel('mission_collection'), 'usaty', 'Академия дала стартовый набор. Посмотри, кто есть. Я пока отцеплю от доски состав прошлого года. Тут магниты дороже игроков.', '/cardgame?tab=shop&store=packs', 'scout', 'Стартовый пак', 'К стартовому набору', 'Забери бесплатный набор или открой пак.'),
+  m('scout', 'roster', panel('mission_market'), 'usaty', 'Центрового ищи не по красивой фотографии. Нам бы такого, который знает, куда встать на вбрасывании. Пройдись по каталогу; тратить деньги пока не обязательно.', '/cardgame?tab=shop&store=players', 'collection', 'Каталог', 'Посмотреть игроков', 'Посмотри игроков и сверь позиции.'),
+  m('collection', 'roster', panel('mission_collection'), 'sanya', 'Сначала посмотри, кто уже наш. Усатый однажды поставил двух вратарей. Нет, не как тактику.', '/cardgame?tab=collection', 'lineup', 'Коллекция', 'Открыть коллекцию', 'Проверь, каких позиций не хватает.'),
+  m('lineup', 'roster', panel('mission_squad'), 'usaty', 'Вот теперь можно заполнять доску. Мне бы хотя бы одно звено, пару защитников и человека, который добровольно встанет в ворота.', '/cardgame?tab=squad', 'player_call', 'Состав', 'Собрать состав', 'Расставь игроков на площадке.'),
+  s('player_call', 'ground', captain, 'sanya', 'Кирилл не успевает на вечерние тренировки. Мать перевели на ночную, он забирает сестру из школы. Сам не сказал: боится, что мы его вычеркнем.', undefined, { choices: [
+    c('kirill_cover', 'Сдвинуть две тренировки для всей команды', 'player_cover', { effects: [bump('trust', 1), set('sanya_ally', true)] }),
+    c('kirill_bench', 'На этой неделе выпустить запасного, место за Кириллом оставить', 'player_bench', { effects: [bump('form', 1)] }),
+  ] }),
+  s('player_cover', 'ground', captain, 'sanya', 'Я ребятам сам скажу. Только не надо объявлять, из-за кого переносим. Кирилл и так уже начал передо мной извиняться.', 'locker'),
+  s('player_bench', 'ground', captain, 'sanya', 'Ладно. Только скажи ему сам, что место не отобрали. От меня он услышит совсем другое, даже если слова будут те же.', 'locker'),
+  m('locker', 'ground', panel('mission_locker'), 'sanya', 'Зайди в раздевалку. Крючков на всех не хватает. За шкафом не ищи: я туда уже лазил, там шайба и чей-то носок.', '/locker', 'house', 'Раздевалка', 'В раздевалку', 'Осмотри комнату и форму команды.'),
+  m('house', 'ground', panel('mission_house'), 'usaty', 'Черкасов оставил ключ от служебного дома. Закинь туда сумку, если будешь поздно на арене. Не клади ключ под коврик — я там свой потерял.', '/house', 'bottom', 'Дом', 'Посмотреть дом', 'Осмотри дом менеджера.'),
+  s('bottom', 'ice', rink, 'system', 'Прошла первая неделя сезона. У «{Клуб}» последняя строка в таблице, в кассе денег до пятницы. На стенде в фойе кто-то приклеил газету: «Город опять остался без хоккея».', 'first_match'),
+  m('first_match', 'ice', panel('mission_play'), 'usaty', 'Я им сказал: первые пять минут без удалений. Половина кивает, другая половина ещё ищет клюшки. Пойдём, пора.', '/cardgame?tab=season', 'first_result', 'Первый матч', 'К первому матчу', 'Сыграй матч сезона и вернись за разбором.', 'first'),
+  s('first_result', 'ice', panel('match_end'), 'usaty', '{ПервыйМатч}\nСань, выключи музыку. Под неё даже мой разбор звучит жизнерадостно.', 'market'),
+  m('market', 'money', panel('mission_market'), 'usaty', 'Роман Борисович едет. Перед встречей глянь на рынке, сколько сейчас стоит защитник. А то я в докладе напишу «дорого» и он попросит меня пересчитать.', '/cardgame?tab=market', 'sponsor', 'Рынок', 'Сверить цены', 'Посмотри предложения на трансферном рынке.'),
+  s('sponsor', 'money', roman, 'roman', 'В менеджеры меня не взяли, а счёт за лёд всё равно у меня на столе. Готов его закрыть. Мне каждую пятницу нужны посещаемость, расходы и результаты. И мой племянник хочет в первую тройку.', 'anon'),
+  s('anon', 'money', chat, 'shadow', 'Посмотри приложение к договору. Если подпишешь как есть, он получит право согласовывать состав, а не только своего племянника. Спроси у Черкасова, откуда я знаю.', undefined, { choices: [
+    c('full_deal', 'Принять деньги и условия', 'deal_full', { effects: [set('sponsor_deal', true), bump('money', 2), bump('trust', -1)] }),
+    c('counter_deal', 'Дать отчёт и рекламу. Состав оставить тренеру', 'deal_counter', { effects: [bump('money', 1), bump('rep', 1)] }),
+    c('no_deal', 'Вернуть договор без подписи', 'deal_no', { effects: [bump('money', -1), bump('trust', 1)] }),
+  ] }),
+  s('deal_full', 'money', roman, 'roman', 'Первый перевод сегодня. А список на пятницу пришлите мне до того, как его увидит тренер. В договоре там всё есть мелким шрифтом, но я его уже выучил.', 'arena'),
+  s('deal_counter', 'money', roman, 'roman', 'Хорошо. За борта заплачу, за состав — нет. Сумма будет меньше. Племяннику сам объясню. Всё равно он звонит мне только перед днём рождения.', 'arena'),
+  s('deal_no', 'money', roman, 'roman', 'Я понял. Если передумаете, звоните до пятницы. После пятницы разговаривать будем уже о другой сумме.', 'arena'),
+  m('arena', 'money', panel('mission_base'), 'usaty', 'Перед следующей домашней игрой проверь базу. На табло иногда горит то время, то температура. Правда, оба числа неправильные.', '/cardgame?tab=base', 'failure', 'База / арена', 'На базу клуба', 'Осмотри арену и доступные улучшения.'),
+  s('failure', 'shadow', breakdown, 'system', 'За двое суток до домашней игры в машинном зале замолкает компрессор. К утру у борта стоит вода. Техник говорит: запчасть застряла на складе, до матча лёд не успеет схватиться.', 'shadow_reveal', { cue: 'failure' }),
+  s('shadow_reveal', 'shadow', panel('reveal2'), 'shadow', 'Я вёл клуб до вас. Про запасной компрессор соврал в последнем отчёте. Им прикрыли недостачу. Если спросят, чья подпись, она моя. Смету и контакты второго катка скину сейчас.', 'sanya_reveal'),
+  s('sanya_reveal', 'shadow', captain, 'sanya', 'Вот кто это. Я его потом полгода искал. Не ради денег даже: хотел, чтобы сам сказал ребятам, куда всё делось. Смету бери. А про него решай сам.', undefined, { choices: [
+    c('publish', 'Приложить его объяснение к открытому отчёту', 'shadow_public', { effects: [set('shadow_exposed', true), bump('rep', 1)] }),
+    c('witness', 'Попросить его лично объясниться с командой', 'shadow_witness', { effects: [set('shadow_exposed', true), set('shadow_trusted', true), bump('trust', 1)] }),
+  ] }),
+  s('shadow_public', 'shadow', chat, 'shadow', 'Только фамилию не замазывай. Я в прошлый раз всё сделал так, чтобы никто не мог её найти.', 'crisis'),
+  s('shadow_witness', 'shadow', captain, 'sanya', 'Пусть приходит к шести. Музыку на это время выключу. И не надо мне говорить, что я должен его простить.', 'crisis'),
+  s('crisis', 'finale', breakdown, 'mikhail', 'Лига ждёт до обеда. Можно сыграть на соседнем катке, оплатить срочный ремонт или поменяться с соперником домашними датами. Во всех трёх случаях кому-то сейчас придётся звонить. Кому?', undefined, { choices: [
+    c('away_rink', 'Соседнему катку. Публично объявить перенос', 'rink_public', { effects: [set('crisis', 'honor'), bump('rep', 1), bump('money', -1)] }),
+    c('repair', 'Сервису. Пустить резерв на срочный ремонт', 'rink_repair', { require: { flag: 'money', min: 2 }, effects: [set('crisis', 'calc'), bump('money', -2), bump('form', 1)] }),
+    c('swap', 'Сопернику. Обменяться домашними датами', 'rink_swap', { effects: [set('crisis', 'team'), bump('trust', 1)] }),
+  ] }),
+  s('rink_public', 'finale', rink, 'usaty', 'Соседи дали лёд. Саня написал болельщикам, где выходить из автобуса. Пока никто не спросил, как получить деньги за билет. Очень надеюсь, что они просто едут.', 'friday_report'),
+  s('rink_repair', 'finale', breakdown, 'usaty', 'Сервис привёз деталь. Техник ночует на арене, я привёз ему суп. Суп — из своих, в отчёт не записывай.', 'friday_report'),
+  s('rink_swap', 'finale', captain, 'sanya', 'Договорились об обмене. На их арене наш сектор у дальней двери. Я ребятам сказал, если нас не будет слышно, после матча отдам колонку сопернику.', 'friday_report'),
+  s('friday_report', 'finale', office, 'mikhail', '{ПятничныйОтчёт}', 'last_tactic'),
+  s('last_tactic', 'finale', panel('final_match'), 'usaty', 'Первый круг заканчивается сегодня. Не надо спасать весь сезон за одну смену. Ты к игре что придумал?', undefined, { choices: [
+    c('short_shifts', 'Короткие смены, не развалить пятёрку', 'final_match'),
+    c('video_plan', 'Разобрать их выход из зоны и ловить на первом пасе', 'final_match', { require: { flag: 'manager_style', equals: 'analyst' }, effects: [bump('form', 1)] }),
+    c('bench_talk', 'Попросить Саню собрать всю лавку до раскатки', 'final_match', { require: { flag: 'manager_style', equals: 'coach' }, effects: [bump('trust', 1), set('sanya_ally', true)] }),
+    c('forecheck', 'Давить с первого вбрасывания', 'final_match', { require: { flag: 'manager_style', equals: 'bold' }, effects: [bump('form', 1)] }),
+    c('read_ice', 'Дать Усатому право сменить план после первого периода', 'final_match', { require: { flag: 'manager_style', equals: 'balanced' }, effects: [bump('trust', 1)] }),
+  ] }),
+  m('final_match', 'finale', panel('mission_final'), 'usaty', 'Если после сирены все на месте, значит, уже есть с кем работать завтра. А сейчас — на лёд.', '/cardgame?tab=season', 'final_result', 'Решающий матч', 'К решающему матчу', 'Сыграй новый матч сезона. Итог появится в комиксе.', 'final'),
+  s('final_result', 'finale', panel('match_end'), 'usaty', '{ПоследнийМатч}\nСаня, теперь можно музыку. Только не эту. Хотя ладно, эту.', '__ending__'),
+  s('end_win', 'finale', panel('end_win'), 'mikhail', 'Я убрал из договора «исполняющий обязанности». Распишись тут. Когда звонил, думал, ты хотя бы спросишь, откуда у меня твой номер. Теперь можно сказать: мне его Усатый дал.', 'end_sanya', { kind: 'ending', emotion: 'happy' }),
+  s('end_bitter', 'finale', panel('end_bitter'), 'mikhail', 'Вот решение совета. Генеральный менеджер — ты. Долги нам этим листком не списали, так что отчёт по пятницам остаётся. Но в понедельник начни с состава. Там теперь есть за кого держаться.', 'end_sanya', { kind: 'ending' }),
+  s('end_sanya', 'finale', captain, 'sanya', '{ПоследнееСловоСани}\nКлюч от раздевалки возьми. Колонку оставь.', 'recap', { kind: 'ending' }),
+  s('recap', 'finale', panel('end_win'), 'system', 'Дальше клуб твой. В менеджере можно менять состав, подписывать игроков, открывать паки и развивать арену.', undefined, {
+    kind: 'summary', choices: [c('continue_free', 'Открыть мой клуб', '__finish__')],
+  }),
+];
+
+export const FOUNDING_SEASON = Object.fromEntries(scenes.map(scene => [scene.id, scene]));

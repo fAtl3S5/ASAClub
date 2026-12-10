@@ -1,3 +1,8 @@
+import { FOUNDING_SEASON } from './foundingSeason';
+import type { StoryChapterId } from './chapters';
+import { FOUNDING_OFFER, type InterviewAnswer } from './foundingProfile';
+import type { StoryMatchSlot } from './storage';
+
 export type Emotion = 'neutral' | 'happy' | 'serious' | 'angry' | 'surprise';
 export type SpeakerId = 'system' | 'hero' | 'mikhail' | 'usaty' | 'sanya' | 'roman' | 'shadow';
 
@@ -5,6 +10,7 @@ export type StoryChoice = {
   id: string;
   label: string;
   next: string;
+  interview?: InterviewAnswer;
   effects?: Array<{ flag: string; value?: boolean | string; bump?: [string, number] }>;
   /** Soft lock: hide this answer unless the save matches. */
   require?: {
@@ -22,11 +28,15 @@ export type StoryMissionSpec = {
   cta: string;
   title: string;
   hint: string;
+  matchSlot?: StoryMatchSlot;
 };
 
 export type StoryScene = {
   id: string;
-  kind?: 'dialog' | 'name' | 'club' | 'ending' | 'offer' | 'confirm' | 'mission' | 'summary';
+  kind?: 'dialog' | 'name' | 'club' | 'ending' | 'offer' | 'confirm' | 'mission' | 'summary' | 'gear';
+  chapter?: StoryChapterId;
+  cue?: 'tv' | 'phone' | 'failure';
+  continueLabel?: string;
   bg?: string;
   speaker?: SpeakerId;
   emotion?: Emotion;
@@ -80,8 +90,9 @@ const panel = (id: string) => storyAsset(`panels/${id}.jpg`);
 
 /** Comic panel for a story beat; empty for offer/name form steps. */
 export function storyPanel(scene: StoryScene): string {
-  if (scene.kind === 'offer' || scene.kind === 'name' || scene.input === 'heroName') return '';
   if (scene.panel) return storyAsset(scene.panel);
+  if (scene.kind === 'name' || scene.input === 'heroName') return '';
+  if (scene.kind === 'offer') return storyOfferKeyArt;
   return panel(scene.id);
 }
 
@@ -90,6 +101,7 @@ export function storyPanel(scene: StoryScene): string {
  * with real manager missions woven between beats (not instead of them).
  */
 export const STORY: Record<string, StoryScene> = {
+  ...FOUNDING_SEASON,
   /* —— Завязка —— */
   offer: {
     id: 'offer', kind: 'offer', speaker: 'system', bg: 'arena',
@@ -103,7 +115,7 @@ export const STORY: Record<string, StoryScene> = {
     id: 'skip1', kind: 'confirm', speaker: 'system', bg: 'night', panel: 'panels/skip1.jpg',
     text: 'Точно без истории?\nПока клуб не создан — ещё можно вернуться. После создания этот пролог уже не откроется.',
     choices: [
-      { id: 'back', label: 'Ладно, давай сюжет', next: 'offer' },
+      { id: 'back', label: 'Ладно, давай сюжет', next: FOUNDING_OFFER },
       { id: 'more', label: 'Да, без сюжета', next: 'skip2' },
     ],
   },
@@ -111,7 +123,7 @@ export const STORY: Record<string, StoryScene> = {
     id: 'skip2', kind: 'confirm', speaker: 'system', bg: 'night', panel: 'panels/skip2.jpg',
     text: 'Последний раз.\nСоздашь клуб вручную — звонок Черкасова, Усатый, Саня и вся эта каша останутся за кадром.',
     choices: [
-      { id: 'back', label: 'Стоп. Хочу сюжет', next: 'offer' },
+      { id: 'back', label: 'Стоп. Хочу сюжет', next: FOUNDING_OFFER },
       { id: 'yes', label: 'Ок, без сюжета', next: '__skip_editor__' },
     ],
   },

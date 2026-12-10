@@ -26,11 +26,14 @@ export function StoryMissionBar() {
   useEffect(() => {
     if (!save || save.status !== 'mission' || !save.mission) return undefined;
     const title = save.mission.title;
-    const spec = missionCheckFor(title);
+    // Older quests may use account-wide totals; the new fixtures need a result from this run.
+    const slot = save.mission.matchSlot;
+    const spec = slot ? null : missionCheckFor(title);
     const accepted = MISSION_EVENTS[title] || [];
-    setDone(null);
+    setDone(slot ? Boolean(save.matches?.[slot]) : null);
     setProgressHint('');
     if (spec) setCheckLabel(spec.label);
+    else if (slot) setCheckLabel(save.matches?.[slot] ? 'Результат записан' : 'Нужен новый матч сезона');
     else if (accepted.length) setCheckLabel('Сделай действие в этом разделе');
     else setCheckLabel('');
 
@@ -57,6 +60,9 @@ export function StoryMissionBar() {
 
   if (!save || save.status !== 'mission' || !save.mission) return null;
   const { title, hint } = save.mission;
+  const [missionPath, missionSearch = ''] = save.mission.route.split('?');
+  const here = new URLSearchParams(location.search);
+  const onTarget = location.pathname === missionPath && [...new URLSearchParams(missionSearch)].every(([key, value]) => here.get(key) === value);
 
   return (
     <div className={`hm-story-mission${done ? ' is-ready' : ''}`} role="status">
@@ -69,6 +75,11 @@ export function StoryMissionBar() {
           </p>
         ) : null}
       </div>
+      {!onTarget && !done && (
+        <button type="button" className="hm-story-mission__btn" onClick={() => navigate(save.mission!.route)}>
+          К заданию
+        </button>
+      )}
       <button
         type="button"
         className="hm-story-mission__btn"
@@ -80,7 +91,7 @@ export function StoryMissionBar() {
           navigate('/cardgame?tab=play&storyResume=1', { replace: true });
         }}
       >
-        {done ? 'Задание сделано · к сюжету' : 'Вернуться к сюжету'}
+        {done ? 'Задание сделано · к сюжету' : save.mission.matchSlot ? 'Продолжить без результата' : 'Вернуться к сюжету'}
       </button>
     </div>
   );

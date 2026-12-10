@@ -1,6 +1,7 @@
-import { chapterOf, type StoryChapter } from './chapters';
+import { CHAPTERS, chapterOf, seasonChapter, type StoryChapter } from './chapters';
 import { STORY, fillText, type StoryChoice, type StoryScene } from './script';
-import type { StoryFlags, StorySave } from './storage';
+import { INTERVIEW_GEAR, MANAGER_STYLES, managerStyle } from './foundingProfile';
+import type { StoryFlags, StoryMatch, StorySave } from './storage';
 
 export type ResolvedScene = {
   scene: StoryScene;
@@ -34,18 +35,48 @@ export function campaignProgress(sceneId: string): number {
 
 export function resolveScene(save: StorySave): ResolvedScene {
   const scene = STORY[save.sceneId] || STORY.offer;
-  const chapter = chapterOf(scene.id);
+  const chapter = scene.chapter ? seasonChapter(scene.chapter) : chapterOf(scene.id);
   const history = save.history || [];
   const choices = (scene.choices || []).filter((c) => choiceAllowed(c, save.flags, history));
-  let text = fillText(scene.text, save.heroName, save.heroLast, save.clubName);
-  text = applyEcho(text, save.flags, history);
+  const text = fillText(applyFoundingDetails(applyEcho(scene.text, save.flags, history), save), save.heroName, save.heroLast, save.clubName);
   return {
     scene,
     text,
     choices,
     chapter,
-    progress: campaignProgress(scene.id),
+    progress: scene.chapter ? (chapter.n / Object.keys(CHAPTERS).length) * 100 : campaignProgress(scene.id),
   };
+}
+
+function scoreLine(match: StoryMatch): string {
+  return `${match.opponent}: ${match.score.join(':')} — ${match.won ? 'выиграли' : 'проиграли'}.`;
+}
+
+function applyFoundingDetails(text: string, save: StorySave): string {
+  if (!save.sceneId.startsWith('season_')) return text;
+  const style = managerStyle(save.interview ?? []);
+  const items = INTERVIEW_GEAR.filter(item => save.gear?.includes(item.id));
+  const first = save.matches?.first;
+  const final = save.matches?.final;
+  const history = save.history ?? [];
+  return text.replace(/\{(ВещиНаСобеседовании|РеакцияНаСобеседовании|ПервыйМатч|ПоследнийМатч|ПоследнееСловоСани|ПятничныйОтчёт)\}/g, (_, key: string) => {
+    switch (key) {
+      case 'ВещиНаСобеседовании': return items.map(item => item.reaction).join('\n') || 'Налегке? Тем лучше, на столе и так ничего не помещается.';
+      case 'РеакцияНаСобеседовании': return MANAGER_STYLES[style].reaction;
+      case 'ПервыйМатч': return first ? `${scoreLine(first)} ${first.won ? 'Только не пиши в отчёте, что теперь всех обыграем.' : 'Завтра начнём с того, как выходим из своей зоны.'}` : 'Протокола пока нет. Оставим счёт пустым, додумывать не будем.';
+      case 'ПоследнийМатч': return final ? `${scoreLine(final)} ${final.won ? 'На трибуне ещё не расходятся, слышишь?' : 'Парни остались у борта. Раньше после такого уже сидели бы в автобусе.'}` : 'Первый круг закрыт. В отчёт запишем, на что клуб реально потратился. Счёт, которого у нас нет, оставим пустым.';
+      case 'ПоследнееСловоСани': return history.includes('kirill_cover')
+        ? 'Кирилл просил скинуть расписание на следующую неделю. Сказал, теперь сам предупредит, если не успевает.'
+        : final ? 'Лавка после игры ещё минут десять не расходилась. Это у нас давно так не было.'
+          : 'Ребята попросили оставить лёд на понедельник. В первый раз за сезон мне не пришлось их уговаривать.';
+      case 'ПятничныйОтчёт': return history.includes('full_deal')
+        ? 'Роман отчёт получил. Теперь хочет список на матч с племянником в первой тройке. Я ему сказал: список у тренера. В следующий раз пойдём к Роману вместе — этот пункт договора надо менять.'
+        : history.includes('counter_deal')
+          ? 'Роман позвонил по отчёту. Я ждал вопроса про племянника. Спросил, почему в смете два раза доставка. И ведь правда два раза. Больше ни слова про тройки.'
+          : 'Отчёт всё равно положи мне на стол. Дальше будем искать деньги, но сначала нужно понять, сколько мы готовы потратить до Нового года.';
+      default: return '';
+    }
+  });
 }
 
 /** Inline echoes: {{if:sanya_ally|…|…}} and {{pick:lynx|…}}. */

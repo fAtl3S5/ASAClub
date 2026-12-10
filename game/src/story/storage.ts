@@ -1,3 +1,5 @@
+import { FOUNDING_OFFER, INTERVIEW_GEAR, isInterviewAnswer, type InterviewAnswer, type InterviewGear, type ManagerStyle } from './foundingProfile';
+
 export type StoryFlags = {
   trust: number;
   money: number;
@@ -10,13 +12,18 @@ export type StoryFlags = {
   first_pick?: 'lynx' | 'pillar' | 'safe';
   crisis?: 'honor' | 'calc' | 'team';
   ending?: 'win' | 'bitter';
+  manager_style?: ManagerStyle;
 };
+
+export type StoryMatchSlot = 'first' | 'final';
+export type StoryMatch = { opponent: string; score: [number, number]; won: boolean };
 
 export type StoryMission = {
   route: string;
   returnScene: string;
   title: string;
   hint: string;
+  matchSlot?: StoryMatchSlot;
 };
 
 export type StorySave = {
@@ -34,6 +41,9 @@ export type StorySave = {
   lastChapter?: string;
   /** Client-side campaign skins / badges unlocked this run. */
   unlocks?: string[];
+  gear?: InterviewGear[];
+  interview?: InterviewAnswer[];
+  matches?: Partial<Record<StoryMatchSlot, StoryMatch>>;
   updatedAt: number;
 };
 
@@ -67,8 +77,15 @@ export const defaultFlags = (): StoryFlags => ({
 });
 
 export const defaultSave = (): StorySave => ({
-  status: 'idle', sceneId: 'offer', heroName: '', heroLast: '', flags: defaultFlags(), history: [], unlocks: [], updatedAt: Date.now(),
+  status: 'idle', sceneId: FOUNDING_OFFER, heroName: '', heroLast: '', flags: defaultFlags(), history: [], unlocks: [], updatedAt: Date.now(),
 });
+
+function validMatch(value: unknown): StoryMatch | undefined {
+  const m = value as Partial<StoryMatch> | undefined;
+  if (!m || typeof m.opponent !== 'string' || typeof m.won !== 'boolean'
+    || !Array.isArray(m.score) || m.score.length !== 2 || !m.score.every(n => Number.isSafeInteger(n) && n >= 0)) return undefined;
+  return { opponent: m.opponent, score: m.score, won: m.won };
+}
 
 function parseSave(raw: string | null): StorySave | null {
   if (!raw) return null;
@@ -80,7 +97,10 @@ function parseSave(raw: string | null): StorySave | null {
       flags: { ...defaultFlags(), ...(parsed.flags || {}) },
       history: Array.isArray(parsed.history) ? parsed.history.filter((x): x is string => typeof x === 'string') : [],
       unlocks: Array.isArray(parsed.unlocks) ? parsed.unlocks.filter((x): x is string => typeof x === 'string') : [],
-      sceneId: typeof parsed.sceneId === 'string' && parsed.sceneId ? parsed.sceneId : 'offer',
+      gear: INTERVIEW_GEAR.filter(item => Array.isArray(parsed.gear) && parsed.gear.includes(item.id)).map(item => item.id),
+      interview: Array.isArray(parsed.interview) ? parsed.interview.filter(isInterviewAnswer).slice(0, 3) : [],
+      matches: { first: validMatch(parsed.matches?.first), final: validMatch(parsed.matches?.final) },
+      sceneId: typeof parsed.sceneId === 'string' && parsed.sceneId ? parsed.sceneId : FOUNDING_OFFER,
       status: parsed.status || 'idle',
     };
   } catch {
@@ -158,7 +178,7 @@ export function shouldResumeStory(save: StorySave, clubCreated: boolean): boolea
   if (save.status === 'mission') return false;
   if (save.status === 'playing') {
     if (!clubCreated) return true;
-    return Boolean(save.clubName);
+    return Boolean(save.clubName) || save.sceneId.startsWith('season_');
   }
   if (clubCreated) return false;
   return save.status !== 'skipped' && save.status !== 'done';
@@ -173,6 +193,17 @@ export function completeStoryMission(uid: string): StorySave {
     sceneId: save.mission.returnScene,
     mission: undefined,
   });
+}
+
+/** Record only the first confirmed game result for the active campaign fixture. */
+export function recordStoryMatch(uid: string, match: StoryMatch): boolean {
+  const save = loadStory(uid);
+  const slot = save.mission?.matchSlot;
+  if (save.status !== 'mission' || (slot !== 'first' && slot !== 'final') || save.matches?.[slot]) return false;
+  const result = validMatch(match);
+  if (!result) return false;
+  saveStory(uid, { ...save, matches: { ...save.matches, [slot]: result } });
+  return true;
 }
 
 export function bump(flags: StoryFlags, key: keyof Pick<StoryFlags, 'trust' | 'money' | 'form' | 'rep'>, delta: number): StoryFlags {
