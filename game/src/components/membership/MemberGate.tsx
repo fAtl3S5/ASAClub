@@ -50,12 +50,12 @@ export default function MemberGate() {
   };
 
   return (
-    <div className="member-gate" role="dialog" aria-modal="true" aria-label="Нужна подписка на Академию АСА">
+    <div className="member-gate" role="dialog" aria-modal="true" aria-label="Нужна подписка на Академию ASA">
       <div className="member-gate-card">
         <span className="member-gate-lock"><Lock size={26} /></span>
         <h2>Только для атлетов Академии</h2>
-        <p>Трекинг, личная карточка, ASA AI и остальные разделы открыты по подписке на Академию АСА. Хоккейный менеджер доступен всем.</p>
-        {joinUrl && <button type="button" className="member-gate-primary" onClick={buy}>Купить подписку на Академию АСА</button>}
+        <p>Трекинг, личная карточка, ASA AI и остальные разделы открыты по подписке на Академию ASA. Хоккейный менеджер доступен всем.</p>
+        {joinUrl && <button type="button" className="member-gate-primary" onClick={buy}>Купить подписку на Академию ASA</button>}
         <p className="member-gate-hint">Оплата проходит в боте. Вернись сюда и нажми «Я уже подписан».</p>
         <Link className="member-gate-secondary" to="/cardgame" onClick={() => setOpen(false)}>Играть в Хоккейный менеджер</Link>
         <button type="button" className="member-gate-link" onClick={recheck} disabled={busy}>
