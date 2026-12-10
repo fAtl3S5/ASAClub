@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { sfx } from './HockeySound';
 import { useSearchParams } from 'react-router-dom';
-import { adminApi, crystalApi, hockeyApi, matchApi, type HockeyPlayer, type HockeyState, type PlayerPurchaseCurrency } from '../api/hockey';
+import { adminApi, crystalApi, hockeyApi, matchApi, type HockeyPlayer, type HockeyState, type PackOpen, type PlayerPurchaseCurrency } from '../api/hockey';
 import { POSITION_LABEL, displayName, money } from './HockeyUi';
 import { PlayerCard } from './PlayerCard';
 import { PacksBlock } from './HockeyLeague';
@@ -19,10 +19,12 @@ import { XpGem } from './home/StatIcons';
 import { emitStoryProgress } from '../story/events';
 import '../hockey-player-purchase.css';
 
-// The newcomer's pack: cheap, three cards, at most three per club (the server counts).
+// The free academy set: 24 players once; the opening shows the five best of them.
+// The cheap newcomer pack in the store: five cards, at most three per club (the server counts).
 // The weekly pack for crystals: one card of 88 or better, one per player per week.
 type LegendPack = { id: string; name: string; cards: number; crystals: number; weekly: number; left: number; balance_crystals: number; next_on: string; min_ovr: number };
 type StarterPack = { id: string; name: string; price: number; cards: number; odds: Record<string, number>; limit: number; opened: number; left: number };
+const STARTER_SHOW = 5;
 
 const PLAYER_PAGE = 60;
 const OWNED_PAGE = 200;
@@ -62,6 +64,7 @@ export default function HockeyShopSection({ onChanged, view = 'store' }: { onCha
   const [importMsg, setImportMsg] = useState('');
   const [starterPack, setStarterPack] = useState<StarterPack | null>(null);
   const [openingStarter, setOpeningStarter] = useState(false);
+  const [openingStarterSet, setOpeningStarterSet] = useState(false);
   const [legendPack, setLegendPack] = useState<LegendPack | null>(null);
   const [openingLegend, setOpeningLegend] = useState(false);
   const loadLegendPack = () => request<LegendPack>('/api/hockey/packs/legend').then(setLegendPack).catch(() => setLegendPack(null));
@@ -118,13 +121,17 @@ export default function HockeyShopSection({ onChanged, view = 'store' }: { onCha
     finally { purchaseLock.current = false; setBusy(false); }
   };
 
-  const claimStarter = () => {
-    void run(async () => {
-      const r = await hockeyApi.starter();
-      sfx.ui('reward');
-      emitStoryProgress('starter_claimed', { added: r.added });
-      return `Стартовый набор получен: ${r.added} игроков. Соберите состав в разделе «Состав».`;
-    });
+  // Claim the free academy set, then show the five best as a pack open (story wants a walkout, not a toast).
+  const openStarterSet = async (): Promise<PackOpen> => {
+    const r = await hockeyApi.starter();
+    emitStoryProgress('starter_claimed', { added: r.added });
+    const [owned, st] = await Promise.all([
+      hockeyApi.players({ owned: true, sort: 'ovr', order: 'desc', limit: OWNED_PAGE }),
+      matchApi.state(),
+    ]);
+    const cards = [...owned.items].sort((a, b) => (b.ovr ?? 0) - (a.ovr ?? 0)).slice(0, STARTER_SHOW)
+      .map(player => ({ player: { ...player, owned: true }, new: true, refund: 0 }));
+    return { pack: 'starter-set', price: 0, cards, refund: 0, coins: st.coins };
   };
   const buy = (p: HockeyPlayer, currency: PlayerPurchaseCurrency) => {
     void run(async () => {
@@ -169,16 +176,23 @@ export default function HockeyShopSection({ onChanged, view = 'store' }: { onCha
       )}
 
       {view === 'store' && page === 'packs' && state && !state.starter_claimed && (
-        <section className="hk-pack" aria-label="Стартовый набор">
-          <h3 className="hk-h3">Стартовый набор</h3>
-          <p className="hk-meta">24 игрока с рейтингом до 69: 2 вратаря, 6 защитников, 16 нападающих. Бесплатно, один раз.</p>
-          <button className="hk-btn primary wide" disabled={busy} onClick={() => void claimStarter()}>Получить стартовый набор</button>
-        </section>
+        <PackOffer tone="starter" name="Стартовый набор" cards={STARTER_SHOW}
+          text="Академия ASA даёт 24 игрока до 69: 2 вратаря, 6 защитников, 16 нападающих. На экране — пять лучших из набора."
+          limit="Бесплатно, один раз"
+          disabled={busy} onOpen={() => setOpeningStarterSet(true)}
+          ariaLabel="Открыть стартовый набор"
+          cta={<>Получить набор</>} />
+      )}
+      {openingStarterSet && (
+        <PackOpening packId="starter-set" packName="Стартовый набор" premium={false} tone="starter" cards={STARTER_SHOW} once
+          opener={openStarterSet}
+          summary={<>В наборе <b className="hk-num">24</b> игрока · на экране лучшие <b className="hk-num">{STARTER_SHOW}</b></>}
+          onResult={() => { void refresh(); }} onClose={() => { setOpeningStarterSet(false); void refresh(); }} />
       )}
 
       {view === 'store' && page === 'packs' && starterPack && starterPack.left > 0 && (
-        <PackOffer tone="starter" name={starterPack.name} cards={starterPack.cards}
-          text={`${starterPack.cards} карты: ${shareWords(starterPack.odds.common ?? 0)} обычные, ${shareWords(starterPack.odds.rare ?? 0)} редкая. Лучший первый шаг для нового клуба.`}
+        <PackOffer tone="starter" name={starterPack.name} cards={Math.max(STARTER_SHOW, starterPack.cards)}
+          text={`${Math.max(STARTER_SHOW, starterPack.cards)} карт: ${shareWords(starterPack.odds.common ?? 0)} обычные, ${shareWords(starterPack.odds.rare ?? 0)} редкая. Лучший первый шаг для нового клуба.`}
           limit={`Осталось ${starterPack.left} из ${starterPack.limit}`}
           disabled={busy || coins < starterPack.price} onOpen={() => setOpeningStarter(true)}
           ariaLabel={`Открыть ${starterPack.name} за ${money(starterPack.price)} ₳`}

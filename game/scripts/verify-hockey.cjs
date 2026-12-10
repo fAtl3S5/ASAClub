@@ -275,6 +275,9 @@ async function openHub(browser, { width, tab, catalog = [...CATALOG, ...SQUAD_PL
     }
     if (p === '/api/hockey/starter' && method === 'POST') {
       st.starterClaimed = true;
+      // five showcase players for the walkout; the full set stays 24 on the server
+      const gift = Array.from({ length: 24 }, (_, i) => mk(`st-${i}`, `Starter ${i + 1}`, ['C', 'LW', 'RW', 'D', 'G'][i % 5], 69 - (i % 12), 'NHL-EDM', false));
+      gift.forEach(g => { g.owned = true; st.bought.add(g.id); if (!st.catalog.find(x => x.id === g.id)) st.catalog.push(g); });
       return ok({ ok: true, added: 24 });
     }
     if (p === '/api/hockey/state') return ok({ coins: st.coins, owned_count: st.bought.size + st.slots.length, starter_claimed: st.starterClaimed });
@@ -630,9 +633,14 @@ if (require.main === module) (async () => {
   // Starter set and pack opening at phone width: the pack shakes, tears, the cards turn over.
   {
     const { context, page, errors, st } = await openHub(browser, { width: 390, tab: 'shop', coins: 5000, starter: false });
-    await page.getByRole('button', { name: 'Получить стартовый набор' }).click();
-    await page.getByRole('button', { name: 'Получить стартовый набор' }).waitFor({ state: 'detached', timeout: 10000 });
+    await page.getByRole('button', { name: 'Открыть стартовый набор' }).click();
+    const starterOverlay = page.getByRole('dialog', { name: 'Открытие: Стартовый набор' });
+    await starterOverlay.waitFor();
+    await starterOverlay.getByRole('button', { name: /^Открыть$/ }).click({ force: true });
+    await starterOverlay.getByRole('button', { name: 'Забрать' }).waitFor({ timeout: 45000 });
     assert.equal(st.starterClaimed, true, 'starter set claimed');
+    await starterOverlay.getByRole('button', { name: 'Забрать' }).click();
+    await starterOverlay.waitFor({ state: 'detached' });
     await page.getByRole('button', { name: /Открыть 1\s000/ }).first().click();
     const overlay = page.getByRole('dialog', { name: 'Открытие: Базовый пак' });
     await overlay.waitFor();
