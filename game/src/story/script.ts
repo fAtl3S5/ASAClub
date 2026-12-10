@@ -1,6 +1,6 @@
 import { FOUNDING_SEASON } from './foundingSeason';
 import type { StoryChapterId } from './chapters';
-import { FOUNDING_OFFER, type InterviewAnswer } from './foundingProfile';
+import { FOUNDING_OFFER, type InterviewAnswer, type InterviewGear } from './foundingProfile';
 import type { StoryMatchSlot } from './storage';
 
 export type Emotion = 'neutral' | 'happy' | 'serious' | 'angry' | 'surprise';
@@ -42,6 +42,8 @@ export type StoryScene = {
   emotion?: Emotion;
   /** Full-bleed comic panel under `public/story/panels/`. */
   panel?: string;
+  /** Skip this insert if the player didn't bring the corresponding item. */
+  needsGear?: InterviewGear;
   text: string;
   choices?: StoryChoice[];
   next?: string;
@@ -120,7 +122,7 @@ export const STORY: Record<string, StoryScene> = {
     ],
   },
   skip2: {
-    id: 'skip2', kind: 'confirm', speaker: 'system', bg: 'night', panel: 'panels/skip2.jpg',
+    id: 'skip2', kind: 'confirm', speaker: 'system', bg: 'night', panel: 'panels/early_end.jpg',
     text: 'Последний раз.\nСоздашь клуб вручную — звонок Черкасова, Усатый, Саня и вся эта каша останутся за кадром.',
     choices: [
       { id: 'back', label: 'Стоп. Хочу сюжет', next: FOUNDING_OFFER },

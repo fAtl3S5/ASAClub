@@ -2,16 +2,14 @@ import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 're
 import { useNavigate } from 'react-router-dom';
 import '../hm-story.css';
 import { ClubEditor } from '../components/HockeyClub';
-import { HockeyStoryAdminReset } from '../components/HockeyStoryAdminReset';
 import { ambience, music, sfx } from '../components/HockeySound';
 import type { ClubSettings } from '../api/hockey';
 import { StoryTypewriter } from './StoryTypewriter';
-import { meterLabel, resolveScene, storyAmbient } from './engine';
+import { campaignEnding, meterLabel, resolveScene, storyAmbient } from './engine';
 import { FOUNDING_OFFER, INTERVIEW_GEAR, MANAGER_STYLES, managerStyle, type InterviewGear } from './foundingProfile';
 import {
   STORY,
   fillText,
-  scoreEnding,
   speakerLabel,
   storyPanel,
   storyPortrait,
@@ -97,6 +95,9 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onMissionStart, 
     if ((loaded.status === 'playing' || loaded.status === 'mission') && !STORY[loaded.sceneId]) {
       return saveStory(uid, { ...loaded, status: 'playing', sceneId: FOUNDING_OFFER, mission: undefined });
     }
+    if (loaded.status === 'paused') return saveStory(uid, {
+      ...loaded, status: 'playing', sceneId: STORY[loaded.sceneId] ? loaded.sceneId : FOUNDING_OFFER,
+    });
     return loaded;
   });
   const [firstName, setFirstName] = useState(save.heroName || '');
@@ -138,6 +139,7 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onMissionStart, 
     ? storyPortrait(scene.speaker, scene.emotion || 'neutral')
     : '';
   const recapLines = scene.kind === 'summary' ? campaignRecap(save) : null;
+  const recapHighlights = scene.id === 'season_recap' ? (save.matches?.final ? 2 : 1) : recapLines?.length ?? 0;
   const gearItems = INTERVIEW_GEAR.filter(item => save.gear?.includes(item.id));
   const profile = save.flags.manager_style ? MANAGER_STYLES[save.flags.manager_style] : null;
 
@@ -159,10 +161,12 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onMissionStart, 
   // Warm only the next unambiguous panel; branches load once the player picks one.
   useEffect(() => {
     const next = scene.next && STORY[scene.next];
-    const url = next && !scene.choices?.length ? storyPanel(next) : '';
+    const url = next && !scene.choices?.length
+      ? storyPanel(resolveScene({ ...save, sceneId: next.id }).scene)
+      : '';
     if (!url || url === panelSrc) warmed.current = null;
     else if (warmed.current?.url !== url) warmed.current = preparePanel(url, 'low');
-  }, [scene, panelSrc]);
+  }, [scene, panelSrc, save]);
 
   // Ambient bed by scene backdrop — arena murmur on ice/arena, quiet elsewhere.
   useEffect(() => {
@@ -220,7 +224,7 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onMissionStart, 
     let next: StorySave = { ...save, ...patch, sceneId: nextId, status: 'playing' };
     if (nextId === '__ending__') {
       const isSeason = scene.id.startsWith('season_');
-      const ending = isSeason && !next.matches?.final?.won ? 'bitter' : scoreEnding(next.flags);
+      const ending = campaignEnding({ ...next, sceneId: scene.id });
       next = { ...next, flags: { ...next.flags, ending }, sceneId: `${isSeason ? 'season_' : ''}end_${ending}` };
     }
     // The animation is cosmetic: closing the app mid-fade still resumes at the committed scene.
@@ -237,8 +241,7 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onMissionStart, 
       setLeaving(false);
     };
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const upcoming = STORY[stored.sceneId];
-    const url = upcoming ? storyPanel(upcoming) : '';
+    const url = STORY[stored.sceneId] ? storyPanel(resolveScene(stored).scene) : '';
     const prep = url && url !== panelSrc
       ? (warmed.current?.url === url ? warmed.current : preparePanel(url, 'auto'))
       : null;
@@ -286,6 +289,13 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onMissionStart, 
     setLastName('');
     setCreatedClub(null);
     setChapterCard(null);
+  }
+
+  function pause() {
+    if (!createdClub || transition.current !== null || chapterCard) return;
+    setForceStory(uid, false);
+    persist({ ...save, status: 'paused' });
+    onComplete(createdClub);
   }
 
   const showChoices = Boolean(
@@ -354,7 +364,9 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onMissionStart, 
       <div className="hm-story__top">
         {!clubLocked && scene.kind === 'offer' ? (
           <button type="button" onClick={restart}>Заново</button>
-        ) : clubLocked ? <HockeyStoryAdminReset uid={uid} compact /> : <span />}
+        ) : createdClub ? (
+          <button type="button" disabled={leaving || !!chapterCard} onClick={pause}>В клуб</button>
+        ) : <span />}
         {showHud ? (
           <div className="hm-story__progress" aria-hidden="true">
             <span>{resolved.chapter.title}</span>
@@ -417,12 +429,20 @@ export function HockeyStory({ uid, initialClub, onSkipToEditor, onMissionStart, 
         {mode === 'offer' ? (
           <StoryTypewriter key={scene.id} text={text} className="hm-story__text" onDone={onTyped} />
         ) : null}
-        {recapLines ? (
+        {recapLines && actionsReady ? (
           <section className="hm-story__recap-wrap" aria-labelledby="campaign-recap-title">
             <h2 id="campaign-recap-title">Итоги кампании</h2>
             <ul className="hm-story__recap">
-              {recapLines.map((line) => <li key={line}>{line}</li>)}
+              {recapLines.slice(0, recapHighlights).map((line) => <li key={line}>{line}</li>)}
             </ul>
+            {recapLines.length > recapHighlights && (
+              <details className="hm-story__recap-more">
+                <summary>Решения и достижения</summary>
+                <ul className="hm-story__recap">
+                  {recapLines.slice(recapHighlights).map((line) => <li key={line}>{line}</li>)}
+                </ul>
+              </details>
+            )}
           </section>
         ) : null}
 

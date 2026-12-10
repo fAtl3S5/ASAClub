@@ -22,6 +22,11 @@
 .hm7-top .hm6-tool { width: 36px; height: 36px; border-radius: 12px; background: #14213d; }
 .hm7-wallet { flex: 0 0 auto; padding: 0 10px; height: 36px; display: inline-flex; align-items: center; border-radius: 999px; background: #14213d;
   font: 800 13px/1 'Manrope', sans-serif; color: #ffd65a; white-space: nowrap; }
+@media (max-width: 420px) {
+  .hk-root.hut .hm7-top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 8px; }
+  .hm7-top .hm7-wallet { grid-column: 2 / -1; justify-self: end; height: 28px; }
+  .hm7-club b { overflow-wrap: anywhere; }
+}
 /* the header's «Назад» does this job now on every page of «Моя команда» */
 .hk-root.hm7 .hut-crumb { display: none; }
 

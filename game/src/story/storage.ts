@@ -27,7 +27,7 @@ export type StoryMission = {
 };
 
 export type StorySave = {
-  status: 'idle' | 'playing' | 'mission' | 'done' | 'skipped';
+  status: 'idle' | 'playing' | 'paused' | 'mission' | 'done' | 'skipped';
   sceneId: string;
   heroName: string;
   heroLast: string;
@@ -123,7 +123,7 @@ function migrateGuestProgress(uid: string): void {
     const guest = readRaw('guest');
     if (!guest) return;
     const mine = readRaw(uid);
-    const guestPlaying = guest.status === 'playing' || guest.status === 'mission' || guest.status === 'idle';
+    const guestPlaying = guest.status === 'playing' || guest.status === 'paused' || guest.status === 'mission' || guest.status === 'idle';
     if (!guestPlaying) return;
     if (!mine || mine.status === 'idle' || (mine.updatedAt || 0) < (guest.updatedAt || 0)) {
       localStorage.setItem(KEY(uid), JSON.stringify({ ...guest, updatedAt: Date.now() }));
@@ -175,7 +175,7 @@ export function isForceStory(uid: string) {
 /** Unfinished founding story must reopen on the last saved scene. */
 export function shouldResumeStory(save: StorySave, clubCreated: boolean): boolean {
   // Missions pause the comic so the athlete can use locker / house / arena for real.
-  if (save.status === 'mission') return false;
+  if (save.status === 'mission' || save.status === 'paused') return false;
   if (save.status === 'playing') {
     if (!clubCreated) return true;
     return Boolean(save.clubName) || save.sceneId.startsWith('season_');

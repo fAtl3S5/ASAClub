@@ -86,9 +86,9 @@ export function campaignRecap(save: StorySave): string[] {
     if (style) lines.push(`Стиль управления: ${MANAGER_STYLES[style].title}`);
     const badges = INTERVIEW_GEAR.filter(item => save.gear?.includes(item.id)).map(item => item.badge);
     if (badges.length) lines.push(`Нашивки: ${badges.join(', ')}`);
-    if (history.has('counter_deal')) lines.push('Спонсор: отчёт и реклама, без права решать за тренера');
-    else if (history.has('full_deal')) lines.push('Спонсор: получил право согласовывать состав');
-    else if (history.has('no_deal')) lines.push('Спонсор: договор не подписан');
+    if (history.has('counter_deal')) lines.push('Первый договор: отчёт и реклама, без права решать за тренера');
+    else if (history.has('full_deal')) lines.push('Первый договор: спонсор получил право согласовывать состав');
+    else if (history.has('no_deal')) lines.push('Первый договор: предложение спонсора отклонено');
     if (history.has('away_rink')) lines.push('Лёд: матч перенесён на соседний каток');
     else if (history.has('repair')) lines.push('Лёд: оплачен срочный ремонт');
     else if (history.has('swap')) lines.push('Лёд: клубы обменялись домашними датами');

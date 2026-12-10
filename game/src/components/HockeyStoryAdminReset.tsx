@@ -1,13 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { api } from '../api/client';
 import { adminApi, clearClubCache } from '../api/hockey';
 import { clearStory, saveStory, setForceStory, defaultSave, storyUidFromTelegram } from '../story/storage';
 
 type Props = {
   uid?: string;
-  compact?: boolean;
-  /** When true (e.g. ?story=1), admins get an automatic full reset once. */
-  auto?: boolean;
   onDone?: () => void;
 };
 
@@ -35,20 +32,19 @@ export async function runStoryAdminReset(uid: string) {
 }
 
 /** Admin-only: wipe club + story progress and reopen the founding visual novel. */
-export function HockeyStoryAdminReset({ uid: uidProp, compact, auto, onDone }: Props) {
+export function HockeyStoryAdminReset({ uid: uidProp, onDone }: Props) {
   const uid = uidProp || storyUidFromTelegram();
   const [isAdmin, setIsAdmin] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const autoOnce = useRef(false);
 
   useEffect(() => {
     detectAdmin().then(setIsAdmin).catch(() => setIsAdmin(false));
   }, []);
 
-  async function reset(ask = true) {
+  async function reset() {
     if (busy) return;
-    if (ask && !window.confirm('Сбросить твой хоккейный клуб и сюжет основания?')) return;
+    if (!window.confirm('Сбросить твой хоккейный клуб и сюжет основания?')) return;
     setBusy(true); setError('');
     try {
       const serverError = await runStoryAdminReset(uid);
@@ -61,21 +57,7 @@ export function HockeyStoryAdminReset({ uid: uidProp, compact, auto, onDone }: P
     }
   }
 
-  useEffect(() => {
-    if (!auto || !isAdmin || autoOnce.current) return;
-    autoOnce.current = true;
-    void reset(false);
-  }, [auto, isAdmin]);
-
   if (!isAdmin) return null;
-
-  if (compact) {
-    return (
-      <button type="button" className="hm-story-admin-btn" disabled={busy} onClick={() => void reset()}>
-        {busy ? 'Сброс…' : 'Сюжет заново'}
-      </button>
-    );
-  }
 
   return (
     <div

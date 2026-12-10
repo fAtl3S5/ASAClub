@@ -20,7 +20,7 @@ function pickEntry(clubCreated: boolean, forceStoryQuery: boolean): 'story' | 'e
   if (save.status === 'mission') {
     return clubCreated ? 'play' : 'editor';
   }
-  // Admin «сюжет заново» / ?story=1: open VN even if the club row still exists.
+  // The comic entry works for existing clubs too; opening it never resets club data.
   if (forceStoryQuery || isForceStory(uid)) {
     if (!clubCreated) setForceStory(uid, false);
     return 'story';

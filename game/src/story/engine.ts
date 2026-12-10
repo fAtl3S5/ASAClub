@@ -1,6 +1,7 @@
 import { CHAPTERS, chapterOf, seasonChapter, type StoryChapter } from './chapters';
-import { STORY, fillText, type StoryChoice, type StoryScene } from './script';
-import { INTERVIEW_GEAR, MANAGER_STYLES, managerStyle } from './foundingProfile';
+import { STORY, fillText, scoreEnding, type StoryChoice, type StoryScene } from './script';
+import { MANAGER_STYLES, managerStyle } from './foundingProfile';
+import { FOUNDING_SHOTS } from './foundingSeason';
 import type { StoryFlags, StoryMatch, StorySave } from './storage';
 
 export type ResolvedScene = {
@@ -34,7 +35,17 @@ export function campaignProgress(sceneId: string): number {
 }
 
 export function resolveScene(save: StorySave): ResolvedScene {
-  const scene = STORY[save.sceneId] || STORY.offer;
+  const original = STORY[save.sceneId] || STORY.offer;
+  let next = original.next;
+  while (next) {
+    const candidate: StoryScene | undefined = STORY[next];
+    if (!candidate?.needsGear || save.gear?.includes(candidate.needsGear)) break;
+    next = candidate.next;
+  }
+  const shot = FOUNDING_SHOTS[original.id]?.find(variant => variant.when(save));
+  const scene = shot || next !== original.next
+    ? { ...original, panel: shot?.panel ?? original.panel, next }
+    : original;
   const chapter = scene.chapter ? seasonChapter(scene.chapter) : chapterOf(scene.id);
   const history = save.history || [];
   const choices = (scene.choices || []).filter((c) => choiceAllowed(c, save.flags, history));
@@ -52,17 +63,20 @@ function scoreLine(match: StoryMatch): string {
   return `${match.opponent}: ${match.score.join(':')} — ${match.won ? 'выиграли' : 'проиграли'}.`;
 }
 
+export function campaignEnding(save: StorySave): 'win' | 'bitter' {
+  if (save.sceneId.startsWith('season_') && !save.matches?.final?.won) return 'bitter';
+  return scoreEnding(save.flags);
+}
+
 function applyFoundingDetails(text: string, save: StorySave): string {
   if (!save.sceneId.startsWith('season_')) return text;
   const style = managerStyle(save.interview ?? []);
-  const items = INTERVIEW_GEAR.filter(item => save.gear?.includes(item.id));
   const first = save.matches?.first;
   const final = save.matches?.final;
   const history = save.history ?? [];
   const [tactic, goal] = save.interview ?? [];
-  return text.replace(/\{(ВещиНаСобеседовании|РеакцияНаСобеседовании|ПервыйМатч|ПоследнийМатч|ПоследнееСловоСани|ПятничныйОтчёт|ОтветПроТактику|ОтветПроЦель|ОтветПередМатчем)\}/g, (_, key: string) => {
+  return text.replace(/\{(РеакцияНаСобеседовании|ПервыйМатч|ПоследнийМатч|ПоследнееСловоСани|ПятничныйОтчёт|ОтветПроТактику|ОтветПроЦель|ОтветПередМатчем|РазвязкаСпонсора|РазвязкаБывшего|ДетскийЛёд)\}/g, (_, key: string) => {
     switch (key) {
-      case 'ВещиНаСобеседовании': return items.map(item => item.reaction).join('\n') || 'Налегке? Тем лучше, на столе и так ничего не помещается.';
       case 'РеакцияНаСобеседовании': return MANAGER_STYLES[style].reaction;
       case 'ОтветПроТактику': return tactic === 'analyst'
         ? 'Ладно. Вот их центр, вот наш защитник. Передвинули. А теперь попробуй теми же словами объяснить это Усатому за десять секунд.'
@@ -84,8 +98,12 @@ function applyFoundingDetails(text: string, save: StorySave): string {
         if (history.includes('forecheck')) return 'Давим. Но только если второй успевает за первым. Один в чужой зоне — это не прессинг, это прогулка.';
         if (history.includes('read_ice')) return 'Договорились. До первого перерыва ничего не ломаем. После — если понадобится, я сам переставлю пары.';
         return 'Короткие так короткие. Если кто-то второй круг по площадке начнёт, пусть хоть мне помашет, чтоб я знал, что это экскурсия.';
-      case 'ПервыйМатч': return first ? `${scoreLine(first)} ${first.won ? 'Только не пиши в отчёте, что теперь всех обыграем.' : 'Завтра начнём с того, как выходим из своей зоны.'}` : 'Протокола пока нет. Оставим счёт пустым, додумывать не будем.';
-      case 'ПоследнийМатч': return final ? `${scoreLine(final)} ${final.won ? 'На трибуне ещё не расходятся, слышишь?' : 'Парни остались у борта. Раньше после такого уже сидели бы в автобусе.'}` : 'Первый круг закрыт. В отчёт запишем, на что клуб реально потратился. Счёт, которого у нас нет, оставим пустым.';
+      case 'ПервыйМатч': return first
+        ? `${scoreLine(first)} ${first.won ? 'Саня, музыку можешь не выключать. Только в отчёте не пиши, что мы теперь всех обыграем.' : 'Не сваливайте всё на вратаря. У нас пятеро играли перед ним. Завтра начнём с выхода из зоны.'}`
+        : 'Протокола пока нет. Оставим счёт пустым, додумывать не будем.';
+      case 'ПоследнийМатч': return final
+        ? `${scoreLine(final)} ${final.won ? 'На трибуне ещё не расходятся, слышишь? Саня, теперь можно музыку. Только не эту. Хотя ладно, эту.' : 'Парни остались у борта. Раньше после такого уже сидели бы в автобусе. Дай им пару минут без разбора.'}`
+        : 'В отчёт запишем, на что клуб реально потратился. Счёт, которого у нас нет, оставим пустым.';
       case 'ПоследнееСловоСани': return history.includes('kirill_mornings')
         ? 'Кирилл просил оставить утренний лёд. Говорит, ещё пас с неудобной руки поставим. Я к семи, конечно, вставать не собирался до пенсии. Ладно. Завтра будильник поставлю.'
         : history.includes('kirill_cover')
@@ -99,6 +117,17 @@ function applyFoundingDetails(text: string, save: StorySave): string {
         : history.includes('counter_deal')
           ? 'Роман позвонил по отчёту. Я ждал вопроса про племянника. Спросил, почему в смете два раза доставка. И ведь правда два раза. Больше ни слова про тройки.'
           : 'Отчёт всё равно положи мне на стол. Дальше будем искать деньги, но сначала нужно понять, сколько мы готовы потратить до Нового года.';
+      case 'РазвязкаСпонсора': return history.includes('full_deal')
+        ? 'В понедельник Роман приносит ручку, которой подписывал первый договор. Вычёркивает пункт о составе. «Следующий перевод будет меньше. Зато племяннику теперь не надо объяснять, почему его на лавке держу я, а не тренер».'
+        : history.includes('counter_deal')
+          ? 'Роман приехал проверить баннер. Долго стоял у борта, потом спросил, можно ли взять два билета на следующую игру. Про племянника вы так и не поговорили.'
+          : 'Роман больше не перезвонил. Черкасов и ты пересчитали расходы: билеты и помощь Академии ASA покрывают ближайшие тренировки. На новые клюшки пока не хватает. Впервые это точная цифра.';
+      case 'РазвязкаБывшего': return history.includes('witness')
+        ? 'Бывший менеджер приходит ещё раз, уже к технику. Приносит оригиналы накладных и подписанное объяснение для академии. Его в клуб не возвращают. Зато теперь можно сверить, кому и за что ушли деньги.'
+        : 'К открытому отчёту наконец приложили оригинал накладной. Академия ASA забрала бумаги на проверку. Бывший менеджер оставил документы на проходной и ушёл. Саня в этот раз за ним не пошёл.';
+      case 'ДетскийЛёд': return history.includes('repair')
+        ? 'Техник разрешает выйти на лёд после проверки. Детей еле удерживают у калитки: кто-то уже в коньках, но ещё в пуховике. Саня придерживает дверь и говорит: «Родителям только не обещайте, что теперь всегда будет вовремя».'
+        : 'Наш лёд пока не открыли. Соседний каток дал детским группам утренний час, клуб нашёл автобус. Та девочка с задачами помогает считать клюшки. До пятнадцати дошла — потом не выдержала и спросила, когда можно играть.';
       default: return '';
     }
   });

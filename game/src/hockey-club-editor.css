@@ -2,13 +2,13 @@
   display: grid; grid-template-columns: 48px minmax(0, 1fr) 18px; align-items: center; gap: 10px;
   width: 100%; min-height: 68px; margin: 12px 0 0; padding: 10px 14px; border: 1px solid #89b3e62b;
   border-radius: 17px; background: linear-gradient(115deg, #1a2b43, #132138); color: #eaf2ff; text-align: left;
-  cursor: pointer; box-shadow: inset 0 1px #e4f0ff08; transition: border-color .18s, background .18s, transform .18s;
+  cursor: pointer; text-decoration: none; box-shadow: inset 0 1px #e4f0ff08; transition: border-color .18s, background .18s, transform .18s;
 }
 .hm-club-settings-entry > span:nth-child(2) { display: grid; gap: 4px; min-width: 0; }
 .hm-club-settings-entry b { font: 700 14px/1.3 Manrope, sans-serif; }
 .hm-club-settings-entry small { color: #9fb4d0; font: 500 11px/1.35 Manrope, sans-serif; }
 .hm-club-settings-entry-art { position: relative; display: grid; place-items: center; }
-.hm-club-settings-entry-art > svg:last-child { position: absolute; right: -2px; bottom: 0; border-radius: 5px; background: #203c60; padding: 3px; box-sizing: content-box; color: #a8d9ff; }
+.hm-club-settings-entry-art > svg:last-child:not(:only-child) { position: absolute; right: -2px; bottom: 0; border-radius: 5px; background: #203c60; padding: 3px; box-sizing: content-box; color: #a8d9ff; }
 .hk-root.hut .hm-club-settings-entry:hover { border-color: #86b9fb7a; }
 .hk-root.hut .hm-club-settings-entry:active { transform: scale(.985); }
 .hm-club-editor { width: 100%; max-width: 680px; min-width: 0; margin: 0 auto; color: #eaf2ff; font-family: Manrope, system-ui, sans-serif; scroll-margin-top: 14px; }

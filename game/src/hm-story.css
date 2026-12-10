@@ -269,11 +269,18 @@
 }
 .hm-story[data-mode="summary"] .hm-story__panel {
   max-height: min(58svh, 520px);
+  grid-template-rows: minmax(0, auto) auto;
 }
-.hm-story[data-mode="summary"] .hm-story__recap {
-  overflow: auto;
-  min-height: 0;
+.hm-story[data-mode="summary"] .hm-story__panel-art { object-position: center 66%; }
+.hm-story[data-mode="summary"] .hm-story__recap-wrap { overflow: auto; }
+.hm-story__recap-more summary {
+  min-height: 36px;
+  padding: 8px 0;
+  color: var(--hs-accent);
+  font: 700 13px/1.35 Manrope, sans-serif;
+  cursor: pointer;
 }
+.hm-story__recap-more[open] .hm-story__recap { padding-bottom: 4px; }
 
 .hm-story__hero {
   position: relative;
@@ -775,8 +782,7 @@
   opacity: 1 !important;
 }
 .hk-root.hut .hm-story-admin-reset button,
-.hm-story-admin-reset button,
-.hm-story-admin-btn {
+.hm-story-admin-reset button {
   border: 0 !important;
   border-radius: 12px;
   padding: 12px 14px;
