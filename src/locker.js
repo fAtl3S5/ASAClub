@@ -97,7 +97,7 @@ async function lkSendSticker(id) {
     const body = { kind: 'sticker', sticker: String(id).replace(/[^\w-]/g, '') || key, profile: lkProfilePayload(), replyTo: locker.reply?.id };
     if (mediaId) body.media = mediaId;
     const { message } = await lkApi('POST', 'chat', body);
-    locker.messages = [...(locker.messages || []), message];
+    locker.messages = [...(locker.messages || []), message]; lkCacheChat(locker.messages);
     locker.reply = null;
   } catch (error) { toast(lkError(error)); }
   finally { locker.busy = false; render(); lkToBottom(); }
@@ -162,6 +162,7 @@ function lkProfilePayload() {
     name: s.name, emoji: c.emoji, photo: c.photo || '', number: c.number, position: c.position || s.answers?.[2], team: c.team || s.team,
     theme: c.theme, bio: s.lockerBio || '', mode: s.lockerMode === 'anon' ? 'anon' : 'real',
     anonName: s.lockerAnonName || 'Аноним', anonEmoji: s.lockerAnonEmoji || 'mask-wolf',
+    parent: s.parent || '', age: s.answers?.[1] || '', answers: Array.isArray(s.answers) ? s.answers.slice(0, 12) : [],
   };
 }
 function lkStats() {
@@ -180,16 +181,33 @@ async function lkSync() {
   locker.synced = true;
   await lkApi('POST', 'stats', { profile: lkProfilePayload(), stats: lkStats(), hidden: !!s.lockerHidden }).catch(() => { locker.synced = false; });
 }
+function lkCacheChat(messages) {
+  try {
+    if (!Array.isArray(messages)) return;
+    localStorage.setItem('asa-locker-chat-v1', JSON.stringify({ at: Date.now(), messages: messages.slice(-400) }));
+  } catch {}
+}
+function lkCachedChat() {
+  try {
+    const raw = JSON.parse(localStorage.getItem('asa-locker-chat-v1') || 'null');
+    return Array.isArray(raw?.messages) ? raw.messages : null;
+  } catch { return null; }
+}
 async function lkLoad(force = false) {
   if (locker.loading && !force) return;
   locker.loading = true;
   try {
     await lkSync();
     if (locker.tab === 'chat') {
-      const [chat, stories] = await Promise.all([lkApi('GET', 'chat'), lkApi('GET', 'stories')]);
+      if (locker.messages === null) {
+        const cached = lkCachedChat();
+        if (cached?.length) { locker.messages = cached; locker.loading = false; lkPaintChat(true); locker.loading = true; }
+      }
+      const [chat, stories] = await Promise.all([lkApi('GET', 'chat?limit=400'), lkApi('GET', 'stories')]);
       const first = locker.messages === null;
       const changed = JSON.stringify(chat.messages) !== JSON.stringify(locker.messages) || JSON.stringify(stories.rings) !== JSON.stringify(locker.stories);
       locker.messages = chat.messages; locker.stories = stories.rings; locker.error = '';
+      lkCacheChat(locker.messages);
       locker.loading = false;
       if (changed) lkPaintChat(first);
       const last = (locker.messages || []).at(-1);
@@ -845,7 +863,7 @@ async function lkRecFinish(send) {
   try {
     const media = await lkUpload(file);
     const { message } = await lkApi('POST', 'chat', { kind: mode === 'circle' ? 'circle' : 'voice', media: media.id, profile: lkProfilePayload(), replyTo: locker.reply?.id });
-    locker.messages = [...(locker.messages || []), message];
+    locker.messages = [...(locker.messages || []), message]; lkCacheChat(locker.messages);
     locker.reply = null;
   } catch (error) { toast(lkError(error)); }
   finally { locker.busy = false; lkRec.busy = false; render(); lkToBottom(); }
@@ -1027,7 +1045,7 @@ async function lkHandleFiles(kind, files) {
       const media = await lkUpload(file);
       const text = files.length === 1 ? ($('#lk-draft')?.value || locker.draft || '').trim() : '';
       const { message } = await lkApi('POST', 'chat', { kind: kind === 'file' ? 'file' : media.kind, media: media.id, text, replyTo: locker.reply?.id, profile: lkProfilePayload() });
-      locker.messages = [...(locker.messages || []), message];
+      locker.messages = [...(locker.messages || []), message]; lkCacheChat(locker.messages);
       if (text) locker.draft = '';
       locker.reply = null;
     }
@@ -1211,7 +1229,7 @@ handleAction = async function (a, v, el) {
       reply: locker.reply ? { id: locker.reply.id, name: locker.reply.name, text: locker.reply.text } : null,
       poll: null, challenge: body.kind === 'challenge' ? { accepted: 0, mine: true } : null,
     };
-    locker.messages = [...(locker.messages || []), pending];
+    locker.messages = [...(locker.messages || []), pending]; lkCacheChat(locker.messages);
     locker.reply = null;
     locker.busy = true;
     lkPaintChat(); lkToBottom();

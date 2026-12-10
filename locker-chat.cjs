@@ -104,16 +104,24 @@ function createChatRoutes({ data, store, author, userRecord, limited, now, readJ
     })).sort((a, b) => (b.mine - a.mine) || b.items.at(-1).createdAt - a.items.at(-1).createdAt);
   };
   const igView = (post, me) => ({ id: post.id, media: mediaView(post.media), caption: post.caption, createdAt: post.createdAt, likes: (post.likes || []).length, liked: (post.likes || []).includes(me), mine: post.uid === me, author: author(post.uid, anonOf(post.uid)), uid: post.uid });
-  const profileView = (uid, me) => {
+  const profileView = (uid, me, { staff = false } = {}) => {
     const record = data.users[uid];
     if (!record) return null;
     const p = record.profile;
     const anon = p.mode === 'anon' && uid !== me;
+    const mine = uid === me;
+    let profile;
+    if (anon) profile = { name: p.anonName, emoji: p.anonEmoji, mode: 'anon' };
+    else if (mine || staff) profile = p;
+    else {
+      const { parent, answers, age, ...publicProfile } = p;
+      profile = publicProfile;
+    }
     return {
-      profile: anon ? { name: p.anonName, emoji: p.anonEmoji, mode: 'anon' } : p,
+      profile,
       posts: anon ? [] : data.igPosts.filter(x => x.uid === uid && !x.deleted).slice(-60).reverse().map(x => igView(x, me)),
       stats: anon ? null : record.stats || null,
-      mine: uid === me,
+      mine,
     };
   };
 
@@ -172,8 +180,21 @@ function createChatRoutes({ data, store, author, userRecord, limited, now, readJ
     }
     if (pathname === '/api/locker/chat' && req.method === 'GET') {
       if (me && data.users[me]) { data.users[me].lastReadAt = now(); store.save(); }
-      const list = data.messages.slice(-150);
-      json(res, 200, { messages: list.map(m => messageView(m, me)), signedIn: !!user, reactions: CHAT_REACTIONS });
+      const before = url.searchParams.get('before');
+      const limit = Math.min(500, Math.max(50, Number(url.searchParams.get('limit')) || 400));
+      let list = data.messages;
+      if (before) {
+        const at = list.findIndex(m => m.id === before);
+        list = at > 0 ? list.slice(Math.max(0, at - limit), at) : list.slice(-limit);
+      } else {
+        list = list.slice(-limit);
+      }
+      json(res, 200, {
+        messages: list.map(m => messageView(m, me)),
+        signedIn: !!user,
+        reactions: CHAT_REACTIONS,
+        hasMore: data.messages.length > 0 && list[0] && data.messages[0]?.id !== list[0].id,
+      });
       return true;
     }
     if (pathname === '/api/locker/chat' && req.method === 'POST') {
@@ -305,13 +326,26 @@ function createChatRoutes({ data, store, author, userRecord, limited, now, readJ
       json(res, 200, { posts, online }); return true;
     }
     if (pathname === '/api/locker/me' && req.method === 'GET') {
-      json(res, 200, me && data.users[me] ? { signedIn: true, ...profileView(me, me) } : { signedIn: !!user, profile: null, posts: [] });
+      json(res, 200, me && data.users[me] ? { signedIn: true, ...profileView(me, me, { staff: isStaff(user, req) }) } : { signedIn: !!user, profile: null, posts: [] });
+      return true;
+    }
+    if (pathname === '/api/locker/athletes' && req.method === 'GET') {
+      if (!user || !isStaff(user, req)) { json(res, 403, { error: 'staff_only' }); return true; }
+      const athletes = Object.entries(data.users).map(([uid, rec]) => {
+        const p = rec.profile || {};
+        return {
+          uid, name: p.name || 'Игрок', team: p.team || '', position: p.position || '', age: p.age || '',
+          parent: p.parent || '', answers: Array.isArray(p.answers) ? p.answers : [],
+          stats: rec.stats || null, statsAt: rec.statsAt || 0, lastReadAt: rec.lastReadAt || 0,
+        };
+      }).sort((a, b) => (b.statsAt || 0) - (a.statsAt || 0) || a.name.localeCompare(b.name, 'ru'));
+      json(res, 200, { athletes, total: athletes.length });
       return true;
     }
     if (pathname === '/api/locker/me' && req.method === 'POST') {
       const body = await readJson(req);
       userRecord(user, body.profile);
-      store.save(); json(res, 200, profileView(me, me)); return true;
+      store.save(); json(res, 200, profileView(me, me, { staff: isStaff(user, req) })); return true;
     }
     if (pathname === '/api/locker/me/posts' && req.method === 'POST') {
       if (limited(me, 'post')) { json(res, 429, { error: 'too_many_posts' }); return true; }

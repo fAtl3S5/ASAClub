@@ -67,6 +67,10 @@ async function v4LoadDiag() {
     const data = await fetch('/api/diagnostics/status', { headers: v4StaffHeaders(), signal: AbortSignal.timeout(8000) }).then(r => r.json());
     v4Diag.unlocked = !!data.unlocked; v4Diag.staff = !!data.staff;
     s.staffRole = !!data.staff;
+    if (v4Diag.staff) {
+      const roster = await fetch('/api/locker/athletes', { headers: v4StaffHeaders(), signal: AbortSignal.timeout(8000) }).then(r => r.ok ? r.json() : null).catch(() => null);
+      if (roster?.athletes) { s.v4Athletes = roster.athletes; persist(); }
+    }
   } catch {}
   v4Diag.loaded = true;
   if (['4', 'diagnose'].includes(current)) render();
@@ -105,28 +109,37 @@ function v4DiagLocked() {
     </div>
     <h2 class="cv3-h">Материалы недели</h2>
     ${cv3MonthBlock()}
-    <p class="v4-hint">${icon('lock', 14)} Новая диагностика откроется в начале месяца. Раньше — только если откроет тренер.</p>
+    <p class="v4-hint">${icon('lock', 14)} Новая диагностика откроется ${esc(v4NextMonth())}. Раньше — только если откроет тренер.</p>
+    <button class="v4-diag-wait" data-action="academy-reset-problem" aria-disabled="true">${icon('lock', 16)} Пройти новую диагностику</button>
+    <p class="v4-diag-wait__note">Вернитесь через месяц — диагностика откроется ${esc(v4NextMonth())}.</p>
     ${v4StaffDiagPanel()}
   </section>`;
 }
 function v4StaffDiagPanel() {
   if (!cv3IsStaff()) return '';
+  const kids = (s.v4Athletes || []).filter(a => a.parent || (a.age && a.age !== '18 лет и старше')).slice(0, 8);
   return `<section class="v4-staff">
     <b>Тренеру</b>
     <p>Открыть диагностику конкретному игроку на 7 дней.</p>
     <div class="v4-staff__row"><input id="v4-diag-player" class="field" placeholder="Telegram ID или @username" autocomplete="off">${actionBtn('Открыть', 'v4-diag-unlock', 'primary')}</div>
     ${ensureAcademy().problem ? actionBtn('Пройти заново самому', 'academy-reset-problem', 'link-inline') : ''}
+    <div class="v4-staff__kids">
+      <b>Родители в анкетах</b>
+      ${kids.length ? kids.map(a => `<div class="v4-staff__kid"><span><strong>${esc(a.name)}</strong><small>${esc(a.age || '—')}${a.team ? ' · ' + esc(a.team) : ''}</small></span><em>${esc(a.parent || 'нет контакта')}</em></div>`).join('') : `<p>Пока нет игроков с контактом родителя. ${actionBtn('Обновить список', 'v4-athletes-load', 'link-inline')}</p>`}
+      ${kids.length ? actionBtn('Обновить список', 'v4-athletes-load', 'link-inline') : ''}
+    </div>
   </section>`;
 }
+const v4ZoneShort = { 'Физика': 'Физика', 'Хоккей': 'Хоккей', 'Видео / Игра': 'Видео', 'Голова': 'Голова', 'Тело': 'Тело' };
 function v4DiagList() {
   const a = ensureAcademy();
   const zones = v4Zones();
   const zone = zones.find(z => z.zone === s.v4DiagZone) || zones[0];
   return `<section class="page v4-diag-page">
     <header class="v4-hero"><span class="v4-diag__ico">${v4Art('target', 'v4-art is-diag')}</span><div><small>${v4Diag.unlocked && a.problem ? 'Открыта тренером' : 'Доступна до конца месяца'}</small><h1>Диагностика</h1></div></header>
-    <ol class="v4-steps-mini"><li>Выбери зону</li><li>Пройди 1 тест</li><li>Получи план на месяц</li></ol>
-    <div class="v4-zone-row" role="tablist">${zones.map(z => `<button role="tab" class="v4-zone ${z === zone ? 'is-on' : ''}" data-action="v4-diag-zone" data-value="${esc(z.zone)}"><span class="v4-zone__art">${v4Art(v4ZoneIcon[z.zone] || 'grid', 'v4-art is-zone')}</span><span>${esc(z.zone)}</span></button>`).join('')}</div>
-    <p class="v4-zone-focus">${esc(zone.problemFocus)}</p>
+    <ol class="v4-steps-mini"><li>Зона</li><li>1 тест</li><li>План на месяц</li></ol>
+    <div class="v4-zone-row" role="tablist">${zones.map(z => `<button role="tab" class="v4-zone ${z === zone ? 'is-on' : ''}" data-action="v4-diag-zone" data-value="${esc(z.zone)}" aria-label="${esc(z.zone)}"><span class="v4-zone__art">${v4Art(v4ZoneIcon[z.zone] || 'grid', 'v4-art is-zone')}</span><span>${esc(v4ZoneShort[z.zone] || z.zone)}</span></button>`).join('')}</div>
+    <p class="v4-zone-focus"><b>${esc(zone.zone)}</b> · ${esc(zone.problemFocus)}</p>
     <div class="v4-tests">${zone.tests.map(t => `<button class="v4-test" data-action="academy-test" data-value="${esc(t.id)}"><span><b>${esc(t.name)}</b><small>${esc(String(t.assesses).split(/[.;]/)[0])}</small></span>${icon('chevron', 16)}</button>`).join('')}</div>
     <div class="v4-profile-pick"><span class="v4-profile-pick__ico">${v4Icon('grid', 18)}</span><div><small>Подбор материалов</small><select class="field" id="academy-profile">${academyProfileOptions.map(p => `<option ${p === a.profile ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select></div></div>
     ${v4StaffDiagPanel()}
@@ -353,7 +366,20 @@ handleAction = async function (a, v, el) {
     } catch (e) { toast(e.message === 'bad_player' ? 'Не похоже на Telegram ID или @username' : e.message === 'staff_only' ? 'Нужен доступ тренера' : 'Не получилось открыть'); }
     return;
   }
-  if (a === 'academy-reset-problem' && !v4DiagOpen()) { toast('Новая диагностика — ' + v4NextMonth()); return; }
+  if (a === 'v4-athletes-load') {
+    try {
+      const res = await fetch('/api/locker/athletes', { headers: v4StaffHeaders(), signal: AbortSignal.timeout(8000) });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw Error(data.error || 'fail');
+      s.v4Athletes = data.athletes || [];
+      persist(); toast(`Игроков: ${s.v4Athletes.length}`); render();
+    } catch (e) { toast(e.message === 'staff_only' ? 'Нужен доступ тренера' : 'Не удалось загрузить игроков'); }
+    return;
+  }
+  if (a === 'academy-reset-problem' && !v4DiagOpen()) {
+    toast('Вернитесь через месяц — диагностика откроется ' + v4NextMonth());
+    return;
+  }
   if (a === 'academy-save-test') {
     const before = ensureAcademy().problem;
     await v4Action(a, v, el);

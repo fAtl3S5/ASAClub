@@ -37,6 +37,9 @@ function cleanAnonEmoji(raw) {
 function cleanProfile(raw = {}, fallbackName) {
   const emoji = cleanText(raw.emoji, 8);
   const photo = cleanText(raw.photo, 500);
+  const parent = cleanText(raw.parent, 80);
+  const age = cleanText(raw.age, 40);
+  const answers = Array.isArray(raw.answers) ? raw.answers.map(a => cleanText(a, 80)).filter(Boolean).slice(0, 12) : [];
   return {
     name: cleanText(raw.name, 40) || fallbackName || 'Игрок',
     emoji: emoji && !/[\p{L}\p{N}]/u.test(emoji) ? emoji : '🏒',
@@ -49,6 +52,9 @@ function cleanProfile(raw = {}, fallbackName) {
     mode: raw.mode === 'anon' ? 'anon' : 'real',
     anonName: cleanText(raw.anonName, 40) || 'Аноним',
     anonEmoji: cleanAnonEmoji(raw.anonEmoji),
+    parent: parent && /^(@[a-zA-Z0-9_]{5,}|[+]?[\d ()-]{10,})$/.test(parent) ? parent : '',
+    age,
+    answers,
   };
 }
 function cleanStats(raw = {}) {

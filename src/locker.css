@@ -1,5 +1,7 @@
 /* Раздевалка — Telegram-style chat, stories, Instagram-style profile */
-.product .lk-page { padding-bottom: 0 }
+.product .lk-page { padding-bottom: 0; background: transparent }
+body.product:has(.lk-page.is-chat) .product-main { padding-bottom: calc(118px + env(safe-area-inset-bottom)) }
+body.product:has(.lk-page.is-chat) .product .app-scroll { background: transparent }
 .product .lk-head h1 { margin: 0 0 10px; font-size: clamp(26px, 8vw, 34px); white-space: nowrap }
 .product .lk-tabs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: 12px; border-radius: 14px; background: color-mix(in srgb, var(--asa-ink) 6%, transparent) }
 .product .lk-tabs button { min-height: 36px; border: 0; border-radius: 11px; background: none; color: var(--asa-muted); font: 700 13px Manrope, sans-serif; cursor: pointer; white-space: nowrap }
@@ -24,7 +26,13 @@
 .product .lk-ava-btn { padding: 0; border: 0; background: none; cursor: pointer; border-radius: 50% }
 
 /* Messages */
-.product .lk-msgs { display: flex; flex-direction: column; gap: 2px; min-height: 40vh; padding: 4px 0 12px }
+.product .lk-page.is-chat { display: flex; flex-direction: column; min-height: calc(100dvh - 160px); background: transparent }
+.product .lk-msgs { display: flex; flex-direction: column; gap: 2px; flex: 1; min-height: 0; padding: 4px 0 12px; background: transparent }
+.product .lk-msgs:has(.lk-empty) { min-height: min(52vh, 420px); justify-content: center; background: none }
+.product .lk-empty { display: grid; justify-items: center; align-content: center; gap: 8px; width: 100%; max-width: 320px; margin: 0 auto; padding: 28px 16px; text-align: center; background: none; border: 0; box-shadow: none }
+.product .lk-empty .lk-st, .product .lk-empty > span { width: 96px; height: 96px; display: grid; place-items: center }
+.product .lk-empty b { font-size: 17px; color: var(--asa-ink) }
+.product .lk-empty p { margin: 0; font-size: 13px; line-height: 1.45; color: var(--asa-muted) }
 .product .lk-day { position: sticky; top: 100px; z-index: 2; align-self: center; margin: 10px 0 6px }
 .product .lk-day span { display: inline-block; padding: 4px 10px; border-radius: 999px; background: color-mix(in srgb, var(--asa-ink) 55%, transparent); color: #fff; font: 700 11px Manrope, sans-serif; backdrop-filter: blur(6px) }
 .product .lk-row { display: flex; align-items: flex-end; gap: 6px; max-width: 100% }
