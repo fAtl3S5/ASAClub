@@ -17,18 +17,11 @@ async function detectAdmin(): Promise<boolean> {
 }
 
 export async function runStoryAdminReset(uid: string) {
+  await adminApi.resetClub();
+  clearClubCache();
   clearStory(uid);
   saveStory(uid, { ...defaultSave(), status: 'playing' });
   setForceStory(uid, true);
-  clearClubCache();
-  let serverError = '';
-  try {
-    await adminApi.resetClub();
-  } catch (e) {
-    serverError = e instanceof Error ? e.message : 'Сервер ещё не принял сброс клуба';
-  }
-  clearClubCache();
-  return serverError;
 }
 
 /** Admin-only: wipe club + story progress and reopen the founding visual novel. */
@@ -47,11 +40,12 @@ export function HockeyStoryAdminReset({ uid: uidProp, onDone }: Props) {
     if (!window.confirm('Сбросить твой хоккейный клуб и сюжет основания?')) return;
     setBusy(true); setError('');
     try {
-      const serverError = await runStoryAdminReset(uid);
-      if (serverError) setError(serverError);
+      await runStoryAdminReset(uid);
       onDone?.();
       const base = String(import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
       window.location.assign(`${base}cardgame?story=1`);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Не удалось сбросить клуб');
     } finally {
       setBusy(false);
     }
@@ -63,18 +57,18 @@ export function HockeyStoryAdminReset({ uid: uidProp, onDone }: Props) {
     <div
       className="hm-story-admin-reset"
       role="region"
-      aria-label="Админ: сюжет"
+      aria-label="Админ: сброс клуба"
       style={{ background: '#ff6b6b', color: '#1a0505', border: '2px solid #fff', opacity: 1 }}
     >
-      <b style={{ color: '#1a0505' }}>Админ · сюжет основания</b>
-      <p style={{ color: '#3a1010' }}>На «Моя команда». Сброс клуба и истории — пройти новеллу с нуля.</p>
+      <b style={{ color: '#1a0505' }}>Админ · сброс клуба</b>
+      <p style={{ color: '#3a1010' }}>Удаляет клуб и прогресс сюжета. Чтобы переиграть только сюжет, открой «Основание клуба».</p>
       <button
         type="button"
         disabled={busy}
         onClick={() => void reset()}
         style={{ background: '#1a0505', color: '#fff', opacity: 1 }}
       >
-        {busy ? 'Сбрасываем…' : 'Сюжет и клуб заново'}
+        {busy ? 'Сбрасываем…' : 'Сбросить клуб и сюжет'}
       </button>
       {error ? <small role="alert" style={{ color: '#3a1010' }}>{error}</small> : null}
     </div>
