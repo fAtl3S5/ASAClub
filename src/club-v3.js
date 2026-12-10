@@ -183,13 +183,10 @@ Object.assign(paths, {
 });
 Object.assign(extraNames, { 'mat-block': 'Материалы', 'mat-edit': 'Редактор материала' });
 const cv3Blocks = [
-  { key: 'hockey', title: 'Хоккей', emoji: '🏒', tone: 'a', match: c => ['нападающие', 'защитники', 'вратари', 'хоккей в деталях'].includes(c.sourceSection), groups: [['Нападающие', 'нападающие'], ['Защитники', 'защитники'], ['Вратари', 'вратари'], ['В деталях', 'хоккей в деталях']] },
-  { key: 'ofp', title: 'ОФП', emoji: '⚡', tone: 'b', match: c => /офп|физик/i.test([c.sourceSection, c.section, c.catalogType].join(' ')), groups: [['ОФП', 'ОФП'], ['Физика', 'Физика']] },
-  { key: 'recovery', title: 'Восстановление', emoji: '💚', tone: 'c', match: c => ['реабилитация', 'биохакинг'].includes(c.sourceSection), groups: [['Реабилитация', 'реабилитация'], ['Биохакинг', 'биохакинг']] },
-  { key: 'food', title: 'Питание', emoji: '🥗', tone: 'd', match: c => c.sourceSection === 'питание', groups: [['Питание', 'питание']] },
-  { key: 'mind', title: 'Психология', emoji: '🧠', tone: 'e', match: c => ['психология', 'личность атлета'].includes(c.sourceSection), groups: [['Психология', 'психология'], ['Личность атлета', 'личность атлета']] },
-  { key: 'gear', title: 'Экипировка', emoji: '🛡️', tone: 'f', match: c => c.sourceSection === 'экипировка', groups: [['Экипировка', 'экипировка']] },
+  { key: 'ofp', title: 'ОФП программы', emoji: '⚡', tone: 'b', match: c => /офп|физик/i.test([c.sourceSection, c.section, c.catalogType].join(' ')), groups: [['ОФП', 'ОФП'], ['Физика', 'Физика']] },
   { key: 'live', title: 'Эфиры', emoji: '📡', tone: 'a', match: c => c.sourceSection === 'эфир', groups: [['Эфиры', 'эфир']] },
+  { key: 'bauer', title: 'Бауэр', emoji: '🛡️', tone: 'f', match: c => c.sourceSection === 'экипировка' || /bauer|бауэр/i.test([c.section, c.title].join(' ')), groups: [['Бауэр', 'экипировка']] },
+  { key: 'detail', title: 'Хоккей в деталях', emoji: '🏒', tone: 'a', match: c => c.sourceSection === 'хоккей в деталях', groups: [['Хоккей в деталях', 'хоккей в деталях']] },
 ];
 const cv3MatOverrides = () => (s.cv3MatOverrides ||= {});
 const cv3AllMaterials = () => academyMaterials.materials.map(c => ({ ...c, ...cv3MatOverrides()[c.id] }));
@@ -236,7 +233,7 @@ views['mat-block'] = () => {
 views['mat-edit'] = () => {
   if (!cv3IsStaff()) return views.library();
   const id = s.cv3EditId, base = id ? academyCard(id) : null, ov = id ? cv3MatOverrides()[id] || {} : {};
-  const card = base ? { ...base, ...ov } : { title: '', summary: '', format: 'текст', duration: '', sourceSection: 'питание', section: 'Тело' };
+  const card = base ? { ...base, ...ov } : { title: '', summary: '', format: 'текст', duration: '', sourceSection: 'ОФП', section: 'Физика' };
   return `<section class="page cv3-lib">
     <h1>${id ? 'Редактировать' : 'Новый материал'}</h1>
     <label class="form-label">Заголовок</label><input id="mat-title" class="field" value="${esc(card.title || '')}">

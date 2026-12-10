@@ -41,7 +41,8 @@ function v4Art(name, cls = 'v4-art') {
   return `<span class="${cls}" style="--art:var(--ico-${name})" aria-hidden="true"></span>`;
 }
 function v4MatArt(key) {
-  return `var(--mat-${key})`;
+  const alias = { detail: 'hockey', bauer: 'gear' };
+  return `var(--mat-${alias[key] || key})`;
 }
 
 /* ---------- Header: progress instead of theme toggle ---------- */
@@ -239,36 +240,41 @@ const v4HockeyTopics = [
   v4T('kit', 'Экипировка', 'stick', /клюшк|коньк|экипир|заточ/i),
   v4T('life', 'Питание и восстановление', 'bowl', /питан|углевод|сладк|съест|еда|перекус|сон|восстанов|hrv|вср|травм|диагноз/i),
 ];
+// Four visible sections only: OFP programs, live streams, Bauer kit, hockey in detail.
 const v4Taxonomy = [
-  { key: 'hockey', title: 'Хоккей', ico: 'hockey', tone: 'ice', match: c => ['нападающие', 'защитники', 'вратари', 'хоккей в деталях'].includes(c.sourceSection),
-    subs: [['forward', 'Нападающие', 'shot', 'нападающие'], ['defense', 'Защитники', 'shield', 'защитники'], ['goalie', 'Вратари', 'shield', 'вратари'], ['detail', 'В деталях', 'focus', 'хоккей в деталях']], topics: v4HockeyTopics },
-  { key: 'ofp', title: 'ОФП', ico: 'strength', tone: 'volt', match: c => /офп|физик/i.test([c.sourceSection, c.section, c.catalogType].join(' ')),
+  { key: 'ofp', title: 'ОФП программы', ico: 'strength', tone: 'volt', match: c => /офп|физик/i.test([c.sourceSection, c.section, c.catalogType].join(' ')),
     topics: [v4T('power', 'Сила и мощность', 'strength', /сил|мощн|прыж|рыв/i), v4T('speed', 'Скорость', 'skate', /скорост|старт|спринт/i), v4T('mob', 'Мобильность', 'mobility', /мобил|растяж|гибк/i)] },
-  { key: 'recovery', title: 'Восстановление', ico: 'pulse', tone: 'mint', match: c => ['реабилитация', 'биохакинг'].includes(c.sourceSection),
-    topics: [v4T('sleep', 'Сон', 'sleep', /сон|сна|спать|ночь|поздно/i), v4T('injury', 'Боль и травмы', 'injury', /бол|травм|реабил|пах|колен|спин|поясниц|стоп|суста|связ|просту/i), v4T('season', 'Межсезонье', 'season', /межсезон|фаза|сезон|выход на л/i), v4T('mob', 'Мобильность', 'mobility', /мобил|растяж|гибк|амплитуд/i), v4T('bio', 'Биохакинг и добавки', 'pill', /биохак|добав|креатин|гаджет|витамин/i), v4T('load', 'Нагрузка и кардио', 'pulse', /кардио|нагруз|перетрен|форм|усталост|выгоран|перегор/i)] },
-  { key: 'food', title: 'Питание', ico: 'bowl', tone: 'sun', match: c => c.sourceSection === 'питание',
-    topics: [v4T('gameday', 'День игры', 'gameday', /игр|матч|перед|день/i), v4T('after', 'После тренировки', 'bowl', /после|восстанов|утро после|ужин/i), v4T('supp', 'Добавки', 'pill', /добав|кофеин|креатин|протеин|изотоник|витамин/i), v4T('water', 'Вода и напитки', 'drop', /вод|напит|изотоник|шейк|гидрат/i), v4T('base', 'База питания', 'plate', /.*/)] },
-  { key: 'mind', title: 'Психология', ico: 'focus', tone: 'violet', match: c => ['психология', 'личность атлета'].includes(c.sourceSection),
-    topics: [v4T('conf', 'Уверенность', 'shield', /уверен|сомнен|миф/i), v4T('ready', 'Настрой на игру', 'focus', /настро|ритуал|подготов|матч|просмотр/i), v4T('errors', 'Ошибки и стресс', 'wave', /ошиб|стресс|давлен|перегруз|неудач|выгоран|темперамент/i), v4T('parents', 'Родителям', 'family', /родител|ребен|ребён|детск/i), v4T('growth', 'Рост и мотивация', 'gameday', /прогресс|мотив|потол|цел|дисциплин|запасн/i)] },
-  { key: 'gear', title: 'Экипировка', ico: 'gear', tone: 'steel', match: c => c.sourceSection === 'экипировка',
-    topics: [v4T('skates', 'Коньки', 'skate', /коньк|лезв|заточ/i), v4T('stick', 'Клюшки', 'stick', /клюшк|крюк|загиб/i), v4T('protect', 'Защита', 'shield', /шлем|защит|перчат|налок|нагрудн/i)] },
   { key: 'live', title: 'Эфиры', ico: 'live', tone: 'fire', match: c => c.sourceSection === 'эфир', topics: [] },
+  { key: 'bauer', title: 'Бауэр', ico: 'gear', tone: 'steel', match: c => c.sourceSection === 'экипировка' || /bauer|бауэр/i.test([c.section, c.title].join(' ')),
+    topics: [v4T('skates', 'Коньки', 'skate', /коньк|лезв|заточ/i), v4T('stick', 'Клюшки', 'stick', /клюшк|крюк|загиб/i), v4T('protect', 'Защита', 'shield', /шлем|защит|перчат|налок|нагрудн/i)] },
+  { key: 'detail', title: 'Хоккей в деталях', ico: 'focus', tone: 'ice', match: c => c.sourceSection === 'хоккей в деталях', topics: v4HockeyTopics },
 ];
 Object.assign(extraNames, { 'mat-sub': 'Материалы', 'mat-topic': 'Материалы' });
 const v4PriorActive = productActive;
 productActive = () => ['mat-block', 'mat-sub', 'mat-topic', 'mat-edit'].includes(current) ? 'library' : v4PriorActive();
 const v4Text = c => [c.title, c.summary].join(' ');
+const v4Allowed = c => v4Taxonomy.some(b => b.match(c));
 function v4TopicsFor(list, topics) {
   const buckets = topics.map(t => ({ ...t, items: [] })), other = { key: 'other', label: 'Разное', ico: 'grid', items: [] };
   for (const card of list) (buckets.find(t => t.re.test(v4Text(card))) || other).items.push(card);
   return [...buckets, other].filter(t => t.items.length);
 }
-const v4Block = () => v4Taxonomy.find(b => b.key === s.v4Block) || v4Taxonomy[0];
+const v4Block = () => {
+  const hit = v4Taxonomy.find(b => b.key === s.v4Block);
+  if (hit) return hit;
+  s.v4Block = v4Taxonomy[0].key; s.v4Sub = ''; s.v4Topic = '';
+  return v4Taxonomy[0];
+};
 const v4Sub = b => b.subs?.find(x => x[0] === s.v4Sub) || null;
 function v4ListFor(b, sub) {
   const list = cv3AllMaterials().filter(b.match);
   return sub ? list.filter(c => c.sourceSection === sub[3]) : list;
 }
+cv3SearchResults = q => {
+  const needle = q.trim().toLocaleLowerCase('ru');
+  const list = cv3AllMaterials().filter(v4Allowed).filter(c => [c.title, c.summary, c.sourceSection].join(' ').toLocaleLowerCase('ru').includes(needle));
+  return list.length ? `<p class="cv3-count">Найдено: ${list.length}</p><div class="cv3-mlist">${list.slice(0, 40).map(cv3MatRow).join('')}</div>` : `<p class="cv3-chart-empty">Ничего не нашли.</p>`;
+};
 const v4Count = n => `${n} ${cv3Plural(n, 'материал', 'материала', 'материалов')}`;
 function v4Tile(action, value, ico, label, count, tone, art) {
   if (art) {
