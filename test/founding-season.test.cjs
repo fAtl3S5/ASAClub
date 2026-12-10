@@ -62,6 +62,9 @@ test('the phone pickup and walk to the office are playable beats in order', () =
     return ids;
   };
   assert.deepEqual(walk('tv'), ['tv', 'phone', 'pickup', 'hello', 'call_quiet', 'offer_job']);
+  assert.match(storyPanel(STORY.season_phone), /campaign-ringing-call\.webp$/);
+  assert.match(storyPanel(STORY.season_pickup), /campaign-lift-call\.webp$/);
+  assert.match(STORY.season_pickup.text, /из кредитной организации звонят, что ли\? Алло\./);
   assert.deepEqual(walk('gear'), [
     'gear', 'morning', 'yard', 'name', 'guard', 'hall', 'bottles', 'trophy', 'office_door', 'interview_gear', 'interview_tactics',
   ]);
