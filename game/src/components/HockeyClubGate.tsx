@@ -20,7 +20,7 @@ function pickEntry(clubCreated: boolean, forceStoryQuery: boolean): 'story' | 'e
   if (save.status === 'mission') {
     return clubCreated ? 'play' : 'editor';
   }
-  // Admin «сюжет заново» / ?story=1: open VN even if the club row still exists.
+  // The comic entry works for existing clubs too; opening it never resets club data.
   if (forceStoryQuery || isForceStory(uid)) {
     if (!clubCreated) setForceStory(uid, false);
     return 'story';
@@ -50,12 +50,11 @@ export default function HockeyClubGate() {
       const result = await clubApi.get({ allowCached: false });
       if (alive.current && current === generation.current) {
         setClub(result);
-        setEntry(pickEntry(!!result.created, forceStoryQuery));
       }
     } catch (e) {
       if (alive.current && current === generation.current) setError(e instanceof Error ? e.message : 'Не удалось загрузить команду.');
     } finally { if (alive.current && current === generation.current) setLoading(false); }
-  }, [forceStoryQuery]);
+  }, []);
   useEffect(() => {
     alive.current = true; void checkClub();
     return () => { alive.current = false; generation.current += 1; };
@@ -92,7 +91,10 @@ export default function HockeyClubGate() {
         uid={storyUidFromTelegram()}
         initialClub={club}
         onSkipToEditor={() => setEntry('editor')}
-        onMissionStart={() => setEntry('play')}
+        onMissionStart={(confirmedClub) => {
+          setClub(confirmedClub);
+          setEntry('play');
+        }}
         onComplete={(saved) => {
           if (saved?.created) created(saved);
           else if (club.created) created(club);

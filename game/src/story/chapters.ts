@@ -31,6 +31,25 @@ export const CHAPTERS: Record<StoryChapterId, StoryChapter> = {
   finale: { id: 'finale', n: 10, title: 'Развязка', line: 'Последняя минута. Точка. Настоящая.' },
 };
 
+const seasonChapters: readonly [StoryChapterId, string, string][] = [
+  ['intro', 'Домашний матч', 'Восемь секунд до сирены'],
+  ['call', 'Неизвестный номер', 'Вечер дома'],
+  ['arena', 'Собеседование', 'На следующее утро'],
+  ['locker', 'Знакомство', 'За дверью раздевалки'],
+  ['roster', 'Собрать команду', 'До первой заявки'],
+  ['ground', 'Вне льда', 'Первая неделя'],
+  ['ice', 'Первая игра', 'Последняя строка таблицы'],
+  ['money', 'Договор', 'Отчёт к пятнице'],
+  ['shadow', 'Компрессор', 'До матча двое суток'],
+  ['finale', 'Последняя сирена', 'Конец первого круга'],
+];
+
+export function seasonChapter(id: StoryChapterId): StoryChapter {
+  const index = seasonChapters.findIndex(([key]) => key === id);
+  const [, title, line] = seasonChapters[index];
+  return { id, n: index + 1, title, line };
+}
+
 /** Scene id → chapter. Unknown scenes fall back to intro. */
 export const SCENE_CHAPTER: Record<string, StoryChapterId> = {
   offer: 'intro', skip1: 'intro', skip2: 'intro', name: 'intro', prologue: 'intro',

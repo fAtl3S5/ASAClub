@@ -474,6 +474,16 @@ const safe = (fn: () => void) => { try { fn(); } catch { /* a sound never breaks
 export const sfx = {
   /** Call synchronously in a click/key handler before awaiting a claim; silently unlocks Web Audio for its result. */
   prepare: () => safe(() => { audio('sfx'); }),
+  story: (cue: 'tv' | 'phone' | 'failure') => safe(() => {
+    if (cue === 'phone') {
+      [0, 0.19, 0.58, 0.77].forEach(at => tone(480, 520, 95, { gain: 0.07, type: 'triangle', at }));
+    } else if (cue === 'tv') {
+      noise(620, { gain: 0.045, from: 1400, to: 680 });
+    } else {
+      tone(104, 35, 560, { gain: 0.13, type: 'triangle' });
+      noise(420, { gain: 0.06, from: 800, to: 220 });
+    }
+  }),
   /** A confirmed achievement reward; follows interface mute and volume, and stays silent in a hidden tab. */
   achievement: () => safe(achievementSound),
   /** interface sounds; follows the «интерфейс» switch */

@@ -124,7 +124,7 @@ export async function request<T>(path: string, options: RequestInit = {}): Promi
     }
     if (res.status === 403 && (data?.code === 'membership_required' || data?.detail === 'membership_required')) {
       try { window.dispatchEvent(new CustomEvent('asa:membership-required')); } catch { /* no window */ }
-      throw new ApiError('Раздел доступен подписчикам Академии АСА', 403);
+      throw new ApiError('Раздел доступен подписчикам Академии ASA', 403);
     }
     if (!res.ok) throw new ApiError(_errMessage(data?.detail, res.status), res.status);
     return data as T;

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type MouseEvent, type TouchEvent } from 'react';
-import { ChevronRight, Plus, SlidersHorizontal, Zap } from 'lucide-react';
+import { BookOpen, ChevronRight, Plus, SlidersHorizontal, Zap } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { LEAGUE_MODE } from './HockeySeasonSection';
 import '../hm5-hub.css';
 import '../hm7-shell.css';
@@ -11,6 +12,7 @@ import { useHockeyClub } from './hockeyClubContext';
 import '../hockey-club-editor.css';
 import { SQUAD_LINE } from './HockeyLineup';
 import { isLowEndDevice, isLowPower } from '../lib/devicePerf';
+import { loadStory, storyUidFromTelegram } from '../story/storage';
 import { KHL_CODE, buildLineup, clubAbbr, clubLogo, monogramOf, placeTitle, shortName, usePhoto, type NavigateFn } from './HockeyUi';
 
 // «Моя команда», round 8: the lineup on the ice at the top (the owner's «фишка»: the real current lineup, paged left and
@@ -194,6 +196,13 @@ export default function HockeyPlaySection({ onNavigate }: { onChanged?: () => vo
         <span><b>Настройки команды</b><small>Название, эмблема и цвета</small></span>
         <ChevronRight size={18} aria-hidden="true" />
       </button>
+      {loadStory(storyUidFromTelegram()).status !== 'mission' && (
+        <Link className="hm-club-settings-entry" to="/cardgame?story=1">
+          <span className="hm-club-settings-entry-art"><BookOpen size={24} aria-hidden="true" /></span>
+          <span><b>Основание клуба</b><small>Игровой комикс · состав и клуб сохранятся</small></span>
+          <ChevronRight size={18} aria-hidden="true" />
+        </Link>
+      )}
     </div>
   );
 }

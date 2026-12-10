@@ -48,7 +48,7 @@ export default function Crystals() {
   // Рефералка: ссылка в бот оплаты с ?start=rl_<id>; кристаллы капают за каждого, кто стал подписчиком.
   function shareRef() {
     if (!ref) return;
-    const url = `https://t.me/share/url?url=${encodeURIComponent(ref.link)}&text=${encodeURIComponent('Заходи в Академию АСА: тренировки, игры и личная карточка.')}`;
+    const url = `https://t.me/share/url?url=${encodeURIComponent(ref.link)}&text=${encodeURIComponent('Заходи в Академию ASA: тренировки, игры и личная карточка.')}`;
     const tg = (window as any).Telegram?.WebApp;
     if (tg?.openTelegramLink) tg.openTelegramLink(url);
     else window.open(url, '_blank', 'noopener');

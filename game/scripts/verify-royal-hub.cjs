@@ -103,7 +103,7 @@ async function run() {
       assert.equal(await page.getByRole('progressbar',{name:'Опыт до следующего уровня'}).getAttribute('aria-valuenow'),'0');
       membershipLocked=true;st.reads=0;await goPlay();await banner.waitFor();await page.waitForTimeout(300);
       assert.equal(st.reads,0);assert.equal(await page.locator('.member-gate').count(),0,'Passive banner preserves membership gate');
-      await banner.click();await page.getByRole('dialog',{name:'Нужна подписка на Академию АСА'}).waitFor();
+      await banner.click();await page.getByRole('dialog',{name:'Нужна подписка на Академию ASA'}).waitFor();
       assert.deepEqual(errors,[]);
       console.log(`PASS ${width}x${height}: season, ready filter, safe-area dialogs, double taps, purchase, lost response, claim-all, real 99 card, duplicate compensation, errors, membership gate`);
       await context.close();
