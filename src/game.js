@@ -41,6 +41,16 @@ window.addEventListener('message',event=>{
 });
 const gameRender = render;
 render = function () {
+  // Replacing #app destroys the iframe's browsing context, even with the same src.
+  // Network/theme updates must not restart an active game or an unsaved match.
+  const frame = $('#asa-game-frame');
+  const path = typeof accessGamePath === 'function' ? accessGamePath() : '/game/play';
+  if (current === '16' && asaTelegram.user && clubGameStatus?.available &&
+      (typeof accessAllowsGame !== 'function' || accessAllowsGame()) &&
+      frame?.getAttribute('src') === path) {
+    sizeClubGame();
+    return;
+  }
   gameRender();
   document.body.classList.toggle('game-active', !!$('#asa-game-frame'));
   document.body.classList.toggle('game-only', typeof accessIsGameOnly === 'function' && accessIsGameOnly());

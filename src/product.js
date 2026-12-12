@@ -93,6 +93,6 @@ handleAction=async function(a,v,el){
 };
 const productCheckpoint=views['7'];views['7']=()=>productCheckpoint().replace('Вопрос тренеру на эфир','Вопрос для следующего занятия').replace('</section>','<p class="privacy-note">Ответы остаются в личном дневнике. Передача тренеру пока не подключена.</p></section>');
 current=location.hash.slice(1)||(s.started?'4':'welcome');if(!views[current])current='4';
-window.addEventListener('online',render);window.addEventListener('offline',render);
+window.addEventListener('online',()=>render());window.addEventListener('offline',()=>render());
 document.querySelector('.skip-link').addEventListener('click',e=>{e.preventDefault();$('#app').focus();});
 persist();render();

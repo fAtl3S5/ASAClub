@@ -40,7 +40,7 @@ views.welcome = () => `<section class="page cv3-welcome">
   <h1>Твой следующий уровень игры</h1>
   <p class="cv3-lead">Личный маршрут, утренний мониторинг и материалы академии — в одном приложении.</p>
   <ul class="cv3-welcome__points">
-    ${[['route', 'Маршрут на 4 недели под твою цель'], ['heart', 'Мониторинг и рутина каждый день'], ['game', 'XP и ачивки переходят в ASA Game']].map(([ic, t]) => `<li>${icon(ic, 18)}<span>${t}</span></li>`).join('')}
+    ${[['route', 'Маршрут на 4 недели под твою цель'], ['heart', 'Мониторинг и рутина каждый день'], ['game', 'ASA Game — игры и хоккейный клуб']].map(([ic, t]) => `<li>${icon(ic, 18)}<span>${t}</span></li>`).join('')}
   </ul>
   ${goBtn(s.started ? 'Перейти к сегодня' : 'Собрать мой маршрут', s.started ? '4' : '1')}
   <p class="button-note">Займёт около минуты</p>
@@ -135,11 +135,11 @@ function cv3MaterialSheet(card, inline = false) {
     <p class="cv3-mat__summary">${esc(card.summary || 'Материал академии ASA.')}</p>
     <dl class="cv3-mat__meta"><div><dt>Уровень</dt><dd>${esc(card.level || '—')}</dd></div><div><dt>Амплуа</dt><dd>${esc(card.position || 'все')}</dd></div><div><dt>Для чего</dt><dd>${esc(card.use || '—')}</dd></div></dl>
     <div class="cv3-mat__actions">
-      ${card.mediaPath ? '' : actionBtn(`${icon(card.format === 'видео' ? 'play' : 'book', 16)}<span>${card.format === 'видео' ? 'Смотреть' : 'Открыть'}</span>`, 'cv3-mat-open', 'primary', String(card.id))}
-      ${actionBtn(`${icon('upload', 16)}<span>Скачать</span>`, 'cv3-mat-download', 'secondary', String(card.id))}
+      ${actionBtn(a.saved.includes(card.id) ? 'Убрать из сохранённых' : 'Сохранить материал', 'academy-save-card', 'secondary', String(card.id))}
+      ${actionBtn(`${icon('upload', 16)}<span>${card.mediaPath ? 'Скачать' : 'Скачать описание'}</span>`, 'cv3-mat-download', 'secondary', String(card.id))}
       ${actionBtn(`${icon('send', 16)}<span>В мой Telegram</span>`, 'cv3-mat-send', 'secondary', String(card.id))}
     </div>
-    ${card.mediaPath ? '' : `<p class="cv3-note">${icon('info', 14)} ${card.format === 'видео' ? 'Видео открывается в закрытом канале академии в Telegram.' : 'Полный текст — в посте академии в Telegram.'}</p>`}
+    ${card.mediaPath ? '' : `<p class="cv3-note">${icon('info', 14)} Полный материал пока не опубликован в Club. Сейчас доступно описание; карточку можно сохранить.</p>`}
     ${canComplete ? (academyTaskDone(day) ? `<p class="cv3-done-line">${icon('check', 16)} Материал дня отмечен</p>` : actionBtn('Отметить материал дня · +10 XP', 'cv3-academy-complete', 'primary wide', day)) : ''}
   </div>`;
 }
@@ -154,12 +154,12 @@ function cv3OpenLink(url) {
   else window.open(url, '_blank', 'noopener');
 }
 async function cv3SendToTelegram(card) {
-  const fallback = () => cv3OpenLink(`https://t.me/share/url?url=${encodeURIComponent(card.telegram || location.origin)}&text=${encodeURIComponent(card.title)}`);
+  const fallback = () => cv3OpenLink(`https://t.me/share/url?url=${encodeURIComponent(location.origin)}&text=${encodeURIComponent(card.title)}`);
   if (!telegramWebApp?.initData) { fallback(); return; }
   try {
     const response = await fetch('/api/telegram/send-material', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(12000),
-      body: JSON.stringify({ initData: telegramWebApp.initData, title: card.title, summary: card.summary || '', url: card.telegram || '' }),
+      body: JSON.stringify({ initData: telegramWebApp.initData, title: card.title, summary: card.summary || '', url: location.origin }),
     });
     if (response.ok) { toast('Отправлено в твой Telegram'); return; }
     toast(response.status === 409 ? 'Открой бота ASA Club, нажми «Старт» и повтори' : 'Не получилось отправить. Попробуй позже');
@@ -171,7 +171,7 @@ function cv3Download(card) {
     if (telegramWebApp?.downloadFile) { telegramWebApp.downloadFile({ url, file_name: card.fileName || card.title + '.mp4' }); return; }
     const link = document.createElement('a'); link.href = url; link.download = card.fileName || ''; link.click(); return;
   }
-  const text = [card.title, [card.section, card.format, card.duration].filter(x => x && x !== '—').join(' · '), '', card.summary || '', '', card.telegram ? 'Материал: ' + card.telegram : '', '', 'ASA Club · Atlant Strength Academy'].join('\n');
+  const text = [card.title, [card.section, card.format, card.duration].filter(x => x && x !== '—').join(' · '), '', card.summary || '', '', 'Описание материала · ' + location.origin, '', 'ASA Club · Atlant Strength Academy'].join('\n');
   downloadText(text, card.title.replace(/[\\/:*?"<>|]+/g, '').slice(0, 60) + '.txt');
   if (telegramWebApp?.initData) toast('Если файл не сохранился — нажми «В мой Telegram»');
 }
@@ -488,7 +488,7 @@ views.profile = () => {
     <div class="cv3-card-actions">${goBtn(`${icon('settings', 16)} Редактировать карточку`, 'card-edit', 'primary')}${actionBtn(`${icon('send', 16)} Поделиться`, 'cv3-card-share', 'secondary')}</div>
     ${goals.length || c.idol ? `<section class="cv3-block"><div class="cv3-block__head"><h2>Цели на сезон</h2></div>${goals.length ? `<ol class="cv3-goals">${goals.map(g => `<li>${esc(g)}</li>`).join('')}</ol>` : ''}${c.idol ? `<p class="cv3-muted">Кумир: <b>${esc(c.idol)}</b></p>` : ''}</section>` : ''}
     <nav class="cv3-menu" aria-label="Личный кабинет">
-      ${[['heart', 'Личное дело', 'dossier', 'Все замеры и сравнение'], ['stats', 'Мой прогресс', '11', 'Графики и диаграммы'], ['layers', 'Мои заметки', 'notes', 'Наблюдения к заданиям'], ['shield', 'Доступ и подписка', 'subscription', ensureAccess().plan === 'game_only' ? 'Только ASA Game' : 'Club + ASA Game'], ['settings', 'Настройки', 'settings', 'Имя, тема, уведомления'], ['info', 'О приложении', 'about', '']].map(([ic, label, id, hint]) => `<button class="cv3-menu__row" data-action="go" data-value="${id}">${icon(ic, 18)}<span><b>${label}</b>${hint ? `<small>${esc(hint)}</small>` : ''}</span>${icon('chevron', 16)}</button>`).join('')}
+      ${[['heart', 'Личное дело', 'dossier', 'Все замеры и сравнение'], ['stats', 'Мой прогресс', '11', 'Графики и диаграммы'], ['chat', 'Раздевалка', 'locker', 'Общение клуба'], ['layers', 'Мои заметки', 'notes', 'Наблюдения к заданиям'], ['shield', 'Доступ и подписка', 'subscription', ensureAccess().plan === 'game_only' ? 'Только ASA Game' : 'Club + ASA Game'], ['settings', 'Настройки', 'settings', 'Имя, тема, уведомления'], ['info', 'О приложении', 'about', '']].map(([ic, label, id, hint]) => `<button class="cv3-menu__row" data-action="go" data-value="${id}">${icon(ic, 18)}<span><b>${label}</b>${hint ? `<small>${esc(hint)}</small>` : ''}</span>${icon('chevron', 16)}</button>`).join('')}
     </nav>
     ${asaTelegram?.user ? `<p class="cv3-note">${icon('check', 14)} Telegram подключён${asaTelegram.user.username ? ' · @' + esc(asaTelegram.user.username) : ''}</p>` : ''}
     ${localNotice()}
@@ -639,8 +639,9 @@ handleAction = async function (a, v, el) {
     }
     toast('Все 16 заданий маршрута выполнены'); return;
   }
+  if (a === 'academy-save-card' && activeModal === 'material') { await cv3Action(a, v, el); cv3OpenMaterial(v); return; }
   if (a === 'academy-open' || a === 'cv3-mat') { cv3OpenMaterial(v); return; }
-  if (a === 'cv3-mat-open') { const card = academyCard(v); if (card?.telegram) cv3OpenLink(card.telegram); else toast('Ссылка на материал пока не добавлена'); return; }
+  if (a === 'cv3-mat-open') { const card = academyCard(v); if (card) cv3OpenMaterial(card.id); return; }
   if (a === 'cv3-mat-download') { const card = academyCard(v); if (card) cv3Download(card); return; }
   if (a === 'cv3-mat-send') { const card = academyCard(v); if (card) { if (el) el.disabled = true; await cv3SendToTelegram(card); if (el) el.disabled = false; } return; }
   if (a === 'cv3-academy-complete') { closeModal(); await cv3Action('academy-complete', v, el); return; }

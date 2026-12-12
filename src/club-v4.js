@@ -50,7 +50,7 @@ const v4Render = render;
 render = function () {
   v4Render();
   const toggle = $('#app-head .theme-button');
-  if (toggle) toggle.outerHTML = `<button class="v4-head-xp" data-action="go" data-value="11" aria-label="Мой прогресс: ${s.xp} XP">${icon('bolt', 14)}<b>${s.xp.toLocaleString('ru-RU')}</b>${s.streak ? `<i>${icon('fire', 12)}${s.streak}</i>` : ''}</button>`;
+  if (toggle) toggle.remove(); // Theme and Club progress are available inside Profile.
 };
 
 /* ---------- Profile: theme lives here ---------- */
