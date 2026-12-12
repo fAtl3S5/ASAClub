@@ -1,3 +1,6 @@
+import { instruction } from './brief';
+import { Rush } from './Rush';
+import { blade, glide, layout, puckEnd, translate } from './iceMotion';
 import { useState, type CSSProperties } from 'react';
 import {
   Gem,
@@ -175,43 +178,29 @@ function Ice({
   p,
   duration,
   pulled = false,
+  previous,
   shots,
 }: {
   p?: Play;
   duration: number;
   pulled?: boolean;
+  previous?: Play;
   shots?: Play[];
 }) {
   const dir = !p || p.home ? 1 : -1,
-    t = p?.tick || 0,
-    mid = 300 + dir * (p?.shot ? 132 : 45);
-  function coords(team: number, i: number) {
-    if (!p && !shots && i !== 5) {
-      const x = [228, 276, 228, 162, 162][i],
-        y = [72, 145, 218, 101, 189][i];
-      return [team === 1 ? x : 600 - x, y];
-    }
-    if (p?.shot && team === dir && p.to === i && p.x != null && p.y != null)
-      return [300 + p.x * 2.7, 145 + p.y * 2.45];
-    const sign = team === 1 ? 1 : -1;
-    if (i === 5) return [300 + sign * -245, 145 + Math.sin(t * 0.71) * 13];
-    const front = i < 3;
-    return [
-      mid + sign * (front ? 32 : -90) + 21 * Math.sin(t * 0.44 + i * 1.34 + team),
-      145 + (front ? (i - 1) * 72 : i === 3 ? -56 : 56) + Math.cos(t * 0.62 + team * 2 + i) * 28,
-    ];
-  }
-  const from = coords(dir, p?.from ?? 0),
-    to = coords(dir, p?.to ?? 1);
-  const tx = p?.shot ? 300 + dir * (p.goal ? 264 : 245) : to[0] + dir * 13,
-    ty = p?.shot ? 145 + Math.sin(t * 0.71) * 13 : to[1] + dir * 11;
-  const origin = [from[0] + dir * 18, from[1] + dir * 10];
-  const target = [to[0] + dir * 18, to[1] + dir * 10];
+    t = p?.tick || 0;
+  const spots = layout(p),
+    prior = layout(previous),
+    start = puckEnd(previous);
+  const [tx, ty] = puckEnd(p),
+    origin = blade(spots, dir, p?.from ?? 0),
+    target = blade(spots, dir, p?.to ?? 1);
+  const empty = p?.empty ?? (p && !p.home && p.note.includes('пустые ворота') ? true : pulled);
   const segments = [
     { path: 'M' + origin + ' L' + target, start: 0.29, duration: 0.36 },
     { path: 'M' + target + ' L' + tx + ',' + ty, start: 0.65, duration: 0.22 },
   ];
-  const at = (x: number, y: number) => 'translate(' + x + 'px,' + y + 'px)';
+
   return (
     <svg
       className="zb-ice"
@@ -291,21 +280,19 @@ function Ice({
               </title>
             </circle>
           ))
-        : [1, -1].map((team) =>
-            Array.from({ length: 6 }, (_, i) => {
-              if (i === 4 && p?.advantage && p.advantage === -team) return null;
-              const [x, y] = coords(team, i);
+        : [1, -1].map((team, side) =>
+            Array.from({ length: team === 1 && empty ? 7 : 6 }, (_, i) => {
+              if ((i === 4 && p?.advantage === -team) || (i === 5 && team === 1 && empty)) return null;
+              const dest = spots[side][i] ?? ([340, 145] as [number, number]);
+              const startAt = prior[side][i] ?? ([264, 18] as [number, number]);
               return (
                 <g
-                  key={team + '-' + i}
-                  style={{
-                    transform: 'translate(' + x + 'px,' + y + 'px)',
-                    transition: 'transform ' + duration * 0.44 + 'ms cubic-bezier(.27,.58,.36,.95)',
-                  }}
+                  key={team + '-' + i + '-' + t}
+                  className="zb-glide"
+                  data-side={team}
+                  style={glide(startAt, dest, (i % 2 ? 1 : -1) * team, duration) as CSSProperties}
                 >
-                  {!(i === 5 && team === 1 && pulled) && (
-                    <Skater side={team} index={i} shooter={!!p && team === dir && i === p.to} />
-                  )}
+                  <Skater side={team} index={i} shooter={!!p && team === dir && i === p.to} />
                 </g>
               );
             }),
@@ -356,9 +343,10 @@ function Ice({
             strokeWidth="1.8"
             style={
               {
-                '--pickup': at(origin[0], origin[1]),
-                '--receive': at(target[0], target[1]),
-                '--finish': at(tx, ty),
+                '--last-puck': translate(start),
+                '--pickup': translate(origin),
+                '--receive': translate(target),
+                '--finish': translate([tx, ty]),
                 animationDuration: duration + 'ms',
               } as CSSProperties
             }
@@ -501,19 +489,25 @@ export function Live({
     p = m.events[m.events.length - 1],
     phase = m.gate;
   const away = (s.career?.names || clubs)[m.face];
+  const line = [
+    [0, 1, 2],
+    [6, 7, 8],
+    [12, 13, 14],
+    [17, 18, 19],
+  ][(m.line || 1) - 1];
   const prompt =
-    phase === 'rush'
-      ? ['Перехват в средней зоне', 'Пойти вдвоём', 'Всем звеном в атаку', 'Смениться']
-      : phase === 'last'
-        ? ['Три минуты до сирены', 'Держать схему', 'Снять вратаря', 'Удвоить первую тройку']
-        : [
-            'Перерыв · соперник выбирает ' + tactics[m.rival].toLowerCase(),
-            'Дать пятёркам отдых',
-            'Укоротить скамейку',
-            'Ответить схемой «' + tactics[counter[m.rival]] + '»',
-          ];
+    phase === 'last'
+      ? ['Три минуты до сирены', 'Держать схему', 'Снять вратаря', 'Удвоить первую тройку']
+      : [
+          'Перерыв · соперник выбирает ' + tactics[m.rival].toLowerCase(),
+          'Дать пятёркам отдых',
+          'Укоротить скамейку',
+          'Ответить схемой «' + tactics[counter[m.rival]] + '»',
+        ];
   return (
-    <div className={'zb-live' + (paused || phase ? ' zb-whistle' : '')}>
+    <div
+      className={'zb-live' + (paused || phase ? ' zb-whistle' : '') + (paused && !phase ? ' zb-frozen' : '')}
+    >
       <div className="zb-score">
         <span>
           <Crest name={s.club} own />
@@ -546,88 +540,126 @@ export function Live({
           {m.penalty > 0 ? 'Большинство 5 × 4' : 'Меньшинство 4 × 5'} · {Math.abs(m.penalty)} мин
         </div>
       )}
-      <div className="zb-rink">
-        <Ice p={p} duration={3000 / speed} pulled={m.pulled} />
-        <div className="zb-faceoff" aria-hidden="true">
-          <div>
-            <b>ASA</b>
-            {Array.from({ length: 24 }, (_, i) => (
-              <i
-                key={i}
-                style={{ transform: 'rotateZ(' + i * 15 + 'deg) translateY(-53px) rotateX(90deg)' }}
-              />
-            ))}
-            <b>ASA</b>
-          </div>
-        </div>
-      </div>
-      <div className={'zb-call ' + (p?.goal ? 'is-goal' : '')} key={m.tick}>
-        {p?.note || 'Вбрасывание · твои слева'}
-      </div>
-      <Pressure events={m.events} />
-      {phase === 'over' ? (
-        <button className="zb-main" onClick={() => commit(settle)}>
-          К итогам матча <Goal />
-        </button>
-      ) : phase ? (
-        <div className="zb-box">
-          <strong>{prompt[0]}</strong>
-          {prompt.slice(1).map((x, i) => (
-            <button className="zb-row" key={i} onClick={() => commit((v) => respond(v, i))}>
-              {x}
-              <small>
-                {s.hints
-                  ? phase === 'break'
-                    ? ['+14 сил', 'Усилить натиск', 'Смена тактики'][i]
-                    : phase === 'rush'
-                      ? ['Низкий риск', '−9 сил', '+7 сил'][i]
-                      : ['Без риска', 'Пустые ворота', '−8 сил'][i]
-                  : ''}
-              </small>
-            </button>
-          ))}
-        </div>
+      {phase === 'rush' ? (
+        <Rush key={m.tick} s={s} commit={commit} />
       ) : (
-        <div className="zb-controls">
-          <Schemes
-            active={m.tactic}
-            onChange={(k) =>
-              commit((v) => {
-                v.match!.tactic = k;
-              })
-            }
-          />
-          <div className="zb-group">
-            <button onClick={pause}>
-              {paused ? <Run size={16} /> : <Pause size={16} />}
-              {paused ? 'Играть' : 'Пауза'}
-            </button>
-            <button onClick={accelerate}>
-              <Clock3 size={16} />
-              {speed}×
-            </button>
-            <button disabled={m.timeout} onClick={() => commit((v) => timeout(v.match!))}>
-              <TimerReset size={16} />
-              Тайм-аут
-            </button>
+        <>
+          <div className="zb-rink">
+            <Ice p={p} previous={m.events[m.events.length - 2]} duration={3000 / speed} pulled={m.pulled} />
+            {p?.goal && (
+              <div
+                key={m.tick}
+                aria-hidden="true"
+                className={'zb-goal-banner' + (p.home ? '' : ' road')}
+                style={{
+                  animationDelay: 2580 / speed + 'ms',
+                  animationDuration: Math.min(980, 1800 / speed) + 'ms',
+                }}
+              >
+                {p.home ? 'ГОЛ!' : 'ПРОПУСТИЛИ'}
+              </div>
+            )}
+            {!p && (
+              <div className="zb-faceoff" aria-hidden="true">
+                <div>
+                  <b>ASA</b>
+                  {Array.from({ length: 24 }, (_, i) => (
+                    <i
+                      key={i}
+                      style={{ transform: 'rotateZ(' + i * 15 + 'deg) translateY(-53px) rotateX(90deg)' }}
+                    />
+                  ))}
+                  <b>ASA</b>
+                </div>
+              </div>
+            )}
           </div>
-          {m.tick >= 55 && m.tick < 60 && (
-            <button
-              className="zb-row"
-              onClick={() =>
-                commit((v) => {
-                  v.match!.pulled = !v.match!.pulled;
-                })
-              }
-            >
-              {m.pulled ? 'Вернуть вратаря' : 'Снять вратаря'}
+          <div className="zb-shift">
+            <b>{m.line || 1}-е звено</b>
+            <span>{line.map((i) => s.crew[i].name.split(' ').pop()).join(' · ')}</span>
+            <em>
+              <i style={{ width: m.energy + '%', backgroundColor: m.energy < 25 ? '#ff7a79' : undefined }} />
+            </em>
+          </div>
+          <div className={'zb-call ' + (p?.goal ? 'is-goal' : '')} key={m.tick}>
+            {p?.note || 'Вбрасывание · твои слева'}
+          </div>
+          {!phase && <Pressure events={m.events} />}
+          {phase === 'over' ? (
+            <button className="zb-main" onClick={() => commit(settle)}>
+              К итогам матча <Goal />
             </button>
+          ) : phase ? (
+            <div className="zb-box">
+              <strong>{prompt[0]}</strong>
+              {phase === 'break' && (
+                <p>
+                  {m.energy < 35
+                    ? 'Пятёрки тяжело возвращаются в оборону. Игроки просят передышку.'
+                    : m.us > m.them
+                      ? 'Они пойдут выше. При потере шайбы страхуем защитников.'
+                      : m.us < m.them
+                        ? 'Они садятся глубже. Освободим синюю под бросок.'
+                        : 'Они прочитали нашу схему. Пора поменять рисунок игры.'}
+                </p>
+              )}
+              {prompt.slice(1).map((x, i) => (
+                <button className="zb-row" key={i} onClick={() => commit((v) => respond(v, i))}>
+                  {x}
+                  <small>
+                    {s.hints
+                      ? phase === 'break'
+                        ? ['+14 сил', 'Усилить натиск', 'Смена тактики'][i]
+                        : ['Без риска', 'Пустые ворота', '−8 сил'][i]
+                      : ''}
+                  </small>
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div className="zb-controls">
+              <Schemes
+                active={m.tactic}
+                onChange={(k) =>
+                  commit((v) => {
+                    v.match!.tactic = k;
+                  })
+                }
+              />
+              <div className="zb-group">
+                <button onClick={pause}>
+                  {paused ? <Run size={16} /> : <Pause size={16} />}
+                  {paused ? 'Играть' : 'Пауза'}
+                </button>
+                <button onClick={accelerate}>
+                  <Clock3 size={16} />
+                  {speed}×
+                </button>
+                <button disabled={m.timeout} onClick={() => commit((v) => timeout(v.match!))}>
+                  <TimerReset size={16} />
+                  Тайм-аут
+                </button>
+              </div>
+              {m.tick >= 57 && m.tick < 60 && (
+                <button
+                  className="zb-row"
+                  onClick={() =>
+                    commit((v) => {
+                      v.match!.pulled = !v.match!.pulled;
+                    })
+                  }
+                >
+                  {m.pulled ? 'Вернуть вратаря' : 'Снять вратаря'}
+                </button>
+              )}
+            </div>
           )}
-        </div>
+        </>
       )}
-      {s.career && !phase && (
+      {!phase && (
         <details className="zb-box">
           <summary>Скамейка · звено {m.line || 1}</summary>
+          {!s.career && s.origin && <p>Установка · {instruction(s).task}</p>}
           <p>Чем короче скамейка, тем больше смен у лидеров и выше расход сил.</p>
           <div className="zb-group">
             {(['short', 'rotate', 'deep'] as const).map((x, i) => (

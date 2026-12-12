@@ -13,8 +13,27 @@ import '../hockey-hut.css';
 import '../hm7-shell.css';
 import './hockey-club-gate.css';
 
+import { getInitData } from '../api/client';
 import { read as readSeason } from '../season/office';
 const CareerBridge = lazy(() => import('../season/CareerBridge'));
+// A club is registered partway through the story. A clean device cannot
+// infer completion from the existence of a club. Check the signed account first.
+async function needsDebut(uid: string) {
+  if (!/^\d+$/.test(uid) || readSeason(uid) || loadStory(uid).status !== 'idle') return false;
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), 3500);
+  try {
+    const auth = getInitData();
+    if (!auth) return false;
+    const res = await fetch('/api/club/season?entry=1', {
+      headers: { 'X-Init-Data': auth }, cache: 'no-store', signal: controller.signal,
+    });
+    return res.ok && (await res.json()).resume === true;
+  } catch {
+    // Existing clubs remain usable during a temporary save service outage.
+    return false;
+  } finally { clearTimeout(timeout); }
+}
 type Entry = 'story' | 'editor' | 'play' | 'career';
 function pickEntry(clubCreated: boolean, forceStoryQuery: boolean, career: boolean): Entry {
   const uid = storyUidFromTelegram();
@@ -42,6 +61,7 @@ export default function HockeyClubGate() {
   const [club, setClub] = useState<ClubSettings | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [debut, setDebut] = useState(false);
   const [entry, setEntry] = useState<Entry | null>(null);
   const generation = useRef(0), alive = useRef(true);
   const navigate = useNavigate();
@@ -55,7 +75,9 @@ export default function HockeyClubGate() {
     try {
       // A cached team is display data, never proof that this account has created one.
       const result = await clubApi.get({ allowCached: false });
+      const resume = result.created && await needsDebut(storyUidFromTelegram());
       if (alive.current && current === generation.current) {
+        setDebut(!!resume);
         setClub(result);
       }
     } catch (e) {
@@ -70,8 +92,8 @@ export default function HockeyClubGate() {
   // Re-pick story vs play when URL or mission status changes (mission start/return).
   useEffect(() => {
     if (!club || loading || error) return;
-    setEntry(pickEntry(!!club.created, forceStoryQuery, career));
-  }, [club, loading, error, forceStoryQuery, career, location.pathname, location.search]);
+    setEntry(pickEntry(!!club.created, forceStoryQuery, career || (debut && !forceStoryQuery)));
+  }, [club, loading, error, forceStoryQuery, career, debut, location.pathname, location.search]);
 
   const refreshClub = useCallback(async () => {
     const current = ++generation.current;
@@ -82,7 +104,7 @@ export default function HockeyClubGate() {
   const created = (saved: ClubSettings) => {
     if (!alive.current) return;
     generation.current += 1;
-    setClub(saved); setError(''); setLoading(false); setEntry('play');
+    setDebut(false); setClub(saved); setError(''); setLoading(false); setEntry('play');
     // First-time players always start at their team; a stale deep link must not jump into a purchase.
     navigate('/cardgame?tab=play', { replace: true });
     window.scrollTo({ top: 0, behavior: 'auto' });

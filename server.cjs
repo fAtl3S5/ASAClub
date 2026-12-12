@@ -23,7 +23,19 @@ function createServer({ dist = path.join(__dirname, 'dist'), telegram, game = ga
   const compressed = gzipSync(html);
   const hash = createHash('sha256').update(html).digest('hex').slice(0, 16);
   const hockeyPath = path.join(dist, 'hockey.html');
-  const hockey = fs.existsSync(hockeyPath) ? fs.readFileSync(hockeyPath) : null;
+  // The portable copy contains the entire film. Online, fetch only the strips in view.
+  const portable = fs.existsSync(hockeyPath) ? fs.readFileSync(hockeyPath) : null;
+  const stills = new Map();
+  const hockey = portable && Buffer.from(portable.toString('utf8').replace(
+    /data:image\/webp;base64,([a-zA-Z0-9+/]+=*)/g, (_, encoded) => {
+      const image = Buffer.from(encoded,'base64');
+      const hash = createHash('sha256').update(image).digest('hex').slice(0,24);
+      const url = '/hockey/stills/' + hash + '.webp';
+      stills.set(url,{image, etag:'"' + hash + '"'});
+      return url;
+    }
+  ));
+  const portableHash = portable && createHash('sha256').update(portable).digest('hex').slice(0,16);
   const hockeyCompressed = hockey && gzipSync(hockey);
   const hockeyHash = hockey && createHash('sha256').update(hockey).digest('hex').slice(0,16);
   const preview = fs.readFileSync(path.join(dist, 'preview.html'));
@@ -60,6 +72,14 @@ function createServer({ dist = path.join(__dirname, 'dist'), telegram, game = ga
     if (!['GET', 'HEAD'].includes(req.method)) {
       res.writeHead(405, { Allow: 'GET, HEAD' }); res.end('Method not allowed'); return;
     }
+    const still = stills.get(pathname);
+    if (still) {
+      res.setHeader('Cache-Control','public, max-age=31536000, immutable');
+      res.setHeader('ETag',still.etag);
+      if (req.headers['if-none-match'] === still.etag) { res.writeHead(304); res.end(); return; }
+      res.writeHead(200, { 'Content-Type':'image/webp', 'Content-Length':still.image.length });
+      res.end(req.method === 'HEAD' ? undefined : still.image); return;
+    }
     if (serveGame(req,res,pathname)) return;
     if (pathname === '/health') {
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Content-Length': health.length, 'Cache-Control': 'no-store' });
@@ -73,14 +93,14 @@ function createServer({ dist = path.join(__dirname, 'dist'), telegram, game = ga
     const download = pathname.startsWith('/download/');
     const isPreview = pathname === '/preview' || pathname === '/preview/';
     const gzip = !download && /(?:^|,)\s*gzip(?:\s*;\s*q=(?!0(?:\.0*)?\s*(?:,|$))[\d.]+)?\s*(?:,|$)/i.test(req.headers['accept-encoding'] || '');
-    const etag = '"' + (isHockey ? hockeyHash : isPreview ? previewHash : hash) + (gzip ? '-gz' : '') + '"';
+    const etag = '"' + (isHockey ? (download ? portableHash : hockeyHash) : isPreview ? previewHash : hash) + (gzip ? '-gz' : '') + '"';
     res.setHeader('Cache-Control', 'no-cache');
     res.setHeader('Vary', 'Accept-Encoding');
     res.setHeader('ETag', etag);
     if (req.headers['if-none-match'] === etag && !download) { res.writeHead(304); res.end(); return; }
     if (download) res.setHeader('Content-Disposition', isHockey ? 'attachment; filename="ASA-Hockey.html"' : 'attachment; filename="ASA-Club.html"');
     if (gzip) res.setHeader('Content-Encoding', 'gzip');
-    const body = isHockey ? (gzip ? hockeyCompressed : hockey) : isPreview ? (gzip ? previewCompressed : preview) : (gzip ? compressed : html);
+    const body = isHockey ? (download ? portable : gzip ? hockeyCompressed : hockey) : isPreview ? (gzip ? previewCompressed : preview) : (gzip ? compressed : html);
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': body.length });
     res.end(req.method === 'HEAD' ? undefined : body);
   });

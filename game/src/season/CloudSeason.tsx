@@ -66,43 +66,76 @@ function writer(uid: string, auth: string, remote: Remote, notify: (status: Mess
       /* The server still has this copy. */
     }
   };
+  let retry = 0,
+    detached = false;
+  let uncertain: State | undefined;
+  function schedule(delay: number) {
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => {
+      timer = undefined;
+      void flush();
+    }, delay);
+  }
   const flush = async (closing = false) => {
     if (stopped || busy || !pending) return;
     const state = pending;
     pending = undefined;
     busy = true;
     try {
+      if (uncertain) {
+        // A lost response is different from a rejected write. Check before
+        // sending a second PUT, so another device's update always wins the race.
+        const current = await request(auth);
+        if (JSON.stringify(current.state) === JSON.stringify(uncertain)) {
+          ack(uncertain, current);
+          if (uncertain === state) {
+            uncertain = undefined;
+            retry = 0;
+            if (!pending) notify('saved');
+            return;
+          }
+        } else if (current.revision !== revision) throw Error('409');
+        uncertain = undefined;
+      }
+      uncertain = state;
       const reply = await request(auth, { state, revision }, closing);
       ack(state, reply);
+      uncertain = undefined;
+      retry = 0;
       if (!pending) notify('saved');
     } catch (e) {
-      stopped = true;
-      notify(e instanceof Error && e.message === '409' ? 'conflict' : 'local');
+      const code = e instanceof Error ? e.message : '';
+      if (['401', '403', '409', '413', '422', 'save'].includes(code)) {
+        stopped = true;
+        notify(code === '409' ? 'conflict' : 'local');
+      } else {
+        pending ??= state;
+        notify('local');
+        if (!detached) schedule(Math.min(30000, 1200 * 2 ** Math.min(5, retry++)));
+      }
     } finally {
       busy = false;
-      if (pending && !stopped) void flush(closing);
+      if (pending && !stopped && !retry) void flush(closing || detached);
     }
   };
   function enqueue(s: State) {
-    if (stopped) return;
+    if (stopped || detached) return;
     pending = s;
+    if (retry) return;
     notify('saving');
-    if (timer !== undefined) return;
-    const live = s.phase === 'live' && !s.match?.gate;
-    timer = window.setTimeout(
-      () => {
-        timer = undefined;
-        void flush();
-      },
-      live ? 3500 : 350,
-    );
+    if (timer !== undefined && s.phase === 'live' && !s.match?.gate) return;
+    schedule(s.phase === 'live' && !s.match?.gate ? 3500 : 350);
   }
   function leave() {
     window.clearTimeout(timer);
     timer = undefined;
     void flush(true);
   }
-  return { enqueue, leave, ack };
+  function dispose() {
+    detached = true;
+    leave();
+  }
+  return { enqueue, leave, ack, dispose };
 }
 
 export default function CloudSeason(props: Host) {
@@ -117,6 +150,8 @@ export default function CloudSeason(props: Host) {
       if (document.hidden) queue?.leave();
     };
     const exit = () => queue?.leave();
+    const online = () => queue?.leave();
+    window.addEventListener('online', online);
     document.addEventListener('visibilitychange', hide);
     window.addEventListener('pagehide', exit);
     async function connect() {
@@ -175,7 +210,8 @@ export default function CloudSeason(props: Host) {
       alive = false;
       document.removeEventListener('visibilitychange', hide);
       window.removeEventListener('pagehide', exit);
-      exit();
+      window.removeEventListener('online', online);
+      queue?.dispose();
     };
   }, [uid]);
   if (source) return <Season {...props} {...source} syncStatus={msg} />;

@@ -1,0 +1,283 @@
+.zb .zb-work {
+  margin: 14px 0 17px;
+  border: 1px solid #287492;
+  border-radius: 15px;
+  overflow: hidden;
+  background: linear-gradient(117deg, #103e56aa, #0b1a33 87%);
+  scroll-margin: 16px;
+}
+.zb .zb-work.complete {
+  border-color: #2d948c;
+  color: #a0fff3;
+}
+.zb .zb-work button.zb-work-open {
+  width: 100%;
+  padding: 12px 14px;
+  color: #74edff;
+  gap: 12px;
+  font: 800 14px ZText;
+  text-align: left;
+  min-height: 50px;
+}
+.zb .zb-work button.zb-work-open span {
+  flex: 1;
+}
+.zb .zb-work button.zb-work-open svg:last-child {
+  transition: transform 0.23s;
+}
+.zb .zb-work button.zb-work-open[aria-expanded='true'] svg:last-child {
+  transform: rotate(180deg);
+}
+.zb-work-body {
+  padding: 0 13px 13px;
+  animation: zb-in 0.28s ease both;
+  font: 600 14px/1.45 ZText;
+}
+.zb-work-caption,
+.zb-work-success {
+  margin: 2px 0 12px;
+}
+.zb-work-success {
+  margin-bottom: 2px;
+}
+.zb-work-error,
+.zb-work-note {
+  font: 600 13px/1.5 ZText;
+  color: #c0d6e5;
+  margin: 10px 0;
+}
+.zb-work-error,
+.zb-work .late {
+  color: #ffa2a4;
+}
+.zb-route,
+.zb-tracks,
+.zb-bus {
+  position: relative;
+  overflow: hidden;
+  background: #07152a;
+  border: 1px solid #223b56;
+  border-radius: 12px;
+}
+.zb-work .zb-route svg,
+.zb-work .zb-tracks svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.zb-route-ink {
+  stroke-dasharray: 1;
+  animation: zb-pass 0.45s ease both;
+}
+.zb .zb-work button.zb-pin {
+  position: absolute;
+  translate: -50% -50%;
+  width: 40px;
+  height: 40px;
+  min-height: 40px;
+  border-radius: 50%;
+  background: #071a30;
+  color: #fff;
+  border: 1px solid #59e1fb;
+  font: 700 19px ZScore;
+}
+.zb .zb-work button.zb-pin[aria-pressed='true'] {
+  background: #52f5fa;
+  color: #091833;
+  box-shadow: 0 0 15px #0bead557;
+}
+.zb .zb-order button {
+  width: 100%;
+  justify-content: space-between;
+  border-bottom: 1px solid #ffffff14;
+  border-radius: 0;
+  padding: 7px 2px;
+  font-size: 13px;
+}
+.zb-work .zb-order small {
+  font-size: 12px;
+}
+.zb-order span {
+  text-align: left;
+  flex: 1;
+}
+.zb-order b {
+  color: #82f1df;
+}
+.zb-tracks > div {
+  padding: 9px;
+}
+.zb-tracks > div + div {
+  border-top: 1px solid var(--hair);
+}
+.zb-track-top,
+.zb-shuttle,
+.zb-capacity,
+.zb-check {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+}
+.zb-track-top {
+  font-size: 12px;
+  color: #bbd4ec;
+}
+.zb-track-top b {
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+}
+.zb-tracks g {
+  transition: transform 0.14s ease-out;
+}
+.zb .zb-work .zb-shuttle input {
+  appearance: auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  min-height: 48px;
+  accent-color: var(--aqua);
+  flex: 1;
+}
+.zb .zb-shuttle button,
+.zb .zb-check button {
+  border: 1px solid var(--hair);
+  background: #182f49;
+  min-width: 44px;
+}
+.zb .zb-check {
+  margin-top: 10px;
+}
+.zb .zb-work .zb-check button:last-child {
+  background: #52dff1;
+  color: #011934;
+  font-weight: 800;
+  flex: 1;
+  padding-inline: 15px;
+  justify-content: space-between;
+}
+.zb-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+.zb .zb-work .zb-grid button {
+  display: grid;
+  gap: 2px;
+  font-weight: 800;
+  border: 1px solid var(--hair);
+  background: #11273c;
+}
+.zb .zb-work .zb-grid button[aria-pressed='true'] {
+  background: #154453;
+  border-color: #56e5f6;
+  color: #81f0ff;
+}
+.zb .zb-work .zb-grid small {
+  font-size: 12px;
+}
+.zb-bus {
+  padding: 12px;
+}
+.zb-bus-shell {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  grid-auto-flow: column;
+  gap: 3px;
+  padding: 9px;
+  border: 2px solid #5e839c;
+  border-radius: 23px 10px 10px 23px;
+}
+.zb-bus-shell b,
+.zb-bus-shell i {
+  height: 17px;
+  background: #27415f;
+  border-radius: 5px;
+}
+.zb-bus-shell b {
+  background: #e1bd8f;
+  color: #071834;
+  text-align: center;
+  font: 700 11px/17px ZText;
+}
+.zb-bus-shell i.taken {
+  background: #38cee9;
+  box-shadow: inset -2px 0 0 #188bab;
+}
+.zb-capacity {
+  margin-top: 10px;
+  font-size: 12px;
+}
+.zb .zb-work .zb-grid.zb-stubs button {
+  border: 2px solid #d4e2e5;
+  border-radius: 6px;
+  background: #d4e2e5;
+  color: #0d1930;
+  text-align: left;
+  justify-content: stretch;
+  padding: 9px;
+}
+.zb .zb-work .zb-stubs button[aria-pressed='true'] {
+  background: #97f5f1;
+  border-color: #00cefc;
+  color: #012540;
+  box-shadow: inset 0 0 0 2px #033e4f;
+}
+.zb .zb-stubs button small {
+  color: #305160;
+}
+.zb .zb-stubs button span {
+  font: 700 19px ZScore;
+}
+.zb .zb-stubs i {
+  margin-top: 5px;
+  background: repeating-linear-gradient(
+    90deg,
+    currentColor 0 2px,
+    transparent 2px 5px,
+    currentColor 5px 6px,
+    transparent 6px 8px,
+    currentColor 8px 12px,
+    transparent 12px 14px
+  );
+  height: 13px;
+}
+.zb .zb-mixer button {
+  width: 100%;
+  padding: 6px;
+  font-size: 13px;
+  justify-content: space-between;
+}
+.zb .zb-mixer button[aria-pressed='true'] {
+  opacity: 0.69;
+}
+.zb-mixer i {
+  margin-left: auto;
+  display: flex;
+  gap: 2px;
+  align-items: center;
+}
+.zb-mixer b {
+  width: 3px;
+  border-radius: 3px;
+  background: #2bd8ed;
+  animation: zb-eq-height 0.71s ease alternate infinite;
+}
+.zb-mixer button[aria-pressed='true'] b {
+  animation: none;
+  height: 2px !important;
+  background: #8cabc5;
+}
+@keyframes zb-eq-height {
+  to {
+    transform: scaleY(0.38);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .zb .zb-work * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
