@@ -99,10 +99,24 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     };
     try {
       await click('Начать сезон');
-      for (let i = 0; i < 3; i++) {
-        await act('.zb-choice');
+      const photos = new Set();
+      for (let i = 0; i < 48; i++) {
+        await p.locator('.zb-choice').first().waitFor();
+        photos.add(await p.locator('[data-frame]').getAttribute('data-frame'));
+        await fit();
+        if ([0, 19, 22, 23, 32, 33, 37, 44].includes(i)) await snap('aug-' + i);
+        if (i === 22) await p.locator('.zb-choice').nth(2).click();
+        else await act('.zb-choice');
+        if (i === 23) await p.reload();
+        if (i === 33) {
+          await click('Меню сезона');
+          await p.locator('.zb-file summary').click();
+          await p.getByText('Карта дворов', { exact: true }).last().waitFor();
+          await click('Закрыть');
+        }
         await click('Дальше');
       }
+      assert.equal(photos.size, 48);
       await click('Заявить клуб');
       await click('Вызвать воспитанников');
       await season(1);
@@ -137,7 +151,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
       assert.equal(state.career.year, 3);
       assert.equal(state.career.archive.length, 2);
       assert.equal(state.career.archive[0].records.length, 16);
-      assert.ok(state.career.firstChoices.length >= 35);
+      assert.ok(state.career.firstChoices.length >= 80);
       await p.getByRole('button', { name: 'Меню сезона' }).click();
       const download = p.waitForEvent('download');
       await click('Скачать сохранение');
@@ -177,6 +191,8 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
         const end = el.getCTM();
         return Math.hypot(start.e - end.e, start.f - end.f) > 0.1;
       });
+      assert.ok((await p.locator('.zb-player .zb-skate').count()) >= 16);
+      assert.equal(await p.locator('.zb-stride').count(), 0);
       assert.ok(moved, 'puck must move on the first pass');
       await click('Меню сезона');
       await p.getByRole('button', { name: /Движение и эффекты/ }).click();

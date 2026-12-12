@@ -1,3 +1,14 @@
+import {
+  Backpack,
+  NotebookPen,
+  ReceiptText,
+  Map as PaperMap,
+  Usb,
+  Disc3,
+  Timer,
+  BriefcaseBusiness,
+} from 'lucide-react';
+import { assignment, duties, episodes, episode, gear, packed, serial, assessment } from './serial';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import {
   ArrowRight,
@@ -21,7 +32,12 @@ import { answerNight, continueNight, moment, lastNight } from './after';
 type Commit = (fn: (v: State) => void) => void;
 export const discoveries = (s: State) => keyFrames.filter((n) => has(s, 'detail' + n)).length;
 function color(id: number) {
-  return [0, 2, 4, 5, 9, 11, 12, 16, 24, 25, 31, 34, 36, 39, 40, 43, 44].includes(id) ? 'warm' : 'cold';
+  return [
+    0, 2, 4, 5, 9, 11, 12, 16, 24, 25, 31, 34, 36, 39, 40, 43, 44, 54, 55, 57, 60, 61, 67, 70, 72, 73, 74, 75,
+    76, 80, 82, 84, 85, 87, 90, 91, 92, 93,
+  ].includes(id)
+    ? 'warm'
+    : 'cold';
 }
 
 function NightProp({ id, s, audio }: { id: number; s: State; audio: boolean }) {
@@ -88,6 +104,40 @@ function NightProp({ id, s, audio }: { id: number; s: State; audio: boolean }) {
   );
 }
 
+const itemIcons = [NotebookPen, ReceiptText, PaperMap, Usb, Disc3, Timer];
+function ItemIcon({ id }: { id: number }) {
+  const Icon = itemIcons[id];
+  return <Icon size={22} aria-hidden="true" />;
+}
+export function FileCard({ s }: { s: State }) {
+  const list = packed(s);
+  if (!list.length) return null;
+  const interviewed = s.origin!.length >= 38;
+  return (
+    <details className="zb-box zb-file">
+      <summary>{interviewed ? 'Личное дело · ' + s.hero : 'Сумка · ' + list.length + ' из 2'}</summary>
+      {list.map((i) => (
+        <div key={i} className="zb-evidence">
+          <ItemIcon id={i} />
+          <div>
+            <b>{gear[i][0]}</b>
+            <small>{gear[i][2]}</small>
+          </div>
+        </div>
+      ))}
+      {interviewed && (
+        <>
+          <div className="zb-label">Заметки Михаила</div>
+          <p>{assessment(s)}</p>
+          <div className="zb-evidence">
+            <BriefcaseBusiness />
+            <b>{duties[assignment(s)]}</b>
+          </div>
+        </>
+      )}
+    </details>
+  );
+}
 export function Picture({
   id,
   motion,
@@ -106,11 +156,21 @@ export function Picture({
   const ref = useRef<HTMLCanvasElement>(null);
   const [inspect, show] = useState(false);
   const info = s && (s.phase === 'scene' || s.phase === 'intro') ? direction(s) : null;
-  const sheet = id === 53 ? 'poster' : id < 45 ? 'f' + Math.floor(id / 9) : id < 49 ? 'stills' : 'cast';
-  const size = id < 45 ? 3 : 2,
-    index = id < 45 ? id % 9 : (id - 45) % 4;
+  const ep = s?.phase === 'intro' && s.origin ? episode(s.beat) : -1;
+  const serialSheet = id >= 54;
+  const sheet = serialSheet
+    ? 'f' + (5 + Math.floor((id - 54) / 9))
+    : id === 53
+      ? 'poster'
+      : id < 45
+        ? 'f' + Math.floor(id / 9)
+        : id < 49
+          ? 'stills'
+          : 'cast';
+  const size = serialSheet || id < 45 ? 3 : 2,
+    index = serialSheet ? (id - 54) % 9 : id < 45 ? id % 9 : (id - 45) % 4;
   const inspectable = info && !s?.receipt && !s?.deadline;
-  const isCall = (id === 0 || id === 42 || id === 22) && !s?.receipt;
+  const isCall = (id === 0 || id === 42 || id === 22 || id === 71) && !s?.receipt;
   useEffect(() => {
     if (!ref.current || !motion || stop) return;
     return atmosphere(ref.current, id);
@@ -124,7 +184,7 @@ export function Picture({
           ? 'walk'
           : id === 32
             ? 'tin'
-            : id === 42
+            : id === 42 || id === 71
               ? 'ring'
               : id === 25 || id === 40
                 ? 'paper'
@@ -147,11 +207,21 @@ export function Picture({
         <i />
         <i />
       </aside>
+      {ep >= 0 && s?.beat === episodes[ep].start && !s?.receipt && !inspect && (
+        <aside aria-hidden="true" className="zb-serial-title">
+          <span>
+            Серия 0{ep + 1}　/　{episodes[ep].date}
+          </span>
+          <b>{episodes[ep].title}</b>
+        </aside>
+      )}
       {s?.phase === 'after' && !s.receipt && <NightProp id={id} s={s} audio={audio} />}
       {isCall && !inspect && (
         <aside aria-hidden="true" className="zb-ring">
           {id === 22 ? <AudioLines /> : <PhoneIncoming />}
-          <span>{id === 22 ? 'Саня · 0:14' : id === 0 ? 'Михаил Черкасов' : 'Служба доставки'}</span>
+          <span>
+            {id === 22 ? 'Саня · 0:14' : id === 0 || id === 71 ? 'Михаил Черкасов' : 'Служба доставки'}
+          </span>
           <b>
             {Array.from({ length: 11 }, (_, i) => (
               <i key={i} style={{ animationDelay: -i * 0.18 + 's' }} />
@@ -172,7 +242,7 @@ export function Picture({
           }}
         >
           {inspect ? <X /> : <ScanEye />}
-          {!inspect && id === 0 && <span>Осмотреться</span>}
+          {!inspect && (id === 0 || id === 54) && <span>Осмотреться</span>}
         </button>
       )}
       {inspect && inspectable && (
@@ -199,16 +269,19 @@ export function Chapter({
   const night = s.phase === 'after' ? moment(s) : null;
   const scene = night ? null : current(s);
   const setup = night ? null : direction(s);
+  const ep = s.phase === 'intro' && s.origin ? episodes[episode(s.beat)] : undefined;
+  const packing = ep && (s.beat === 22 || s.beat === 23);
   const speaker =
     night?.speaker ||
+    (ep && serial(s).speaker) ||
     (scene && scene.art !== 'ice' && scene.art !== 'locker' && scene.art !== 'cup'
       ? people[scene.art]
       : undefined);
   const options = night
     ? night.choices.map(([title]) => ({ title, hint: '' }))
     : scene!.options.map((o) => ({ title: o.title, hint: s.hints ? describe(o.delta) : '' }));
-  const count = night ? lastNight : s.phase === 'intro' ? 3 : 2;
-  const order = night ? s.after!.index : s.beat;
+  const count = night ? lastNight : ep ? ep.end - ep.start : s.phase === 'intro' ? 3 : 2;
+  const order = night ? s.after!.index : s.beat - (ep?.start ?? 0);
   const tx = night?.line || scene!.text;
   const answer = !!s.receipt;
   const reveal = () =>
@@ -233,6 +306,22 @@ export function Chapter({
         </b>
       </div>
       <h1>{night?.title || scene!.title}</h1>
+      {ep && s.beat >= 22 && s.beat <= 38 && (
+        <div className="zb-bag">
+          <Backpack size={17} aria-label="Сумка" />
+          {[0, 1].map((k) => {
+            const item = packed(s)[k];
+            return item === undefined ? (
+              <small key={k}>Свободно</small>
+            ) : (
+              <b className={s.beat === 32 + k ? 'active' : ''} key={k}>
+                <ItemIcon id={item} />
+                {gear[item][0]}
+              </b>
+            );
+          })}
+        </div>
+      )}
       {answer ? (
         <div className="zb-reaction" aria-live="polite">
           <small>
@@ -261,7 +350,7 @@ export function Chapter({
               <b>{Math.max(0, Math.ceil((s.deadline - clock) / 1000))} с</b>
             </div>
           )}
-          <div className="zb-takes">
+          <div className={'zb-takes' + (packing ? ' zb-gear' : '')}>
             {options.map((o, i) => (
               <button
                 key={i}
@@ -269,9 +358,10 @@ export function Chapter({
                 style={{ '--n': i } as CSSProperties}
                 onClick={() => pick(i)}
               >
-                <i>0{i + 1}</i>
+                <i>{packing ? <ItemIcon id={i + (s.beat === 23 ? 3 : 0)} /> : <>0{i + 1}</>}</i>
                 <span>
                   {o.title}
+                  {packing && <small>{gear[i + (s.beat === 23 ? 3 : 0)][2].split('. ')[0]}</small>}
                   {!!o.hint && <small>{o.hint}</small>}
                   {!!s.deadline && !i && <small>Если время закончится</small>}
                 </span>
@@ -308,7 +398,7 @@ export function Notebook({ s }: { s: State }) {
           const intro = i < 3,
             beat = intro ? i : (i - 3) % 2,
             week = intro ? 0 : Math.floor((i - 3) / 2);
-          const f = direction({ ...s, phase: intro ? 'intro' : 'scene', beat, week });
+          const f = direction({ ...s, origin: undefined, phase: intro ? 'intro' : 'scene', beat, week });
           if (f[0] === id)
             return (
               <p key={id}>

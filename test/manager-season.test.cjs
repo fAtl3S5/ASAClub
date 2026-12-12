@@ -9,7 +9,7 @@ new Function(
   buildSync({
     stdin: {
       contents:
-        "export * from './src/season/league'; export * from './src/season/story'; export * from './src/season/office'; export * from './src/season/career'; export * from './src/season/schema.mjs'; export * from './src/season/after'; export * from './src/season/direction';",
+        "export * from './src/season/league'; export * from './src/season/story'; export * from './src/season/office'; export * from './src/season/career'; export * from './src/season/schema.mjs'; export * from './src/season/after'; export * from './src/season/direction';export * from './src/season/serial';",
       resolveDir: dir,
     },
     absWorkingDir: dir,
@@ -105,7 +105,7 @@ function run(seed, diff = 0) {
   let r = seed;
   const dice = (n) => ((r = (Math.imul(r, 48271) + 43) >>> 0) >>> 9) % n;
   const best = seed % 4 === 0;
-  for (let i = 0; i < 3; i++) select(s, dice(g.current(s).options.length));
+  for (let i = 0; i < g.totalIntro; i++) select(s, dice(g.current(s).options.length));
   assert.equal(s.phase, 'club');
   s.club = 'Вымпел';
   s.city = 'Томск';
@@ -180,7 +180,7 @@ function run(seed, diff = 0) {
   assert.equal(s.phase, 'end');
   assert.equal(s.club, 'Вымпел');
   assert.equal(s.resume, false);
-  assert.equal(s.log.filter((l) => !l.startsWith('Офис') && !l.startsWith('После сирены')).length, 35);
+  assert.equal(s.log.filter((l) => !l.startsWith('Офис') && !l.startsWith('После сирены')).length, 80);
   assert.ok(g.place(s) >= 1 && g.place(s) <= 8);
   assert.equal(
     s.table.reduce((sum, t) => sum + t.wins, 0),
@@ -299,24 +299,24 @@ test('multi-year roster, budgets, contracts, injuries, transfers and the 30-seas
   assert.equal(divisions.size, 2);
 });
 
-test('48 distinct scenes per path, six inspectable clues and a playable legacy ending', () => {
+test('93 distinct scenes per path, six inspectable clues and a playable legacy ending', () => {
   const s = run(81);
   delete s.after;
   assert.ok(g.validState(s));
   const film = new Set();
-  for (let n = 0; n < 35; n++) {
+  for (let n = 0; n < 80; n++) {
     const stub = {
       ...s,
-      phase: n < 3 ? 'intro' : 'scene',
-      beat: n < 3 ? n : (n - 3) % 2,
-      week: n < 3 ? 0 : Math.floor((n - 3) / 2),
+      phase: n < 48 ? 'intro' : 'scene',
+      beat: n < 48 ? n : (n - 48) % 2,
+      week: n < 48 ? 0 : Math.floor((n - 48) / 2),
     };
     const [id, time, place, room, detail] = g.direction(stub);
     assert.ok(time && place && room && detail);
     if (g.keyFrames.includes(id)) assert.equal(g.current(stub).seconds, 0);
     film.add(id);
   }
-  assert.equal(film.size, 35);
+  assert.equal(film.size, 80);
   assert.ok(g.keyFrames.every((x) => film.has(x)));
   for (const fired of [false, true]) {
     const frames = new Set(film);
@@ -339,9 +339,68 @@ test('48 distinct scenes per path, six inspectable clues and a playable legacy e
       assert.ok(g.validState(night));
       g.continueNight(night);
     }
-    assert.equal(frames.size, 48);
+    assert.equal(frames.size, 93);
     g.beginNight(night);
     assert.equal(night.phase, 'end');
     assert.ok(g.validState(night));
   }
+});
+
+test('interview follows both pockets, observes answers, keeps trial posts and accepts old saves', () => {
+  const old = fresh();
+  delete old.origin;
+  assert.equal(g.direction(old)[0], 0);
+  for (let n = 0; n < 3; n++) select(old, 0);
+  assert.equal(old.phase, 'club');
+  assert.ok(g.validState(old));
+  const duties = new Set(),
+    first = new Set(),
+    second = new Set(),
+    outcomes = new Set();
+  for (let left = 0; left < 3; left++)
+    for (let right = 0; right < 3; right++)
+      for (let variant = 0; variant < 6; variant++) {
+        let s = fresh();
+        for (let n = 0; n < 48; n++) {
+          assert.equal(s.beat, n);
+          assert.ok(g.validState(s));
+          const cut = g.current(s);
+          assert.equal(cut.options.length, [10, 22, 23, 31, 34, 35].includes(n) ? 3 : 2);
+          if (n === 32) first.add(cut.title);
+          if (n === 33) second.add(cut.title);
+          if (n === 37) {
+            outcomes.add(g.assessment(s));
+            assert.match(cut.room, new RegExp(g.gear[left][1]));
+            assert.match(cut.room, new RegExp(g.gear[right + 3][1]));
+          }
+          const pick =
+            n === 22
+              ? left
+              : n === 23
+                ? right
+                : n === 34
+                  ? variant % 3
+                  : n === 35
+                    ? Number(variant === 3)
+                    : n === 32
+                      ? variant % 2
+                      : n === 33
+                        ? Math.floor(variant / 2) % 2
+                        : 0;
+          g.choose(s, pick, 100);
+          assert.ok(g.validState(s), 'saved answer ' + n);
+          g.choose(s, pick, 101);
+          assert.equal(s.origin.length, n + 1);
+          if ([22, 23, 33, 38].includes(n)) s = structuredClone(s);
+          g.advance(s, 200);
+        }
+        assert.deepEqual(g.packed(s), [left, right + 3]);
+        assert.equal(s.phase, 'club');
+        const role = g.duties[g.assignment(s)];
+        duties.add(role);
+        assert.ok(g.tasks(s).some((t) => t.text.includes(' · ' + role + '.')));
+        s.origin[22] = 3;
+        assert.equal(g.validState(s), false);
+      }
+  assert.deepEqual([first.size, second.size, outcomes.size, duties.size], [3, 3, 36, 5]);
 });

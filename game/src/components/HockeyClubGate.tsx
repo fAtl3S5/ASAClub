@@ -30,7 +30,7 @@ function pickEntry(clubCreated: boolean, forceStoryQuery: boolean, career: boole
     return 'story';
   }
   const season = readSeason(uid);
-  if ((!clubCreated && save.status === 'idle') || (season?.resume && season.phase !== 'end')) return 'career';
+  if ((!clubCreated && save.status === 'idle') || (season?.resume && !season.career && season.phase !== 'end')) return 'career';
   // Unfinished story always resumes on the last saved scene — before or after club create.
   if (shouldResumeStory(save, clubCreated)) return 'story';
   if (clubCreated) return 'play';

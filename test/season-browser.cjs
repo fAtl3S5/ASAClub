@@ -24,7 +24,14 @@ const close = (server) =>
   const browser = await chromium.launch({
     headless: true,
     ...(process.env.CHROMIUM_EXECUTABLE ? { executablePath: process.env.CHROMIUM_EXECUTABLE } : {}),
-    args: ['--no-sandbox', '--disable-dev-shm-usage', '--no-zygote', '--single-process'],
+    // Test the city controls even on low-end devices without WebGL. Use an accelerated browser for the 3D scene.
+    args: [
+      '--no-sandbox',
+      '--disable-dev-shm-usage',
+      '--no-zygote',
+      '--single-process',
+      ...(process.env.TEST_CITY_WEBGL === '1' ? [] : ['--disable-webgl']),
+    ],
   });
   const errors = [],
     resources = [];
@@ -100,6 +107,33 @@ const close = (server) =>
         });
       } else if (req.url === '/api/hockey/squad')
         res.end(JSON.stringify({ slots: [], valid: false, errors: [] }));
+      else if (req.url === '/api/hockey/arena' && req.method === 'GET')
+        res.end(
+          JSON.stringify({
+            name: 'Лёд ' + club.name,
+            level: 1,
+            max_level: 5,
+            capacity: 500,
+            next_cost: 200,
+            ticket_income: 40,
+            buildings: [],
+            cosmetics: {},
+            slots: [],
+            equipped: {},
+          }),
+        );
+      else if (req.url === '/api/hockey/base' && req.method === 'GET')
+        res.end(
+          JSON.stringify({
+            grid: 32,
+            taken: [],
+            catalog: [],
+            categories: [],
+            objects: [],
+            max_objects: 24,
+            coins: 0,
+          }),
+        );
       else if (req.url.startsWith('/api/hockey/players?'))
         res.end(
           JSON.stringify({
@@ -152,12 +186,17 @@ const close = (server) =>
       const before = await surface.evaluate((el) => el.toDataURL());
       await page.waitForTimeout(360);
       assert.ok(before !== (await surface.evaluate((el) => el.toDataURL())));
-      await frame.getByRole('button', { name: 'Осмотреться' }).click();
-      await frame.getByText('В блокноте · 1 из 6').waitFor();
-      await frame.getByRole('button', { name: 'Скрыть деталь' }).click();
-      for (let i = 0; i < 3; i++) {
+      for (let i = 0; i < 48; i++) {
         assert.equal(await frame.locator('.zb-frame').count(), 1);
-        assert.equal(await surface.count(), 1);
+        if (i === 9) {
+          assert.equal(await surface.count(), 1);
+          await frame.getByRole('button', { name: 'Осмотреться' }).click();
+          await frame.getByText('В блокноте · 1 из 6').waitFor();
+          await frame.getByRole('button', { name: 'Скрыть деталь' }).click();
+          await frame.getByRole('button', { name: 'Меню сезона' }).click();
+          await frame.getByRole('button', { name: /Движение и эффекты/ }).click();
+          await click('Вернуться');
+        }
         await frame.locator('.zb-choice').first().click();
         await click('Дальше');
       }
@@ -167,7 +206,8 @@ const close = (server) =>
       await click('Продолжить');
       await click('Продолжить');
       await click('Создать команду');
-      await click('Собрать команду');
+      await frame.getByText('Только воспитанники').waitFor();
+      await click('Добавить игроков из коллекции');
       for (let i = 0; i < 2; i++) {
         await frame.locator('.zb-choice').first().click();
         await click('Дальше');
@@ -250,11 +290,78 @@ const close = (server) =>
       const data = await page.evaluate(() => JSON.parse(localStorage.getItem('asa.hm.board.v1:999000001')));
       assert.equal(data.crew[0].power, 86);
       assert.equal(data.club, 'Снежные волки');
+      assert.ok(data.flags.includes('debutClub'));
       await frame.getByRole('button', { name: 'Меню сезона' }).click();
-      await click('К команде');
-      await frame.locator('a[href*="career=1"]').waitFor();
+      await frame.getByText('К списку игр').waitFor();
+      await click('Вернуться');
+      const act = (sel) => frame.locator(sel).first().click();
+      for (let i = 0; i < 16; i++) {
+        if (i > 0)
+          for (let k = 0; k < 2; k++) {
+            await act('.zb-choice');
+            await click('Дальше');
+          }
+        await click('Доверить игру штабу');
+        await click('Рассчитать матч');
+        await act('.zb-phone>button');
+        await act('.zb-phone>div button');
+        await click(i === 15 ? 'После сирены' : 'Следующая глава');
+      }
+      for (let i = 0; i < 13; i++) {
+        await act('.zb-choice');
+        await click(i === 12 ? 'Итоги сезона' : 'Дальше');
+      }
+      await frame.getByRole('button', { name: 'В хоккейный менеджер' }).waitFor();
       await sync();
+      await snap('final-route');
+      await click('В хоккейный менеджер');
+      for (let i = 0; i < 2; i++) {
+        if (i === 1) await page.reload();
+        await frame.locator('[data-tile="base"]').waitFor();
+        await frame.locator('a[href*="career=1"]').waitFor();
+        for (const label of ['Коллекция', 'Рынок', 'Магазин'])
+          await frame.getByText(label, { exact: true }).first().waitFor();
+        assert.equal(await frame.locator('.zb').count(), 0);
+        assert.equal(await frame.locator('#asa-club-progress-banner').isVisible(), false);
+        assert.equal(club.name, data.club);
+      }
+      await snap('manager-after-story');
+      if (process.env.TEST_CITY_WEBGL === '1') page.setDefaultTimeout(45000);
+      await act('[data-tile="base"]');
+      if (process.env.TEST_CITY_WEBGL !== '1') await frame.locator('.hut-campus-canvas.fallback').waitFor();
+      await snap('city-preview');
+      await act('[data-act="open-city"]');
+      await snap('city-open');
+      await act('[data-act="city-menu"]');
+      await frame.getByRole('tab', { name: 'Город', exact: true }).click();
+      await frame.locator('#hb5-pane').getByText('Стройка', { exact: true }).waitFor();
+      await frame.locator('#hb5-pane').getByText('Земля', { exact: true }).waitFor();
+      await snap('city-from-story');
+      await frame.getByRole('tab', { name: 'Арена', exact: true }).click();
+      await frame
+        .locator('#hb5-pane')
+        .getByText('Лёд ' + data.club, { exact: true })
+        .waitFor();
+      const upgrade = frame.getByRole('button', { name: /Расширить арену/ });
+      await upgrade.waitFor();
+      assert.ok(await upgrade.isDisabled(), 'The narrative budget cannot pay for real arena upgrades');
+      await snap('arena-from-story');
+      await page.reload();
+      await frame.locator('[data-tile="base"]').waitFor();
+      console.log(
+        'PASS · full campaign to club, city management, arena, collection, market and shop, reload',
+      );
       await frame.locator('a[href*="career=1"]').click();
+      await click('Продолжить отдельно в «За бортом»');
+      await frame.getByText('Начать чемпионат').waitFor();
+      await sync();
+      await page.reload();
+      await frame.locator('[data-tile="base"]').waitFor();
+      await frame.locator('a[href*="career=1"]').click();
+      await frame.getByText('Начать чемпионат').waitFor();
+      await act('.zb-box .zb-row');
+      await click('Начать чемпионат');
+      await act('.zb-box .zb-row');
       await frame.getByText('Выйти на лёд').waitFor();
       await frame.getByText('ASA Club · разбор тренировки').click();
       await frame.getByText('Узнать об ASA Club').click();

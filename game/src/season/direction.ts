@@ -1,6 +1,7 @@
+import { serial } from './serial';
 import type { State } from './league';
 // Indices 0–44 are individual frames in five 3 × 3 sheets. 45–52 are the
-// eight original 2 × 2 shots, reserved for their intended scene.
+// eight original 2 × 2 shots. 53 is the cover and 54–98 are the new serial stills.
 type Direction = [number, string, string, string, string];
 export const keyFrames = [0, 3, 5, 9, 14, 24];
 const prologue: Direction[] = [
@@ -252,22 +253,26 @@ const season: Direction[] = [
     'Массажист тянется из второго ряда и кладёт ладонь тебе на плечо.',
   ],
 ];
-export function direction(s: State) {
+export function direction(s: State): Direction {
+  if (s.phase === 'intro' && s.origin) {
+    const { frame, time, where, room, detail } = serial(s);
+    return [frame, time, where, room, detail];
+  }
   return s.phase === 'intro' ? prologue[s.beat] : season[2 * s.week + s.beat];
 }
 export const cue = (n: number) =>
   n === 0
     ? 'sparks'
-    : [1, 7, 38, 43].includes(n)
+    : [1, 7, 38, 43, 64, 65].includes(n)
       ? 'rain'
       : [10, 19, 24, 29, 47].includes(n)
         ? 'snow'
         : n === 52
           ? 'confetti'
-          : [3, 26, 27, 28, 30, 41, 46, 53].includes(n)
+          : [3, 26, 27, 28, 30, 41, 46, 53, 62, 66, 94, 97, 98].includes(n)
             ? 'arena'
-            : [5, 17, 31, 44].includes(n)
+            : [5, 17, 31, 44, 56, 58, 68, 71, 77, 80, 90, 91, 96].includes(n)
               ? 'lights'
-              : [11, 16, 37].includes(n)
+              : [11, 16, 37, 55, 57, 67, 73, 84].includes(n)
                 ? 'steam'
                 : 'dust';

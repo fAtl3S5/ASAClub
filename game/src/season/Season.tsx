@@ -1,3 +1,4 @@
+import { episode, episodes } from './serial';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   ArrowLeft,
@@ -17,6 +18,7 @@ import {
   dates,
   fixture,
   has,
+  mark,
   money,
   place,
   rank,
@@ -30,7 +32,7 @@ import {
 import { startSummer, finale, coaches, division, year } from './career';
 import { Museum } from './Clubhouse';
 import { choose } from './story';
-import { Chapter, Picture, Notebook } from './Film';
+import { Chapter, Picture, Notebook, FileCard } from './Film';
 import { direction } from './direction';
 import { beginNight, moment } from './after';
 import { validState } from './schema.mjs';
@@ -50,6 +52,7 @@ export type Host = {
   name?: string;
   city?: string;
   onExit?: () => void;
+  toGames?: () => void;
   clubLink?: () => void;
   register?: (onReady: (n: string, c: string) => void) => ReactNode;
   squad?: () => Promise<Skater[]>;
@@ -95,14 +98,19 @@ function Roster({ get, start }: { get?: Host['squad']; start: (r: Skater[]) => v
       ) : (
         <p>
           {cards.length
-            ? 'Сначала берём игроков из заявки и коллекции ASA Game. Пустые позиции закроют воспитанники.'
+            ? 'Можно играть только за воспитанников или добавить в сюжет копии игроков из твоей коллекции.'
             : 'Для первого сезона наберём команду из воспитанников местной школы.'}{' '}
-          Перестановки и трансферы останутся в этой карьере. Карточки ASA Game не изменятся.
+          Состав и деньги истории остаются в сюжете. Карточки ASA Game не изменятся.
         </p>
       )}
+      {!!cards?.length && (
+        <button className="zb-main" onClick={() => start([])}>
+          Только воспитанники <ArrowRight />
+        </button>
+      )}
       {(fail || cards) && (
-        <button className="zb-main" onClick={() => start(cards || [])}>
-          {cards?.length ? 'Собрать команду' : 'Вызвать воспитанников'} <ArrowRight />
+        <button className={cards?.length ? 'zb-row' : 'zb-main'} onClick={() => start(cards || [])}>
+          {cards?.length ? 'Добавить игроков из коллекции' : 'Вызвать воспитанников'} <ArrowRight />
         </button>
       )}
     </>
@@ -116,6 +124,7 @@ export default function Season({
   name,
   city,
   onExit,
+  toGames,
   register,
   squad,
   clubLink,
@@ -207,11 +216,17 @@ export default function Season({
   };
   const registerTeam = (n: string, c: string) =>
     commit((v) => {
+      if (v.origin && register && !name) mark(v, 'debutClub');
       v.club = n;
       v.city = c;
       v.phase = 'team';
     });
+  const firstSeason = !!(s && toGames && has(s, 'debutClub') && !s.career && s.phase !== 'end');
   const leave = () => {
+    if (firstSeason) {
+      toGames?.();
+      return;
+    }
     if (s && s.phase !== 'end')
       commit((v) => {
         v.resume = false;
@@ -285,7 +300,9 @@ export default function Season({
   const scene = s && (phase === 'scene' || phase === 'intro' || phase === 'after');
   const title =
     phase === 'intro'
-      ? 'Пролог · Август'
+      ? s?.origin
+        ? '0' + (episode(s.beat) + 1) + ' · ' + episodes[episode(s.beat)].title
+        : 'Пролог · Август'
       : phase === 'after'
         ? 'После сирены'
         : phase === 'end'
@@ -397,7 +414,10 @@ export default function Season({
               <h1>
                 <span>ЗА</span> <em>БОРТОМ</em>
               </h1>
-              <p>Вчера ты точил коньки. Теперь у тебя один сезон, чтобы вывести свой клуб в КХЛ.</p>
+              <p>
+                Утром развозишь еду, ночью точишь коньки. Через месяц тебе доверят клуб. Сможешь за сезон
+                вывести его в КХЛ?
+              </p>
               <input
                 aria-label="Имя героя"
                 maxLength={24}
@@ -456,7 +476,10 @@ export default function Season({
                 </>
               ) : register ? (
                 <>
-                  <p>Дай команде имя. Клуб сохранится в ASA Game и останется с тобой после финала.</p>
+                  <p>
+                    Дай команде имя. Клуб сохранится в ASA Game. После сюжета откроется «Моя команда» с твоим
+                    названием и гербом.
+                  </p>
                   {register(registerTeam)}
                 </>
               ) : (
@@ -578,17 +601,25 @@ export default function Season({
                   <ArrowRight />
                 </button>
               )}
-              <button className="zb-main" onClick={() => commit(startSummer)}>
-                Продолжить карьеру <ArrowRight />
+              {onExit && (
+                <>
+                  <button className="zb-main" onClick={leave}>
+                    В хоккейный менеджер <ArrowRight />
+                  </button>
+                  <small>
+                    Твой клуб «{s.club}» уже в ASA Game. Чтобы строить город и улучшать арену, открой «База и
+                    раздевалка» → «Раскрой город» → «Управление городом». Коллекция, рынок и магазин работают
+                    с твоими карточками. Воспитанники и бюджет сюжета остаются здесь.
+                  </small>
+                </>
+              )}
+              <button className={onExit ? 'zb-row' : 'zb-main'} onClick={() => commit(startSummer)}>
+                {onExit ? 'Продолжить отдельно в «За бортом»' : 'Продолжить карьеру'} <ChevronRight />
               </button>
               <small>
-                Сезон {year(s) + 1} начнётся с летнего драфта. Бюджет, состав и история перейдут с тобой.
+                Сезон {year(s) + 1} в «За бортом» начнётся с летнего драфта. Здесь сохранятся состав и решения
+                этой истории.
               </small>
-              {onExit && (
-                <button className="zb-row" onClick={leave}>
-                  В свободный менеджер <ArrowRight />
-                </button>
-              )}
               <TrophyRoom s={s} />
               <Museum s={s} />
               <details className="zb-box">
@@ -629,15 +660,17 @@ export default function Season({
                   </button>
                 </div>
                 <p>
-                  14 туров, затем два матча за итоговое место. Сюжет и формат турнира вымышлены. Выбор
-                  сохраняется сразу, отменить его нельзя. Время на ответ идёт и в меню.
+                  {s?.origin || !s ? 'Пять серий до первой игры. ' : ''}14 туров, затем два матча за итоговое
+                  место. Сюжет и формат турнира вымышлены. Выбор сохраняется сразу, отменить его нельзя. Время
+                  на ответ идёт и в меню.
                 </p>
                 <button className="zb-main" onClick={() => open(false)}>
                   Вернуться <ArrowRight />
                 </button>
+                {s && <FileCard s={s} />}
                 {onExit && (
                   <button className="zb-row" onClick={leave}>
-                    {name || s?.club ? 'К команде' : 'К списку игр'} <ChevronRight />
+                    {!firstSeason && (name || s?.club) ? 'К команде' : 'К списку игр'} <ChevronRight />
                   </button>
                 )}
                 {state && (
