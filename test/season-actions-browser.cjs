@@ -82,6 +82,8 @@ const assert = require('node:assert/strict');
       if (week === 7 || week === 9) assert.equal(await p.locator('.zb-choice').count(), 3);
       await answer(week === 7 || week === 9 ? 2 : 0);
       if (week === 0) {
+        await p.emulateMedia({ reducedMotion: 'no-preference' });
+        await p.reload();
         await button('Выйти на лёд');
         await button('Играть');
         for (const speed of ['1×', '2×', '4×']) await button(speed);
@@ -114,11 +116,35 @@ const assert = require('node:assert/strict');
           } else {
             await p.locator('.zb-live > .zb-box > strong').waitFor({ timeout: 16000 });
             assert.equal((await state()).match.tick, gate);
+            if (gate === 57) {
+              await p.locator('.zb-sixth select').selectOption('14');
+              assert.equal((await state()).match.extra, 14);
+              await p.locator('.zb-sixth').scrollIntoViewIfNeeded();
+              await snapshot('last-minute');
+            }
             await tap('.zb-live > .zb-box > button', gate === 57 ? 1 : 2);
             if (gate === 57) assert.equal(await p.locator('[data-side="1"] .zb-goalie').count(), 0);
           }
         }
         await button('К итогам матча');
+        const before = await state();
+        await tap('.zb-cinema > .zb-row');
+        await button('0,25×');
+        await button('Пауза');
+        const slider = p.getByLabel('Момент повтора');
+        await slider.fill('1100');
+        const position = () =>
+          p.locator('.zb-review .zb-flying').evaluate((el) => [el.getCTM().e, el.getCTM().f]);
+        const first = await position();
+        await slider.fill('2750');
+        assert.notDeepEqual(first, await position());
+        await p.locator('.zb-review').evaluate((e) => e.scrollIntoView({ block: 'center' }));
+        await snapshot('reel');
+        await button('Пуск');
+        await button('1×');
+        await p.getByText('Заново', { exact: true }).waitFor();
+        await button('Заново');
+        assert.deepEqual(await state(), before);
       } else {
         await button('Доверить игру штабу');
         await button('Рассчитать матч');

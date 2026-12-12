@@ -5,6 +5,7 @@ const bounded = (n: number, low: number, high: number) => Math.max(low, Math.min
 const direction = (event?: Play) => (!event || event.home ? 1 : -1);
 export const translate = ([x, y]: Point) => 'translate(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px)';
 
+export const slot = (p: Play, action: 'from' | 'to') => (p.extraMove === action ? 6 : p[action]);
 export function puckEnd(p?: Play): Point {
   if (!p) return [300, 145];
   const side = direction(p);
@@ -13,7 +14,7 @@ export function puckEnd(p?: Play): Point {
       300 + side * (p.goal ? 264 : 245),
       145 + (p.goal ? (p.tick % 2 ? -15 : 15) : Math.sin(p.tick * 0.71) * 12),
     ];
-  return blade(layout(p), side, p.to);
+  return blade(layout(p), side, slot(p, 'to'));
 }
 
 export function blade(spots: Point[][], side: number, i: number): Point {
@@ -34,11 +35,11 @@ export function layout(p?: Play) {
     if (team || !p?.empty) used.push(g);
   }
   const ordered = Array.from({ length: 10 }, (_, n) => n);
+  if (p?.empty) ordered.push(10);
   if (p?.shot) {
-    const first = (p.home ? 0 : 5) + p.to;
+    const first = p.extraMove === 'to' ? 10 : (p.home ? 0 : 5) + p.to;
     ordered.unshift(...ordered.splice(first, 1));
   }
-  if (p?.empty) ordered.push(10);
   for (const n of ordered) {
     const team = n >= 5 && n < 10 ? 1 : 0,
       i = n === 10 ? 6 : n % 5,
@@ -49,12 +50,12 @@ export function layout(p?: Play) {
     if (!p) {
       x = 300 - side * [72, 24, 72, 138, 138][i];
       y = [72, 145, 218, 101, 189][i];
-    } else if (i === 6) {
-      x = dir === 1 ? 365 : 238;
-      y = 145;
-    } else if (p.shot && side === dir && p.to === i && p.x != null && p.y != null) {
+    } else if (p.shot && side === dir && slot(p, 'to') === i && p.x != null && p.y != null) {
       x = 300 + p.x * 2.7;
       y = 145 + p.y * 2.45;
+    } else if (i === 6) {
+      x = dir === 1 ? 446 : 238;
+      y = 145;
     } else {
       const push = p.shot ? 137 : 55;
       x = 300 + dir * push + side * (front ? 34 : -84) + 22 * Math.sin(t * 0.44 + i * 1.34 + side);

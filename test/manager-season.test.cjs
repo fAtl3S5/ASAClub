@@ -467,8 +467,9 @@ test('fieldwork requires the correct scene, distinct stops and a single reward p
   assert.equal(g.solved('tickets', [0, 3]), true);
 });
 test('passes survive saving and affect one shift, empty net has no goalie credit or invalid skate positions', () => {
-  const lanes = new Set();
-  for (let seed = 1; seed <= 35; seed++) {
+  const lanes = new Set(),
+    credits = new Set();
+  for (let seed = 1; seed <= 140; seed++) {
     const s = fresh(seed);
     for (let i = 0; i < g.totalIntro; i++) select(s, 0);
     s.club = 'Вымпел';
@@ -505,9 +506,38 @@ test('passes survive saving and affect one shift, empty net has no goalie credit
       }
     }
     const saves = s.crew[5].saves;
+    g.nominate(s, 5);
+    assert.equal(m.extra, undefined);
+    const index = g.extraSlots[seed % g.extraSlots.length];
+    g.nominate(s, index);
+    const bad = structuredClone(s);
+    bad.match.extra = 1;
+    assert.equal(g.validState(bad), false);
+    const nominee = s.crew[index];
+    const before = nominee.shifts;
+    assert.equal(g.extraAttacker(s), nominee);
+    assert.ok(g.validState(s));
+    for (let trial = 0; trial < 12; trial++) {
+      const copy = structuredClone(s);
+      g.respond(copy, 1);
+      copy.seed = (seed * 151931 + trial * 1013904223) >>> 0;
+      g.shift(copy);
+      const event = copy.match.events.at(-1);
+      const active = copy.crew[index];
+      assert.equal(g.slot(event, 'to') === 6, event.extraMove === 'to');
+      assert.equal(g.slot(event, 'from') === 6, event.extraMove === 'from');
+      assert.ok(g.puckEnd(event).every(Number.isFinite));
+      assert.equal(active.goals - nominee.goals, Number(event.goal && event.extraMove === 'to'));
+      assert.equal(active.assists - nominee.assists, Number(event.goal && event.extraMove === 'from'));
+      if (event.extraMove && event.goal) credits.add(event.extraMove);
+    }
     g.respond(s, 1);
+    g.nominate(s, 6);
+    assert.equal(m.extra, index);
     g.shift(s);
     const p = m.events.at(-1);
+    assert.equal(nominee.shifts, before + 1);
+    assert.ok(g.validState(JSON.parse(JSON.stringify(s))));
     assert.equal(p.empty, true);
     assert.equal(s.crew[5].saves, saves);
     const [us, them] = g.layout(p);
@@ -519,4 +549,5 @@ test('passes survive saving and affect one shift, empty net has no goalie credit
     }
   }
   assert.equal(lanes.size, 3);
+  assert.deepEqual(credits, new Set(['to', 'from']));
 });

@@ -21,6 +21,8 @@ const event = (e) =>
   text(e.note) &&
   (e.helper == null || text(e.helper)) &&
   (e.empty === undefined || bool(e.empty)) &&
+  (e.extraName === undefined || (e.empty && text(e.extraName, 160))) &&
+  (e.extraMove === undefined || (e.home && e.empty && ['from', 'to'].includes(e.extraMove))) &&
   (e.lane === undefined || (int(e.lane, 0, 2) && bool(e.opened))) &&
   bool(e.home) &&
   bool(e.goal) &&
@@ -142,6 +144,7 @@ export function validState(s) {
       m.tick !== m.events.length ||
       !int(m.wave, 0, 1) ||
       !bool(m.pulled) ||
+      (m.extra !== undefined && ![6, 7, 8, 12, 13, 14, 17, 18, 19].includes(m.extra)) ||
       !bool(m.timeout) ||
       (m.mode != null && !['deep', 'short', 'rotate'].includes(m.mode)) ||
       (m.plan != null && !['point', 'screen', 'quick'].includes(m.plan)) ||
