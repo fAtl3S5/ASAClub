@@ -180,6 +180,15 @@ const close = (server) =>
       await frame.locator('.zb-title').waitFor();
       await page.waitForTimeout(1200);
       await snap('embedded');
+      let outage = false;
+      await page.route('**/api/club/season', async (route) => {
+        if (!outage && route.request().method() === 'PUT') {
+          outage = true;
+          // Simulate a committed write whose acknowledgement never reached the browser.
+          await route.fetch();
+          await route.abort();
+        } else await route.continue();
+      });
       await click('Начать сезон');
       const surface = frame.locator('.zb-frame canvas');
       await surface.waitFor();
@@ -198,7 +207,7 @@ const close = (server) =>
           await click('Вернуться');
         }
         await frame.locator('.zb-choice').first().click();
-        await click('Дальше');
+        await frame.locator('.zb-reaction .zb-main').click();
       }
       await frame.locator('#hk-club-name').fill('Снежные волки');
       await frame.locator('#hk-club-city').fill('Новосибирск');
@@ -210,7 +219,7 @@ const close = (server) =>
       await click('Добавить игроков из коллекции');
       for (let i = 0; i < 2; i++) {
         await frame.locator('.zb-choice').first().click();
-        await click('Дальше');
+        await frame.locator('.zb-reaction .zb-main').click();
       }
       await click('Состав');
       await frame.getByText('Тестовый игрок').waitFor();
@@ -223,6 +232,7 @@ const close = (server) =>
           return local?.stamp && local.stamp === remote?.stamp;
         });
       await sync();
+      assert.ok(outage);
       await page.reload();
       await frame.getByText('Выйти на лёд').waitFor();
       await snap('hostoffice');
@@ -245,7 +255,7 @@ const close = (server) =>
         );
         await clean.goto(gameBase + '/#16');
         const f = clean.frameLocator('#asa-game-frame');
-        await f.locator('a[href*="career=1"]').click();
+        // A second device must also continue the unfinished mandatory debut.
         await f.getByText('Выйти на лёд').waitFor();
         const other = await clean.evaluate(() =>
           JSON.parse(localStorage.getItem('asa.hm.board.v1:999000001')),
@@ -299,17 +309,17 @@ const close = (server) =>
         if (i > 0)
           for (let k = 0; k < 2; k++) {
             await act('.zb-choice');
-            await click('Дальше');
+            await frame.locator('.zb-reaction .zb-main').click();
           }
         await click('Доверить игру штабу');
         await click('Рассчитать матч');
         await act('.zb-phone>button');
         await act('.zb-phone>div button');
-        await click(i === 15 ? 'После сирены' : 'Следующая глава');
+        await act('.zb-next-game');
       }
       for (let i = 0; i < 13; i++) {
         await act('.zb-choice');
-        await click(i === 12 ? 'Итоги сезона' : 'Дальше');
+        await frame.locator('.zb-reaction .zb-main').click();
       }
       await frame.getByRole('button', { name: 'В хоккейный менеджер' }).waitFor();
       await sync();

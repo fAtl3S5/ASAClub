@@ -40,7 +40,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
         if (n === 1)
           for (let k = 0; k < 2; k++) {
             await act('.zb-choice');
-            await click('Дальше');
+            await p.locator('.zb-reaction .zb-main').click();
           }
         await click('Доверить игру штабу');
         await click('Рассчитать матч');
@@ -63,15 +63,11 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
             await snap('shots');
           }
         }
-        await click(
-          i === 15
-            ? n === 1
-              ? 'После сирены'
-              : 'Решение совета'
-            : n === 1
-              ? 'Следующая глава'
-              : 'Следующий тур',
-        );
+        if (n === 1) {
+          assert.ok((await p.locator('.zb-whistle').innerText()).length > 70);
+          assert.notEqual(await p.locator('.zb-next-game').innerText(), 'Следующая глава');
+        }
+        await act('.zb-next-game');
       }
       if (n === 1) {
         const art = new Set();
@@ -90,7 +86,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
           await act('.zb-choice');
           if (i === 7) await p.reload();
           await fit();
-          await click(i === 12 ? 'Итоги сезона' : 'Дальше');
+          await p.locator('.zb-reaction .zb-main').click();
         }
         assert.equal(art.size, 13);
       }
@@ -102,19 +98,27 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
       const photos = new Set();
       for (let i = 0; i < 48; i++) {
         await p.locator('.zb-choice').first().waitFor();
-        photos.add(await p.locator('[data-frame]').getAttribute('data-frame'));
+        const id = await p.locator('[data-frame]').getAttribute('data-frame');
+        photos.add(id);
+        await p.waitForFunction(
+          (id) => document.querySelector('[data-print="' + id + '"] img')?.naturalWidth >= 1024,
+          id,
+        );
+        const before = await p.locator('.zb-room').first().innerText();
         await fit();
         if ([0, 19, 22, 23, 32, 33, 37, 44].includes(i)) await snap('aug-' + i);
         if (i === 22) await p.locator('.zb-choice').nth(2).click();
         else await act('.zb-choice');
         if (i === 23) await p.reload();
+        assert.equal(await p.locator('.zb-room').first().innerText(), before);
+        assert.doesNotMatch(await p.locator('.zb-reaction .zb-main').innerText(), /Дальше/);
         if (i === 33) {
           await click('Меню сезона');
           await p.locator('.zb-file summary').click();
           await p.getByText('Карта дворов', { exact: true }).last().waitFor();
           await click('Закрыть');
         }
-        await click('Дальше');
+        await p.locator('.zb-reaction .zb-main').click();
       }
       assert.equal(photos.size, 48);
       await click('Заявить клуб');
@@ -181,6 +185,12 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
       await click('Играть');
       const flight = p.locator('.zb-flying');
       await flight.waitFor({ state: 'attached', timeout: 8500 });
+      await click('Пауза');
+      await p.waitForTimeout(110);
+      const frame = () => flight.evaluate((el) => el.getAnimations()[0].currentTime);
+      const paused = await frame();
+      await p.waitForTimeout(210);
+      assert.equal(await frame(), paused, 'the puck must freeze while the game is paused');
       const moved = await flight.evaluate((el) => {
         const anim = el.getAnimations()[0];
         if (!anim) return false;

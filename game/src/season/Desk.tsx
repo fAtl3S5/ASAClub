@@ -1,3 +1,4 @@
+import { instruction } from './brief';
 import { Dilemma, Market, Finances, Training, Museum, Summer, OfficeView } from './Clubhouse';
 import { division, medical, titles, coaches } from './career';
 import { useState } from 'react';
@@ -74,7 +75,7 @@ export function Dossier({ s }: { s: State }) {
         )}
       </div>
       <p>
-        {money(s.stats.cash)} · {rank(s)} место{' '}
+        {money(s.stats.cash)} · {s.history.length ? rank(s) + ' место' : 'До первой игры'}{' '}
         {!s.career && has(s, 'dismissed') ? '· Есть приказ об увольнении' : ''}
       </p>
     </div>
@@ -102,6 +103,10 @@ export function TrophyRoom({ s }: { s: State }) {
 }
 export function Portrait({ id }: { id: string }) {
   if (id.startsWith('card:')) return null;
+  if (id === 'youth-captain' || id === 'youth-31')
+    return (
+      <i aria-hidden="true" className={'zb-portrait ' + (id === 'youth-31' ? 'zb-kostya' : 'zb-sanya')} />
+    );
   const scout = id.startsWith('academy-');
   const side = scout ? 4 : 5;
   const index = id.startsWith('signed-')
@@ -131,11 +136,11 @@ function Lineup({ s, commit }: Props) {
         Выбери игрока, затем второго той же позиции для обмена.{' '}
         {s.career
           ? 'На лёд выходят четыре тройки, три пары защитников и основной вратарь. Во время матча можно сократить ротацию.'
-          : 'Играют две пятёрки и первый вратарь. Изменения действуют только в карьере.'}
+          : 'Начинают две пятёрки и первый вратарь. В матче открой «Скамейку», чтобы подключить третье и четвёртое звенья.'}
       </p>
       {s.crew.map((p, i) => (
         <div key={p.id}>
-          {s.career && [0, 6, 11, 12, 17, 20].includes(i) ? (
+          {[0, 6, 11, 12, 17, 20].includes(i) && (
             <div className="zb-label">
               {
                 {
@@ -148,11 +153,6 @@ function Lineup({ s, commit }: Props) {
                 }[i]
               }
             </div>
-          ) : (
-            !s.career &&
-            [0, 6, 11].includes(i) && (
-              <div className="zb-label">{i === 0 ? 'Старт' : i === 6 ? 'Вторая пятёрка' : 'Резерв'}</div>
-            )
           )}
           <button
             className="zb-row"
@@ -173,7 +173,14 @@ function Lineup({ s, commit }: Props) {
               {s.career?.captain === p.id ? ' ©' : ''}
               {!!medical(s, p) && <small>Лазарет · матчей {medical(s, p)}</small>}
               <small>
-                {position[p.role]} · {p.id.startsWith('card:') ? 'ASA Game' : 'Сезон'}
+                {position[p.role]} ·{' '}
+                {p.id.startsWith('card:')
+                  ? 'ASA Game'
+                  : p.id === 'youth-31'
+                    ? 'Костя · №31'
+                    : p.id === 'youth-captain'
+                      ? 'Саня'
+                      : 'Сезон'}
               </small>
             </span>
             <small>
@@ -220,6 +227,11 @@ export function Table({ s }: { s: State }) {
               <summary>
                 {d} · {(s.career?.names || clubs)[g.vs]} · {g.us} : {g.them} {g.ot ? 'ОТ' : ''}
               </summary>
+              {g.order !== undefined && (
+                <p>
+                  {g.order ? 'Выполнено' : 'Не выполнено'} · {instruction(s, i).task}
+                </p>
+              )}
               <Replay goals={g.clips} />
             </details>
           ) : (
@@ -267,6 +279,7 @@ export default function Desk({ s, commit, clubLink }: Props) {
     setConfirm(false);
   }
   const reveal = skill(s, 'video') || s.keys.includes('video');
+  const brief = s.origin && !s.career ? instruction(s) : null;
   const title = ['Штаб', 'Состав', 'Турниры', 'Навыки', 'Лента'];
   return (
     <>
@@ -279,7 +292,7 @@ export default function Desk({ s, commit, clubLink }: Props) {
       ) : (
         <section className="zb-fixture">
           <div className="zb-label">
-            {dates[s.week]} · {rank(s)} место
+            {dates[s.week]} · {s.history.length ? rank(s) + ' место' : 'Старт сезона'}
           </div>
           <h2 className="zb-duel">
             <b>
@@ -317,6 +330,19 @@ export default function Desk({ s, commit, clubLink }: Props) {
       {tab === 0 && !c?.summer && (
         <>
           {c && <Dilemma s={s} commit={commit} />}
+          {brief && (
+            <section className="zb-instruction">
+              <div>
+                <span>{brief.who} · Перед матчем</span>
+                <small>{s.history.filter((r) => r.order).length} / 16</small>
+              </div>
+              <p>«{brief.line}»</p>
+              <b>
+                <Goal size={16} />
+                {brief.task}
+              </b>
+            </section>
+          )}
           {!c && s.news[0] && <div className="zb-flash">{s.news[0]}</div>}
           <div className="zb-box">
             <div className="zb-label">План на матч</div>

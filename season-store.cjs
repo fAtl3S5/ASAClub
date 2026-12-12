@@ -46,6 +46,13 @@ function createSeasonStore({ token, dir = defaultDir() }) {
     }
     if (req.method === 'GET') {
       const r = connect().prepare('SELECT revision,saved,payload FROM season_saves WHERE uid=?').get(uid);
+      // New devices need only a routing decision, never another account's save.
+      if (new URL(req.url, 'http://localhost').searchParams.get('entry') === '1') {
+        const state = r && JSON.parse(r.payload);
+        const resume = !!(state && state.resume && !state.career && state.phase !== 'end' &&
+          state.flags.includes('debutClub'));
+        return send(res, 200, { resume });
+      }
       return send(
         res,
         200,

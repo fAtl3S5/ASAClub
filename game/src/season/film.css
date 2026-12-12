@@ -1,52 +1,89 @@
-/* Cinematic scenes share one crop on portrait, web and Telegram. */
+/* Keep all visual changes inside a single persistent viewfinder. */
 .zb .zb-frame {
   position: relative;
   isolation: isolate;
   container-type: size;
-  height: clamp(246px, 41svh, 510px);
-  background: #06142a;
+  height: clamp(245px, 69vw, 400px);
   overflow: hidden;
+  background: var(--base);
 }
-.zb-frame .zb-exposure {
+.zb-print,
+.zb-air {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.zb-print {
+  animation: zb-develop 0.52s ease-out both;
+}
+.zb-film-stock {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: max(100vw, 42svh);
-  aspect-ratio: 1;
-  width: max(100cqw, 100cqh);
-  translate: -50% -50%;
-  background-position: center;
-  background-size: 304% 304%;
-  background-repeat: no-repeat;
+  transform: translate(-50%, -50%);
+  width: max(100cqw, calc(100cqh * var(--ratio)));
+  aspect-ratio: var(--ratio);
+  overflow: hidden;
 }
-.zb .zb-frame .zb-exposure.poster {
-  background: url(./arena.webp) center 17% / cover;
+.zb .zb-film-stock img {
+  position: absolute;
+  inset: 0 auto auto 0;
   width: 100%;
-  height: 100%;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  pointer-events: none;
+  object-fit: initial;
+}
+.zb-air {
+  opacity: 0.72;
+}
+@keyframes zb-develop {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.zb-loading-strip {
+  position: absolute;
+  top: 0;
+  height: 2px;
+  width: 50%;
+  z-index: 3;
+  background: linear-gradient(90deg, transparent, #5ae7f8, transparent);
+  animation: zb-loader 1.5s 0.22s ease-in-out infinite backwards;
+}
+@keyframes zb-loader {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(200%);
+  }
+}
+.zb .zb-frame .zb-photo-retry:not(.hk-root *) {
+  position: absolute;
+  top: 45%;
+  left: 50%;
   translate: -50% -50%;
+  z-index: 3;
+  pointer-events: auto;
+  background: #040e21df;
+  font-size: 14px;
+  border: 1px solid #5ae7f86e;
 }
-.zb .zb-exposure.stills {
-  background-image: url(./stills.webp);
-  background-size: 202%;
+.zb .zb-portrait.zb-sanya {
+  background-image: url(./shot16.webp);
+  background-size: 260% auto;
+  background-position: 48% 1%;
 }
-.zb .zb-exposure.cast {
-  background-image: url(./cast.webp);
-  background-size: 202%;
-}
-.zb .zb-exposure.f0 {
-  background-image: url(./shot0.webp);
-}
-.zb .zb-exposure.f1 {
-  background-image: url(./shot1.webp);
-}
-.zb .zb-exposure.f2 {
-  background-image: url(./shot2.webp);
-}
-.zb .zb-exposure.f3 {
-  background-image: url(./shot3.webp);
-}
-.zb .zb-exposure.f4 {
+.zb .zb-portrait.zb-kostya {
   background-image: url(./shot4.webp);
+  background-size: 275% auto;
+  background-position: 50% 0%;
 }
 .zb-frame canvas {
   display: block;
@@ -68,50 +105,6 @@
   background:
     linear-gradient(180deg, transparent 49%, #06112714 60%, var(--base) 100%),
     linear-gradient(0deg, transparent 65%, #030f1b6e);
-}
-.zb-frame .zb-shutter {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-  animation: zb-lens 0.62s cubic-bezier(0.15, 0.63, 0.1, 1) both;
-}
-.zb-shutter i {
-  position: absolute;
-  inset: -1%;
-  background: linear-gradient(126deg, #030c21 10%, #062b47 95%, #29d4ee 95%);
-  clip-path: polygon(0 0, 100% 0, 70% 100%, 0 100%);
-  animation: zb-cut 0.61s cubic-bezier(0.49, 0, 0.1, 0.97) both;
-}
-.zb-shutter i + i {
-  animation-name: zb-slice;
-  background: linear-gradient(112deg, #085887 0%, #030b21 45%);
-  clip-path: polygon(100% 0, 100% 100%, 64% 100%, 94% 0);
-}
-@keyframes zb-lens {
-  0%,
-  53% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-@keyframes zb-cut {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-104%);
-  }
-}
-@keyframes zb-slice {
-  from {
-    transform: translateX(-34%);
-  }
-  to {
-    transform: translateX(42%);
-  }
 }
 .zb .zb-frame .zb-look:not(.hk-root *),
 .zb-ring {
@@ -672,13 +665,8 @@
   animation: none !important;
   transition: none !important;
 }
-.zb.zb-still .zb-shutter {
-  display: none;
-}
+
 @media (prefers-reduced-motion: reduce) {
-  .zb .zb-shutter {
-    display: none;
-  }
   .zb *:after,
   .zb *:before {
     animation: none !important;
@@ -711,7 +699,9 @@
   animation: zb-flight linear both;
 }
 @keyframes zb-flight {
-  0%,
+  0% {
+    transform: var(--last-puck);
+  }
   29% {
     transform: var(--pickup);
   }
@@ -1278,21 +1268,6 @@
   }
 }
 
-.zb .zb-exposure.f5 {
-  background-image: url(./shot5.webp);
-}
-.zb .zb-exposure.f6 {
-  background-image: url(./shot6.webp);
-}
-.zb .zb-exposure.f7 {
-  background-image: url(./shot7.webp);
-}
-.zb .zb-exposure.f8 {
-  background-image: url(./shot8.webp);
-}
-.zb .zb-exposure.f9 {
-  background-image: url(./shot9.webp);
-}
 .zb .zb-serial-title {
   position: absolute;
   z-index: 4;
@@ -1465,4 +1440,214 @@
   .zb .zb-serial-title b {
     font-size: clamp(28px, 3.55vw, 52px);
   }
+}
+
+/* One type scale for dialogue, replies and narrative. */
+.zb .zb-cinema:not(.zb-title) .zb-content {
+  animation: none;
+}
+.zb .zb-chapter .zb-room,
+.zb .zb-line p,
+.zb .zb-reaction p {
+  font-size: clamp(15px, 1.23vw, 18px);
+  line-height: 1.56;
+  text-wrap: pretty;
+  letter-spacing: -0.008em;
+}
+.zb .zb-chapter .zb-room {
+  color: #c4d4e6;
+}
+.zb .zb-chapter .zb-line {
+  margin-block: 0 19px;
+}
+.zb .zb-reaction > small {
+  font-size: 14px;
+  line-height: 1.45;
+  margin-top: 0;
+}
+.zb .zb-reaction {
+  border-top: 1px solid #91b5e030;
+  padding-top: 16px;
+}
+.zb .zb-chapter .zb-main {
+  margin-bottom: 0;
+}
+.zb .zb-slugs {
+  font-variant-numeric: tabular-nums;
+  animation: zb-slide 0.28s both;
+}
+.zb .zb-slugs b {
+  color: #acc2d9;
+}
+.zb .zb-chapter h1 {
+  font-size: clamp(30px, 7vw, 46px);
+  line-height: 1.15;
+  margin: 9px 0 15px;
+}
+.zb .zb-cinema .zb-content .zb-chapter .zb-choice:not(.hk-root *) {
+  background: linear-gradient(110deg, #132942, #0b1a32);
+  border-color: #668fb947;
+  border-radius: 14px;
+  padding: 14px 16px;
+  gap: 12px;
+  animation: zb-slide 0.32s calc(0.16s + var(--n) * 0.055s) both;
+}
+.zb .zb-cinema .zb-content .zb-chapter .zb-choice i {
+  font-weight: 700;
+  color: var(--accent);
+}
+.zb .zb-chapter .zb-bag {
+  margin-top: 0;
+}
+.zb .zb-frame:after {
+  background:
+    linear-gradient(0deg, var(--base) 0%, #050c20b3 8%, transparent 32%),
+    linear-gradient(180deg, #02091d99, transparent 34%);
+}
+.zb .zb-head {
+  z-index: 4;
+}
+.zb .zb-head > div {
+  text-shadow:
+    0 1px 8px #020717,
+    0 1px 3px #020717;
+}
+.zb .zb-frame .zb-look:not(.hk-root *) {
+  backdrop-filter: blur(12px);
+}
+.zb .zb-head > button:not(.hk-root *) {
+  background: #03142ac2;
+  backdrop-filter: blur(10px);
+}
+@media (max-width: 849px) {
+  .zb .zb-cinema .zb-content {
+    margin-top: -28px;
+  }
+  .zb .zb-cinema .zb-frame {
+    height: clamp(234px, min(71vw, 39svh), 417px);
+  }
+  .zb .zb-title .zb-frame {
+    height: clamp(216px, min(63vw, 37svh), 400px);
+  }
+  .zb .zb-cinema .zb-frame .zb-look:not(.hk-root *) {
+    right: 16px;
+    bottom: 36px;
+  }
+  .zb .zb-cinema .zb-frame .zb-ring {
+    bottom: 38px;
+  }
+  .zb .zb-cinema .zb-frame:has(.zb-prop) {
+    height: max(291px, 39svh);
+  }
+  .zb .zb-cinema .zb-frame:has(.zb-prop) .zb-look:not(.hk-root *) {
+    bottom: 21px;
+  }
+  .zb .zb-cinema .zb-detail {
+    bottom: 27px;
+    max-height: calc(100% - 88px);
+    overflow: auto;
+  }
+  .zb .zb-chapter .zb-room,
+  .zb .zb-chapter .zb-line p,
+  .zb .zb-reaction p {
+    font-size: clamp(15px, 4vw, 17px);
+  }
+  .zb .zb-chapter .zb-room {
+    margin-bottom: 12px;
+  }
+  .zb .zb-night .zb-slugs b {
+    color: #edd1ab;
+  }
+}
+@media (max-width: 360px), (max-width: 849px) and (max-height: 660px) {
+  .zb .zb-cinema .zb-frame {
+    height: 214px;
+  }
+  .zb .zb-chapter h1 {
+    font-size: 28px;
+  }
+  .zb .zb-chapter .zb-choice:not(.hk-root *) {
+    font-size: 14px;
+  }
+  .zb .zb-slugs {
+    font-size: 10px;
+    gap: 7px;
+    letter-spacing: 0.035em;
+  }
+  .zb .zb-slugs b {
+    font-size: 9px;
+  }
+}
+@media (min-width: 850px) {
+  .zb .zb-cinema .zb-frame {
+    border-radius: 0 25px 25px 0;
+    top: max(95px, calc(50dvh - min(21vw, 295px)));
+    height: clamp(340px, min(41vw, 70dvh), 584px);
+    align-self: start;
+    box-shadow: 0 24px 120px #00051975;
+  }
+  .zb .zb-title .zb-frame {
+    height: clamp(295px, min(34vw, 67dvh), 490px);
+    top: max(98px, calc(50dvh - min(17vw, 245px)));
+  }
+  .zb .zb-cinema .zb-frame:after {
+    background: linear-gradient(0deg, #01152c88, transparent 23%);
+  }
+  .zb .zb-cinema .zb-content {
+    padding: 111px clamp(34px, 4.2vw, 64px) 65px clamp(30px, 4.4vw, 68px);
+  }
+  .zb .zb-cinema .zb-frame .zb-look:not(.hk-root *) {
+    bottom: 5%;
+    right: 5%;
+  }
+  .zb .zb-cinema .zb-frame .zb-ring {
+    bottom: 5%;
+    left: 5%;
+  }
+  .zb .zb-slugs {
+    font-size: 12px;
+  }
+  .zb .zb-cinema .zb-head {
+    padding: 25px clamp(28px, 4.5vw, 68px);
+  }
+  .zb .zb-cinema .zb-head > div {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .zb .zb-cinema .zb-head small {
+    font-size: 14px;
+    color: #c0d2e8;
+    margin: 0;
+    padding-left: 20px;
+    border-left: 1px solid #7396b852;
+  }
+  .zb .zb-wrap.zb-cinema {
+    background: radial-gradient(64% 66% at 24% 24%, #0c2540, transparent), var(--base);
+  }
+  .zb .zb-chapter h1 {
+    font-size: clamp(33px, 3.3vw, 50px);
+  }
+}
+@media (min-width: 1441px) {
+  .zb .zb-cinema .zb-frame {
+    border-radius: 24px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .zb .zb-cinema *,
+  .zb .zb-cinema *::before,
+  .zb .zb-cinema *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.zb p.zb-whistle {
+  color: #e4f4ff;
+  line-height: 1.56;
+  font-size: clamp(15px, 1.15vw, 18px);
+  margin: 16px 0 22px;
+  padding-left: 15px;
+  border-left: 2px solid #29d4ee;
 }

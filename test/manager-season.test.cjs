@@ -9,7 +9,7 @@ new Function(
   buildSync({
     stdin: {
       contents:
-        "export * from './src/season/league'; export * from './src/season/story'; export * from './src/season/office'; export * from './src/season/career'; export * from './src/season/schema.mjs'; export * from './src/season/after'; export * from './src/season/direction';export * from './src/season/serial';",
+        "export * from './src/season/league'; export * from './src/season/story'; export * from './src/season/office'; export * from './src/season/career'; export * from './src/season/schema.mjs'; export * from './src/season/after'; export * from './src/season/direction';export * from './src/season/serial'; export * from './src/season/cuts';export * from './src/season/activities';export * from './src/season/iceMotion';export * from './src/season/brief';",
       resolveDir: dir,
     },
     absWorkingDir: dir,
@@ -155,7 +155,12 @@ function run(seed, diff = 0) {
     g.settle(s);
     g.settle(s);
     assert.equal(s.history.length, i + 1);
+    assert.equal(s.history[i].order, g.instruction(s).met(m));
     assert.equal(s.phase, 'result');
+    if (!s.career) {
+      assert.ok(g.whistle(s).length > 70);
+      assert.ok(g.nextStop(s));
+    }
     g.nextWeek(s, 100);
   }
   assert.notEqual(s.playoff[0], s.playoff[1]);
@@ -179,6 +184,7 @@ function run(seed, diff = 0) {
 
   assert.equal(s.phase, 'end');
   assert.equal(s.club, 'Вымпел');
+  assert.match(g.breakfast(s), /Вымпел/);
   assert.equal(s.resume, false);
   assert.equal(s.log.filter((l) => !l.startsWith('Офис') && !l.startsWith('После сирены')).length, 80);
   assert.ok(g.place(s) >= 1 && g.place(s) <= 8);
@@ -403,4 +409,114 @@ test('interview follows both pockets, observes answers, keeps trial posts and ac
         assert.equal(g.validState(s), false);
       }
   assert.deepEqual([first.size, second.size, outcomes.size, duties.size], [3, 3, 36, 5]);
+});
+
+test('the trial changes the two fictional teammates without evicting owned cards', () => {
+  const s = fresh();
+  for (let i = 0; i < 48; i++) select(s, i === 11 ? 1 : 0);
+  s.club = 'Вымпел';
+  s.city = 'Томск';
+  g.roster(s, []);
+  assert.equal(s.crew[0].id, 'youth-captain');
+  assert.equal(s.crew[0].power, 73);
+  assert.equal(s.crew[5].id, 'youth-31');
+  assert.equal(s.crew[5].power, 74);
+  const collection = s.crew.map(({ role }, i) =>
+    Object.freeze({ name: 'Игрок ' + i, role, id: 'card:' + i, power: 87 }),
+  );
+  g.roster(s, collection);
+  assert.deepEqual(
+    s.crew.slice(0, 20).map((x) => x.id),
+    collection.map((x) => x.id),
+  );
+  assert.deepEqual(
+    s.crew.slice(20).map((x) => x.id),
+    ['youth-captain', 'youth-31'],
+  );
+  assert.ok(g.validState(s));
+});
+test('the board distinguishes evidence, a frozen payment, a duplicate seal and missing proof', () => {
+  const s = run(4);
+  s.after.index = 9;
+  s.flags = s.flags.filter((v) => !['truth', 'case', 'law'].includes(v));
+  const outcomes = ['truth', 'case', 'law', 'silence'].map(
+    (v) => g.moment({ ...s, flags: s.flags.concat(v) }).room,
+  );
+  assert.equal(new Set(outcomes).size, 4);
+  assert.match(outcomes[0], /запись директора/);
+  assert.match(outcomes[3], /доказать/);
+});
+test('fieldwork requires the correct scene, distinct stops and a single reward per run', () => {
+  const s = fresh();
+  const route = [2, 0, 1];
+  g.perform(s, 'route', route);
+  assert.ok(!g.completed(s, 'route'));
+  select(s, 0);
+  select(s, 0);
+  const start = s.stats.nerve;
+  for (const invalid of [[2, 0, 0], [1, 0, 2], [2, 0, 4], [1.5, 1, 2], [], [0, 2]])
+    g.perform(s, 'route', invalid);
+  assert.equal(s.stats.nerve, start);
+  g.perform(s, 'route', route);
+  const restored = structuredClone(s);
+  g.perform(restored, 'route', route);
+  assert.deepEqual(restored, s);
+  assert.equal(restored.stats.nerve, start + 4);
+  assert.ok(g.validState(restored));
+  assert.equal(g.solved('tickets', [0, 1]), false);
+  assert.equal(g.solved('tickets', [0, 3]), true);
+});
+test('passes survive saving and affect one shift, empty net has no goalie credit or invalid skate positions', () => {
+  const lanes = new Set();
+  for (let seed = 1; seed <= 35; seed++) {
+    const s = fresh(seed);
+    for (let i = 0; i < g.totalIntro; i++) select(s, 0);
+    s.club = 'Вымпел';
+    s.city = 'Томск';
+    g.roster(s, []);
+    select(s, 0);
+    select(s, 0);
+    g.faceoff(s, 'even');
+    const m = s.match;
+    while (m.tick < 57) {
+      if (m.gate === 'rush') {
+        const lane = g.freeLane(m);
+        lanes.add(lane);
+        const start = m.energy;
+        g.drawRush(s, 3);
+        assert.equal(m.gate, 'rush');
+        g.drawRush(s, lane);
+        g.drawRush(s, (lane + 1) % 3);
+        assert.equal(m.energy, start - 4);
+        const copy = structuredClone(s);
+        assert.ok(g.validState(copy));
+        g.shift(copy);
+        const play = copy.match.events.at(-1);
+        assert.ok(play.home && play.shot && play.opened && play.to === lane);
+        assert.equal(copy.match.call, undefined);
+        const bad = structuredClone(s);
+        bad.match.call.lane = 5;
+        assert.ok(!g.validState(bad));
+        g.shift(s);
+        assert.deepEqual(copy.match, m);
+      } else {
+        if (m.gate) g.respond(s, 0);
+        g.shift(s);
+      }
+    }
+    const saves = s.crew[5].saves;
+    g.respond(s, 1);
+    g.shift(s);
+    const p = m.events.at(-1);
+    assert.equal(p.empty, true);
+    assert.equal(s.crew[5].saves, saves);
+    const [us, them] = g.layout(p);
+    assert.equal(us.length, 7);
+    assert.equal(them.length, 6);
+    for (const pos of [...us, ...them, g.puckEnd(p)]) {
+      assert.ok(pos.every(Number.isFinite));
+      assert.doesNotMatch(g.glide([300, 145], pos, 1, 420)['--arc'], /NaN|Infinity/);
+    }
+  }
+  assert.equal(lanes.size, 3);
 });

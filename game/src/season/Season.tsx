@@ -1,5 +1,7 @@
+import { instruction } from './brief';
+import { nextStop, whistle, breakfast } from './cuts';
 import { episode, episodes } from './serial';
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -173,10 +175,31 @@ export default function Season({
       return true;
     }
   });
-  const [sound, mute] = useState(true),
+  const [sound, mute] = useState(() => {
+      try {
+        return localStorage.getItem('asa.season.audio') !== 'off';
+      } catch {
+        return true;
+      }
+    }),
     [paused, pause] = useState(state?.phase === 'live');
-  const [speed, accelerate] = useState(1),
+  const [speed, accelerate] = useState(() => {
+      try {
+        const n = Number(localStorage.getItem('asa.season.tempo'));
+        return [1, 2, 4, 8].includes(n) ? n : 1;
+      } catch {
+        return 1;
+      }
+    }),
     [panel, open] = useState(false);
+  useEffect(() => {
+    try {
+      localStorage.setItem('asa.season.tempo', String(speed));
+      localStorage.setItem('asa.season.audio', sound ? 'on' : 'off');
+    } catch {
+      /* Respect privacy mode. */
+    }
+  }, [sound, speed]);
   const [clock, setClock] = useState(Date.now),
     [restart, again] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -279,9 +302,19 @@ export default function Season({
   useEffect(() => {
     if (phase === 'live' && gate === 'over' && sound) sfx.arena('crowd');
   }, [phase, gate, sound]);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (phase === 'live' && gate === 'over') pause(false);
-    root.current?.scrollTo(0, 0);
+    const el = root.current;
+    if (!el || panel) return;
+    const reply = el.querySelector<HTMLElement>('.zb-reaction');
+    if (reply && s?.receipt) {
+      // Only reveal the new paragraph. Keep the speaker in view, especially
+      // when reading on a short Telegram viewport or with large type.
+      const rect = reply.getBoundingClientRect(),
+        bounds = el.getBoundingClientRect();
+      const by = Math.min(rect.top - bounds.top - 16, rect.bottom - bounds.bottom + 32);
+      if (by > 0) el.scrollBy({ top: by, behavior: motion ? 'smooth' : 'auto' });
+    } else el.scrollTo({ top: 0, behavior: 'instant' });
   }, [phase, s?.week, s?.beat, s?.after?.index, !!s?.receipt, gate, panel]);
   useEffect(() => {
     function hide() {
@@ -389,7 +422,6 @@ export default function Season({
             motion={motion}
             audio={sound}
             stop={panel || storage === 'stale'}
-            key={'frame-' + sceneKey}
           />
         )}
         <main className="zb-content" key={sceneKey}>
@@ -415,8 +447,8 @@ export default function Season({
                 <span>ЗА</span> <em>БОРТОМ</em>
               </h1>
               <p>
-                Утром развозишь еду, ночью точишь коньки. Через месяц тебе доверят клуб. Сможешь за сезон
-                вывести его в КХЛ?
+                Три года назад тебя вычеркнули из заявки. Сегодня ночью у тебя будет сорок минут, чтобы в ней
+                остался другой парень.
               </p>
               <input
                 aria-label="Имя героя"
@@ -463,7 +495,13 @@ export default function Season({
           ) : phase === 'club' ? (
             <>
               <div className="zb-label">Михаил Черкасов · основатель ASA</div>
-              <h1>{name || 'Твой клуб'}</h1>
+              <h1>{name || 'Имя на табло'}</h1>
+              {s.origin && (
+                <p className="zb-room">
+                  Миша выключает микрофон. «В кассе уже ждут. А это вам с ребятами». В ладонь ложатся два
+                  билета. Один маме, второй Паше. На обоих пока пустая строчка вместо названия.
+                </p>
+              )}
               {name ? (
                 <>
                   <p>
@@ -502,7 +540,16 @@ export default function Season({
               )}
             </>
           ) : phase === 'team' ? (
-            <Roster get={squad} start={(r) => commit((v) => roster(v, r))} />
+            <>
+              {s.origin && (
+                <p className="zb-room">
+                  На табло по буквам загорается «{s.club}». Костя первым просит снять для брата. Саня стучит
+                  по стеклу с той стороны и показывает на пустые строки на экране. До закрытия заявки
+                  девятнадцать минут.
+                </p>
+              )}
+              <Roster get={squad} start={(r) => commit((v) => roster(v, r))} />
+            </>
           ) : phase === 'office' ? (
             <Desk s={s} commit={commit} clubLink={clubLink} />
           ) : phase === 'live' ? (
@@ -531,8 +578,19 @@ export default function Season({
                 <br />
                 {s.news[0]}
               </p>
+              {result.order !== undefined && (
+                <div className="zb-flash">
+                  <strong>
+                    {result.order ? 'Установка выполнена · Связки +2' : 'Установка не выполнена'}
+                  </strong>
+                  <small>{instruction(s).task}</small>
+                </div>
+              )}
               {!s.career ? (
-                <Phone s={s} commit={commit} />
+                <>
+                  {s.origin && <p className="zb-whistle">{whistle(s)}</p>}
+                  <Phone s={s} commit={commit} />
+                </>
               ) : (
                 <div className="zb-flash">
                   {coaches[s.career.coach].name} ·{' '}
@@ -551,7 +609,7 @@ export default function Season({
                 <p>Контракт Громова · {rank(s) <= 4 ? 'премия 300 тыс. ₽' : 'возврат 200 тыс. ₽'}</p>
               )}
               <button
-                className="zb-main"
+                className="zb-main zb-next-game"
                 onClick={() => {
                   pause(false);
                   commit((v) => nextWeek(v, Date.now()));
@@ -563,7 +621,9 @@ export default function Season({
                     : 'После сирены'
                   : s.career
                     ? 'Следующий тур'
-                    : 'Следующая глава'}{' '}
+                    : s.origin
+                      ? nextStop(s)
+                      : 'Следующая глава'}{' '}
                 <ArrowRight />
               </button>
               <Report s={s} />
@@ -578,6 +638,7 @@ export default function Season({
               </div>
               <h1>{finale(s)[0]}</h1>
               <p>{finale(s)[1]}</p>
+              {!s.career && breakfast(s) && <p className="zb-whistle">{breakfast(s)}</p>}
               <p>
                 {s.club} · {money(s.stats.cash)}
                 <br />

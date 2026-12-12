@@ -1,3 +1,6 @@
+import { Fieldwork } from './Fieldwork';
+import { still } from './footage';
+import { follow, when } from './cuts';
 import {
   Backpack,
   NotebookPen,
@@ -27,7 +30,7 @@ import { advance, choose, current, people } from './story';
 import { mark, describe, has, dates, type State } from './league';
 import { direction, cue, keyFrames } from './direction';
 import { atmosphere } from './atmosphere';
-import { answerNight, continueNight, moment, lastNight } from './after';
+import { answerNight, continueNight, moment } from './after';
 
 type Commit = (fn: (v: State) => void) => void;
 export const discoveries = (s: State) => keyFrames.filter((n) => has(s, 'detail' + n)).length;
@@ -138,6 +141,84 @@ export function FileCard({ s }: { s: State }) {
     </details>
   );
 }
+// Decode the incoming strip first. Keep the last frame on screen until the new
+// one is painted, including on a slow mobile connection.
+function Camera({ id }: { id: number }) {
+  const [plates, setPlates] = useState<number[]>([]);
+  const plate = plates[plates.length - 1] ?? null;
+  const [failure, setFailure] = useState<number | null>(null);
+  const [attempt, retry] = useState(0);
+  const pending = plate !== id;
+  const cache = useRef(new Map<string, HTMLImageElement>());
+  useEffect(() => {
+    const url = still(id).url;
+    let cancelled = false;
+    const files = cache.current;
+    const img = files.get(url) ?? new Image();
+    if (!files.has(url)) {
+      img.src = url;
+      if (files.size >= 3) files.delete(files.keys().next().value!);
+      files.set(url, img);
+    }
+    const ready = () => {
+      if (!cancelled) {
+        setPlates((old) => (old[old.length - 1] === id ? old : [...old.slice(-1), id]));
+        setFailure(null);
+      }
+    };
+    const error = () => {
+      if (cancelled) return;
+      if (img.naturalWidth) ready();
+      else {
+        files.delete(url);
+        setFailure(id);
+      }
+    };
+    if (img.complete && img.naturalWidth) ready();
+    else if (img.decode) void img.decode().then(ready, error);
+    else {
+      img.onload = ready;
+      img.onerror = error;
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [id, attempt]);
+
+  return (
+    <>
+      {plates.map((index) => {
+        const data = still(index);
+        return (
+          <div key={index} className="zb-print" data-print={index} aria-hidden="true">
+            <div className="zb-film-stock" style={{ '--ratio': data.ratio } as CSSProperties}>
+              <img
+                alt=""
+                draggable={false}
+                src={data.url}
+                style={{ transform: 'translateY(' + data.offset + '%)' }}
+              />
+            </div>
+          </div>
+        );
+      })}
+      {failure === id ? (
+        <button
+          className="zb-photo-retry"
+          onClick={() => {
+            setFailure(null);
+            retry((n) => n + 1);
+          }}
+        >
+          Загрузить кадр ещё раз
+        </button>
+      ) : (
+        pending && <i aria-hidden="true" className="zb-loading-strip" />
+      )}
+    </>
+  );
+}
+
 export function Picture({
   id,
   motion,
@@ -157,18 +238,23 @@ export function Picture({
   const [inspect, show] = useState(false);
   const info = s && (s.phase === 'scene' || s.phase === 'intro') ? direction(s) : null;
   const ep = s?.phase === 'intro' && s.origin ? episode(s.beat) : -1;
-  const serialSheet = id >= 54;
-  const sheet = serialSheet
-    ? 'f' + (5 + Math.floor((id - 54) / 9))
-    : id === 53
-      ? 'poster'
-      : id < 45
-        ? 'f' + Math.floor(id / 9)
-        : id < 49
-          ? 'stills'
-          : 'cast';
-  const size = serialSheet || id < 45 ? 3 : 2,
-    index = serialSheet ? (id - 54) % 9 : id < 45 ? id % 9 : (id - 45) % 4;
+  useEffect(() => {
+    show(false);
+  }, [id]);
+  // While the reply is being read, fetch just the next strip, never the full season.
+  useEffect(() => {
+    if (!s?.receipt || stop) return;
+    let next: number | undefined;
+    if ((s.phase === 'intro' && s.beat < (s.origin ? 47 : 2)) || (s.phase === 'scene' && !s.beat)) {
+      next = direction({ ...s, beat: s.beat + 1 })[0];
+    } else if (s.phase === 'after' && s.after && s.after.index < 12) {
+      next = moment({ ...s, after: { ...s.after, index: s.after.index + 1 } }).frame;
+    }
+    if (next !== undefined && still(next).url !== still(id).url && !still(next).url.startsWith('data:')) {
+      const img = new Image();
+      img.src = still(next).url;
+    }
+  }, [id, s, stop]);
   const inspectable = info && !s?.receipt && !s?.deadline;
   const isCall = (id === 0 || id === 42 || id === 22 || id === 71) && !s?.receipt;
   useEffect(() => {
@@ -193,29 +279,19 @@ export function Picture({
   }, [id, audio, stop]);
   return (
     <div className={'zb-pic zb-frame ' + (id === 53 ? 'zb-cover ' : '') + color(id)} data-frame={id}>
-      <section
-        aria-hidden="true"
-        className={'zb-exposure ' + sheet}
-        style={{
-          backgroundPosition:
-            ((index % size) * 100) / (size - 1) + '% ' + (Math.floor(index / size) * 100) / (size - 1) + '%',
-        }}
-      >
+      <Camera id={id} />
+      <div className="zb-air" aria-hidden="true">
         {motion && <canvas ref={ref} />}
-      </section>
-      <aside className="zb-shutter" aria-hidden="true">
-        <i />
-        <i />
-      </aside>
+      </div>
       {ep >= 0 && s?.beat === episodes[ep].start && !s?.receipt && !inspect && (
-        <aside aria-hidden="true" className="zb-serial-title">
+        <aside key={id} aria-hidden="true" className="zb-serial-title">
           <span>
             Серия 0{ep + 1}　/　{episodes[ep].date}
           </span>
           <b>{episodes[ep].title}</b>
         </aside>
       )}
-      {s?.phase === 'after' && !s.receipt && <NightProp id={id} s={s} audio={audio} />}
+      {s?.phase === 'after' && !s.receipt && <NightProp key={id} id={id} s={s} audio={audio} />}
       {isCall && !inspect && (
         <aside aria-hidden="true" className="zb-ring">
           {id === 22 ? <AudioLines /> : <PhoneIncoming />}
@@ -273,6 +349,7 @@ export function Chapter({
   const packing = ep && (s.beat === 22 || s.beat === 23);
   const speaker =
     night?.speaker ||
+    (s.phase === 'scene' && s.week === 9 && s.beat === 0 ? 'Агент Лунёва' : null) ||
     (ep && serial(s).speaker) ||
     (scene && scene.art !== 'ice' && scene.art !== 'locker' && scene.art !== 'cup'
       ? people[scene.art]
@@ -280,7 +357,7 @@ export function Chapter({
   const options = night
     ? night.choices.map(([title]) => ({ title, hint: '' }))
     : scene!.options.map((o) => ({ title: o.title, hint: s.hints ? describe(o.delta) : '' }));
-  const count = night ? lastNight : ep ? ep.end - ep.start : s.phase === 'intro' ? 3 : 2;
+  const day = when(s);
   const order = night ? s.after!.index : s.beat - (ep?.start ?? 0);
   const tx = night?.line || scene!.text;
   const answer = !!s.receipt;
@@ -301,9 +378,7 @@ export function Chapter({
       <div className="zb-slugs">
         <time>{night?.time || setup![1]}</time>
         <span>{night?.where || setup![2]}</span>
-        <b>
-          {String(order + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}
-        </b>
+        {day && <b>{day}</b>}
       </div>
       <h1>{night?.title || scene!.title}</h1>
       {ep && s.beat >= 22 && s.beat <= 38 && (
@@ -322,25 +397,28 @@ export function Chapter({
           })}
         </div>
       )}
+      <p className="zb-room">{night?.room || setup![3]}</p>
+      <section className={'zb-line ' + (speaker ? 'spoken' : '')}>
+        {speaker && <small>{speaker}</small>}
+        <p>{tx}</p>
+      </section>
       {answer ? (
-        <div className="zb-reaction" aria-live="polite">
+        <div className="zb-reaction" role="status" aria-live="polite">
           <small>
             <Check size={16} />{' '}
-            {night ? night.choices[s.after!.answers[order]][0] : s.log[0]?.split(' · ')[1]?.split(' — ')[0]}
+            {night
+              ? night.choices[s.after!.answers[order]][0]
+              : s.log[0]?.slice(s.log[0].indexOf(' · ') + 3).split(' — ')[0]}
           </small>
           <p>{s.receipt}</p>
           <button className="zb-main" onClick={reveal}>
-            {night && order === count - 1 ? 'Итоги сезона' : 'Дальше'}
+            {follow(s)}
             <ArrowRight />
           </button>
         </div>
       ) : (
         <>
-          <p className="zb-room">{night?.room || setup![3]}</p>
-          <section className={'zb-line ' + (speaker ? 'spoken' : '')}>
-            {speaker && <small>{speaker}</small>}
-            <p>{tx}</p>
-          </section>
+          <Fieldwork s={s} commit={commit} audio={audio} />
           {!!s.deadline && scene && (
             <div className="zb-time">
               <progress

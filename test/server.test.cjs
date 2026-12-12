@@ -65,7 +65,25 @@ test('free hockey standalone and download have no Telegram or Game dependency', 
   assert.doesNotMatch(web, /<script[^>]+src=|\/api\/club\/season|\/api\/hockey\//i);
   const file = await fetch(base + '/download/ASA-Hockey.html');
   assert.match(file.headers.get('content-disposition'), /attachment.*ASA-Hockey.html/);
-  assert.equal(await file.text(), web);
+  const portable = await file.text();
+  assert.notEqual(file.headers.get('etag'),response.headers.get('etag'));
+  assert.ok(web.length < portable.length / 5);
+  assert.doesNotMatch(web, /data:image\/webp;base64,/);
+  const paths = new Set(web.match(/\/hockey\/stills\/[0-9a-f]{24}\.webp/g));
+  // 33 scene strips plus player portraits, prospects and the office.
+  assert.equal(paths.size, 36);
+  const embedded = new Map();
+  for(const pathname of paths) {
+    const frame = await fetch(base + pathname);
+    assert.equal(frame.headers.get('content-type'),'image/webp');
+    assert.match(frame.headers.get('cache-control'),/immutable/);
+    const image = Buffer.from(await frame.arrayBuffer());
+    assert.equal(image.toString('ascii',8,12), 'WEBP');
+    embedded.set(pathname,'data:image/webp;base64,'+image.toString('base64'));
+  }
+  assert.equal(web.replace(/\/hockey\/stills\/[0-9a-f]{24}\.webp/g,url=>embedded.get(url)) === portable,true);
+  const unknown = await fetch(base + '/hockey/stills/absent.webp');
+  assert.equal(unknown.status,404);
   const cached = await fetch(base + '/hockey/', { headers: { 'If-None-Match': response.headers.get('etag') } });
   assert.equal(cached.status, 304);
 });

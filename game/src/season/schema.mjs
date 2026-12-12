@@ -20,6 +20,8 @@ const event = (e) =>
   text(e.name) &&
   text(e.note) &&
   (e.helper == null || text(e.helper)) &&
+  (e.empty === undefined || bool(e.empty)) &&
+  (e.lane === undefined || (int(e.lane, 0, 2) && bool(e.opened))) &&
   bool(e.home) &&
   bool(e.goal) &&
   bool(e.shot) &&
@@ -80,7 +82,14 @@ export function validState(s) {
     return false;
   if (
     !list(s.history, 16) ||
-    !s.history.every((r) => score(r) && int(r.vs, 1, 7) && list(r.clips, 66) && r.clips.every(event)) ||
+    !s.history.every(
+      (r) =>
+        score(r) &&
+        (r.order === undefined || bool(r.order)) &&
+        int(r.vs, 1, 7) &&
+        list(r.clips, 66) &&
+        r.clips.every(event),
+    ) ||
     !list(s.playoff, 2) ||
     !s.playoff.every((i) => int(i, 1, 7))
   )
@@ -134,6 +143,14 @@ export function validState(s) {
       !int(m.wave, 0, 1) ||
       !bool(m.pulled) ||
       !bool(m.timeout) ||
+      (m.mode != null && !['deep', 'short', 'rotate'].includes(m.mode)) ||
+      (m.plan != null && !['point', 'screen', 'quick'].includes(m.plan)) ||
+      (m.call !== undefined &&
+        (!m.call ||
+          !int(m.call.lane, 0, 2) ||
+          !bool(m.call.open) ||
+          m.gate !== '' ||
+          ![12, 48].includes(m.tick))) ||
       (m.penalty != null && !int(m.penalty, -2, 2)) ||
       (m.line != null && !int(m.line, 1, 4))
     )

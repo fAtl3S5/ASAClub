@@ -81,6 +81,18 @@ test('career saves need a signed identity, survive a restart on disk and reject 
     assert.ok(saved.revision);
     assert.equal((await (await call(b)).json()).state, null);
     assert.equal((await call(a, { state, revision: null })).status, 409);
+    const entry = (auth) => fetch(base + '/api/club/season?entry=1', { headers: { 'X-Init-Data': auth } });
+    assert.equal((await entry('')).status, 401);
+    assert.deepEqual(await (await entry(a)).json(), { resume: false });
+    const inProgress = await (
+      await call(b, { state: { ...state, flags: ['debutClub'] }, revision: null })
+    ).json();
+    assert.deepEqual(await (await entry(b)).json(), { resume: true });
+    await call(b, {
+      state: { ...state, flags: ['debutClub'], resume: false },
+      revision: inProgress.revision,
+    });
+    assert.deepEqual(await (await entry(b)).json(), { resume: false });
     await stop();
     await start();
     const next = await (await call(a)).json();

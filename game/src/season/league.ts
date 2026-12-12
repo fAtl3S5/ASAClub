@@ -1,3 +1,4 @@
+import { instruction } from './brief';
 import type { Night } from './after';
 import type { Career } from './career';
 import { careerRevenue } from './economics';
@@ -38,7 +39,12 @@ export type Skater = { name: string; power: number; role: 'F' | 'D' | 'G'; id: s
 export type Member = Skater & { goals: number; assists: number; saves: number; shifts: number; plus: number };
 export type Strategy = 'press' | 'even' | 'counter';
 export const tactics = { press: 'Прессинг', even: 'Баланс', counter: 'Откат' };
+export type Lane = 0 | 1 | 2;
+export const routes = ['К левому кругу', 'На пятак', 'К правому кругу'];
 export type Play = {
+  empty?: boolean;
+  lane?: Lane;
+  opened?: boolean;
   tick: number;
   home: boolean;
   goal: boolean;
@@ -69,6 +75,7 @@ export type Match = {
   events: Play[];
   surge: number;
   wave: number;
+  call?: { lane: Lane; open: boolean };
   rival: Strategy;
   face: number;
   penalty?: number;
@@ -79,6 +86,7 @@ export type Match = {
   penalties?: [number, number];
 };
 export type Result = {
+  order?: boolean;
   vs: number;
   us: number;
   them: number;
@@ -123,6 +131,9 @@ export type State = {
 };
 export function honours(s: State) {
   const badges: string[] = [];
+  if (!s.career && s.history.filter((r) => r.order).length >= 10) badges.push('Читаю игру');
+  if (!s.career && s.flags.filter((x) => x.startsWith('job-')).length >= 5) badges.push('Правая рука');
+
   if (s.history.some((r) => r.them === 0)) badges.push('Сухарь');
   if (s.history.some((r) => r.ot && r.us > r.them)) badges.push('До сирены');
   if (s.stats.fans >= 90) badges.push('Аншлаг');
@@ -262,6 +273,24 @@ export function roster(s: State, cards: Skater[]) {
         : { role, name: juniors[i], id: 'youth-' + i, power: 65 + Math.floor(random(s) * 10) },
     );
   });
+  if (s.origin?.length === 48) {
+    // Keep the real collection in its slots. When all places are taken,
+    // story characters join the reserves, using season-only IDs.
+    const cast = (role: 'F' | 'G', name: string, id: string, power: number) => {
+      const i = s.crew.findIndex((p) => p.role === role && p.id.startsWith('youth-'));
+      const player = member({ role, name, id, power });
+      if (i < 0) s.crew.push(player);
+      else s.crew[i] = player;
+    };
+    const choices = s.origin;
+    cast('F', 'Александр Миронов', 'youth-captain', 71 + (choices[44] === 0 ? 2 : 0));
+    cast(
+      'G',
+      'Константин Белов',
+      'youth-31',
+      70 + (has(s, 'job-sync') ? 1 : 0) + (choices[11] === 1 ? 2 : 0) + (choices[43] === 0 ? 2 : 0),
+    );
+  }
   s.phase = 'scene';
 }
 export function schedule(round: number) {
@@ -320,7 +349,7 @@ export function faceoff(s: State, tactic: Strategy) {
     wave: 0,
     rival: plan(s),
     face: opponent(s),
-    mode: s.career ? 'deep' : 'rotate',
+    mode: s.career || s.week === 11 ? 'deep' : 'rotate',
     plan: 'quick',
     penalties: [0, 0],
     penalty: 0,
@@ -334,8 +363,26 @@ export function timeout(m: Match) {
   m.edge += 3;
 }
 const last = (name: string) => name.trim().split(' ').slice(-1)[0];
+// Two defenders slide to cover three lanes. Reveal their positions before
+// the choice, without using the random stream or changing a saved game.
+export function freeLane(m: Match): Lane {
+  return ((m.face +
+    (m.tick === 12 ? 1 : 2) +
+    m.us +
+    2 * m.them +
+    ['even', 'press', 'counter'].indexOf(m.rival)) %
+    3) as Lane;
+}
+export function drawRush(s: State, lane: Lane) {
+  const m = s.match;
+  if (s.phase !== 'live' || m?.gate !== 'rush' || ![0, 1, 2].includes(lane)) return;
+  m.call = { lane, open: freeLane(m) === lane };
+  m.energy = limit(m.energy - 4);
+  m.gate = '';
+}
 export function respond(s: State, id: number) {
   const m = s.match!;
+  if (s.phase !== 'live' || !m || ![0, 1, 2].includes(id)) return;
   if (m.gate === 'break') {
     m.energy = limit(m.energy + [14, 6, 9][id]);
     m.surge = [0, 7, 3][id];
@@ -348,7 +395,10 @@ export function respond(s: State, id: number) {
   } else if (m.gate === 'last') {
     m.pulled = id === 1;
     m.surge = [1, 5, 8][id];
-    if (id === 2) m.energy = limit(m.energy - 8);
+    if (id === 2) {
+      m.energy = limit(m.energy - 8);
+      m.wave = 1;
+    }
   } else return;
   m.gate = '';
 }
@@ -365,9 +415,11 @@ export function shift(s: State) {
     press = m.tactic === 'press',
     defend = m.tactic === 'counter';
   const c = s.career;
-  const deep = c && m.mode === 'deep';
+  const deep = m.mode === 'deep';
+  const play = m.call;
+  delete m.call;
   const size = m.wave || m.mode === 'short' ? 1 : deep ? 4 : 2;
-  const unit = (t - 1) % size;
+  const unit = play ? 0 : (t - 1) % size;
   m.line = unit + 1;
   const indices = [
     [0, 1, 2, 3, 4],
@@ -419,10 +471,11 @@ export function shift(s: State) {
     (m.pulled ? 9 : 0) +
     (has(s, 'firedCoach') && !c ? 0 : (a.coach - 48) * 0.06) +
     (s.keys.includes('video') ? 3 : 0);
-  const home = random(s) < limit(50 + edge, 24, 77) / 100;
+  const home = play ? play.open || random(s) < 0.25 : random(s) < limit(50 + edge, 24, 77) / 100;
   const attack = m.plan === 'screen' ? (defend ? -0.01 : 0.018) : m.plan === 'point' ? -0.014 : 0;
   const shot =
     t === 66 ||
+    play?.open === true ||
     random(s) <
       (home
         ? (m.plan === 'point' ? 0.15 : m.plan === 'screen' ? -0.09 : 0) +
@@ -434,15 +487,20 @@ export function shift(s: State) {
             : 0.63);
   const hit = !shot && random(s) < 0.46;
   const rate = home
-    ? attack + Math.max(0, advantage) * 0.055 + 0.061 + (strength - 68) * 0.0016 + a.bond / 3500
+    ? (play?.open ? 0.085 : 0) +
+      attack +
+      Math.max(0, advantage) * 0.055 +
+      0.061 +
+      (strength - 68) * 0.0016 +
+      a.bond / 3500
     : m.pulled
       ? 0.62
       : Math.max(0, -advantage) * 0.055 + 0.098 - (goalie.power - 70) * 0.0014;
   const goal =
     shot && (t === 66 || random(s) < limit(rate + (press ? 0.014 : 0) + (t > 60 ? 0.14 : 0), 0.035, 0.85));
   const onIce = (home ? advantage < 0 : advantage > 0) ? 4 : 5;
-  const from = Math.floor(random(s) * onIce),
-    to = (from + 1 + Math.floor(random(s) * (onIce - 1))) % onIce;
+  const from = play && home ? 3 : Math.floor(random(s) * onIce),
+    to = play && home ? play.lane : (from + 1 + Math.floor(random(s) * (onIce - 1))) % onIce;
   const name = home ? last(line[to].name) : (s.career?.names || clubs)[m.face];
   if (shot) {
     if (home) m.shots++;
@@ -464,7 +522,9 @@ export function shift(s: State) {
     : shot
       ? home
         ? name + ' бросает с ходу. Вратарь на месте!'
-        : last(goalie.name) + ' закрывает ближний угол'
+        : m.pulled
+          ? 'Защитник выносит с ленточки!'
+          : last(goalie.name) + ' закрывает ближний угол'
       : hit
         ? 'Силовой у борта · ' + name
         : ['Перевод на дальнюю · ', 'Вход в зону · ', 'Отбор в центре · ', 'Игра за воротами · '][t % 4] +
@@ -477,13 +537,22 @@ export function shift(s: State) {
     home,
     hit,
     name,
-    note: call + note,
+    note: call + (play ? (play.open ? 'Прошло! ' : home ? 'Подобрали отскок. ' : 'Перехват! ') : '') + note,
+    ...(m.pulled ? { empty: true } : {}),
+    ...(play ? { lane: play.lane, opened: play.open } : {}),
     unit: unit + 1,
     advantage,
     x:
-      (home ? 1 : -1) *
-      (m.plan === 'point' && home ? 42 + from * 3 : m.plan === 'screen' && home ? 82 + to : 58 + to * 7),
-    y: (((t * 41 + from * 13) % 80) - 40) * (home && m.plan === 'screen' ? 0.4 : 1),
+      play && home
+        ? play.lane === 1
+          ? 80
+          : 63
+        : (home ? 1 : -1) *
+          (m.plan === 'point' && home ? 42 + from * 3 : m.plan === 'screen' && home ? 82 + to : 58 + to * 7),
+    y:
+      play && home
+        ? (play.lane - 1) * 28
+        : (((t * 41 + from * 13) % 80) - 40) * (home && m.plan === 'screen' ? 0.4 : 1),
     shot,
     helper: home && goal && t !== 66 ? last(line[from].name) : undefined,
   });
@@ -533,7 +602,9 @@ export function settle(s: State) {
   const m = s.match!;
   if (s.phase !== 'live' || m.gate !== 'over' || s.week !== s.history.length) return;
   const win = m.us > m.them;
+  const order = s.origin && !s.career ? instruction(s).met(m) : undefined;
   s.history.push({
+    ...(order === undefined ? {} : { order }),
     vs: m.face,
     us: m.us,
     them: m.them,
@@ -574,7 +645,7 @@ export function settle(s: State) {
     trust: win ? 3 : -4,
     legs: Math.round(m.energy) - s.stats.legs + 32,
     nerve: win ? 2 : -6,
-    bond: 2,
+    bond: order ? 4 : 2,
   });
   if (!s.career && has(s, 'promise') && s.week === 5) change(s, { cash: rank(s) <= 4 ? 300 : -200 });
   s.news.unshift(
