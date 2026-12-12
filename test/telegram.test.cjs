@@ -77,3 +77,33 @@ test('unconfigured Telegram login fails closed without breaking the website', as
   assert.equal((await fetch(base+'/api/telegram/auth', { method: 'POST' })).status, 503);
   assert.equal((await fetch(base)).status, 200);
 });
+
+test('Launch check is read-only, cached and exposes no Telegram URLs or private fields', async t => {
+  const config = {token:'secret-test-token', username:'ASAClub_app', appUrl:'https://asa-club.up.railway.app/'};
+  const calls=[];
+  const replies={
+    getMe:{username:'ASAClub_app',id:999000001},
+    getChatMenuButton:{type:'web_app',web_app:{url:config.appUrl}},
+    getWebhookInfo:{url:config.appUrl+'api/telegram/webhook',ip_address:'not public'}
+  };
+  t.mock.method(global,'fetch',async (url, opt)=>{
+    assert.equal(opt.redirect,'error');
+    const method=url.split('/').pop();
+    calls.push(method);
+    return {ok:true,json:async()=>({ok:true,result:replies[method]})};
+  });
+  const handler=require('../telegram.cjs').createTelegramHandler(config);
+  const call=()=>new Promise((resolve,reject)=>{
+    handler({method:'GET'},{writeHead(){},end(body){resolve(JSON.parse(body))}},'/api/telegram/launch').catch(reject);
+  });
+  const [a,b]=await Promise.all([call(),call()]);
+  assert.deepEqual(a,b);
+  assert.deepEqual(a,{status:'ok',identity:true,app:'club',menu:'club',sameAddress:true,webhook:true});
+  assert.deepEqual(calls.sort(),Object.keys(replies).sort());
+  replies.getChatMenuButton.web_app.url='https://example.org/private?x=secret';
+  const other=require('../telegram.cjs').createTelegramHandler(config);
+  await other({method:'GET'},{writeHead(){},end(body){
+    const data=JSON.parse(body);assert.equal(data.menu,'external');assert.equal(data.sameAddress,false);
+    assert.doesNotMatch(body,/example|private|secret/);
+  }},'/api/telegram/launch');
+});

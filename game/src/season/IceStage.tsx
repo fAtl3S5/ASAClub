@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type MutableRefObject, type ReactNode } from 'react';
 import { Camera, Expand, Shrink, Layers } from 'lucide-react';
+import './ice.css';
 import { homeIce, type Venue } from './venue';
 import type { State, Play } from './league';
 export type Lens = 'tv' | 'glass' | 'goal' | 'high';
@@ -38,6 +39,8 @@ export function IceStage({ children, ...args }: Props) {
   live.current = data;
   const stage = useRef<ReturnType<typeof import('./iceView').broadcast>>();
   const [motion, moving] = useState(true);
+  const [override, allowMotion] = useState(false);
+  const animated = motion || override;
   useEffect(() => {
     const el = host.current?.closest('.zb');
     if (!el) return;
@@ -55,10 +58,10 @@ export function IceStage({ children, ...args }: Props) {
   useEffect(() => {
     if (
       !enabled ||
-      !motion ||
+      !animated ||
       !host.current ||
-      host.current.closest('.zb-still') ||
-      matchMedia('(prefers-reduced-motion: reduce)').matches
+      (!override &&
+        (host.current.closest('.zb-still') || matchMedia('(prefers-reduced-motion: reduce)').matches))
     )
       return;
     let active = true;
@@ -91,7 +94,7 @@ export function IceStage({ children, ...args }: Props) {
       stop();
       show(false);
     };
-  }, [enabled, motion, venue.level, venue.name, args.away]);
+  }, [enabled, animated, override, venue.level, venue.name, args.away]);
   useEffect(() => stage.current?.wake(), [args.p?.tick, args.paused, args.pulled, args.speed, lens]);
   const pick = (val: boolean) => {
     failed(false);
@@ -127,7 +130,21 @@ export function IceStage({ children, ...args }: Props) {
           </div>
         )}
       </div>
-      {motion && (
+      {!animated && (
+        <div className="ice-bar">
+          <button
+            type="button"
+            onClick={() => {
+              failed(false);
+              switchView(true);
+              allowMotion(true);
+            }}
+          >
+            <Layers /> Включить 3D на этот матч
+          </button>
+        </div>
+      )}
+      {animated && (
         <div className="ice-bar">
           {on && (
             <button

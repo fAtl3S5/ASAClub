@@ -73,8 +73,51 @@ async function readJson(req) {
   catch { throw Object.assign(Error('Invalid JSON'), { status: 400 }); }
 }
 
+// Read-only launch diagnostics. Never return a Telegram object, URL, chat ID or credential.
+function clubTarget(raw) {
+  try {
+    const url = new URL(raw);
+    if (url.protocol !== 'https:' || url.username || url.password ||
+        !['asa-club.up.railway.app', 'asa-club-production.up.railway.app'].includes(url.host)) return 'external';
+    return url.pathname === '/' ? 'club' : url.pathname === '/preview' ? 'preview' : 'other';
+  } catch { return 'none'; }
+}
+function checkLaunch(config) {
+  let expires = 0, cached;
+  async function read(method) {
+    const response = await fetch('https://api.telegram.org/bot' + config.token + '/' + method, {
+      method: 'POST', redirect: 'error', signal: AbortSignal.timeout(6000),
+    });
+    if (!response.ok) throw Error('telegram_unavailable');
+    const answer = await response.json();
+    if (!answer.ok) throw Error('telegram_unavailable');
+    return answer.result;
+  }
+  return () => {
+    if (!config.token || !config.appUrl || !config.username) return { status: 'unconfigured' };
+    if (!cached || Date.now() >= expires) {
+      expires = Date.now() + 300000;
+      cached = Promise.all([read('getMe'), read('getChatMenuButton'), read('getWebhookInfo')])
+        .then(([bot, menu, webhook]) => ({
+          status: 'ok',
+          identity: bot.username?.toLowerCase() === config.username.toLowerCase(),
+          app: clubTarget(config.appUrl),
+          menu: menu.type === 'web_app' ? clubTarget(menu.web_app?.url) : 'none',
+          sameAddress: config.appUrl === menu.web_app?.url,
+          webhook: webhook.url === new URL('/api/telegram/webhook', config.appUrl).href,
+        })).catch(() => ({ status: 'unavailable' }));
+    }
+    return cached;
+  };
+}
 function createTelegramHandler(config = telegramConfig()) {
+  const launch = checkLaunch(config);
   return async (req, res, pathname) => {
+    if (pathname === '/api/telegram/launch') {
+      if (req.method !== 'GET') { json(res, 405, { error: 'method_not_allowed' }); return; }
+      json(res, 200, await launch());
+      return;
+    }
     if (pathname === '/api/telegram/config') {
       if (req.method !== 'GET') { res.setHeader('Allow', 'GET'); json(res, 405, { error: 'method_not_allowed' }); return; }
       json(res, 200, { configured: !!(config.token && config.username && config.appUrl), botUsername: config.username, botUrl: config.username ? `https://t.me/${config.username}` : null });

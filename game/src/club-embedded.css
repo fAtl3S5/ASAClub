@@ -17,3 +17,6 @@ html.club-embedded[data-brand] body .app.asa-classic .bottom-nav .ins-nav-indica
 html.club-embedded[data-brand] body .app.asa-classic .bottom-nav .play-btn-circle::before { display:none!important; }
 /* The floating Club progress message otherwise covers the manager wallet, tabs and city buttons. */
 html.club-embedded:has(.cg-page.hut-page) #asa-club-progress-banner { display:none!important; }
+
+/* Keep the interactive area clear. Monitoring progress is already shown by Club. */
+html.club-embedded:has(.zb, .hp-panel) #asa-club-progress-banner{display:none!important}
