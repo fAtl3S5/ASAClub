@@ -43,6 +43,10 @@ export type Lane = 0 | 1 | 2;
 export const routes = ['К левому кругу', 'На пятак', 'К правому кругу'];
 export type Play = {
   empty?: boolean;
+  // Keep the legacy 0…4 coordinates for old save readers. A sixth
+  // attacker can now pass or shoot from his own spot in the slot.
+  extraMove?: 'from' | 'to';
+  extraName?: string;
   lane?: Lane;
   opened?: boolean;
   tick: number;
@@ -70,6 +74,7 @@ export type Match = {
   edge: number;
   tactic: Strategy;
   pulled: boolean;
+  extra?: number;
   timeout: boolean;
   gate: '' | 'rush' | 'break' | 'last' | 'over';
   events: Play[];
@@ -380,6 +385,17 @@ export function drawRush(s: State, lane: Lane) {
   m.energy = limit(m.energy - 4);
   m.gate = '';
 }
+// The first unit stays out for the final push. The extra forward must
+// come from another unit, not from the active five or either goalie.
+export const extraSlots = [6, 7, 8, 12, 13, 14, 17, 18, 19];
+export function extraAttacker(s: State) {
+  const pick = s.match?.extra;
+  if (pick != null && extraSlots.includes(pick)) return s.crew[pick];
+  return s.crew[extraSlots.reduce((best, i) => (s.crew[i].power > s.crew[best].power ? i : best))];
+}
+export function nominate(s: State, index: number) {
+  if (s.phase === 'live' && s.match?.gate === 'last' && extraSlots.includes(index)) s.match.extra = index;
+}
 export function respond(s: State, id: number) {
   const m = s.match!;
   if (s.phase !== 'live' || !m || ![0, 1, 2].includes(id)) return;
@@ -404,7 +420,10 @@ export function respond(s: State, id: number) {
 }
 // One simulated minute per shift, sudden death after 60. The decisive shootout is capped.
 function lineHasCaptain(s: State, line: number[]) {
-  return line.some((i) => s.crew[i].id === s.career?.captain) || s.crew[5].id === s.career?.captain;
+  return (
+    line.some((i) => s.crew[i].id === s.career?.captain) ||
+    (!s.match?.pulled && s.crew[5].id === s.career?.captain)
+  );
 }
 export function shift(s: State) {
   const m = s.match!;
@@ -419,7 +438,7 @@ export function shift(s: State) {
   const play = m.call;
   delete m.call;
   const size = m.wave || m.mode === 'short' ? 1 : deep ? 4 : 2;
-  const unit = play ? 0 : (t - 1) % size;
+  const unit = play || m.pulled ? 0 : (t - 1) % size;
   m.line = unit + 1;
   const indices = [
     [0, 1, 2, 3, 4],
@@ -435,13 +454,16 @@ export function shift(s: State) {
     call = m.penalty > 0 ? 'Большинство · ' : 'Меньшинство · ';
   }
   const advantage = Math.sign(m.penalty || 0);
-  const inForm = c && lineHasCaptain(s, indices);
+  const extra = m.pulled ? extraAttacker(s) : undefined;
+  const inForm =
+    c && (lineHasCaptain(s, advantage < 0 ? indices.slice(0, 4) : indices) || extra?.id === c.captain);
   const coaching =
     c && ((c.coach === 0 && press) || (c.coach === 1 && m.tactic === 'even') || (c.coach === 2 && defend))
       ? 3
       : 0;
   const goalie = s.crew[5],
     line = indices.slice(0, advantage < 0 ? 4 : 5).map((i) => s.crew[i]);
+  if (extra) line.push(extra);
   line.forEach((p) => p.shifts++);
   const strength = line.reduce((a, p) => a + p.power, 0) / line.length;
   const tilt = counter[m.rival] === m.tactic ? 5 : m.rival === m.tactic ? 0 : -4;
@@ -498,7 +520,7 @@ export function shift(s: State) {
       : Math.max(0, -advantage) * 0.055 + 0.098 - (goalie.power - 70) * 0.0014;
   const goal =
     shot && (t === 66 || random(s) < limit(rate + (press ? 0.014 : 0) + (t > 60 ? 0.14 : 0), 0.035, 0.85));
-  const onIce = (home ? advantage < 0 : advantage > 0) ? 4 : 5;
+  const onIce = home ? line.length : advantage > 0 ? 4 : 5;
   const from = play && home ? 3 : Math.floor(random(s) * onIce),
     to = play && home ? play.lane : (from + 1 + Math.floor(random(s) * (onIce - 1))) % onIce;
   const name = home ? last(line[to].name) : (s.career?.names || clubs)[m.face];
@@ -529,10 +551,13 @@ export function shift(s: State) {
         ? 'Силовой у борта · ' + name
         : ['Перевод на дальнюю · ', 'Вход в зону · ', 'Отбор в центре · ', 'Игра за воротами · '][t % 4] +
           name;
+  const extraMove =
+    extra && home ? (line[to] === extra ? 'to' : line[from] === extra ? 'from' : undefined) : undefined;
   m.events.push({
     tick: t,
-    from,
-    to,
+    from: extraMove === 'from' ? (to + 1) % 4 : from,
+    to: extraMove === 'to' ? (from + 1) % 4 : to,
+    ...(extra ? { extraName: last(extra.name), extraMove } : {}),
     goal,
     home,
     hit,
@@ -543,16 +568,24 @@ export function shift(s: State) {
     unit: unit + 1,
     advantage,
     x:
-      play && home
-        ? play.lane === 1
-          ? 80
-          : 63
-        : (home ? 1 : -1) *
-          (m.plan === 'point' && home ? 42 + from * 3 : m.plan === 'screen' && home ? 82 + to : 58 + to * 7),
+      extraMove === 'to'
+        ? 82
+        : play && home
+          ? play.lane === 1
+            ? 80
+            : 63
+          : (home ? 1 : -1) *
+            (m.plan === 'point' && home
+              ? 42 + from * 3
+              : m.plan === 'screen' && home
+                ? 82 + to
+                : 58 + to * 7),
     y:
-      play && home
-        ? (play.lane - 1) * 28
-        : (((t * 41 + from * 13) % 80) - 40) * (home && m.plan === 'screen' ? 0.4 : 1),
+      extraMove === 'to'
+        ? 8 * (t % 2 ? 1 : -1)
+        : play && home
+          ? (play.lane - 1) * 28
+          : (((t * 41 + from * 13) % 80) - 40) * (home && m.plan === 'screen' ? 0.4 : 1),
     shot,
     helper: home && goal && t !== 66 ? last(line[from].name) : undefined,
   });

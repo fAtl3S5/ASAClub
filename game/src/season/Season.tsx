@@ -627,7 +627,7 @@ export default function Season({
                 <ArrowRight />
               </button>
               <Report s={s} />
-              <Replay goals={result.clips} />
+              <Replay goals={result.clips} events={s.match?.events} />
               <Dossier s={s} />
               <Academy s={s} clubLink={clubLink} />
             </>

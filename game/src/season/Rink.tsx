@@ -1,7 +1,7 @@
 import { instruction } from './brief';
 import { Rush } from './Rush';
-import { blade, glide, layout, puckEnd, translate } from './iceMotion';
-import { useState, type CSSProperties } from 'react';
+import { blade, glide, layout, puckEnd, slot, translate } from './iceMotion';
+import { useState, useRef, useEffect, useLayoutEffect, type CSSProperties } from 'react';
 import {
   Gem,
   MountainSnow,
@@ -24,6 +24,9 @@ import {
   clubs,
   counter,
   respond,
+  extraSlots,
+  extraAttacker,
+  nominate,
   tactics,
   timeout,
   settle,
@@ -177,7 +180,7 @@ function Skater({ side, index, shooter }: { side: number; index: number; shooter
 function Ice({
   p,
   duration,
-  pulled = false,
+  pulled,
   previous,
   shots,
 }: {
@@ -193,9 +196,9 @@ function Ice({
     prior = layout(previous),
     start = puckEnd(previous);
   const [tx, ty] = puckEnd(p),
-    origin = blade(spots, dir, p?.from ?? 0),
-    target = blade(spots, dir, p?.to ?? 1);
-  const empty = p?.empty ?? (p && !p.home && p.note.includes('пустые ворота') ? true : pulled);
+    origin = blade(spots, dir, p ? slot(p, 'from') : 0),
+    target = blade(spots, dir, p ? slot(p, 'to') : 1);
+  const empty = pulled ?? p?.empty ?? (p && !p.home && p.note.includes('пустые ворота'));
   const segments = [
     { path: 'M' + origin + ' L' + target, start: 0.29, duration: 0.36 },
     { path: 'M' + target + ' L' + tx + ',' + ty, start: 0.65, duration: 0.22 },
@@ -292,7 +295,7 @@ function Ice({
                   data-side={team}
                   style={glide(startAt, dest, (i % 2 ? 1 : -1) * team, duration) as CSSProperties}
                 >
-                  <Skater side={team} index={i} shooter={!!p && team === dir && i === p.to} />
+                  <Skater side={team} index={i} shooter={!!p && team === dir && i === slot(p, 'to')} />
                 </g>
               );
             }),
@@ -432,30 +435,161 @@ export function Report({ s }: { s: State }) {
     </details>
   );
 }
-export function Replay({ goals }: { goals: Play[] }) {
+// Keep every layer on the same clock. A replay is a view of the stored
+// play and never re-runs the match or changes a player's stats.
+function Review({ clip, previous }: { clip: Play; previous?: Play }) {
+  const surface = useRef<HTMLDivElement>(null);
+  const scrub = useRef<HTMLInputElement>(null);
+  const tape = useRef<Animation[]>([]);
+  const [rate, setRate] = useState(1);
+  const [rolling, setRolling] = useState(true);
+  const [motion, canMove] = useState(true);
+  const [moment, stage] = useState(0);
+  const duration = 3200;
+  const seek = (ms: number) => {
+    for (const a of tape.current) a.currentTime = ms;
+    if (scrub.current) scrub.current.value = String(ms);
+    stage(ms < duration * 0.29 ? 0 : ms < duration * 0.65 ? 1 : ms < duration * 0.87 ? 2 : 3);
+  };
+  useLayoutEffect(() => {
+    const elem = surface.current!;
+    if (
+      !elem.getAnimations ||
+      elem.closest('.zb-still') ||
+      matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      canMove(false);
+      setRolling(false);
+      stage(3);
+      return;
+    }
+    tape.current = elem.getAnimations({ subtree: true });
+    if (!tape.current.length) {
+      canMove(false);
+      setRolling(false);
+      stage(3);
+      return;
+    }
+    for (const a of tape.current) a.pause();
+    seek(0);
+    return () => {
+      tape.current = [];
+    };
+  }, []);
+  useEffect(() => {
+    if (!rolling || !motion) return;
+    let last = performance.now(),
+      id = 0,
+      ms = Number(scrub.current?.value) || 0;
+    const update = (now: number) => {
+      if (!document.hidden && !surface.current?.closest('[inert]')) {
+        ms = Math.min(duration, ms + Math.max(0, now - last) * rate);
+        seek(ms);
+      }
+      last = now;
+      if (ms < duration) id = requestAnimationFrame(update);
+      else setRolling(false);
+    };
+    id = requestAnimationFrame(update);
+    return () => cancelAnimationFrame(id);
+  }, [rate, rolling, motion]);
+  return (
+    <div className="zb-review">
+      <div className="zb-reel-info">
+        <b>
+          {clip.tick}′ · {clip.name}
+        </b>
+        <span>{['Вход в зону', 'Передача', 'Бросок', 'Гол'][moment]}</span>
+      </div>
+      <div ref={surface}>
+        <Ice p={clip} previous={previous} duration={duration} />
+      </div>
+      {motion && (
+        <>
+          <input
+            aria-label="Момент повтора"
+            type="range"
+            min="0"
+            max={duration}
+            step="1"
+            defaultValue="0"
+            ref={scrub}
+            onInput={(e) => {
+              setRolling(false);
+              seek(e.currentTarget.valueAsNumber);
+            }}
+          />
+          <div className="zb-group">
+            <button
+              onClick={() => {
+                if (Number(scrub.current?.value) >= duration) seek(0);
+                setRolling(!rolling);
+              }}
+            >
+              {rolling ? <Pause size={15} /> : <Run size={15} />}
+              {rolling ? 'Пауза' : Number(scrub.current?.value) >= duration ? 'Заново' : 'Пуск'}
+            </button>
+            {[0.25, 0.5, 1].map((r) => (
+              <button key={r} aria-pressed={rate === r} onClick={() => setRate(r)}>
+                {String(r).replace('.', ',')}×
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+      <small>
+        {clip.helper ? 'Передача · ' + clip.helper + ' · ' : ''}
+        {clip.empty
+          ? 'Без вратаря' + (clip.extraName ? ' · На льду ' + clip.extraName : '')
+          : clip.opened
+            ? 'Выход три в два'
+            : clip.tick === 66
+              ? 'Решающий буллит'
+              : clip.tick > 60
+                ? 'Овертайм'
+                : 'Период ' + Math.ceil(clip.tick / 20)}
+      </small>
+    </div>
+  );
+}
+export function Replay({ goals, events }: { goals: Play[]; events?: Play[] }) {
   const [clip, setClip] = useState<Play>();
   const [count, setCount] = useState(0);
+  const player = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (count && player.current) {
+      const r = player.current.getBoundingClientRect();
+      if (r.top < 80 || r.bottom > innerHeight)
+        player.current.scrollIntoView({ block: 'center', behavior: 'instant' });
+    }
+  }, [count]);
   return (
-    <div className="zb-box">
+    <div className="zb-box zb-cinema">
       <strong>Голы и повторы</strong>
-      {clip && <Ice key={count} p={clip} duration={2800} />}
-      {goals.map((g) => (
-        <button
-          key={g.tick}
-          className="zb-row"
-          onClick={() => {
-            setClip(g);
-            setCount(count + 1);
-          }}
-        >
-          <RotateCcw size={16} />
-          <span>
-            {g.tick}′ · {g.name}
-            {g.helper && <small>Передача · {g.helper}</small>}
-          </span>
-          <small>{g.home ? 'Наш гол' : 'Соперник'}</small>
-        </button>
-      ))}
+      <div ref={player}>{clip && <Review key={count} clip={clip} previous={events?.[clip.tick - 2]} />}</div>
+      {goals.map((g, i) => {
+        const us = goals.slice(0, i + 1).filter((x) => x.home).length;
+        return (
+          <button
+            key={g.tick}
+            className="zb-row"
+            aria-pressed={clip === g}
+            onClick={() => {
+              setClip(g);
+              setCount(count + 1);
+            }}
+          >
+            <RotateCcw size={16} />
+            <span>
+              {g.tick}′ · {g.name}
+              {g.helper && <small>Передача · {g.helper}</small>}
+            </span>
+            <small>
+              {g.home ? 'Наш гол' : 'Соперник'} · {us}–{i + 1 - us}
+            </small>
+          </button>
+        );
+      })}
     </div>
   );
 }
@@ -537,7 +671,14 @@ export function Live({
       </div>
       {!!m.penalty && (
         <div className="zb-penalty">
-          {m.penalty > 0 ? 'Большинство 5 × 4' : 'Меньшинство 4 × 5'} · {Math.abs(m.penalty)} мин
+          {m.penalty > 0
+            ? m.pulled
+              ? 'Большинство 6 × 4'
+              : 'Большинство 5 × 4'
+            : m.pulled
+              ? 'Без вратаря 5 × 5'
+              : 'Меньшинство 4 × 5'}{' '}
+          · {Math.abs(m.penalty)} мин
         </div>
       )}
       {phase === 'rush' ? (
@@ -545,7 +686,12 @@ export function Live({
       ) : (
         <>
           <div className="zb-rink">
-            <Ice p={p} previous={m.events[m.events.length - 2]} duration={3000 / speed} pulled={m.pulled} />
+            <Ice
+              p={p}
+              previous={m.events[m.events.length - 2]}
+              duration={3000 / speed}
+              pulled={m.pulled || !!(p?.empty && p.goal)}
+            />
             {p?.goal && (
               <div
                 key={m.tick}
@@ -574,6 +720,11 @@ export function Live({
               </div>
             )}
           </div>
+          {m.pulled && (
+            <div className="zb-extra" role="status">
+              На пятачке · {extraAttacker(s).name}
+            </div>
+          )}
           <div className="zb-shift">
             <b>{m.line || 1}-е звено</b>
             <span>{line.map((i) => s.crew[i].name.split(' ').pop()).join(' · ')}</span>
@@ -592,6 +743,27 @@ export function Live({
           ) : phase ? (
             <div className="zb-box">
               <strong>{prompt[0]}</strong>
+              {phase === 'last' && (
+                <label className="zb-sixth">
+                  <b>Кто выйдет вместо вратаря?</b>
+                  <select
+                    value={s.crew.indexOf(extraAttacker(s))}
+                    onChange={(e) => {
+                      const idx = Number(e.target.value);
+                      commit((v) => nominate(v, idx));
+                    }}
+                  >
+                    {extraSlots.map((i) => (
+                      <option key={i} value={i}>
+                        {s.crew[i].name} · Сила {s.crew[i].power}
+                      </option>
+                    ))}
+                  </select>
+                  <small>
+                    Если снимешь вратаря, этот нападающий выйдет с первой пятёркой. При голе вратарь вернётся.
+                  </small>
+                </label>
+              )}
               {phase === 'break' && (
                 <p>
                   {m.energy < 35
