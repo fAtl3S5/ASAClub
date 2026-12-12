@@ -67,7 +67,13 @@ function parseRange(header, size) {
 }
 
 function createMediaHandler({ root } = mediaConfig()) {
-  fs.mkdirSync(root, { recursive: true });
+  try {
+    fs.mkdirSync(root, { recursive: true });
+  } catch (error) {
+    // Volume mounts often hide the image's /app/data and may start root-owned.
+    // Boot anyway; /media will 404 until the directory is writable and populated.
+    console.warn(`[media] MEDIA_ROOT unavailable (${root}): ${error.message}`);
+  }
   return function serveMedia(req, res, pathname) {
     if (!pathname.startsWith('/media/')) return false;
     if (!['GET', 'HEAD'].includes(req.method)) {
