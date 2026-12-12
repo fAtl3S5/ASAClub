@@ -33,7 +33,7 @@ import {
   type Strategy,
 } from './league';
 import { perks, points, swap, tasks, work } from './office';
-import { Replay, Schemes } from './Rink';
+import { Crest, Replay, Schemes } from './Rink';
 
 type Props = { s: State; commit: (fn: (v: State) => void) => void; clubLink?: () => void };
 export function Dossier({ s }: { s: State }) {
@@ -281,8 +281,16 @@ export default function Desk({ s, commit, clubLink }: Props) {
           <div className="zb-label">
             {dates[s.week]} · {rank(s)} место
           </div>
-          <h2>
-            {s.club} <span>×</span> {fixture(s)}
+          <h2 className="zb-duel">
+            <b>
+              <Crest own name={s.club} />
+              {s.club}
+            </b>
+            <span>×</span>
+            <b>
+              <Crest name={fixture(s)} />
+              {fixture(s)}
+            </b>
           </h2>
           <small>
             {money(s.stats.cash)} · Силы {s.stats.legs}% · Дух {s.stats.spirit}%

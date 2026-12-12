@@ -63,7 +63,36 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
             await snap('shots');
           }
         }
-        await click(i === 15 ? 'Решение совета' : n === 1 ? 'Следующая глава' : 'Следующий тур');
+        await click(
+          i === 15
+            ? n === 1
+              ? 'После сирены'
+              : 'Решение совета'
+            : n === 1
+              ? 'Следующая глава'
+              : 'Следующий тур',
+        );
+      }
+      if (n === 1) {
+        const art = new Set();
+        for (let i = 0; i < 13; i++) {
+          await p.locator('.zb-night').waitFor();
+          if ([4, 6, 8].includes(i)) {
+            await act('.zb-look');
+            await p.locator('.zb-prop').waitFor();
+            const prop = await p.locator('.zb-prop > div').boundingBox();
+            const frame = await p.locator('.zb-frame').boundingBox();
+            assert.ok(prop.y >= frame.y && prop.y + prop.height <= frame.y + frame.height);
+            await fit();
+            await click('Убрать');
+          }
+          art.add(await p.locator('[data-frame]').getAttribute('data-frame'));
+          await act('.zb-choice');
+          if (i === 7) await p.reload();
+          await fit();
+          await click(i === 12 ? 'Итоги сезона' : 'Дальше');
+        }
+        assert.equal(art.size, 13);
       }
       await p.getByText('Продолжить карьеру').waitFor();
       await fit();
@@ -129,6 +158,30 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
         await p.evaluate(() => JSON.parse(localStorage.getItem('asa.hm.board.v1:offline')).career.year),
         3,
       );
+      await act('.zb-box .zb-row');
+      await click('Начать чемпионат');
+      await act('.zb-box .zb-row');
+      await p.emulateMedia({ reducedMotion: 'no-preference' });
+      await p.reload();
+      await click('Выйти на лёд');
+      await click('Играть');
+      const flight = p.locator('.zb-flying');
+      await flight.waitFor({ state: 'attached', timeout: 8500 });
+      const moved = await flight.evaluate((el) => {
+        const anim = el.getAnimations()[0];
+        if (!anim) return false;
+        anim.pause();
+        anim.currentTime = 0;
+        const start = el.getCTM();
+        anim.currentTime = 1900;
+        const end = el.getCTM();
+        return Math.hypot(start.e - end.e, start.f - end.f) > 0.1;
+      });
+      assert.ok(moved, 'puck must move on the first pass');
+      await click('Меню сезона');
+      await p.getByRole('button', { name: /Движение и эффекты/ }).click();
+      await p.locator('.zb-still .zb-resting').waitFor();
+      assert.equal(await flight.isVisible(), false);
       assert.deepEqual(errors, []);
       console.log('PASS · two complete seasons, summer, market, archive, reload and mobile widths');
     } catch (e) {

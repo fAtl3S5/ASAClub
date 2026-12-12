@@ -1,0 +1,326 @@
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import {
+  ArrowRight,
+  ChevronRight,
+  Check,
+  ScanEye,
+  X,
+  PhoneIncoming,
+  AudioLines,
+  RotateCw,
+  MailOpen,
+  Smartphone,
+} from 'lucide-react';
+import { sfx } from '../components/HockeySound';
+import { advance, choose, current, people } from './story';
+import { mark, describe, has, dates, type State } from './league';
+import { direction, cue, keyFrames } from './direction';
+import { atmosphere } from './atmosphere';
+import { answerNight, continueNight, moment, lastNight } from './after';
+
+type Commit = (fn: (v: State) => void) => void;
+export const discoveries = (s: State) => keyFrames.filter((n) => has(s, 'detail' + n)).length;
+function color(id: number) {
+  return [0, 2, 4, 5, 9, 11, 12, 16, 24, 25, 31, 34, 36, 39, 40, 43, 44].includes(id) ? 'warm' : 'cold';
+}
+
+function NightProp({ id, s, audio }: { id: number; s: State; audio: boolean }) {
+  const [turned, turn] = useState(false);
+  const fired = has(s, 'firedCoach');
+  if (id === 30) {
+    const last = s.history[15];
+    return (
+      <aside aria-hidden="true" className="zb-siren">
+        <span>Матч окончен</span>
+        <strong>
+          {last.us} <em>:</em> {last.them}
+        </strong>
+        <time>00:00</time>
+      </aside>
+    );
+  }
+  if (id !== 34 && id !== 36 && id !== 39) return null;
+  const [verb, Icon] =
+    id === 34
+      ? (['Перевернуть снимок', RotateCw] as const)
+      : id === 36
+        ? (['Открыть конверт', MailOpen] as const)
+        : (['Проверить телефон', Smartphone] as const);
+  return (
+    <>
+      <button
+        className="zb-look"
+        aria-expanded={turned}
+        onClick={() => {
+          if (audio) sfx.location(id === 39 ? 'turn' : 'paper');
+          turn(!turned);
+        }}
+      >
+        {turned ? <X /> : <Icon />}
+        {turned ? 'Убрать' : verb}
+      </button>
+      {turned && (
+        <div role="status" className="zb-prop">
+          {id === 34 ? (
+            <div className="zb-photo-back">
+              <i>Август • первый сбор</i>
+              <b>Д &nbsp; / &nbsp; ряд 18 &nbsp; / &nbsp; место 17</b>
+              <i>Пашка, принеси ещё один стул.</i>
+            </div>
+          ) : id === 36 ? (
+            <div className="zb-stub">
+              <small>{fired ? 'Ледовый дворец' : 'Пригородный билет'}</small>
+              <b>{fired ? 'Зал № 2 · 07:00' : 'Платформа «Речная»'}</b>
+              <span>{fired ? 'Детская группа • Оплачено' : '05:00 • Два взрослых'}</span>
+              <i aria-hidden="true" />
+            </div>
+          ) : (
+            <div className="zb-missed">
+              <small>Сегодня · Мама</small>
+              <b>00:43 &nbsp; Пропущенный вызов</b>
+              <b>01:05 &nbsp; Пропущенный вызов</b>
+              <span>Опять всё самое интересное вырезали. Ты там? Я ещё не сплю.</span>
+            </div>
+          )}
+        </div>
+      )}
+    </>
+  );
+}
+
+export function Picture({
+  id,
+  motion,
+  audio,
+  stop,
+  s,
+  commit,
+}: {
+  id: number;
+  motion: boolean;
+  audio: boolean;
+  stop: boolean;
+  s: State | null;
+  commit: Commit;
+}) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const [inspect, show] = useState(false);
+  const info = s && (s.phase === 'scene' || s.phase === 'intro') ? direction(s) : null;
+  const sheet = id === 53 ? 'poster' : id < 45 ? 'f' + Math.floor(id / 9) : id < 49 ? 'stills' : 'cast';
+  const size = id < 45 ? 3 : 2,
+    index = id < 45 ? id % 9 : (id - 45) % 4;
+  const inspectable = info && !s?.receipt && !s?.deadline;
+  const isCall = (id === 0 || id === 42 || id === 22) && !s?.receipt;
+  useEffect(() => {
+    if (!ref.current || !motion || stop) return;
+    return atmosphere(ref.current, id);
+  }, [motion, id, stop]);
+  useEffect(() => {
+    if (!audio || stop || id === 53) return;
+    sfx.location(
+      id === 0
+        ? 'shop'
+        : id === 31
+          ? 'walk'
+          : id === 32
+            ? 'tin'
+            : id === 42
+              ? 'ring'
+              : id === 25 || id === 40
+                ? 'paper'
+                : cue(id),
+    );
+  }, [id, audio, stop]);
+  return (
+    <div className={'zb-pic zb-frame ' + (id === 53 ? 'zb-cover ' : '') + color(id)} data-frame={id}>
+      <section
+        aria-hidden="true"
+        className={'zb-exposure ' + sheet}
+        style={{
+          backgroundPosition:
+            ((index % size) * 100) / (size - 1) + '% ' + (Math.floor(index / size) * 100) / (size - 1) + '%',
+        }}
+      >
+        {motion && <canvas ref={ref} />}
+      </section>
+      <aside className="zb-shutter" aria-hidden="true">
+        <i />
+        <i />
+      </aside>
+      {s?.phase === 'after' && !s.receipt && <NightProp id={id} s={s} audio={audio} />}
+      {isCall && !inspect && (
+        <aside aria-hidden="true" className="zb-ring">
+          {id === 22 ? <AudioLines /> : <PhoneIncoming />}
+          <span>{id === 22 ? 'Саня · 0:14' : id === 0 ? 'Михаил Черкасов' : 'Служба доставки'}</span>
+          <b>
+            {Array.from({ length: 11 }, (_, i) => (
+              <i key={i} style={{ animationDelay: -i * 0.18 + 's' }} />
+            ))}
+          </b>
+        </aside>
+      )}
+      {inspectable && (
+        <button
+          type="button"
+          className="zb-look"
+          aria-label={inspect ? 'Скрыть деталь' : 'Осмотреться'}
+          aria-expanded={inspect}
+          onClick={() => {
+            if (!inspect && keyFrames.includes(id) && s && !has(s, 'detail' + id))
+              commit((v) => mark(v, 'detail' + id));
+            show(!inspect);
+          }}
+        >
+          {inspect ? <X /> : <ScanEye />}
+          {!inspect && id === 0 && <span>Осмотреться</span>}
+        </button>
+      )}
+      {inspect && inspectable && (
+        <aside role="status" className="zb-detail" onClick={() => show(false)}>
+          {info[4]}
+          {keyFrames.includes(id) && <small>В блокноте · {discoveries(s!)} из 6</small>}
+        </aside>
+      )}
+    </div>
+  );
+}
+
+export function Chapter({
+  s,
+  commit,
+  clock,
+  audio,
+}: {
+  s: State;
+  commit: Commit;
+  clock: number;
+  audio: boolean;
+}) {
+  const night = s.phase === 'after' ? moment(s) : null;
+  const scene = night ? null : current(s);
+  const setup = night ? null : direction(s);
+  const speaker =
+    night?.speaker ||
+    (scene && scene.art !== 'ice' && scene.art !== 'locker' && scene.art !== 'cup'
+      ? people[scene.art]
+      : undefined);
+  const options = night
+    ? night.choices.map(([title]) => ({ title, hint: '' }))
+    : scene!.options.map((o) => ({ title: o.title, hint: s.hints ? describe(o.delta) : '' }));
+  const count = night ? lastNight : s.phase === 'intro' ? 3 : 2;
+  const order = night ? s.after!.index : s.beat;
+  const tx = night?.line || scene!.text;
+  const answer = !!s.receipt;
+  const reveal = () =>
+    commit((v) => {
+      if (night) continueNight(v);
+      else advance(v, Date.now());
+    });
+  const pick = (i: number) => {
+    if (audio) sfx.location('turn');
+    commit((v) => {
+      if (night) answerNight(v, i);
+      else choose(v, i, Date.now());
+    });
+  };
+  return (
+    <article className={'zb-chapter ' + (night ? 'zb-night ' : '') + (answer ? 'zb-answered' : '')}>
+      <div className="zb-slugs">
+        <time>{night?.time || setup![1]}</time>
+        <span>{night?.where || setup![2]}</span>
+        <b>
+          {String(order + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}
+        </b>
+      </div>
+      <h1>{night?.title || scene!.title}</h1>
+      {answer ? (
+        <div className="zb-reaction" aria-live="polite">
+          <small>
+            <Check size={16} />{' '}
+            {night ? night.choices[s.after!.answers[order]][0] : s.log[0]?.split(' · ')[1]?.split(' — ')[0]}
+          </small>
+          <p>{s.receipt}</p>
+          <button className="zb-main" onClick={reveal}>
+            {night && order === count - 1 ? 'Итоги сезона' : 'Дальше'}
+            <ArrowRight />
+          </button>
+        </div>
+      ) : (
+        <>
+          <p className="zb-room">{night?.room || setup![3]}</p>
+          <section className={'zb-line ' + (speaker ? 'spoken' : '')}>
+            {speaker && <small>{speaker}</small>}
+            <p>{tx}</p>
+          </section>
+          {!!s.deadline && scene && (
+            <div className="zb-time">
+              <progress
+                max={scene.seconds}
+                value={Math.max(0, Math.min(scene.seconds, (s.deadline - clock) / 1000))}
+              />
+              <b>{Math.max(0, Math.ceil((s.deadline - clock) / 1000))} с</b>
+            </div>
+          )}
+          <div className="zb-takes">
+            {options.map((o, i) => (
+              <button
+                key={i}
+                className="zb-choice"
+                style={{ '--n': i } as CSSProperties}
+                onClick={() => pick(i)}
+              >
+                <i>0{i + 1}</i>
+                <span>
+                  {o.title}
+                  {!!o.hint && <small>{o.hint}</small>}
+                  {!!s.deadline && !i && <small>Если время закончится</small>}
+                </span>
+                <ChevronRight size={17} />
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+    </article>
+  );
+}
+
+export function Notebook({ s }: { s: State }) {
+  const clues = keyFrames.filter((id) => has(s, 'detail' + id));
+  return (
+    <details className="zb-box">
+      <summary>Блокнот · {clues.length} из 6</summary>
+      {!clues.length && (
+        <p>
+          Нажми на значок глаза в кадре. Шесть находок откроют ещё один вариант разговора с Лерой после
+          последней игры.
+        </p>
+      )}
+      {clues.length > 0 && (
+        <p>
+          {clues.length === 6
+            ? 'Блокнот заполнен. После сезона покажи его Лере на лестнице для прессы.'
+            : 'Собери все шесть находок к разговору с Лерой после сезона.'}
+        </p>
+      )}
+      {clues.map((id) => {
+        for (let i = 0; i < 35; i++) {
+          const intro = i < 3,
+            beat = intro ? i : (i - 3) % 2,
+            week = intro ? 0 : Math.floor((i - 3) / 2);
+          const f = direction({ ...s, phase: intro ? 'intro' : 'scene', beat, week });
+          if (f[0] === id)
+            return (
+              <p key={id}>
+                <small>
+                  {intro ? 'Август' : dates[week]} · {f[2]}
+                </small>
+                {f[4]}
+              </p>
+            );
+        }
+        return null;
+      })}
+    </details>
+  );
+}

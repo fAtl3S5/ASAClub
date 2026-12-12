@@ -147,7 +147,17 @@ const close = (server) =>
       await page.waitForTimeout(1200);
       await snap('embedded');
       await click('Начать сезон');
+      const surface = frame.locator('.zb-frame canvas');
+      await surface.waitFor();
+      const before = await surface.evaluate((el) => el.toDataURL());
+      await page.waitForTimeout(360);
+      assert.ok(before !== (await surface.evaluate((el) => el.toDataURL())));
+      await frame.getByRole('button', { name: 'Осмотреться' }).click();
+      await frame.getByText('В блокноте · 1 из 6').waitFor();
+      await frame.getByRole('button', { name: 'Скрыть деталь' }).click();
       for (let i = 0; i < 3; i++) {
+        assert.equal(await frame.locator('.zb-frame').count(), 1);
+        assert.equal(await surface.count(), 1);
         await frame.locator('.zb-choice').first().click();
         await click('Дальше');
       }

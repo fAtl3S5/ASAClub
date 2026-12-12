@@ -226,7 +226,16 @@ function prospect(s: State, role: Member['role'], i: number, draft = false): Off
     61,
     93,
   );
-  const index = rand(s, 16);
+  // The atlas is finite. Avoid duplicates in a window, then prefer unseen faces.
+  const faces = Array.from({ length: 16 }, (_, i) => i);
+  const portrait = (p: Member | Offer) => (p.id.startsWith('academy-') ? Number(p.id.split('-')[1]) : -1);
+  const showing = [...c.draft, ...c.market].map(portrait);
+  const owned = s.crew.map(portrait);
+  const available = faces.filter((i) => !showing.includes(i));
+  const usage = available.map((id) => owned.filter((v) => v === id).length);
+  const min = Math.min(...usage);
+  const pool = available.filter((_, k) => usage[k] === min);
+  const index = pool.length ? pool[rand(s, pool.length)] : rand(s, 16);
   let name = first[rand(s, first.length)] + ' ' + last[rand(s, last.length)];
   for (let k = 0; k < 50 && s.crew.some((p) => p.name === name); k++)
     name = first[rand(s, first.length)] + ' ' + last[rand(s, last.length)];
@@ -262,9 +271,10 @@ export function windowOpen(s: State) {
   return !!s.career && (s.career.summer || s.week <= 9) && s.phase === 'office';
 }
 function refreshMarket(s: State) {
-  s.career!.market = windowOpen(s)
-    ? (['F', 'D', 'G', 'F', 'D'] as const).map((role, i) => prospect(s, role, i))
-    : [];
+  const c = s.career!;
+  c.market = [];
+  if (windowOpen(s))
+    for (const role of ['F', 'D', 'G', 'F', 'D'] as const) c.market.push(prospect(s, role, c.market.length));
 }
 export function startSummer(s: State) {
   if (s.phase !== 'end' || s.history.length !== 16) return;
@@ -278,7 +288,7 @@ export function startSummer(s: State) {
     totalWins: (prev?.totalWins || 0) + record.wins,
     cups: (prev?.cups || 0) + Number(record.place === 1),
     clubsWon: (prev?.clubsWon || 0) + Number(record.place === 1 && record.division === 'КХЛ'),
-    coach: prev?.coach ?? (has(s, 'firedCoach') ? 1 : 0),
+    coach: prev?.coach ?? s.after?.answers[7] ?? (has(s, 'firedCoach') ? 1 : 0),
     partner: 0,
     contracts: prev?.contracts || {},
     market: [],
@@ -298,6 +308,8 @@ export function startSummer(s: State) {
     outlay: 0,
     meetings: 0,
   };
+  const grant = s.after?.answers[11];
+  if (!prev && grant !== undefined) c.facilities[grant] = 1;
   s.career = c;
   s.phase = 'office';
   s.week = 0;
@@ -355,8 +367,18 @@ export function startSummer(s: State) {
     change(s, { trust: -15, fans: -8 });
     c.board = limit(c.board - 20);
   }
-  c.draft = (['F', 'D', 'G'] as const).map((r, i) => prospect(s, r, 20 + i, true));
+  c.market = [];
+  c.draft = [];
+  for (const role of ['F', 'D', 'G'] as const) c.draft.push(prospect(s, role, 20 + c.draft.length, true));
   refreshMarket(s);
+  if (!prev && grant !== undefined)
+    s.news.push(
+      'Проект города «' +
+        buildings[grant][0] +
+        '» готов. Первый уровень уже открыт. На сборы выходит ' +
+        coaches[c.coach].name +
+        '.',
+    );
   s.news.push('Открыто летнее окно. Выбери партнёра, тренера и одного воспитанника.');
 }
 export function release(s: State, id: string) {

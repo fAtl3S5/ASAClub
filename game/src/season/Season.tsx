@@ -15,7 +15,6 @@ import { sfx } from '../components/HockeySound';
 import {
   blank,
   dates,
-  describe,
   fixture,
   has,
   money,
@@ -30,13 +29,17 @@ import {
 } from './league';
 import { startSummer, finale, coaches, division, year } from './career';
 import { Museum } from './Clubhouse';
-import { advance, choose, current, people, type Art } from './story';
+import { choose } from './story';
+import { Chapter, Picture, Notebook } from './Film';
+import { direction } from './direction';
+import { beginNight, moment } from './after';
 import { validState } from './schema.mjs';
 import { nextWeek, read, save } from './office';
 import { Live, Replay, Report } from './Rink';
 import Phone from './Phone';
 import Desk, { Academy, Dossier, Table, TrophyRoom } from './Desk';
 import './season.css';
+import './film.css';
 
 export type Host = {
   uid: string;
@@ -51,13 +54,6 @@ export type Host = {
   register?: (onReady: (n: string, c: string) => void) => ReactNode;
   squad?: () => Promise<Skater[]>;
 };
-function Picture({ art }: { art: Art | 'cover' }) {
-  return (
-    <div className={'zb-pic zb-' + art} aria-hidden="true">
-      <div />
-    </div>
-  );
-}
 function Roster({ get, start }: { get?: Host['squad']; start: (r: Skater[]) => void }) {
   const [cards, set] = useState<Skater[] | null>(get ? null : []);
   const [fail, error] = useState(false),
@@ -158,6 +154,16 @@ export default function Season({
   const [hints, setHints] = useState(true),
     [timers, setTimers] = useState(true),
     [difficulty, level] = useState(0);
+  const [motion, setMotion] = useState(() => {
+    try {
+      return (
+        localStorage.getItem('asa.motion') !== 'off' &&
+        !matchMedia('(prefers-reduced-motion: reduce)').matches
+      );
+    } catch {
+      return true;
+    }
+  });
   const [sound, mute] = useState(true),
     [paused, pause] = useState(state?.phase === 'live');
   const [speed, accelerate] = useState(1),
@@ -198,7 +204,6 @@ export default function Season({
     update(run);
     again(false);
     pause(false);
-    if (sound) sfx.story('phone');
   };
   const registerTeam = (n: string, c: string) =>
     commit((v) => {
@@ -262,7 +267,7 @@ export default function Season({
   useEffect(() => {
     if (phase === 'live' && gate === 'over') pause(false);
     root.current?.scrollTo(0, 0);
-  }, [phase, s?.week, s?.beat, gate, panel]);
+  }, [phase, s?.week, s?.beat, s?.after?.index, !!s?.receipt, gate, panel]);
   useEffect(() => {
     function hide() {
       if (document.hidden && latest.current?.phase === 'live') pause(true);
@@ -277,33 +282,41 @@ export default function Season({
       window.removeEventListener('keydown', back);
     };
   }, []);
-  const scene = s && (phase === 'intro' || phase === 'scene') ? current(s) : null;
+  const scene = s && (phase === 'scene' || phase === 'intro' || phase === 'after');
   const title =
     phase === 'intro'
-      ? 'Пролог'
-      : phase === 'end'
-        ? s?.career
-          ? 'Итоги сезона'
-          : 'Эпилог'
-        : phase === 'team' || phase === 'club'
-          ? 'Предсезонка'
-          : s
-            ? s.career?.summer
-              ? 'Межсезонье'
-              : roundName(s)
-            : 'Хоккейный менеджер';
-  const visual: Art | 'cover' | undefined = !s
-    ? 'cover'
-    : scene?.art ||
-      (phase === 'end'
-        ? place(s) === 1
-          ? 'cup'
-          : 'ice'
-        : phase === 'team'
-          ? 'locker'
-          : phase === 'club'
-            ? 'founder'
-            : undefined);
+      ? 'Пролог · Август'
+      : phase === 'after'
+        ? 'После сирены'
+        : phase === 'end'
+          ? s?.career
+            ? 'Итоги сезона'
+            : 'Эпилог'
+          : phase === 'team' || phase === 'club'
+            ? 'Предсезонка'
+            : s
+              ? s.career?.summer
+                ? 'Межсезонье'
+                : phase === 'scene'
+                  ? dates[s.week]
+                  : roundName(s)
+              : 'Хоккейный менеджер';
+  const visual = !s
+    ? 53
+    : phase === 'after'
+      ? moment(s).frame
+      : scene
+        ? direction(s)[0]
+        : phase === 'end'
+          ? place(s) === 1
+            ? 52
+            : 44
+          : phase === 'team'
+            ? 48
+            : phase === 'club'
+              ? 2
+              : null;
+  const sceneKey = [phase, s?.week, s?.beat, phase === 'after' ? s?.after?.index : ''].join('-');
   const standalone = !register;
   const syncText =
     syncStatus === 'saved'
@@ -321,7 +334,7 @@ export default function Season({
   const result = s?.history[s.week];
   return createPortal(
     <div
-      className="zb"
+      className={'zb' + (!motion ? ' zb-still' : '')}
       ref={root}
       onClickCapture={(e) => {
         if (sound && (e.target as Element).closest('button')) {
@@ -330,7 +343,7 @@ export default function Season({
         }
       }}
     >
-      <div className={'zb-wrap ' + (visual ? 'zb-cinema' : '') + (!s ? ' zb-title' : '')}>
+      <div className={'zb-wrap ' + (visual !== null ? 'zb-cinema' : '') + (!s ? ' zb-title' : '')}>
         <header className="zb-head">
           <button aria-label="Меню сезона" onClick={() => open(true)}>
             {onExit ? <ArrowLeft /> : <Info />}
@@ -351,8 +364,18 @@ export default function Season({
             {sound ? <Headphones /> : <VolumeX />}
           </button>
         </header>
-        {visual && <Picture art={visual} />}
-        <main className="zb-content" key={phase + '-' + s?.week + '-' + s?.beat}>
+        {visual !== null && (
+          <Picture
+            id={visual}
+            s={s}
+            commit={commit}
+            motion={motion}
+            audio={sound}
+            stop={panel || storage === 'stale'}
+            key={'frame-' + sceneKey}
+          />
+        )}
+        <main className="zb-content" key={sceneKey}>
           {syncStatus === 'conflict' && (
             <div className="zb-flash" role="alert">
               {syncText}
@@ -370,11 +393,11 @@ export default function Season({
                 begin();
               }}
             >
-              <div className="zb-label">Россия &nbsp; / &nbsp; Сезон 01</div>
+              <div className="zb-label zb-opening">Сезон 01 &nbsp; / &nbsp; Россия</div>
               <h1>
-                ЗА <em>БОРТОМ</em>
+                <span>ЗА</span> <em>БОРТОМ</em>
               </h1>
-              <p>Вчера ты точил коньки. Сегодня у тебя один сезон, чтобы вывести безвестный клуб в КХЛ.</p>
+              <p>Вчера ты точил коньки. Теперь у тебя один сезон, чтобы вывести свой клуб в КХЛ.</p>
               <input
                 aria-label="Имя героя"
                 maxLength={24}
@@ -416,45 +439,7 @@ export default function Season({
               </small>
             </form>
           ) : scene ? (
-            <article>
-              <div className="zb-label">
-                {phase === 'intro' ? 'Август' : dates[s.week]} &nbsp; / &nbsp; {people[scene.art]}
-              </div>
-              <h1>{scene.title}</h1>
-              <p aria-live="polite">{s.receipt || scene.text}</p>
-              {s.receipt ? (
-                <button className="zb-main" onClick={() => commit((v) => advance(v, Date.now()))}>
-                  Дальше <ArrowRight />
-                </button>
-              ) : (
-                <>
-                  {!!deadline && (
-                    <div className="zb-time">
-                      <progress
-                        max={scene.seconds}
-                        value={Math.min(scene.seconds, (deadline - clock) / 1000)}
-                      />
-                      <b>{Math.max(0, Math.min(scene.seconds, Math.ceil((deadline - clock) / 1000)))} с</b>
-                    </div>
-                  )}
-                  {scene.options.map((o, i) => (
-                    <button
-                      className="zb-choice"
-                      key={o.id}
-                      onClick={() => commit((v) => choose(v, i, Date.now()))}
-                    >
-                      <i>{i + 1}</i>
-                      <span>
-                        {o.title}
-                        {s.hints && <small>{describe(o.delta)}</small>}
-                        {!!deadline && !i && <small>Если время закончится</small>}
-                      </span>
-                      <ChevronRight size={17} />
-                    </button>
-                  ))}
-                </>
-              )}
-            </article>
+            <Chapter s={s} commit={commit} clock={clock} audio={sound} />
           ) : phase === 'club' ? (
             <>
               <div className="zb-label">Михаил Черкасов · основатель ASA</div>
@@ -549,7 +534,13 @@ export default function Season({
                   commit((v) => nextWeek(v, Date.now()));
                 }}
               >
-                {s.week === 15 ? 'Решение совета' : s.career ? 'Следующий тур' : 'Следующая глава'}{' '}
+                {s.week === 15
+                  ? s.career
+                    ? 'Решение совета'
+                    : 'После сирены'
+                  : s.career
+                    ? 'Следующий тур'
+                    : 'Следующая глава'}{' '}
                 <ArrowRight />
               </button>
               <Report s={s} />
@@ -569,12 +560,24 @@ export default function Season({
                 <br />
                 {s.career
                   ? division(s) + ' · Сезон ' + year(s)
-                  : has(s, 'firedCoach')
-                    ? has(s, 'call')
-                      ? 'Усатый зовёт на рыбалку.'
-                      : 'Усатый теперь по другую сторону борта.'
-                    : 'Усатый уже назначил сбор на шесть утра.'}
+                  : s.after
+                    ? s.after.answers[7] === 0
+                      ? 'Усатый ждёт тебя на сборах.'
+                      : has(s, 'firedCoach')
+                        ? 'Усатый ждёт реванша.'
+                        : 'Усатый берёт младшую группу.'
+                    : has(s, 'firedCoach')
+                      ? has(s, 'call')
+                        ? 'Усатый зовёт на рыбалку.'
+                        : 'Усатый теперь по другую сторону борта.'
+                      : 'Усатый уже назначил сбор на шесть утра.'}
               </p>
+              {!s.after && !s.career && (
+                <button className="zb-main" onClick={() => commit(beginNight)}>
+                  Сыграть главу «После сирены»
+                  <ArrowRight />
+                </button>
+              )}
               <button className="zb-main" onClick={() => commit(startSummer)}>
                 Продолжить карьеру <ArrowRight />
               </button>
@@ -685,6 +688,19 @@ export default function Season({
                     )}
                   </>
                 )}
+                <button
+                  className="zb-row"
+                  aria-pressed={motion}
+                  onClick={() => {
+                    setMotion(!motion);
+                    try {
+                      localStorage.setItem('asa.motion', motion ? 'off' : 'on');
+                    } catch {}
+                  }}
+                >
+                  Движение и эффекты <b>{motion ? 'Вкл' : 'Выкл'}</b>
+                </button>
+                {s && !s.career && <Notebook s={s} />}
                 {s && <Dossier s={s} />}
                 <small>{syncText} Бюджет карьеры не влияет на валюту ASA Game.</small>
               </>
