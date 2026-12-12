@@ -1,0 +1,207 @@
+// Optional real-browser regression checks. Build Club and Game before running.
+// Install Playwright separately; set PLAYWRIGHT_MODULE and CHROMIUM_EXECUTABLE if needed.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const http = require('node:http');
+const { createHmac } = require('node:crypto');
+const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const { createServer } = require('../server.cjs');
+const listen = (server) =>
+  new Promise((resolve) =>
+    server.listen(0, '127.0.0.1', () => resolve('http://127.0.0.1:' + server.address().port)),
+  );
+const close = (server) =>
+  new Promise((resolve) => {
+    server.close(resolve);
+    server.closeAllConnections();
+  });
+
+(async () => {
+  const server = createServer(),
+    base = await listen(server);
+  const browser = await chromium.launch({
+    headless: true,
+    ...(process.env.CHROMIUM_EXECUTABLE ? { executablePath: process.env.CHROMIUM_EXECUTABLE } : {}),
+    args: ['--no-sandbox', '--disable-dev-shm-usage', '--no-zygote', '--single-process'],
+  });
+  const errors = [],
+    resources = [];
+  try {
+    const page = await browser.newPage();
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.route('https://telegram.org/**', (route) => route.fulfill({ body: '' }));
+    // Signed synthetic Telegram identity against a local stub, never a real Game account.
+    const token = '123:ui-test-only',
+      gameToken = '456:ui-test-only';
+    const p = new URLSearchParams({
+      auth_date: String(Math.floor(Date.now() / 1000)),
+      user: JSON.stringify({ id: 999000001, first_name: 'UI Test' }),
+    });
+    const check = [...p]
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([k, v]) => k + '=' + v)
+      .join('\n');
+    p.set(
+      'hash',
+      createHmac('sha256', createHmac('sha256', 'WebAppData').update(token).digest())
+        .update(check)
+        .digest('hex'),
+    );
+    const dist = fs.mkdtempSync(path.join(os.tmpdir(), 'asa-club-smoke-'));
+    resources.push(() => fs.rmSync(dist, { recursive: true, force: true }));
+    const mock = `<script>window.Telegram={WebApp:{initData:${JSON.stringify(p.toString())},colorScheme:'dark',themeParams:{},get viewportStableHeight(){return innerHeight},safeAreaInset:{top:24,bottom:20},contentSafeAreaInset:{top:20},ready(){},expand(){},onEvent(){},offEvent(){},setHeaderColor(){},setBackgroundColor(){},isVersionAtLeast(){return false},BackButton:{show(){},hide(){},onClick(){}},HapticFeedback:{impactOccurred(){},notificationOccurred(){},selectionChanged(){}}}};</script>`;
+    fs.writeFileSync(
+      path.join(dist, 'index.html'),
+      fs
+        .readFileSync(path.join(__dirname, '../dist/index.html'), 'utf8')
+        .replace('<script src="https://telegram.org/js/telegram-web-app.js?65"></script>', mock),
+    );
+    fs.copyFileSync(path.join(__dirname, '../dist/preview.html'), path.join(dist, 'preview.html'));
+    const club = {
+      created: false,
+      name: '',
+      city: '',
+      emblem: 'wolf',
+      emblems: ['wolf'],
+      colors: { navy: '#01002A', ice: '#29D4EE' },
+      color1: 'navy',
+      color2: 'ice',
+      color1_hex: '#01002A',
+      color2_hex: '#29D4EE',
+    };
+    let writes = 0;
+    const upstream = http.createServer((req, res) => {
+      res.setHeader('Content-Type', 'application/json');
+      if (req.url === '/api/me') {
+        res.writeHead(200);
+        res.end(
+          JSON.stringify({
+            tg_id: 999000001,
+            profile_name: 'UI Test',
+            username: 'ui_test',
+            current_rank: 'Новичок',
+            social_xp: 0,
+            workout_xp: 0,
+            coins: 0,
+            streak_days: 0,
+            achievements: [],
+          }),
+        );
+      } else if (req.url === '/api/hockey/club' && req.method === 'GET') res.end(JSON.stringify(club));
+      else if (req.url === '/api/hockey/club' && req.method === 'PUT') {
+        let body = '';
+        req.on('data', (d) => (body += d));
+        req.on('end', () => {
+          writes++;
+          Object.assign(club, JSON.parse(body), { created: true });
+          res.end(JSON.stringify(club));
+        });
+      } else if (req.url === '/api/hockey/squad')
+        res.end(JSON.stringify({ slots: [], valid: false, errors: [] }));
+      else if (req.url.startsWith('/api/hockey/players?'))
+        res.end(
+          JSON.stringify({
+            total: 1,
+            items: [{ id: '42', full_name_ru: 'Тестовый игрок', position: 'C', ovr: 86 }],
+          }),
+        );
+      else {
+        res.writeHead(503);
+        res.end('{"detail":"Local fixture: backend not simulated"}');
+      }
+    });
+    const upstreamUrl = await listen(upstream);
+    resources.push(() => close(upstream));
+    const gameServer = createServer({
+      dist,
+      telegram: { token },
+      game: { upstream: upstreamUrl, clubToken: token, gameToken, botUrl: 'https://t.me/ASAGAMETEST4_bot' },
+    });
+    const gameBase = await listen(gameServer);
+    resources.push(() => close(gameServer));
+    page.setDefaultTimeout(6500);
+    await page.addInitScript(() => {
+      if (parent === window && !localStorage.getItem('asa-club-telegram-v1:999000001'))
+        localStorage.setItem(
+          'asa-club-telegram-v1:999000001',
+          JSON.stringify({ productVersion: 1, access: { plan: 'none' } }),
+        );
+    });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(gameBase + '/#16');
+    const el = page.locator('#asa-game-frame');
+    await el.waitFor();
+    assert.equal(await el.getAttribute('src'), '/game/cardgame');
+    const frame = page.frameLocator('#asa-game-frame');
+    const click = async (t) => frame.getByText(t, { exact: true }).first().click();
+    const snap = async (name) => {
+      if (!process.env.SCREENSHOTS) return;
+      await page.waitForTimeout(450);
+      await page.screenshot({ path: path.join(process.env.SCREENSHOTS, 'zb-' + name + '.png') });
+    };
+    try {
+      await frame.locator('.zb-title').waitFor();
+      await page.waitForTimeout(1200);
+      await snap('embedded');
+      await click('Начать сезон');
+      for (let i = 0; i < 3; i++) {
+        await frame.locator('.zb-choice').first().click();
+        await click('Дальше');
+      }
+      await frame.locator('#hk-club-name').fill('Снежные волки');
+      await frame.locator('#hk-club-city').fill('Новосибирск');
+      await snap('editor');
+      await click('Продолжить');
+      await click('Продолжить');
+      await click('Создать команду');
+      await click('Собрать команду');
+      for (let i = 0; i < 2; i++) {
+        await frame.locator('.zb-choice').first().click();
+        await click('Дальше');
+      }
+      await click('Состав');
+      await frame.getByText('Тестовый игрок').waitFor();
+      assert.equal(writes, 1);
+      await page.reload();
+      await frame.getByText('Выйти на лёд').waitFor();
+      await snap('hostoffice');
+      const data = await page.evaluate(() => JSON.parse(localStorage.getItem('asa.hm.board.v1:999000001')));
+      assert.equal(data.crew[0].power, 86);
+      assert.equal(data.club, 'Снежные волки');
+      await frame.getByRole('button', { name: 'Меню сезона' }).click();
+      await click('К команде');
+      await frame.locator('a[href*="career=1"]').waitFor();
+      await frame.locator('a[href*="career=1"]').click();
+      await frame.getByText('Выйти на лёд').waitFor();
+      await frame.getByText('ASA Club · разбор тренировки').click();
+      await frame.getByText('Узнать об ASA Club').click();
+      await page.getByText('Доступ и подписка', { exact: true }).first().waitFor();
+      assert.equal(writes, 1);
+      assert.deepEqual(errors, []);
+      console.log(
+        'PASS: signed iframe, unpaid access, new club, collection snapshot, automatic resume, voluntary Club link',
+      );
+    } catch (e) {
+      console.log(errors, await page.locator('body').innerText());
+      console.log(
+        (
+          await frame
+            .locator('body')
+            .innerText({ timeout: 1000 })
+            .catch(() => '')
+        ).slice(0, 1200),
+      );
+      await snap('error');
+      throw e;
+    }
+  } finally {
+    await browser.close();
+    for (const release of resources.reverse()) await release();
+    await close(server);
+  }
+})().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

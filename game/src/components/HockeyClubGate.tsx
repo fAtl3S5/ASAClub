@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, RefreshCw, ShieldCheck } from 'lucide-react';
 import { clubApi, type ClubSettings } from '../api/hockey';
@@ -13,18 +13,24 @@ import '../hockey-hut.css';
 import '../hm7-shell.css';
 import './hockey-club-gate.css';
 
-function pickEntry(clubCreated: boolean, forceStoryQuery: boolean): 'story' | 'editor' | 'play' {
+import { read as readSeason } from '../season/office';
+const CareerBridge = lazy(() => import('../season/CareerBridge'));
+type Entry = 'story' | 'editor' | 'play' | 'career';
+function pickEntry(clubCreated: boolean, forceStoryQuery: boolean, career: boolean): Entry {
   const uid = storyUidFromTelegram();
   const save = loadStory(uid);
   // Active in-manager mission must mount Outlet (/house, /locker, tabs) — never the VN shell.
   if (save.status === 'mission') {
     return clubCreated ? 'play' : 'editor';
   }
+  if (career) return 'career';
   // The comic entry works for existing clubs too; opening it never resets club data.
   if (forceStoryQuery || isForceStory(uid)) {
     if (!clubCreated) setForceStory(uid, false);
     return 'story';
   }
+  const season = readSeason(uid);
+  if ((!clubCreated && save.status === 'idle') || (season?.resume && season.phase !== 'end')) return 'career';
   // Unfinished story always resumes on the last saved scene — before or after club create.
   if (shouldResumeStory(save, clubCreated)) return 'story';
   if (clubCreated) return 'play';
@@ -36,12 +42,13 @@ export default function HockeyClubGate() {
   const [club, setClub] = useState<ClubSettings | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [entry, setEntry] = useState<'story' | 'editor' | 'play' | null>(null);
+  const [entry, setEntry] = useState<Entry | null>(null);
   const generation = useRef(0), alive = useRef(true);
   const navigate = useNavigate();
   const location = useLocation();
   const [search] = useSearchParams();
   const forceStoryQuery = search.get('story') === '1';
+  const career = search.get('career') === '1';
   const checkClub = useCallback(async () => {
     const current = ++generation.current;
     setLoading(true); setError('');
@@ -63,8 +70,8 @@ export default function HockeyClubGate() {
   // Re-pick story vs play when URL or mission status changes (mission start/return).
   useEffect(() => {
     if (!club || loading || error) return;
-    setEntry(pickEntry(!!club.created, forceStoryQuery));
-  }, [club, loading, error, forceStoryQuery, location.pathname, location.search]);
+    setEntry(pickEntry(!!club.created, forceStoryQuery, career));
+  }, [club, loading, error, forceStoryQuery, career, location.pathname, location.search]);
 
   const refreshClub = useCallback(async () => {
     const current = ++generation.current;
@@ -83,6 +90,10 @@ export default function HockeyClubGate() {
 
   if (club?.created && value && entry === 'play') {
     return <HockeyClubContext.Provider value={value}><Outlet /></HockeyClubContext.Provider>;
+  }
+
+  if (!loading && !error && club && entry === 'career') {
+    return <CareerBridge initial={club} uid={storyUidFromTelegram()} done={created} />;
   }
 
   if (!loading && !error && club && entry === 'story') {
