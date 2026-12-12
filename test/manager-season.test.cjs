@@ -9,7 +9,7 @@ new Function(
   buildSync({
     stdin: {
       contents:
-        "export * from './src/season/league'; export * from './src/season/story'; export * from './src/season/office'; export * from './src/season/career'; export * from './src/season/schema.mjs';",
+        "export * from './src/season/league'; export * from './src/season/story'; export * from './src/season/office'; export * from './src/season/career'; export * from './src/season/schema.mjs'; export * from './src/season/after'; export * from './src/season/direction';",
       resolveDir: dir,
     },
     absWorkingDir: dir,
@@ -159,10 +159,28 @@ function run(seed, diff = 0) {
     g.nextWeek(s, 100);
   }
   assert.notEqual(s.playoff[0], s.playoff[1]);
+  const finalTitle = g.ending(s)[0];
+  assert.equal(s.phase, 'after');
+  for (let i = 0; i < 13; i++) {
+    assert.ok(g.validState(s));
+    const part = g.moment(s);
+    assert.ok(part.room && part.title && part.line);
+    const pick = dice(part.choices.length);
+    g.answerNight(s, pick);
+    g.answerNight(s, 0);
+    assert.equal(s.after.answers.length, i + 1);
+    if (seed <= 3) s = JSON.parse(JSON.stringify(s));
+    assert.ok(g.validState(s));
+    assert.equal(s.receipt, part.choices[pick][1]);
+    g.continueNight(s);
+  }
+  assert.equal(g.ending(s)[0], finalTitle);
+  assert.equal(s.after.answers.length, 13);
+
   assert.equal(s.phase, 'end');
   assert.equal(s.club, 'Вымпел');
   assert.equal(s.resume, false);
-  assert.equal(s.log.filter((l) => !l.startsWith('Офис')).length, 35);
+  assert.equal(s.log.filter((l) => !l.startsWith('Офис') && !l.startsWith('После сирены')).length, 35);
   assert.ok(g.place(s) >= 1 && g.place(s) <= 8);
   assert.equal(
     s.table.reduce((sum, t) => sum + t.wins, 0),
@@ -202,6 +220,12 @@ test('multi-year roster, budgets, contracts, injuries, transfers and the 30-seas
       g.startSummer(s);
       const c = s.career;
       assert.equal(c.year, year);
+      const faces = [...c.draft, ...c.market].map((p) => p.id.split('-')[1]);
+      assert.equal(new Set(faces).size, faces.length);
+      if (year === 2) {
+        assert.equal(c.coach, s.after.answers[7]);
+        assert.equal(c.facilities[s.after.answers[11]], 1);
+      }
       assert.equal(c.firstEnding, first);
       assert.deepEqual(c.firstChoices, choices);
       assert.equal(c.division, up ? 'КХЛ' : 'ВХЛ');
@@ -273,4 +297,51 @@ test('multi-year roster, budgets, contracts, injuries, transfers and the 30-seas
   }
   assert.ok(injuries > 100);
   assert.equal(divisions.size, 2);
+});
+
+test('48 distinct scenes per path, six inspectable clues and a playable legacy ending', () => {
+  const s = run(81);
+  delete s.after;
+  assert.ok(g.validState(s));
+  const film = new Set();
+  for (let n = 0; n < 35; n++) {
+    const stub = {
+      ...s,
+      phase: n < 3 ? 'intro' : 'scene',
+      beat: n < 3 ? n : (n - 3) % 2,
+      week: n < 3 ? 0 : Math.floor((n - 3) / 2),
+    };
+    const [id, time, place, room, detail] = g.direction(stub);
+    assert.ok(time && place && room && detail);
+    if (g.keyFrames.includes(id)) assert.equal(g.current(stub).seconds, 0);
+    film.add(id);
+  }
+  assert.equal(film.size, 35);
+  assert.ok(g.keyFrames.every((x) => film.has(x)));
+  for (const fired of [false, true]) {
+    const frames = new Set(film);
+    const night = structuredClone(s);
+    night.flags = night.flags.filter((flag) => !flag.startsWith('night-') && flag !== 'firedCoach');
+    if (fired) g.mark(night, 'firedCoach');
+    g.beginNight(night);
+    for (let index = 0; index < 13; index++) {
+      assert.equal(night.phase, 'after');
+      const part = g.moment(night);
+      frames.add(part.frame);
+      if (index === 5) {
+        assert.equal(part.choices.length, 2);
+        for (const id of g.keyFrames) g.mark(night, 'detail' + id);
+        assert.equal(g.moment(night).choices.length, 3);
+      }
+      if (index === 7) assert.equal(part.frame, fired ? 38 : 37);
+      if (index === 10) assert.match(part.room, /Пап/);
+      g.answerNight(night, index === 5 ? 2 : 0);
+      assert.ok(g.validState(night));
+      g.continueNight(night);
+    }
+    assert.equal(frames.size, 48);
+    g.beginNight(night);
+    assert.equal(night.phase, 'end');
+    assert.ok(g.validState(night));
+  }
 });

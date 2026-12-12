@@ -1,3 +1,4 @@
+import { beginNight } from './after';
 import { change, has, random, skill, member, type State, type Changes } from './league';
 import { advanceLeague, book, medical, summon } from './career';
 import { validState } from './schema.mjs';
@@ -123,6 +124,7 @@ export function nextWeek(s: State, now: number) {
   if (s.week === 15) {
     s.phase = 'end';
     s.resume = false;
+    beginNight(s);
     return;
   }
   s.phase = 'scene';

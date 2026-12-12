@@ -1,3 +1,4 @@
+import type { Night } from './after';
 import type { Career } from './career';
 import { careerRevenue } from './economics';
 // Pure, reproducible season. No inventory writes, payments or server rewards here.
@@ -86,8 +87,9 @@ export type Result = {
   against: number;
   clips: Play[];
 };
-export type Phase = 'intro' | 'club' | 'team' | 'scene' | 'office' | 'live' | 'result' | 'end';
+export type Phase = 'intro' | 'club' | 'team' | 'scene' | 'office' | 'live' | 'result' | 'after' | 'end';
 export type State = {
+  after?: Night;
   career?: Career;
   version: 1;
   phase: Phase;

@@ -474,6 +474,35 @@ const safe = (fn: () => void) => { try { fn(); } catch { /* a sound never breaks
 export const sfx = {
   /** Call synchronously in a click/key handler before awaiting a claim; silently unlocks Web Audio for its result. */
   prepare: () => safe(() => { audio('sfx'); }),
+  // One short Foley gesture per cut, routed through the existing volume and mute controls.
+  location: (cue:string)=>safe(()=>{
+    if(cue==='shop'||cue==='ring'){
+      if(cue==='shop'){
+        noise(990,{from:3200,to:1150,gain:.068,attack:.15})
+        tone(970,410,660,{type:'triangle',gain:.025})
+      }
+      for(const at of [.16,.46,1.02])tone(125,87,230,{at,type:'triangle',gain:.17,vibrato:18})
+    }else if(cue==='walk'){
+      for(const at of [0,.28,.59,.9]){noise(110,{from:1600,to:290,gain:.14,at});tone(290,90,90,{gain:.05,at})}
+    }else if(cue==='tin'){
+      for(const [i,at] of [0,.12,.21,.32,.4,.46,.51].entries()){
+        tone(810+i*21,635,170,{type:'triangle',at,gain:.046/(i+1)})
+        noise(85,{from:3200,to:820,at,gain:.11/(i+1)})
+      }
+    }else if(cue==='turn'||cue==='paper'){
+      noise(275,{from:300,to:1780,gain:.1,attack:.07})
+      tone(128,49,245,{gain:.14,at:.07})
+    }else if(cue==='rain'||cue==='snow'||cue==='lights'){
+      noise(2350,{from:cue==='rain'?3100:560,to:280,gain:.058,attack:.21})
+      tone(77,47,1460,{type:'triangle',gain:.067,attack:.33})
+    }else if(cue==='arena'||cue==='confetti'){
+      noise(2050,{bus:'arena',from:510,to:1100,gain:.14,attack:.16})
+      tone(168,111,1300,{bus:'arena',gain:.05,attack:.15})
+    }else{
+      tone(91,74,1020,{gain:.059,attack:.08})
+      noise(550,{gain:.035,from:500,to:170})
+    }
+  }),
   story: (cue: 'tv' | 'phone' | 'failure') => safe(() => {
     if (cue === 'phone') {
       [0, 0.19, 0.58, 0.77].forEach(at => tone(480, 520, 95, { gain: 0.07, type: 'triangle', at }));

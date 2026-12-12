@@ -52,7 +52,7 @@ export function validState(s) {
   )
     return false;
   if (
-    !['intro', 'club', 'team', 'scene', 'office', 'live', 'result', 'end'].includes(s.phase) ||
+    !['intro', 'club', 'team', 'scene', 'office', 'live', 'result', 'after', 'end'].includes(s.phase) ||
     !s.stats ||
     !['fans', 'rink', 'nerve', 'trust', 'coach', 'bond', 'spirit', 'legs'].every((k) =>
       num(s.stats[k], 0, 100),
@@ -60,7 +60,7 @@ export function validState(s) {
     !num(s.stats.cash, -1e10, 1e10)
   )
     return false;
-  if (![s.hints, s.timers, s.resume].every(bool) || !int(s.scouting, 0, 16)) return false;
+  if (![s.hints, s.timers, s.resume].every(bool) || !int(s.scouting, 0, 18)) return false;
   if (
     !messages(s.flags, 180) ||
     !messages(s.keys, 4) ||
@@ -96,7 +96,8 @@ export function validState(s) {
   if (
     started &&
     (s.crew.length < 20 ||
-      s.history.length !== s.week + Number(s.phase === 'result' || s.phase === 'end') ||
+      s.history.length !==
+        s.week + Number(s.phase === 'result' || s.phase === 'after' || s.phase === 'end') ||
       s.playoff.length < Math.max(0, s.week - 13) ||
       !s.club)
   )
@@ -139,6 +140,16 @@ export function validState(s) {
     )
       return false;
   } else if (s.match) return false;
+  if (s.phase === 'after' && (!s.after || s.career || s.history.length !== 16 || s.deadline !== 0))
+    return false;
+  if (s.after !== undefined) {
+    const n = s.after;
+    if (!n || !list(n.answers, 13) || !n.answers.every((v, i) => int(v, 0, i === 11 || i === 5 ? 2 : 1)))
+      return false;
+    if (s.phase === 'after') {
+      if (!int(n.index, 0, 12) || n.answers.length !== n.index + Number(!!s.receipt)) return false;
+    } else if (n.index !== 13 || n.answers.length !== 13 || (!s.career && s.phase !== 'end')) return false;
+  }
   const c = s.career;
   if (c == null) return true;
   if (

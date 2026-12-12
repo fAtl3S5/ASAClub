@@ -1,5 +1,19 @@
-import { useState } from 'react';
-import { Clock3, Goal, Pause, Play as Run, RotateCcw, TimerReset } from 'lucide-react';
+import { useState, type CSSProperties } from 'react';
+import {
+  Gem,
+  MountainSnow,
+  Hammer,
+  Feather,
+  Flame,
+  Droplet,
+  Wind,
+  Clock3,
+  Goal,
+  Pause,
+  Play as Run,
+  RotateCcw,
+  TimerReset,
+} from 'lucide-react';
 import {
   type Play,
   type State,
@@ -12,6 +26,108 @@ import {
   settle,
 } from './league';
 
+// Original match graphics, independent of the ASA Game collection.
+export function Crest({ name, own = false }: { name: string; own?: boolean }) {
+  const n = clubs.indexOf(name);
+  const Icon = [Wind, Gem, Droplet, MountainSnow, Flame, Feather, Hammer, Wind][n];
+  return (
+    <i className={'zb-crest' + (own ? ' zb-home' : '')} aria-hidden="true">
+      {!own && Icon ? (
+        <Icon />
+      ) : (
+        <strong>
+          {name
+            .trim()
+            .split(/\s+/)
+            .slice(0, 2)
+            .map((w) => Array.from(w)[0])
+            .join('')
+            .toUpperCase()}
+        </strong>
+      )}
+    </i>
+  );
+}
+
+function Pressure({ events }: { events: Play[] }) {
+  const recent = events.slice(-10);
+  const home = recent.filter((p) => p.home).length;
+  return (
+    <div className="zb-pressure">
+      <div>
+        <span>Наши · {home}</span>Последние атаки<span>{recent.length - home} · Их</span>
+      </div>
+      <div className="zb-pulses" aria-hidden="true">
+        {Array.from({ length: 10 }, (_, i) => {
+          const play = recent[i];
+          return (
+            <span key={play?.tick || -i} className={!play ? '' : play.home ? 'zb-for' : 'zb-against'}>
+              {play && <i style={{ height: play.goal ? '100%' : play.shot ? '69%' : '32%' }} />}
+            </span>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// Player coordinates stay in rink space. Only the skates and hands move in local space.
+function Skater({ side, index, shooter }: { side: number; index: number; shooter: boolean }) {
+  const home = side === 1,
+    shirt = home ? '#006595' : '#e92849',
+    trim = home ? '#27faff' : '#fff3dc';
+  const helmet = home ? '#032344' : '#fff4ee',
+    goalie = index === 5;
+  return (
+    <g transform={side < 0 ? 'rotate(180)' : undefined}>
+      <ellipse cx="-2" cy={side * 3} rx="15" ry="12" fill="#122842" opacity=".21" />
+      {shooter && <circle r="17" stroke={shirt} strokeWidth="2" fill="none" opacity=".55" />}
+      {[-1, 1].map((leg) => (
+        <g key={leg} transform={'scale(1 ' + leg + ')'}>
+          {goalie ? (
+            <path d="M1 3L7 6L5 19H-3Z" stroke="#1b3555" fill="#effbff" strokeWidth="2" />
+          ) : (
+            <g className="zb-stride" style={{ animationDelay: -0.14 * index + (leg < 0 ? -0.38 : 0) + 's' }}>
+              <path d="M-9 5l-23 4m15-3l-10 6" stroke="white" opacity=".85" strokeWidth="1.8" />
+              <path d="M-3 3L-9 5L-13 9" stroke="#122038" strokeWidth="6" strokeLinecap="round" fill="none" />
+              <path d="M-8 3l3 5" stroke={trim} strokeWidth="3" />
+              <path d="M-17 9l8 1" stroke="#071526" strokeWidth="3.6" strokeLinecap="round" />
+            </g>
+          )}
+        </g>
+      ))}
+      <path d="M-7 -9Q0 -15 7 -10L8 9Q0 15 -7 9Z" fill={shirt} stroke="#112440" strokeWidth="1.5" />
+      <path d="M-5 -9V9" stroke={trim} strokeWidth="2" />
+      <g className={shooter ? 'zb-wrist' : ''}>
+        <path
+          d={goalie ? 'M7 -13L13 14h6' : 'M1 -10L17 13l9 -2'}
+          fill="none"
+          stroke="#152336"
+          strokeWidth="2.6"
+          strokeLinejoin="round"
+          strokeLinecap="round"
+        />
+        {[-1, 1].map((arm) => (
+          <g key={arm} transform={'scale(1 ' + arm + ')'}>
+            <path d="M-1 9L5 11L10 8" stroke={shirt} strokeWidth="6.8" strokeLinecap="round" fill="none" />
+            <path d="M5 8L7 13" stroke={trim} strokeWidth="2.4" />
+            <circle
+              cx={arm === 1 ? 10 : 4}
+              cy="9"
+              r={goalie ? 5.5 : 3.6}
+              fill={goalie ? '#f4fcff' : '#112340'}
+              stroke="#1c3559"
+              strokeWidth="1.3"
+            />
+          </g>
+        ))}
+      </g>
+      <circle cx="4" r="7.5" fill={helmet} stroke="#162b47" strokeWidth="1.5" />
+      <path d="M8 -5Q12 0 8 5" stroke={home ? '#85f2ff' : '#b22640'} strokeWidth="2.4" fill="none" />
+      <path d="M0 -3L5 -4" stroke={home ? '#73b3cf' : '#f18f7a'} strokeLinecap="round" strokeWidth="2" />
+    </g>
+  );
+}
 function Ice({
   p,
   duration,
@@ -23,10 +139,15 @@ function Ice({
   pulled?: boolean;
   shots?: Play[];
 }) {
-  const dir = p?.home ? 1 : -1,
+  const dir = !p || p.home ? 1 : -1,
     t = p?.tick || 0,
     mid = 300 + dir * (p?.shot ? 132 : 45);
   function coords(team: number, i: number) {
+    if (!p && !shots && i !== 5) {
+      const x = [228, 276, 228, 162, 162][i],
+        y = [72, 145, 218, 101, 189][i];
+      return [team === 1 ? x : 600 - x, y];
+    }
     if (p?.shot && team === dir && p.to === i && p.x != null && p.y != null)
       return [300 + p.x * 2.7, 145 + p.y * 2.45];
     const sign = team === 1 ? 1 : -1;
@@ -40,7 +161,14 @@ function Ice({
   const from = coords(dir, p?.from ?? 0),
     to = coords(dir, p?.to ?? 1);
   const tx = p?.shot ? 300 + dir * (p.goal ? 264 : 245) : to[0] + dir * 13,
-    ty = p?.shot ? 145 + Math.sin(t * 0.71) * 13 : to[1] + 7;
+    ty = p?.shot ? 145 + Math.sin(t * 0.71) * 13 : to[1] + dir * 11;
+  const origin = [from[0] + dir * 18, from[1] + dir * 10];
+  const target = [to[0] + dir * 18, to[1] + dir * 10];
+  const segments = [
+    { path: 'M' + origin + ' L' + target, start: 0.29, duration: 0.36 },
+    { path: 'M' + target + ' L' + tx + ',' + ty, start: 0.65, duration: 0.22 },
+  ];
+  const at = (x: number, y: number) => 'translate(' + x + 'px,' + y + 'px)';
   return (
     <svg
       className="zb-ice"
@@ -129,48 +257,78 @@ function Ice({
                   key={team + '-' + i}
                   style={{
                     transform: 'translate(' + x + 'px,' + y + 'px)',
-                    transition: 'transform ' + duration * 0.58 + 'ms ease',
+                    transition: 'transform ' + duration * 0.44 + 'ms cubic-bezier(.27,.58,.36,.95)',
                   }}
                 >
                   {!(i === 5 && team === 1 && pulled) && (
-                    <>
-                      <path
-                        d={'M0 4l' + team * 14 + ' 10h' + team * 9}
-                        stroke="#133149"
-                        strokeWidth="3"
-                        fill="none"
-                      />
-                      <circle cy="3" r="12" fill="#102b43" opacity=".16" />
-                      <circle
-                        r="11"
-                        stroke="white"
-                        strokeWidth="2"
-                        fill={team === 1 ? '#00649e' : '#cc274c'}
-                      />
-                      <circle r="5" fill={team === 1 ? '#2ffaff' : '#ffb299'} />
-                    </>
+                    <Skater side={team} index={i} shooter={!!p && team === dir && i === p.to} />
                   )}
                 </g>
               );
             }),
           )}
+      {!p && !shots && <circle cx="300" cy="145" r="5.6" stroke="white" fill="#030820" />}
       {p && (
         <g key={t}>
-          <path
-            d={'M' + from + ' L' + to + ' L' + tx + ',' + ty}
-            stroke={p.goal ? '#df6717' : '#21324e'}
-            strokeWidth="2"
-            strokeDasharray="4 5"
-            opacity=".6"
-            fill="none"
-          />
-          <circle r="5.2" fill="#01002a" stroke="white" strokeWidth="1.4">
-            <animateMotion
-              dur={duration * 0.76 + 'ms'}
-              path={'M' + from + ' L' + to + ' L' + tx + ',' + ty}
-              fill="freeze"
+          {segments.map((segment) => (
+            <path
+              key={segment.start}
+              className="zb-puckline"
+              style={{
+                animationDuration: duration * segment.duration + 'ms',
+                animationDelay: duration * segment.start + 'ms',
+              }}
+              d={segment.path}
+              pathLength="1"
+              stroke={p.goal ? '#ed750a' : '#093862'}
+              strokeWidth={p.shot ? 4 : 2}
+              strokeLinecap="round"
+              fill="none"
+              opacity=".57"
             />
-          </circle>
+          ))}
+          {p.goal && (
+            <g transform={'translate(' + tx + ' ' + ty + ')'}>
+              <circle
+                className="zb-goal-light"
+                r="26"
+                fill="#ff3727"
+                style={{ animationDelay: duration * 0.86 + 'ms' }}
+              />
+              <circle
+                className="zb-goal-light"
+                r="35"
+                fill="none"
+                stroke="#ed451f"
+                strokeWidth="3"
+                style={{ animationDelay: duration * 0.86 + 'ms' }}
+              />
+            </g>
+          )}
+          <circle
+            className="zb-flying"
+            r="6.4"
+            fill="#050824"
+            stroke="white"
+            strokeWidth="1.8"
+            style={
+              {
+                '--pickup': at(origin[0], origin[1]),
+                '--receive': at(target[0], target[1]),
+                '--finish': at(tx, ty),
+                animationDuration: duration + 'ms',
+              } as CSSProperties
+            }
+          />
+          <circle
+            className="zb-resting"
+            cx={tx}
+            cy={ty}
+            r="5.6"
+            fill="#050824"
+            stroke="white"
+            strokeWidth="1.6"
+          />
         </g>
       )}
     </svg>
@@ -299,6 +457,7 @@ export function Live({
   const m = s.match!,
     p = m.events[m.events.length - 1],
     phase = m.gate;
+  const away = (s.career?.names || clubs)[m.face];
   const prompt =
     phase === 'rush'
       ? ['Перехват в средней зоне', 'Пойти вдвоём', 'Всем звеном в атаку', 'Смениться']
@@ -311,17 +470,19 @@ export function Live({
             'Ответить схемой «' + tactics[counter[m.rival]] + '»',
           ];
   return (
-    <div className="zb-live">
+    <div className={'zb-live' + (paused || phase ? ' zb-whistle' : '')}>
       <div className="zb-score">
         <span>
+          <Crest name={s.club} own />
           {s.club}
           <small>{m.shots} броск.</small>
         </span>
-        <b>
+        <b key={m.us + '-' + m.them}>
           {m.us} : {m.them}
         </b>
         <span>
-          {(s.career?.names || clubs)[m.face]}
+          <Crest name={away} />
+          {away}
           <small>{m.against} броск.</small>
         </span>
       </div>
@@ -342,10 +503,25 @@ export function Live({
           {m.penalty > 0 ? 'Большинство 5 × 4' : 'Меньшинство 4 × 5'} · {Math.abs(m.penalty)} мин
         </div>
       )}
-      <Ice p={p} duration={3000 / speed} pulled={m.pulled} />
+      <div className="zb-rink">
+        <Ice p={p} duration={3000 / speed} pulled={m.pulled} />
+        <div className="zb-faceoff" aria-hidden="true">
+          <div>
+            <b>ASA</b>
+            {Array.from({ length: 24 }, (_, i) => (
+              <i
+                key={i}
+                style={{ transform: 'rotateZ(' + i * 15 + 'deg) translateY(-53px) rotateX(90deg)' }}
+              />
+            ))}
+            <b>ASA</b>
+          </div>
+        </div>
+      </div>
       <div className={'zb-call ' + (p?.goal ? 'is-goal' : '')} key={m.tick}>
         {p?.note || 'Вбрасывание · твои слева'}
       </div>
+      <Pressure events={m.events} />
       {phase === 'over' ? (
         <button className="zb-main" onClick={() => commit(settle)}>
           К итогам матча <Goal />
