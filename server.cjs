@@ -97,7 +97,7 @@ function createServer({ dist = path.join(__dirname, 'dist'), telegram, game = ga
     const isPreview = pathname === '/preview' || pathname === '/preview/';
     const gzip = !download && /(?:^|,)\s*gzip(?:\s*;\s*q=(?!0(?:\.0*)?\s*(?:,|$))[\d.]+)?\s*(?:,|$)/i.test(req.headers['accept-encoding'] || '');
     const etag = '"' + (isHockey ? (download ? portableHash : hockeyHash) : isPreview ? previewHash : hash) + (gzip ? '-gz' : '') + '"';
-    res.setHeader('Cache-Control', 'no-cache');
+    res.setHeader('Cache-Control', 'no-store, must-revalidate');
     res.setHeader('Vary', 'Accept-Encoding');
     res.setHeader('ETag', etag);
     if (req.headers['if-none-match'] === etag && !download) { res.writeHead(304); res.end(); return; }

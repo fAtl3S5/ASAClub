@@ -654,6 +654,7 @@ export function Live({
   speed,
   accelerate,
   blocked,
+  friendly = false,
 }: {
   s: State;
   commit: (fn: (v: State) => void) => void;
@@ -662,13 +663,14 @@ export function Live({
   speed: number;
   accelerate: () => void;
   blocked: boolean;
+  friendly?: boolean;
 }) {
   const m = s.match!,
     p = m.events[m.events.length - 1],
     phase = m.gate;
   const [auto, enable] = useState(() => {
     try {
-      return localStorage.getItem('asa.ice.auto') === '1';
+      return friendly || localStorage.getItem('asa.ice.auto') === '1';
     } catch {
       return false;
     }
@@ -769,7 +771,7 @@ export function Live({
               enable(next);
               if (next && paused) pause();
               try {
-                localStorage.setItem('asa.ice.auto', next ? '1' : '0');
+                if (!friendly) localStorage.setItem('asa.ice.auto', next ? '1' : '0');
               } catch {}
             }}
           >
@@ -847,7 +849,18 @@ export function Live({
           </div>
           {!phase && <Pressure events={m.events} />}
           {phase === 'over' ? (
-            <button className="zb-main" onClick={() => commit(settle)}>
+            <button
+              className="zb-main"
+              onClick={() =>
+                commit(
+                  friendly
+                    ? (v) => {
+                        if (v.match?.gate === 'over') v.phase = 'result';
+                      }
+                    : settle,
+                )
+              }
+            >
               К итогам матча <Goal />
             </button>
           ) : phase && !thinking ? (
@@ -941,7 +954,7 @@ export function Live({
       {!phase && (
         <details className="zb-box">
           <summary>Скамейка · звено {m.line || 1}</summary>
-          {!s.career && s.origin && <p>Установка · {instruction(s).task}</p>}
+          {!friendly && !s.career && s.origin && <p>Установка · {instruction(s).task}</p>}
           <p>Чем короче скамейка, тем больше смен у лидеров и выше расход сил.</p>
           <div className="zb-group">
             {(['short', 'rotate', 'deep'] as const).map((x, i) => (

@@ -30,7 +30,11 @@ const close = (server) =>
       '--disable-dev-shm-usage',
       '--no-zygote',
       '--single-process',
-      ...(process.env.TEST_CITY_WEBGL === '1' ? [] : ['--disable-webgl']),
+      ...(process.env.TEST_ICE_ENTRY
+        ? ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']
+        : process.env.TEST_CITY_WEBGL === '1'
+          ? []
+          : ['--disable-webgl']),
     ],
   });
   const errors = [],
@@ -181,6 +185,77 @@ const close = (server) =>
       await frame.locator('.zb-title').waitFor();
       await page.waitForTimeout(1200);
       await snap('embedded');
+      if (process.env.TEST_ICE_ENTRY) {
+        page.setDefaultTimeout(16000);
+        const launch = page.getByRole('button', { name: 'Быстрый матч', exact: true });
+        const ready = async () => {
+          await frame.locator('.ice-stage.showing canvas[data-ice=ready]').waitFor();
+          assert.equal(
+            await frame.locator('.ice-stage .ice-diagram').evaluate((el) => getComputedStyle(el).opacity),
+            '0',
+          );
+          assert.equal(
+            await frame.locator('.ice-stage .ice-world').evaluate((el) => getComputedStyle(el).position),
+            'absolute',
+          );
+        };
+        const leave = () => frame.getByRole('button', { name: 'Выйти из быстрого матча' }).click();
+        const checkpoint = () => page.evaluate(() => localStorage.getItem('asa.hm.board.v1:999000001'));
+        const before = await checkpoint();
+        await launch.click();
+        await ready();
+        await snap('quick-entry');
+        await frame.getByRole('button', { name: 'Камера · Эфир' }).click();
+        await frame.getByRole('button', { name: 'Камера · У борта' }).waitFor();
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await frame.getByText('Включить 3D на этот матч').waitFor();
+        assert.equal(await frame.locator('.ice-stage.showing').count(), 0);
+        await frame.getByText('Включить 3D на этот матч').click();
+        await ready();
+        await page.emulateMedia({ reducedMotion: 'no-preference' });
+        await leave();
+        await frame.locator('.zb-title').waitFor();
+        assert.equal(await checkpoint(), before);
+        Object.assign(club, { created: true, name: 'Вымпел', city: 'Омск' });
+        await page.evaluate(() => {
+          const key = 'asa-club-telegram-v1:999000001';
+          const s = JSON.parse(localStorage.getItem(key));
+          s.access.plan = 'full';
+          s.started = true;
+          localStorage.setItem(key, JSON.stringify(s));
+        });
+        await page.goto(gameBase + '/?nav=full#4');
+        await page.locator('#bottom-nav [data-value="16"]').click();
+        await frame.locator('.asa-daily').waitFor();
+        await snap('club-ice');
+        await page.locator('.club-ice-strip [data-action="ice-career"]').click();
+        await frame.locator('.zb-title').waitFor();
+        await page.goto(gameBase + '/?asaIce=1');
+        await ready();
+        await frame.getByText('Вымпел', { exact: false }).first().waitFor();
+        await snap('quick-team');
+        for (const n of ['1×', '2×', '4×']) await click(n);
+        await frame.getByText('К итогам матча', { exact: true }).waitFor({ timeout: 90000 });
+        await click('К итогам матча');
+        await frame.locator('.zb-cinema > .zb-row').first().click();
+        await ready();
+        await snap('friendly-replay');
+        await click('Ещё матч');
+        await frame.locator('.zb-live').waitFor();
+        await ready();
+        await frame.getByRole('button', { name: 'Автотренер' }).click();
+        assert.equal(
+          await frame.getByRole('button', { name: 'Автотренер' }).getAttribute('aria-pressed'),
+          'false',
+        );
+        await leave();
+        await frame.locator('.asa-daily').waitFor();
+        assert.equal(await checkpoint(), before);
+        assert.equal(writes, 0);
+        assert.deepEqual(errors, []);
+        console.log('PASS · free and full Club entries, own team, direct URL, auto, replay, no writes');
+        return;
+      }
       let outage = false;
       await page.route('**/api/club/season', async (route) => {
         if (!outage && route.request().method() === 'PUT') {

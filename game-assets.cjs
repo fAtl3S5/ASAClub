@@ -33,7 +33,7 @@ function createGameAssets(root) {
     const etag=gzip?file.etag.replace('"','"gz-'):file.etag;
     res.setHeader('Content-Type',file.type);
     res.setHeader('ETag',etag); res.setHeader('Vary','Accept-Encoding');
-    res.setHeader('Cache-Control',file.type.startsWith('text/html')?'no-cache':'public, max-age=3600');
+    res.setHeader('Cache-Control',(file.type.startsWith('text/html')||pathname==='/game/club-host.js')?'no-store, must-revalidate':'public, max-age=3600');
     if (req.headers['if-none-match'] === etag) { res.writeHead(304); res.end(); return true; }
     if(gzip)res.setHeader('Content-Encoding','gzip');
     res.setHeader('Content-Length',gzip?file.compressed.length:file.size);

@@ -41,7 +41,7 @@ import './text-fixes.css';
 import './brand.css';
 import './home-polish.css';
 import './ui-polish.css';
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import Navigation from './components/Navigation';
 import SoonPage from './pages/SoonPage';
@@ -130,8 +130,39 @@ function ManagerRedirect() {
 import MemberGate from './components/membership/MemberGate';
 import CoinFlight from './components/CoinFlight';
 
+const Friendly = lazy(() => import('./season/Friendly'));
+
+// Let the Club host use its own navigation bar. Never cover an active match with launch buttons.
+function useClubRoute() {
+  const { pathname, search } = useLocation();
+  useEffect(() => {
+    if (window === window.parent) return;
+    let last = '';
+    const tab = new URLSearchParams(search).get('tab');
+    const notify = () => {
+      const season = !!document.querySelector('.zb');
+      const home = (pathname === '/play' || pathname === '/cardgame') &&
+        !document.querySelector('.zb-live,.zb-overlay,.zb-review,.hm6m-stage,.hut-campus-canvas') &&
+        (!tab || tab === 'play');
+      const key = [home, season].join('.');
+      if (key === last) return;
+      last = key;
+      window.parent.postMessage({type:'asa-game-route', home, season},location.origin);
+    };
+    notify();
+    if (pathname !== '/play' && pathname !== '/cardgame') return;
+    let pending = 0;
+    const observer = new MutationObserver(() => {
+      if (!pending) pending = requestAnimationFrame(() => { pending = 0; notify(); });
+    });
+    observer.observe(document.body, {childList:true,subtree:true});
+    return () => { observer.disconnect(); cancelAnimationFrame(pending); };
+  }, [pathname, search]);
+}
 export default function App() {
   const { pathname } = useLocation();
+  useClubRoute();
+  if (pathname === '/play/ice') return <Suspense fallback={<BrandLoading label="Готовим лёд" />}><Friendly /></Suspense>;
   const iceBackdrop = ['/', '/home', '/form', '/routine', '/functions', '/recovery', '/health/daily', '/health/cardio', '/health/pain'].includes(pathname) || pathname.startsWith('/functions/');
   const ambient = ['/', '/home', '/functions', '/shop', '/asa-ai'].includes(pathname) || pathname.startsWith('/functions/');
   const sportPage = ['/', '/home', '/form', '/functions', '/asa-ai', '/recovery', '/mobility', '/habits', '/nutrition', '/food', '/strength', '/bodyfat', '/manager', '/team', '/cardgame', '/cases', '/battles', '/club-base', '/locker', '/house', '/shop', '/books', '/films', '/materials', '/crystals'].includes(pathname) || ['/functions/', '/health/', '/play', '/chess', '/stats'].some(prefix => pathname.startsWith(prefix));
