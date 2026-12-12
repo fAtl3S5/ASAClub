@@ -253,10 +253,10 @@ function academyMaterialView(id) {
     <div class="card"><p class="subtitle">${esc(card.summary || 'Материал академии ASA.')}</p>
       <div class="stat-line"><div><b>Формат</b><small>${esc(academyMediaBadge(card))}</small></div><span>${esc(card.level)} · ${esc(card.use || '—')}</span></div>
       <div class="stat-line"><div><b>Амплуа</b><small>${esc(card.position || 'все')}</small></div><span>${esc(card.sourceSection || card.catalogType || '')}</span></div>
-      ${card.mediaPath ? `<video class="academy-video" controls playsinline src="/media/${esc(card.mediaPath)}"></video>` : `<div class="banner warn">${icon('info', 17)} Текст и метаданные уже в Club. Видеофайл появится после выгрузки медиа из Telegram (сейчас в JSON только ссылки).</div>`}
+      ${card.mediaPath ? `<video class="academy-video" controls playsinline src="/media/${esc(card.mediaPath)}"></video>` : `<div class="banner warn">${icon('info', 17)} Полный материал пока не опубликован в Club. Сейчас доступно описание; карточку можно сохранить.</div>`}
       ${canComplete ? (academyTaskDone(day) ? `<div class="banner">${icon('check', 17)} Задание дня выполнено</div>` : actionBtn('Отметить выполнение · +10 XP', 'academy-complete', '', day)) : ''}
       ${actionBtn(a.saved.includes(card.id) ? 'Убрать из сохранённых' : 'Сохранить материал', 'academy-save-card', 'secondary wide', String(card.id))}
-      ${card.telegram ? `<a class="link-inline" href="${esc(card.telegram)}" target="_blank" rel="noopener">Открыть исходный пост в Telegram</a>` : ''}
+
     </div>${goBtn('К материалам', 'library', 'secondary wide')}`);
 }
 function academyLibrary(saved = false) {
@@ -309,7 +309,6 @@ const academyAction = handleAction;
 handleAction = async function (action, value, element) {
   const a = ensureAcademy();
   if (action === 'go' && value === 'diagnose') { a.openTest = null; persist(); }
-  if (action === 'go' && value === '8') { navigate('4'); return; }
   if (action === 'academy-test') { a.openTest = value; persist(); navigate('diagnose'); return; }
   if (action === 'academy-open') {
     if (!value) return;
@@ -396,5 +395,4 @@ render = function () {
 };
 
 ensureAcademy();
-if (current === '8' || current === '10') current = '4';
 render();

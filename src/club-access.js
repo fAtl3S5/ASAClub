@@ -46,11 +46,8 @@ function accessClubScreens() {
   return new Set(['4', '4a', '5', 'welcome', 'diagnose', 'material-week', 'material-card', 'library', 'saved', 'locker', '13', '11', '12', 'xp', 'streak', 'notes', 'settings', 'profile', '1', '2', '6', '7', '8', '9', '10']);
 }
 function accessApplyTabs() {
-  if (accessIsGameOnly()) {
-    productTabs = [['16', 'game', 'ASA Game'], ['subscription', 'shield', 'Доступ']];
-  } else {
-    productTabs = [['4', 'sun', 'Сегодня'], ['library', 'layers', 'Материалы'], ['locker', 'chat', 'Раздевалка'], ['16', 'game', 'ASA Game']];
-  }
+  // Keep navigation stable across tiers; the existing access gate explains locked screens.
+  productTabs = [['4', 'sun', 'Сегодня'], ['8', 'route', 'Маршрут'], ['library', 'layers', 'Материалы'], ['16', 'game', 'ASA Game']];
 }
 function accessProductActive() {
   if (accessIsGameOnly()) {
@@ -150,14 +147,14 @@ function accessRewardsCard() {
   const synced = access.gameSync.checkins[day];
   const pending = accessPendingCount();
   if (!accessAllowsGame()) {
-    return `<div class="card access-rewards"><div class="eyebrow">ASA GAME</div><h3>Награды ждут подписку</h3><p class="subtitle">После оплаты XP и ачивки из Club начнут попадать в игру.</p>${goBtn('Выбрать доступ', 'subscription', 'secondary wide')}</div>`;
+    return `<div class="card access-rewards"><div class="eyebrow">ASA GAME</div><h3>Награды ждут подписку</h3><p class="subtitle">Club XP остаётся в личном прогрессе. Игровые награды за чек-ин рассчитывает ASA Game.</p>${goBtn('Выбрать доступ', 'subscription', 'secondary wide')}</div>`;
   }
   return `<div class="card access-rewards">
     <div class="row spread"><div class="eyebrow">ASA GAME · НАГРАДЫ</div>${pill(synced?.ok ? 'Чек-ин в игре' : pending ? 'Ждёт синхронизации' : 'Готово к игре', 'blue')}</div>
-    <h3>${synced?.ok ? `+${synced.xp || 0} XP ушли в игру` : 'Работа в Club кормит ASA Game'}</h3>
+    <h3>${synced?.ok ? `+${synced.xp || 0} XP ушли в игру` : 'Мониторинг и ASA Game'}</h3>
     <p class="subtitle">${synced?.ok
       ? 'Утренний мониторинг уже засчитан игровым чек-ином. Открой ASA Game — прогресс и кейсы ждут.'
-      : 'Сохрани утренний мониторинг — Club отправит дневной чек-ин в ASA Game и начислит игровой XP.'}</p>
+      : 'Сохрани утренний мониторинг — Club попробует передать дневной чек-ин в ASA Game. Игровую награду подтверждает сервер игры.'}</p>
     <div class="access-reward-actions">
       ${goBtn(accessIsGameOnly() ? 'Открыть менеджер' : 'Открыть ASA Game', '16', 'primary wide')}
       ${pending ? actionBtn('Повторить синхронизацию', 'access-sync-now', 'link-inline') : ''}

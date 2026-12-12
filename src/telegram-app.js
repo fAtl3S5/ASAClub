@@ -14,7 +14,7 @@ if (asaTelegram.user) {
     handleAction('back', '', null);
   });
   const telegramModal = modal, telegramCloseModal = closeModal;
-  modal = function (html) { telegramModal(html); telegramWebApp.BackButton.show(); };
+  modal = function (html, kind) { telegramModal(html, kind); telegramWebApp.BackButton.show(); };
   closeModal = function () {
     telegramCloseModal();
     if (productTabs.some(tab => tab[0] === current) || current === 'welcome') telegramWebApp.BackButton.hide();
