@@ -1,3 +1,4 @@
+import { homeIce, traits, lineForm, rinkRoles, type Traits, type Venue } from './venue';
 import { instruction } from './brief';
 import type { Night } from './after';
 import type { Career } from './career';
@@ -35,7 +36,7 @@ export const labels = {
 };
 export type Metrics = Record<keyof typeof labels, number>;
 export type Changes = Partial<Metrics>;
-export type Skater = { name: string; power: number; role: 'F' | 'D' | 'G'; id: string };
+export type Skater = { traits?: Traits; name: string; power: number; role: 'F' | 'D' | 'G'; id: string };
 export type Member = Skater & { goals: number; assists: number; saves: number; shifts: number; plus: number };
 export type Strategy = 'press' | 'even' | 'counter';
 export const tactics = { press: 'Прессинг', even: 'Баланс', counter: 'Откат' };
@@ -65,6 +66,7 @@ export type Play = {
   note: string;
 };
 export type Match = {
+  venue?: Venue;
   tick: number;
   us: number;
   them: number;
@@ -91,6 +93,7 @@ export type Match = {
   penalties?: [number, number];
 };
 export type Result = {
+  venue?: Venue;
   order?: boolean;
   vs: number;
   us: number;
@@ -334,16 +337,18 @@ export const plan = (s: State): Strategy =>
     : (['even', 'press', 'counter'] as const)[(opponent(s) + s.week + (s.career?.year || 0)) % 3];
 export const counter: Record<Strategy, Strategy> = { press: 'counter', counter: 'even', even: 'press' };
 export const skill = (s: State, id: string) => s.skills.includes(id);
-export function faceoff(s: State, tactic: Strategy) {
+export function faceoff(s: State, tactic: Strategy, city?: Venue) {
   if (s.phase !== 'office' || s.career?.summer) return;
   s.phase = 'live';
+  const venue = homeIce(s, city);
   s.match = {
+    venue,
     tick: 0,
     us: 0,
     them: 0,
     shots: 0,
     against: 0,
-    energy: s.stats.legs,
+    energy: limit(s.stats.legs + venue.fresh),
     edge: s.week === 12 && has(s, 'flank') ? 8 : s.week === 5 && has(s, 'work') ? 5 : 0,
     tactic,
     pulled: false,
@@ -440,15 +445,20 @@ export function shift(s: State) {
   const size = m.wave || m.mode === 'short' ? 1 : deep ? 4 : 2;
   const unit = play || m.pulled ? 0 : (t - 1) % size;
   m.line = unit + 1;
-  const indices = [
-    [0, 1, 2, 3, 4],
-    [6, 7, 8, 9, 10],
-    [12, 13, 14, 15, 16],
-    [17, 18, 19, 3, 4],
-  ][unit];
+  const indices = rinkRoles[unit];
+  const control = lineForm(
+    indices.map((i) => s.crew[i]),
+    t >= 55,
+  ).discipline;
+  const venue = m.venue;
   let call = '';
-  if (c && !m.penalty && t < 58 && random(s) < (press ? 0.093 : 0.064)) {
-    m.penalty = random(s) < (press ? 0.56 : 0.46) ? -2 : 2;
+  if (
+    !m.penalty &&
+    t < 58 &&
+    !play &&
+    (c ? random(s) < (press ? 0.093 : 0.064) : !!s.origin && (s.seed >>> 9) % 41 === 0)
+  ) {
+    m.penalty = random(s) < (press ? 0.56 : 0.46) - control ? -2 : 2;
     m.penalties ??= [0, 0];
     m.penalties[m.penalty < 0 ? 0 : 1] += 2;
     call = m.penalty > 0 ? 'Большинство · ' : 'Меньшинство · ';
@@ -464,6 +474,7 @@ export function shift(s: State) {
   const goalie = s.crew[5],
     line = indices.slice(0, advantage < 0 ? 4 : 5).map((i) => s.crew[i]);
   if (extra) line.push(extra);
+  const form = lineForm(line, t >= 55);
   line.forEach((p) => p.shifts++);
   const strength = line.reduce((a, p) => a + p.power, 0) / line.length;
   const tilt = counter[m.rival] === m.tactic ? 5 : m.rival === m.tactic ? 0 : -4;
@@ -478,6 +489,8 @@ export function shift(s: State) {
         ? 4
         : 0);
   const edge =
+    (venue ? venue.attack * 0.44 + venue.defense * 0.51 : 0) +
+    form.possession +
     advantage * 15 +
     coaching +
     (inForm ? 2 : 0) +
@@ -511,13 +524,20 @@ export function shift(s: State) {
   const rate = home
     ? (play?.open ? 0.085 : 0) +
       attack +
+      form.finish +
+      (venue?.attack || 0) * 0.0014 +
       Math.max(0, advantage) * 0.055 +
       0.061 +
       (strength - 68) * 0.0016 +
       a.bond / 3500
     : m.pulled
       ? 0.62
-      : Math.max(0, -advantage) * 0.055 + 0.098 - (goalie.power - 70) * 0.0014;
+      : Math.max(0, -advantage) * 0.055 +
+        0.098 -
+        (goalie.power - 70) * 0.0014 -
+        (traits(goalie).reflex - goalie.power) * 0.0006 -
+        (venue?.goalie || 0) * 0.002 -
+        (venue?.defense || 0) * 0.0008;
   const goal =
     shot && (t === 66 || random(s) < limit(rate + (press ? 0.014 : 0) + (t > 60 ? 0.14 : 0), 0.035, 0.85));
   const onIce = home ? line.length : advantage > 0 ? 4 : 5;
@@ -593,6 +613,7 @@ export function shift(s: State) {
   if (goal) m.pulled = false;
   m.energy = limit(
     m.energy +
+      form.fatigue +
       (deep ? 0.23 : 0) -
       (m.mode === 'short' ? 0.36 : 0) -
       (c?.coach === 0 && press ? 0.12 : 0) -
@@ -637,6 +658,7 @@ export function settle(s: State) {
   const win = m.us > m.them;
   const order = s.origin && !s.career ? instruction(s).met(m) : undefined;
   s.history.push({
+    ...(m.venue ? { venue: m.venue } : {}),
     ...(order === undefined ? {} : { order }),
     vs: m.face,
     us: m.us,
@@ -697,22 +719,36 @@ export function settle(s: State) {
   s.phase = 'result';
 }
 
-export function simulate(s: State, tactic: Strategy) {
+// Autoplay and quick simulation must make the same decisions from the same state.
+export function benchPlan(m: Match) {
+  if (m.gate === 'rush') {
+    const lane = freeLane(m);
+    return { id: lane, caption: ['Открыт левый край', 'Есть ход через центр', 'Открыт правый край'][lane] };
+  }
+  if (m.gate === 'last') {
+    if (m.us >= m.them) return { id: 0, caption: 'Держим схему' };
+    if (m.them - m.us === 1) return { id: 1, caption: 'Снимаем вратаря' };
+    return m.energy > 23
+      ? { id: 2, caption: 'Первая тройка через смену' }
+      : { id: 0, caption: 'Сохраняем силы' };
+  }
+  if (m.energy < 53) return { id: 0, caption: 'Даём пятёркам отдых' };
+  if (m.them > m.us && m.tactic === counter[m.rival]) return { id: 1, caption: 'Укорачиваем скамейку' };
+  return { id: 2, caption: 'Играем по схеме «' + tactics[counter[m.rival]] + '»' };
+}
+export function coachShift(s: State) {
+  const m = s.match;
+  if (s.phase !== 'live' || !m?.gate || m.gate === 'over') return;
+  const move = benchPlan(m);
+  if (m.gate === 'rush') drawRush(s, move.id as Lane);
+  else respond(s, move.id);
+}
+export function simulate(s: State, tactic: Strategy, city?: Venue) {
   if (s.phase !== 'office' || s.career?.summer) return;
-  faceoff(s, tactic);
+  faceoff(s, tactic, city);
   const m = s.match!;
   for (let n = 0; n < 70 && m.gate !== 'over'; n++) {
-    if (m.gate)
-      respond(
-        s,
-        m.gate === 'last' && m.us < m.them
-          ? 1
-          : m.gate === 'break' && m.energy < 55
-            ? 0
-            : m.gate === 'break'
-              ? 2
-              : 0,
-      );
+    if (m.gate) coachShift(s);
     shift(s);
   }
   settle(s);

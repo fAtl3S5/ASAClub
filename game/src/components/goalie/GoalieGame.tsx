@@ -1,3 +1,4 @@
+import { useDrill } from '../../games/useDrill';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -83,6 +84,8 @@ export default function GoalieGame({ side }: { side: Side }) {
   const cfg = LEVELS.find(l => l.id === level) ?? LEVELS[1];
   const cfgRef = useRef(cfg); cfgRef.current = cfg;
   const [phase, setPhaseUi] = useState<Phase>('idle');
+  const shots=useRef<(Shot & {outcome: Outcome})[]>([]);
+  const retry=useRef<Shot[]>([]);
   const [results, setResultsState] = useState<Outcome[]>([]);
   const resultsRef = useRef<Outcome[]>([]);
   const setResults = (next: Outcome[] | ((r: Outcome[]) => Outcome[])) => {
@@ -264,6 +267,7 @@ export default function GoalieGame({ side }: { side: Side }) {
     s.mark = { x: markAt.x, y: markAt.y }; s.markTone = tone; s.markT0 = now;
     if (v.part) s.flash = { part: v.part, t0: now, color: TONE_COLOR[tone] };
     setLabel({ word: v.word, tone, x: markAt.x, y: markAt.y, key: now });
+    shots.current.push({...shot,outcome:v.outcome});
     setResults(r => [...r, v.outcome]);
     s.n += 1;
     // sound and touch
@@ -340,7 +344,7 @@ export default function GoalieGame({ side }: { side: Side }) {
   // ---- «Вратарь»: a series of shots -----------------------------------------------------------------------------------
   function startShot() {
     const s = sim.current;
-    const f = forced.current.shots.shift();
+    const f = forced.current.shots.shift() ?? retry.current.shift() as (Shot & {gx?:number;drop?:number})|undefined;
     const shot = f ? { x0: f.x0, tx: f.tx, ty: f.ty, ms: 0 } : goalieShot(s.n);
     shot.ms = goalieFlight(s.n, cfgRef.current.id);
     if (f && f.gx !== undefined) { s.tgtX = f.gx; s.dropTgt = f.drop ?? 0; setDropped((f.drop ?? 0) > 0.5); }
@@ -355,7 +359,9 @@ export default function GoalieGame({ side }: { side: Side }) {
     setPhase('wind');
     kick();
   }
-  function begin() {
+  function begin(repeat=false) {
+    retry.current=repeat?shots.current.filter(s=>s.outcome==='goal'):[];
+    shots.current=[];
     const s = sim.current;
     s.n = 0; setResults([]); setLabel(null);
     if (isGoalie) startShot(); else next();
@@ -584,6 +590,7 @@ export default function GoalieGame({ side }: { side: Side }) {
 
   // ---- view -----------------------------------------------------------------------------------------------------------
   const done = phase === 'done';
+  useDrill(isGoalie?'goalie':'penalty',done);
   const playing = phase !== 'idle' && phase !== 'done';
   const shotNo = Math.min(results.length + (phase === 'idle' || done ? 0 : phase === 'wind' || phase === 'fly' ? 1 : 0), total);
   const flightNow = goalieFlight(Math.min(results.length, GOALIE_SHOTS - 1), level);
@@ -617,7 +624,7 @@ export default function GoalieGame({ side }: { side: Side }) {
     <div className="g8-difficulty-caption"><span>{isGoalie ? 'Сложность бросков' : 'Уровень соперника'}</span><span>Рекорд: <b>{best} / {total}</b></span></div>
     <div className="g8-row2 g8-levels" role="group" aria-label="Сложность">
       {LEVELS.map(l => <button key={l.id} type="button" aria-pressed={level === l.id} disabled={playing || (!isGoalie && results.length > 0 && !done)}
-        onClick={() => { setLevel(l.id); sim.current = freshSim(); setResults([]); setLabel(null); setDropped(false); setPhase('idle'); kick(); }}>{l.label}<small>{isGoalie ? l.id === 'easy' ? 'Больше времени' : l.id === 'normal' ? 'Быстрая реакция' : 'Предельный темп' : l.id === 'easy' ? 'Учись попадать' : l.id === 'normal' ? 'Точные броски' : 'Ищи свободный угол'}</small></button>)}
+        onClick={() => { setLevel(l.id); shots.current=[]; retry.current=[]; sim.current = freshSim(); setResults([]); setLabel(null); setDropped(false); setPhase('idle'); kick(); }}>{l.label}<small>{isGoalie ? l.id === 'easy' ? 'Больше времени' : l.id === 'normal' ? 'Быстрая реакция' : 'Предельный темп' : l.id === 'easy' ? 'Учись попадать' : l.id === 'normal' ? 'Точные броски' : 'Ищи свободный угол'}</small></button>)}
     </div>
     {isGoalie
       ? <div className="g8-row2">
@@ -648,22 +655,23 @@ export default function GoalieGame({ side }: { side: Side }) {
         <span className="g8-final-sub">{isGoalie
           ? `Уровень ${cfg.label}. Пропущено: ${total - score}. Рекорд ${best}.`
           : `${score} ${plural(score)} · уровень ${cfg.label}. Рекорд ${best} из ${total}.`}</span>
+        <ShotMap shots={shots.current} goalie={isGoalie}/>
         <div className="g8-final-actions">
-          <button type="button" className="g8-btn is-main" onClick={begin}>Ещё серия</button>
+          <button type="button" className="g8-btn is-main" onClick={()=>begin()}>Ещё серия</button>
           <button type="button" className="g8-btn" onClick={() => switchTo(isGoalie ? 'shootout' : 'goalie')}>{isGoalie ? 'Теперь бросай сам' : 'Теперь в ворота'}</button>
         </div>
       </div>}
     </div>
 
     <div className="g8-below" ref={belowRef}>
-      {isGoalie
+      {done&&isGoalie&&score<total?<button type="button" className="g8-btn is-main" onClick={()=>begin(true)}>Начать с пропущенных · {total-score}</button>:isGoalie
         ? (playing
           ? <div className="g8-actions is-3">
             <button type="button" className="g8-btn" onClick={() => lunge(-1)} aria-label="Рывок влево"><ChevronLeft size={18} aria-hidden="true" />Рывок</button>
             <button type="button" className="g8-btn is-main" aria-pressed={dropped} onClick={() => setDrop(!dropped)}>{dropped ? 'Встать' : 'Баттерфляй'}</button>
             <button type="button" className="g8-btn" onClick={() => lunge(1)} aria-label="Рывок вправо">Рывок<ChevronRight size={18} aria-hidden="true" /></button>
           </div>
-          : <div className="g8-actions" style={done ? { visibility: 'hidden' } : undefined}><button type="button" className="g8-btn is-main is-wide" onClick={begin} disabled={done}>Начать серию</button></div>)
+          : <div className="g8-actions" style={done ? { visibility: 'hidden' } : undefined}><button type="button" className="g8-btn is-main is-wide" onClick={()=>begin()} disabled={done}>Начать серию</button></div>)
         : <div className="g8-actions">
           <button type="button" className="g8-btn" disabled={phase !== 'idle'} onClick={() => quick('low')}>Бросок под щиток</button>
           <button type="button" className="g8-btn is-main" disabled={phase !== 'idle'} onClick={() => quick('top')}>Бросок в «паутину»</button>
@@ -673,4 +681,24 @@ export default function GoalieGame({ side }: { side: Side }) {
         : 'Можно просто коснуться точки в воротах. Без XP и монет.'}</p>
     </div>
   </section>;
+}
+
+function ShotMap({shots,goalie}:{shots:(Shot&{outcome:Outcome})[];goalie:boolean}){
+ const counts=[0,0,0,0,0,0]
+ let wide=0
+ const nodes=shots.map(({tx,ty,outcome},i)=>{
+ const ok=goalie?outcome!=='goal':outcome==='goal'
+ if(!ok){
+ if(outcome==='miss'||outcome==='post')wide++
+ else counts[(ty<BAR_Y*.5?3:0)+(tx<-POST_X/3?0:tx>POST_X/3?2:1)]++
+ }
+ return <circle key={i} cx={clamp(tx,-103,103)} cy={clamp(BAR_Y-ty,-9,132)} r="6" fill={ok?'#34efdf':'#ff926f'} stroke="#051a32" strokeWidth="2" style={{animationDelay:i*36+'ms'}}/>
+ })
+ const n=Math.max(...counts)
+ const zone=['слева вверху','вверху по центру','справа вверху','слева внизу','внизу по центру','справа внизу'][counts.indexOf(n)]
+ const tip=wide&&wide>=n?'Мимо и в каркас — '+wide+'. Целься чуть ближе к центру.':n?(goalie?'Прикрой зону ':'Попробуй сменить угол. Сейвы ')+zone+' ('+n+').':'Чистая серия. Попробуй уровень выше.'
+ return <div className="g8-map"><svg viewBox="-110 -16 220 157" aria-label="Карта бросков" role="img">
+ <path d="M-94 125V0H94V125" fill="#183654" stroke="#ff6b67" strokeWidth="5"/>
+ <path d="M-94 62H94M-31 0V125M31 0V125" stroke="#7397af" strokeWidth="2" strokeDasharray="5 4"/>{nodes}
+ </svg><span><b>Карта бросков</b>{tip}</span></div>
 }

@@ -56,3 +56,6 @@
   background: #ff4b3e;
 }
 .hm6-stage.is-replay .hm6-stage__replay { opacity: 1; }
+
+.hm6-stage-slot > button.asa-ice-camera { position:absolute; z-index:6; bottom:6px; right:8px; display:flex; align-items:center; min-height:36px; padding:6px 12px; color:#fafcff; background:#06172be3; border:1px solid #3c718d; border-radius:12px; font:700 12px Manrope,sans-serif; }
+.hm6-stage[data-webgl=fallback] + .asa-ice-camera { display:none; }

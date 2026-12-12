@@ -1,3 +1,4 @@
+import { useDrill } from '../games/useDrill';
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Lightbulb, RotateCcw, Trophy } from 'lucide-react';
 import HutGameHead, { HutResult } from '../components/HutGameHead';
@@ -29,6 +30,7 @@ export default function Hangman() {
   const won = letters.every(l => tried.has(l) || !/[а-я]/.test(l));
   const lost = misses >= MAX;
   const over = won || lost;
+  useDrill('hangman', over);
 
   useEffect(() => {
     if (!over) return;

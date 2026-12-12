@@ -1,3 +1,4 @@
+import { useDrill } from '../games/useDrill';
 import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { RotateCcw, RotateCw, Shuffle, Trash2, Crosshair, Ship, X, Circle, Anchor, Bot, Users, UsersRound } from 'lucide-react';
@@ -64,6 +65,7 @@ function SeaBattleTraining({ modeSwitch }: { modeSwitch: ReactNode }) {
   const [resetOpen, setResetOpen] = useState(false);
   const setup = state.phase === 'setup';
   const ended = state.phase === 'win' || state.phase === 'loss';
+  useDrill('seabattle', ended);
   const visibleEnemy = useMemo(() => {
     if (ended) return state.enemy;
     const knownSunk = new Set(state.playerShots.filter(shot => shot.outcome === 'sunk').flatMap(shot => (shot.sunkCells ?? []).map(key)));

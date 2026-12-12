@@ -1,3 +1,4 @@
+import { useDrill } from '../games/useDrill';
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Eraser, Lightbulb, Pencil, RotateCcw, Trophy, Undo2 } from 'lucide-react';
 import HutGameHead, { HutResult } from '../components/HutGameHead';
@@ -88,6 +89,7 @@ export default function Sudoku() {
   const solved = cells.every((v, i) => v === game.solution[i]);
   const lost = mistakes >= 3;
   const over = solved || lost;
+  useDrill('sudoku', over);
 
   useEffect(() => { try { localStorage.setItem('asa.sudoku.level', level); } catch { /* ok */ } }, [level]);
   useEffect(() => { if (over) return; const t = window.setInterval(() => setSeconds(s => s + 1), 1000); return () => window.clearInterval(t); }, [over]);

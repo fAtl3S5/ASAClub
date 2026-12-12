@@ -1,3 +1,4 @@
+import { useDrill } from '../games/useDrill';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Pause, Play, RotateCcw, Trophy } from 'lucide-react';
 import HutGameHead, { HutResult } from '../components/HutGameHead';
@@ -23,8 +24,10 @@ function AirHockeyTraining({ modeSwitch }: { modeSwitch: ReactNode }) {
   const [mode, setMode] = useState<TopControl>(savedMode);
   const local = mode === 'local';
   const [score, setScore] = useState<HockeySnapshot>({ player: 0, bot: 0, winner: null, serving: true });
+  useDrill('airhockey', !!score.winner);
   const game = useMemo(() => new AirHockeyGame(setScore, mode), []); // eslint-disable-line react-hooks/exhaustive-deps
   const fx = useMemo(() => new HockeyFx(), []);
+  const stats=useRef({hits:0,peak:0,banks:0,wall:false,side:''});
   const pausedRef = useRef(false);
   const [paused, setPaused] = useState(false);
   const [error, setError] = useState('');
@@ -57,6 +60,16 @@ function AirHockeyTraining({ modeSwitch }: { modeSwitch: ReactNode }) {
       }
       if (steps === 8) acc.current = 0; // a long hitch: drop time instead of fast-forwarding
     } else { acc.current = 0; return null; } // paused: the last frame stays exactly as it was
+    for(const event of game.events){
+      const x=stats.current;
+      if(event.kind==='paddle'){
+        x.peak=Math.max(x.peak,++x.hits); x.wall=false; x.side=event.side||'';
+      }else if(event.kind==='wall')x.wall=true;
+      else if(event.kind==='goal'){
+        if(x.wall&&x.side===event.side)x.banks++;
+        x.hits=0; x.side=''; x.wall=false;
+      }
+    }
     playEvents(game.events, fx, 'bottom');
     return renderState(game, Math.min(1, acc.current / STEP_MS));
   }, fx, setError);
@@ -77,7 +90,7 @@ function AirHockeyTraining({ modeSwitch }: { modeSwitch: ReactNode }) {
   const winner = score.winner === 'player' ? (local ? 'Победили синие' : 'Вы победили!') : score.winner === 'bot' ? (local ? 'Победили красные' : 'Победил компьютер') : '';
   const status = winner || (paused ? 'Пауза' : score.serving ? 'Подача' : `Матч до ${WIN_SCORE} голов`);
   const keyCodes = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD'];
-  function reset() { game.reset(); fx.flash = null; pause(false); canvas.current?.focus(); }
+  function reset() { stats.current={hits:0,peak:0,banks:0,wall:false,side:''}; game.reset(); fx.flash = null; pause(false); canvas.current?.focus(); }
   function chooseMode(next: TopControl) {
     setMode(next); game.control = next;
     try { localStorage.setItem('ah-mode', next); } catch { /* ok */ }
@@ -137,7 +150,7 @@ function AirHockeyTraining({ modeSwitch }: { modeSwitch: ReactNode }) {
       </div>}
       {(paused || winner) && <div className="airhockey-overlay hg-overlay">
         {winner ? <HutResult tone={local ? 'win' : score.winner === 'player' ? 'win' : 'loss'} title={local ? winner : score.winner === 'player' ? 'Победа' : 'Поражение'}
-          detail={<><Trophy size={14} aria-hidden="true" /> Итоговый счёт <b className="ah-num">{score.player} : {score.bot}</b></>}>
+          detail={<><Trophy size={14} aria-hidden="true" /> Итоговый счёт <b className="ah-num">{score.player} : {score.bot}</b> · от борта {stats.current.banks} · длиннейший розыгрыш {stats.current.peak} уд.</>}>
           <button className={`ah-btn ${score.winner === 'player' ? 'gold' : 'primary'}`} onClick={reset}><RotateCcw size={20} />Новый матч</button>
         </HutResult> : <div className="airhockey-pause">
           <Pause size={30} aria-hidden="true" />

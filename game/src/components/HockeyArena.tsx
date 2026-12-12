@@ -1,3 +1,5 @@
+import {IceReport} from '../season/IceReport';
+import {citySnapshot} from '../season/venue';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { sfx } from './HockeySound';
 import { Link, useNavigate } from 'react-router-dom';
@@ -741,6 +743,7 @@ export function ArenaBlock({ coins, onChanged }: { coins: number; onChanged?: ()
             <BaseRow icon={<Home size={20} />} name="Обычные дома" line note="В городе нажмите на дом: квартал можно снести"
               cta="Показать" onClick={openCity} />
           </ul>
+          <IceReport v={citySnapshot(arena)}/>
           <BaseHud prestige={arena.prestige} season={arena.season} bonuses={arena.bonuses} onOpenItem={openSeasonItem} />
         </>)}
         {tab === 'buildings' && (

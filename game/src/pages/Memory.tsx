@@ -1,3 +1,4 @@
+import { useDrill } from '../games/useDrill';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import HutGameHead from '../components/HutGameHead';
 import '../puzzle-games.css';
@@ -99,12 +100,14 @@ export default function Memory() {
   const size = sizeOf(sizeId);
   const [cards, setCards] = useState<Card[]>(() => deal(size.pairs));
   const [picked, setPicked] = useState<number[]>([]);
+  const [combo, chain] = useState({run:0,peak:0});
   const [tries, setTries] = useState(0);
   const [started, setStarted] = useState<number | null>(null);
   const [now, setNow] = useState(0);
   const [shake, setShake] = useState<number[]>([]);
   const [miss, setMiss] = useState<number[]>([]);
   const [win, setWin] = useState(false);
+  useDrill('memory', win);
   const [round, setRound] = useState(0);
   const [best, setBest] = useState(() => readBest(sizeId));
   const [newBest, setNewBest] = useState(false);
@@ -125,7 +128,7 @@ export default function Memory() {
 
   function newGame(next: SizeId = sizeId) {
     clearTimers(); lock.current = false;
-    setSizeId(next); setCards(deal(sizeOf(next).pairs)); setPicked([]); setTries(0); setStarted(null); setNow(0);
+    setSizeId(next); setCards(deal(sizeOf(next).pairs)); setPicked([]); setTries(0); chain({run:0,peak:0}); setStarted(null); setNow(0);
     setShake([]); setMiss([]); setWin(false); setNewBest(false); setRound(r => r + 1); setBest(readBest(next));
   }
 
@@ -143,6 +146,7 @@ export default function Memory() {
     setTries(n); setPicked([]);
     if (opened[a].face.id === opened[b].face.id) {
       const done = opened.map((x, j) => j === a || j === b ? { ...x, done: true } : x);
+      chain(x=>({run:x.run+1,peak:Math.max(x.peak,x.run+1)}));
       setCards(done);
       if (done.every(x => x.done)) {
         setNow(t);
@@ -154,6 +158,7 @@ export default function Memory() {
       }
       return;
     }
+    chain(x=>({...x,run:0}));
     setCards(opened);
     lock.current = true;
     later(() => setMiss([a, b]), 300);
@@ -182,7 +187,7 @@ export default function Memory() {
       <div className="pzg-stats" style={{ '--n': 3 } as CSSProperties}>
         <div className="pzg-stat"><span>Попытки</span><b>{tries}</b></div>
         <div className="pzg-stat"><span>Время</span><b>{fmt(elapsed)}</b></div>
-        <div className="pzg-stat"><span>Пары</span><b className="gold">{donePairs} / {size.pairs}</b></div>
+        <div className="pzg-stat"><span>{combo.run>1?'Серия ×'+combo.run:'Пары'}</span><b key={donePairs} className="gold">{donePairs} / {size.pairs}</b></div>
       </div>
 
       <div className="pzg-mm-board" data-cols={size.cols} style={{ '--cols': size.cols } as CSSProperties}>
@@ -219,7 +224,7 @@ export default function Memory() {
         <div className="pzg-overlay-in">
           <span className="pzg-rise pzg-ov-kicker">Все пары найдены</span>
           <span className="pzg-rise pzg-ov-big">{tries}</span>
-          <span className="pzg-rise pzg-ov-mid">попыток за {fmt(elapsed)}</span>
+          <span className="pzg-rise pzg-ov-mid">попыток за {fmt(elapsed)} · подряд {combo.peak}</span>
           <span className="pzg-rise pzg-ov-note">{newBest ? `Новый рекорд на поле ${size.label}` : `Рекорд на поле ${size.label}: ${best || tries} попыток`}</span>
           <button type="button" className="pzg-cta gold big" onClick={() => newGame()} autoFocus>Ещё раз</button>
         </div>

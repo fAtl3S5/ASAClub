@@ -1,3 +1,6 @@
+import { progress } from '../games/useDrill';
+import { lineup } from '../games/circuit';
+import '../games/daily.css';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, ChevronRight, Gamepad2, Gift, Lock, Sparkles, Users } from 'lucide-react';
@@ -189,6 +192,24 @@ function DrawnManagerArt() {
   );
 }
 
+function Daily(){
+ const [book,read]=useState(progress);
+ useEffect(()=>{
+   const sync=()=>read(progress());
+   const timer=setInterval(sync,30000)
+   window.addEventListener('storage',sync);document.addEventListener('visibilitychange',sync)
+   return ()=>{clearInterval(timer);window.removeEventListener('storage',sync);document.removeEventListener('visibilitychange',sync)}
+ },[])
+ const done=lineup(book.day).filter(g=>book.done.includes(g)).length
+ return <section className="asa-daily" aria-label="Три смены">
+ <header><strong>{done===3?'План выполнен':'Три смены на сегодня'}</strong><b>{done} / 3</b></header>
+ <div>{lineup(book.day).map((id,i)=>{
+ const entry=games.find(g=>g.path.endsWith('/'+id))!
+ const ready=book.done.includes(id)
+ return <Link key={id} to={entry.path} data-done={ready}><span>{ready?'✓':'0'+(i+1)}</span>{entry.title}</Link>})}</div>
+ <small>Заверши по партии в одиночном режиме. {book.streak?'Дней подряд — '+book.streak+'. ':''}Прогресс на устройстве.</small>
+ </section>
+}
 export default function Play() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -254,6 +275,7 @@ export default function Play() {
           </span>
           <ManagerArt />
         </Link>
+        <Daily />
         <SectionHead title="Быстрый матч" note="Против ИИ и атлетов" />
         <div className="hp-grid">{games.map((entry, index) => <HubTile key={entry.path} entry={entry} index={index + 1} />)}</div>
       </>}

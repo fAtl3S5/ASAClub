@@ -1,3 +1,4 @@
+import { useDrill } from '../games/useDrill';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { RotateCcw } from 'lucide-react';
 import HutGameHead from '../components/HutGameHead';
@@ -65,6 +66,7 @@ export default function TicTacToe() {
   const [first, setFirst] = useState<Mark>('X');   // who opened this game; alternates
   const [score, setScore] = useState({ X: 0, O: 0, draw: 0 });
   const [result, setResult] = useState<Result | null>(null);
+  useDrill('tictactoe', !!result);
   const [thinking, setThinking] = useState(false);
   const [round, setRound] = useState(0);
   const timer = useRef<number>(0);

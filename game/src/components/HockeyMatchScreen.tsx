@@ -103,12 +103,17 @@ function usePlayback(events: SimEvent[], running: boolean, home: boolean, me: Lo
   const [shown, setShown] = useState(0);                 // how many events the viewer has seen
   const [speed, setSpeed] = useState<1 | 2 | 4>(1);
   const [flat, setFlat] = useState(false);               // no WebGL: a timer shows the events instead
+  const [attendance, setAttendance] = useState<number>();
   const [arenaLevel, setArenaLevel] = useState<number | null>(null);
   const [base, setBase] = useState(0);                   // the arena plays events[base:], see skip()
   const slotRef = useRef<HTMLDivElement>(null);
   const eventsRef = useRef(events);
   eventsRef.current = events;
-  useEffect(() => { arenaApi.get().then(a => setArenaLevel(a.level || 1)).catch(() => setArenaLevel(1)); }, []);
+  useEffect(() => { arenaApi.get().then(a => {
+    const crowd = a.economy?.forecast?.attendance ?? a.economy?.last?.attendance;
+    if (crowd != null && a.capacity > 0) setAttendance(Math.max(0,Math.min(1,crowd/a.capacity)));
+    setArenaLevel(a.level || 1);
+  }).catch(() => setArenaLevel(1)); }, []);
   const playing = running && shown < events.length;
   useEffect(() => {
     if (!running || arenaLevel == null) return undefined;
@@ -173,7 +178,7 @@ function usePlayback(events: SimEvent[], running: boolean, home: boolean, me: Lo
     <div className={`hm6m-stage${now?.kind === 'goal' && running ? ` goal ${now.side}` : ''}`}>
       <div className="hm6-stage-slot" ref={slotRef}>
         {!flat && arenaLevel != null && (
-          <MatchStage key={base} home={looks.home} away={looks.away} mine={home ? 'home' : 'away'} from={from} arenaLevel={arenaLevel} events={feed.list as never} playing={playing} speed={speed} onEventShown={onShown} />
+          <MatchStage key={base} home={looks.home} away={looks.away} mine={home ? 'home' : 'away'} from={from} arenaLevel={arenaLevel} attendance={home ? attendance : undefined} events={feed.list as never} playing={playing} speed={speed} onEventShown={onShown} />
         )}
       </div>
       {now?.kind === 'goal' && running && <span className="hm6m-flash" key={shown}>ГОЛ!<small>{now.scorer}</small></span>}

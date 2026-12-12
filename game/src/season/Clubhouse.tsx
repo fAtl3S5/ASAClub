@@ -329,12 +329,14 @@ export function Finances({ s, commit }: Props) {
           <button
             className="zb-row"
             key={i}
-            disabled={c.facilities[i] >= 3 || s.stats.cash < (c.facilities[i] + 1) * 220}
+            disabled={(c.facilities[i] || 0) >= 3 || s.stats.cash < ((c.facilities[i] || 0) + 1) * 220}
             onClick={() => commit((v) => improve(v, i))}
           >
             <span>
-              {title} · {c.facilities[i]} / 3<small>{note}</small>
-              <small>{c.facilities[i] === 3 ? 'Построено' : money((c.facilities[i] + 1) * 220)}</small>
+              {title} · {c.facilities[i] || 0} / 3<small>{note}</small>
+              <small>
+                {(c.facilities[i] || 0) === 3 ? 'Построено' : money(((c.facilities[i] || 0) + 1) * 220)}
+              </small>
             </span>
             <ChevronRight />
           </button>

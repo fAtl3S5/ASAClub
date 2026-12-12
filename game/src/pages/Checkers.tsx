@@ -1,3 +1,4 @@
+import { useDrill } from '../games/useDrill';
 import { useEffect, useRef, useState } from 'react';
 import { Crown, RotateCcw, RefreshCw } from 'lucide-react';
 import HutGameHead, { HutResult } from '../components/HutGameHead';
@@ -71,6 +72,7 @@ function CheckersTraining({ modeSwitch }: { modeSwitch: ReactNode }) {
   const blackCount = state?.pieces.filter(p => p.color === 'black').length ?? 12;
   const thinking = busy && !!state && !error;
   const tone = state?.result === 'white' ? 'win' : state?.result === 'black' ? 'loss' : state?.result === 'draw' ? 'draw' : undefined;
+  useDrill('checkers', !!tone);
   const myTurn = !!state && !busy && !error && !state.result && state.turn === 'white';
   const turnTone = tone ?? (error ? 'alert' : myTurn ? (capture || prefix.length > 1 ? 'capture' : 'mine') : 'theirs');
   function restart() { setState(null); setPrefix([]); void load([]); }

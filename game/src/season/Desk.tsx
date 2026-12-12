@@ -1,3 +1,5 @@
+import { LocalReport, useVenue } from './IceReport';
+import { traits, type Venue } from './venue';
 import { instruction } from './brief';
 import { Dilemma, Market, Finances, Training, Museum, Summer, OfficeView } from './Clubhouse';
 import { division, medical, titles, coaches } from './career';
@@ -36,7 +38,12 @@ import {
 import { perks, points, swap, tasks, work } from './office';
 import { Crest, Replay, Schemes } from './Rink';
 
-type Props = { s: State; commit: (fn: (v: State) => void) => void; clubLink?: () => void };
+type Props = {
+  s: State;
+  venue?: () => Promise<Venue>;
+  commit: (fn: (v: State) => void) => void;
+  clubLink?: () => void;
+};
 export function Dossier({ s }: { s: State }) {
   return (
     <div className="zb-box">
@@ -187,6 +194,27 @@ function Lineup({ s, commit }: Props) {
               {p.role === 'G' ? p.saves + ' сейв.' : p.goals + ' + ' + p.assists + ' · ± ' + p.plus}
             </small>
           </button>
+          {pick === i && (
+            <div className="ice-attributes">
+              {Object.entries({
+                speed: 'Скорость',
+                skating: 'Катание',
+                strength: 'Сила',
+                shot: 'Бросок',
+                vision: 'Чтение игры',
+                reflex: 'Реакция',
+                stamina: 'Выносливость',
+                discipline: 'Дисциплина',
+                nerve: 'Хладнокровие',
+                bond: 'Химия',
+              }).map(([k, v]) => (
+                <span key={k}>
+                  {v}
+                  <b>{traits(p)[k as keyof ReturnType<typeof traits>]}</b>
+                </span>
+              ))}
+            </div>
+          )}
         </div>
       ))}
     </div>
@@ -232,7 +260,7 @@ export function Table({ s }: { s: State }) {
                   {g.order ? 'Выполнено' : 'Не выполнено'} · {instruction(s, i).task}
                 </p>
               )}
-              <Replay goals={g.clips} />
+              <Replay s={s} away={(s.career?.names || clubs)[g.vs]} venue={g.venue} goals={g.clips} />
             </details>
           ) : (
             <p key={i} className={i === s.week ? 'zb-mine' : ''}>
@@ -267,7 +295,8 @@ export function Academy({ clubLink, s }: { clubLink?: () => void; s: State }) {
     </details>
   );
 }
-export default function Desk({ s, commit, clubLink }: Props) {
+export default function Desk({ s, commit, clubLink, venue }: Props) {
+  const info = useVenue(venue);
   const [tab, setTab] = useState(0),
     [tactic, setTactic] = useState<Strategy>('even');
   const [confirm, setConfirm] = useState(false);
@@ -329,6 +358,7 @@ export default function Desk({ s, commit, clubLink }: Props) {
       {tab === 0 && c?.summer && <Summer s={s} commit={commit} />}
       {tab === 0 && !c?.summer && (
         <>
+          <LocalReport s={s} info={info} />
           {c && <Dilemma s={s} commit={commit} />}
           {brief && (
             <section className="zb-instruction">
@@ -377,7 +407,11 @@ export default function Desk({ s, commit, clubLink }: Props) {
                 </p>
                 <div className="zb-group">
                   <button onClick={() => setConfirm(false)}>В штаб</button>
-                  <button className="zb-main" onClick={() => commit((v) => faceoff(v, tactic))}>
+                  <button
+                    disabled={info.status === 'reading'}
+                    className="zb-main"
+                    onClick={() => commit((v) => faceoff(v, tactic, info.snapshot))}
+                  >
                     Играть
                   </button>
                 </div>
@@ -385,10 +419,11 @@ export default function Desk({ s, commit, clubLink }: Props) {
             ) : (
               <button
                 className="zb-main"
+                disabled={info.status === 'reading'}
                 onClick={() => {
                   askAuto(false);
                   if (s.keys.length < 2) setConfirm(true);
-                  else commit((v) => faceoff(v, tactic));
+                  else commit((v) => faceoff(v, tactic, info.snapshot));
                 }}
               >
                 Выйти на лёд <Goal size={20} />
@@ -399,7 +434,12 @@ export default function Desk({ s, commit, clubLink }: Props) {
                 <p>Штаб сам выберет решения на льду. Результат сразу войдёт в таблицу.</p>
                 <div className="zb-group">
                   <button onClick={() => askAuto(false)}>Назад</button>
-                  <button onClick={() => commit((v) => simulate(v, tactic))}>Рассчитать матч</button>
+                  <button
+                    disabled={info.status === 'reading'}
+                    onClick={() => commit((v) => simulate(v, tactic, info.snapshot))}
+                  >
+                    Рассчитать матч
+                  </button>
                 </div>
               </>
             ) : (

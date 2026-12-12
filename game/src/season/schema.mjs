@@ -5,9 +5,42 @@ const text = (v, n = 512) => typeof v === 'string' && v.length <= n;
 const num = (v, lo, hi) => Number.isFinite(v) && v >= lo && v <= hi;
 const int = (v, lo, hi) => Number.isInteger(v) && num(v, lo, hi);
 const messages = (v, n) => list(v, n) && v.every((s) => text(s, 2048));
+const venueOk = (v) =>
+  v === undefined ||
+  !!(
+    v &&
+    text(v.name, 130) &&
+    int(v.level, 1, 15) &&
+    int(v.seats, 1, 100000) &&
+    int(v.crowd, 0, v.seats) &&
+    bool(v.connected) &&
+    [v.color, v.trim].every((value) => text(value, 7) && /^#[0-9a-f]{6}$/i.test(value)) &&
+    [v.attack, v.defense, v.goalie, v.fresh].every((n) => num(n, 0, 9))
+  );
+const traitsOk = (v) =>
+  v === undefined ||
+  !!(
+    v &&
+    num(v.height, 150, 220) &&
+    num(v.weight, 50, 145) &&
+    [
+      'number',
+      'speed',
+      'skating',
+      'strength',
+      'shot',
+      'vision',
+      'reflex',
+      'stamina',
+      'discipline',
+      'nerve',
+      'bond',
+    ].every((key) => int(v[key], 1, 99))
+  );
 const player = (p) =>
   p &&
   text(p.name, 160) &&
+  traitsOk(p.traits) &&
   text(p.id, 180) &&
   /^(card:|academy-|youth-|signed-)/.test(p.id) &&
   ['F', 'D', 'G'].includes(p.role) &&
@@ -87,6 +120,7 @@ export function validState(s) {
     !s.history.every(
       (r) =>
         score(r) &&
+        venueOk(r.venue) &&
         (r.order === undefined || bool(r.order)) &&
         int(r.vs, 1, 7) &&
         list(r.clips, 66) &&
@@ -129,6 +163,7 @@ export function validState(s) {
     if (
       !score(m) ||
       !int(m.tick, 0, 66) ||
+      !venueOk(m.venue) ||
       !int(m.face, 1, 7) ||
       !list(m.events, 66) ||
       !m.events.every(event) ||
@@ -206,8 +241,8 @@ export function validState(s) {
     !messages(c.costs, 50) ||
     !messages(c.firstChoices, 400) ||
     !text(c.firstEnding) ||
-    !list(c.facilities, 3) ||
-    c.facilities.length !== 3 ||
+    !list(c.facilities, 6) ||
+    ![3, 6].includes(c.facilities.length) ||
     !c.facilities.every((k) => int(k, 0, 3))
   )
     return false;
