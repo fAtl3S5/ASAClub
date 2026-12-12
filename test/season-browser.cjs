@@ -114,6 +114,7 @@ const close = (server) =>
             level: 1,
             max_level: 5,
             capacity: 500,
+            bonuses: { items: [], total: { attack: 3, defense: 2, goalie: 1 } },
             next_cost: 200,
             ticket_income: 40,
             buildings: [],
@@ -313,6 +314,14 @@ const close = (server) =>
           }
         await click('Доверить игру штабу');
         await click('Рассчитать матч');
+        if (i === 0) {
+          await frame.locator('.zb-phone').waitFor();
+          const saved = await page.evaluate(() =>
+            JSON.parse(localStorage.getItem('asa.hm.board.v1:999000001')),
+          );
+          assert.equal(saved.history[0].venue.attack, 3);
+          assert.equal(saved.history[0].venue.name, 'Лёд ' + data.club);
+        }
         await act('.zb-phone>button');
         await act('.zb-phone>div button');
         await act('.zb-next-game');

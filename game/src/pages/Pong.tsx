@@ -1,3 +1,4 @@
+import { useDrill } from '../games/useDrill';
 import { useEffect, useRef, useState } from 'react';
 import { RotateCcw, Trophy } from 'lucide-react';
 import HutGameHead, { HutResult } from '../components/HutGameHead';
@@ -32,6 +33,7 @@ const haptic = (fn: 'impactOccurred' | 'notificationOccurred', arg: string) => {
 export default function Pong() {
   const [mode, setMode] = useState<Mode>(() => { try { return (localStorage.getItem('asa.pong.mode') as Mode) || 'normal'; } catch { return 'normal'; } });
   const duo = mode === 'duo';
+  const rally=useRef({hits:0,peak:0});
   const [score, setScore] = useState({ top: 0, bottom: 0 });
   const [phase, setPhase] = useState<'idle' | 'count' | 'play'>('idle');
   const [count, setCount] = useState(0);
@@ -52,6 +54,7 @@ export default function Pong() {
   const field = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const over = score.top >= TARGET || score.bottom >= TARGET;
+  useDrill('pong', over);
   useEffect(() => { try { localStorage.setItem('asa.pong.mode', mode); } catch { /* ok */ } }, [mode]);
 
   const clearTimers = () => { timers.current.forEach(t => window.clearTimeout(t)); timers.current = []; };
@@ -64,6 +67,7 @@ export default function Pong() {
   }
   function point(who: 'top' | 'bottom') {
     const sc = scoreRef.current, n = { ...sc, [who]: sc[who] + 1 };
+    rally.current.hits=0;
     scoreRef.current = n; setScore(n);
     const st = s.current; s.current = { ...serve(who === 'top' ? 1 : -1), top: st.top, bottom: st.bottom, ptop: st.top };
     trail.current = []; steps.current = 0;
@@ -72,6 +76,7 @@ export default function Pong() {
     if (n.top >= TARGET || n.bottom >= TARGET) { clearTimers(); go('idle'); } else countdown();
   }
   function reset() {
+    rally.current={hits:0,peak:0};
     clearTimers(); scoreRef.current = { top: 0, bottom: 0 }; setScore({ top: 0, bottom: 0 });
     s.current = serve(1); trail.current = []; steps.current = 0; sparks.current = []; setGoal(null); setCount(0); go('idle');
   }
@@ -100,6 +105,7 @@ export default function Pong() {
       st.aiAim = (Math.random() - .5) * AIM * (Math.random() < m.miss ? 1.6 : .4);
       const d = Math.hypot(st.bx - px, st.by - py) || 1;
       sparks.current.push({ x: px + (st.bx - px) / d * RM, y: py + (st.by - py) / d * RM, a: Math.atan2(st.by - py, st.bx - px), t: now, c: side === 'bottom' ? '#5d8bf0' : '#ff9a52' });
+      rally.current.peak=Math.max(rally.current.peak,++rally.current.hits);
       hitT.current[side] = now;
       haptic('impactOccurred', 'light');
     };
@@ -274,7 +280,7 @@ export default function Pong() {
         </div>
         <span className="arc-sr" aria-live="polite">{phase === 'count' && count === 3 ? `Счёт ${score.bottom} : ${score.top}. Подача` : ''}</span>
         {over && <div className="hg-overlay arc-overlay">
-          <HutResult tone={tone} title={duo ? (win ? 'Победил нижний' : 'Победил верхний') : win ? 'Ты выиграл!' : 'Компьютер выиграл'} detail={<><Trophy size={14} aria-hidden="true" /> Счёт <b className="ah-num">{score.bottom} : {score.top}</b></>}>
+          <HutResult tone={tone} title={duo ? (win ? 'Победил нижний' : 'Победил верхний') : win ? 'Ты выиграл!' : 'Компьютер выиграл'} detail={<><Trophy size={14} aria-hidden="true" /> Счёт <b className="ah-num">{score.bottom} : {score.top}</b> · рекорд розыгрыша {rally.current.peak} уд.</>}>
             <button type="button" className={`ah-btn ${tone === 'win' ? 'gold' : 'primary'}`} onClick={reset}><RotateCcw size={20} />Ещё партию</button>
           </HutResult>
         </div>}

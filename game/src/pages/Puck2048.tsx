@@ -1,3 +1,4 @@
+import { useDrill } from '../games/useDrill';
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
 import HutGameHead from '../components/HutGameHead';
 import '../puzzle-games.css';
@@ -104,6 +105,7 @@ export default function Puck2048() {
   const lost = !game.sliding && !canMove(game.tiles);
   const showWin = game.won && !game.kept && !lost;
   const over = lost || showWin;
+  useDrill('2048', over);
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
   useEffect(() => { if (game.score > best) { setBest(game.score); try { localStorage.setItem(BEST_KEY, String(game.score)); } catch { /* ok */ } } }, [game.score, best]);

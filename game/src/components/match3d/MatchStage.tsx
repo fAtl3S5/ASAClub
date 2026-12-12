@@ -1,7 +1,8 @@
 // The match on the club's arena, in 3D: the simulator's events played by skaters on a rink inside the arena the club
 // has built (contract C4 of round 6). The arena is in arena.ts, the skaters in figures.ts, what they do in director.ts;
 // this file owns the renderer, the broadcast camera, the name tag, the sounds and the life cycle.
-import { useEffect, useRef } from 'react';
+import { iceFX } from './iceFx';
+import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { isLowEndDevice } from '../../lib/devicePerf';
 import { sfx } from '../HockeySound';
@@ -16,7 +17,7 @@ import '../../hm6-stage.css';
 export type { MatchEvent, TeamLook } from './types';
 
 export type MatchStageProps = {
-  home: TeamLook; away: TeamLook; arenaLevel: number; events: MatchEvent[]; playing: boolean;
+  home: TeamLook; away: TeamLook; arenaLevel: number; attendance?: number; events: MatchEvent[]; playing: boolean;
   speed?: 1 | 2 | 4; onEventShown?: (i: number) => void; onDone?: () => void; className?: string;
   /** which of the two is our club: the events say 'me' / 'opp', the arena has a home and an away side */
   mine?: 'home' | 'away';
@@ -31,11 +32,13 @@ const clamp = (v: number, lo: number, hi: number) => (v < lo ? lo : v > hi ? hi 
 const hyp = (a: number, b: number, c = 0) => Math.sqrt(a * a + b * b + c * c);
 const toHex = (c: number[]) => '#' + c.map(v => Math.round(Math.pow(Math.max(0, Math.min(1, v)), 1 / 2.2) * 255).toString(16).padStart(2, '0')).join('');
 
-export function MatchStage({ home, away, arenaLevel, events, playing, speed = 1, onEventShown, onDone, className, mine = 'home', from }: MatchStageProps) {
+export function MatchStage({ home, away, arenaLevel, attendance, events, playing, speed = 1, onEventShown, onDone, className, mine = 'home', from }: MatchStageProps) {
+  const lens = useRef(0);
+  const [angle, cameraLabel] = useState(0);
   const hostRef = useRef<HTMLDivElement>(null);
   const live = useRef({ events, playing, speed, onEventShown, onDone, mine, from });
   live.current = { events, playing, speed, onEventShown, onDone, mine, from };
-  const api = useRef<{ wake(): void; events(e: MatchEvent[]): void } | null>(null);
+  const api = useRef<{ wake(): void; refresh(): void; events(e: MatchEvent[]): void } | null>(null);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -57,10 +60,11 @@ export function MatchStage({ home, away, arenaLevel, events, playing, speed = 1,
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x070b14);
     scene.matrixAutoUpdate = false;
-    const arena = buildArena(arenaLevel, home, away, tier);
+    const arena = buildArena(arenaLevel, home, away, tier, attendance);
     const d = arena.dims;
     const figures = buildFigures(home, away);
     scene.add(arena.group, figures.group);
+    const fx = iceFX(scene, d, tier);
     const bright = d.L <= 3 ? 1 : d.L <= 7 ? 0.92 : 0.86;
     const hemi = new THREE.HemisphereLight(0xffffff, 0x8fa3c4, 1.5 * bright), sun = new THREE.DirectionalLight(0xffffff, 1.5 * bright);
     sun.position.set(0.25, 1, 0.75); scene.add(hemi, sun);
@@ -129,6 +133,14 @@ export function MatchStage({ home, away, arenaLevel, events, playing, speed = 1,
       } else {
         want.x = cx; want.y = d.camY; want.z = d.camZ; want.lx = cx + (cur.fx - cx) * 0.35; want.ly = 0.6; want.lz = d.RW * 0.07 + cur.fz * (cur.fz > 0 ? 0.5 : 0.36); want.fov = baseFov;
       }
+      if (lens.current === 1) {
+        Object.assign(want, { x:cur.fx - 3, y:4.2, z:cur.fz + 10.6, lx:cur.fx, ly:.75, lz:cur.fz, fov:43 });
+      } else if (lens.current === 2) {
+        Object.assign(want, { x:cx*.5, y:d.camY*1.32, z:d.b*1.5, lx:cur.fx*.72, ly:.3, lz:cur.fz*.6, fov:49 });
+      } else if (lens.current === 3) {
+        const dir = G[S.FOCUSX] < 0 ? -1 : 1;
+        Object.assign(want, { x:dir*(d.goalX+1.3), y:6, z:-dir*8.1, lx:cur.fx*.85 + dir*d.goalX*.15, ly:.7, lz:cur.fz*.7, fov:48 });
+      }
       const cut = snap || (mode === S.C_REPLAY) !== (lastCam === S.C_REPLAY);
       lastCam = mode;
       const k = cut ? 1 : 1 - Math.exp(-dt * 2.6);
@@ -153,6 +165,7 @@ export function MatchStage({ home, away, arenaLevel, events, playing, speed = 1,
     let lamp0 = false, lamp1 = false, replayShown = false;
     const draw = (dt: number, snap: boolean) => {
       figures.update(P, G);
+      if (!reduce) fx.update(P,G[S.TIME],Math.max(0, 1-G[S.TIME]/3),G[S.LAMP0]>0?-1:G[S.LAMP1]>0?1:0);
       puck.position.set(G[S.PUX], G[S.PUY], G[S.PUZ]); puck.updateMatrix(); puck.updateMatrixWorld();
       const pm = G[S.PMODE], pv = pm === S.P_CARRIED || pm === S.P_HELD ? 0 : hyp(G[S.PVX], G[S.PVY], G[S.PVZ]);
       if (pv > 11) {
@@ -214,7 +227,7 @@ export function MatchStage({ home, away, arenaLevel, events, playing, speed = 1,
       else if (raf) { cancelAnimationFrame(raf); raf = 0; }
     };
     document.addEventListener('visibilitychange', wake);
-    api.current = { wake, events: e => { director.setEvents(e); } };
+    api.current = { wake, refresh: () => draw(0, true), events: e => { director.setEvents(e); } };
     resize(); director.step(STEP); draw(0, true); wake();
 
     if (import.meta.env.DEV) {
@@ -245,7 +258,7 @@ export function MatchStage({ home, away, arenaLevel, events, playing, speed = 1,
       ro.disconnect();
       api.current = null;
       scene.remove(arena.group, figures.group, puck, trail, tag, hemi, sun);
-      arena.dispose(); figures.dispose();
+      fx.dispose(); arena.dispose(); figures.dispose();
       puckGeo.dispose(); puckMat.dispose(); trailGeo.dispose(); trailMat.dispose(); tagTex.dispose(); tagMat.dispose(); hemi.dispose(); sun.dispose();
       renderer.renderLists.dispose();
       if (import.meta.env.DEV) {
@@ -259,15 +272,21 @@ export function MatchStage({ home, away, arenaLevel, events, playing, speed = 1,
       host.classList.remove('is-replay');
     };
     // a new arena, new colours or new names rebuild the stage; everything else is read live
-  }, [arenaLevel, home.name, home.color1, home.color2, away.name, away.color1, away.color2, mine]);
+  }, [arenaLevel, attendance, home.name, home.color1, home.color2, away.name, away.color1, away.color2, mine]);
 
   useEffect(() => { api.current?.events(events); }, [events]);
   useEffect(() => { api.current?.wake(); }, [playing]);
 
-  return (
+  return (<>
     <div ref={hostRef} className={`hm6-stage${className ? ' ' + className : ''}`} role="img" aria-label={`Матч на арене: ${home.name} — ${away.name}`}>
       <span className="hm6-stage__replay" aria-hidden="true">Повтор</span>
     </div>
+    <button type="button" className="asa-ice-camera" onClick={() => {
+      lens.current = (lens.current+1)%4;
+      cameraLabel(lens.current);
+      api.current?.refresh();
+    }}>Камера · {['Эфир','У борта','Сверху','Ворота'][angle]}</button>
+    </>
   );
 }
 

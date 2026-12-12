@@ -83,7 +83,7 @@ export type Arena = {
 
 const short = (name: string) => (name || '').replace(/[«»"']/g, '').trim().toUpperCase().slice(0, 3) || '—';
 
-export function buildArena(level: number, home: TeamLook, away: TeamLook, tier: number): Arena {
+export function buildArena(level: number, home: TeamLook, away: TeamLook, tier: number, attendance?:number): Arena {
   const d = rinkDims(level), L = d.L;
   const group = new THREE.Group();
   const geos: THREE.BufferGeometry[] = [], mats: THREE.Material[] = [], texs: THREE.Texture[] = [];
@@ -438,11 +438,28 @@ export function buildArena(level: number, home: TeamLook, away: TeamLook, tier: 
   let fans = 0;
   {
     const fb = new PartBuilder(), skin: V3 = lin('#d9a989'), hair: V3 = lin('#3a2c24');
-    // 20 triangles a fan: a tapered body and a head with a cap of hair
-    fb.loft([{ y: 0, rx: 0.36, rz: 0.26, tint: 1 }, { y: 0.68, rx: 0.36, rz: 0.2, tint: 1 }], 4, false, false);
-    fb.loft([{ y: 0.66, rx: 0.21, rz: 0.21, tint: 0, color: skin }, { y: 0.98, rx: 0.22, rz: 0.22, tint: 0, color: hair }], 4, true, false);
+    // Tapered shoulders and two sleeves. Use a single instanced draw even in the largest arena.
+    const segments = tier > 0 && L < 8 ? 7 : 5;
+    fb.loft([
+      { y: 0, rx: .26, rz: .22, tint: 1, color: [.58,.62,.71] },
+      { y: .46, rx: .32, rz: .21, tint: 1 },
+      { y: .59, rx: .28, rz: .18, tint: 1, color: [.81,.87,.98] },
+      { y: .68, rx: .13, rz: .12, tint: 1 },
+    ], segments, false, false);
+    fb.loft([
+      { y: .64, rx: .1, rz: .11, tint: 0, color: skin },
+      { y: .76, rx: .17, rz: .16, tint: 0, color: skin },
+      { y: .87, rx: .165, rz: .16, tint: 0, color: hair },
+      { y: .97, rx: .13, rz: .13, tint: 0, color: hair },
+    ], segments, true, false);
+    if (tier > 0 || L <= 4) for (const side of [-1, 1]) {
+      fb.loft([
+        { y: .12, x: .34*side, z: .12, rx: .077, rz: .09, tint: 1, color: [.68,.74,.86] },
+        { y: .53, x: .268*side, rx: .102, rz: .112, tint: 1 },
+      ], 4, true, false);
+    }
     const fg = G(fb.build());
-    const fill = L <= 3 ? 0.5 + L * 0.1 : L <= 7 ? 0.6 + (L - 4) * 0.06 : Math.min(0.97, 0.86 + (L - 8) * 0.02);
+    const fill = attendance!=null ? Math.min(1,Math.max(0,attendance)) : L <= 3 ? 0.5 + L * 0.1 : L <= 7 ? 0.6 + (L - 4) * 0.06 : Math.min(0.97, 0.86 + (L - 8) * 0.02);
     const cap = tier >= 2 ? 4500 : tier === 1 ? 3200 : 1600;
     let seed = 99 + L * 13; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
     const keep = Math.min(fill * (tier === 0 ? 0.8 : 1), cap / Math.max(1, fanSpots.length));

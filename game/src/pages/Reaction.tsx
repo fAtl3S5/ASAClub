@@ -1,3 +1,4 @@
+import { useDrill } from '../games/useDrill';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { RotateCcw } from 'lucide-react';
 import HutGameHead from '../components/HutGameHead';
@@ -46,6 +47,7 @@ export default function Reaction() {
   const modeInfo = MODES.find(m => m.id === mode) ?? MODES[2];
   const bot = modeInfo.bot;
   const [phase, setPhaseState] = useState<Phase>('idle');
+  useDrill('reaction', phase==='done');
   const [rounds, setRounds] = useState<Round[]>([]);
   const [last, setLast] = useState<Round | null>(null);
   const [best, setBest] = useState(() => { try { return Number(localStorage.getItem(bestKey)) || 0; } catch { return 0; } });
@@ -58,6 +60,12 @@ export default function Reaction() {
   useEffect(() => () => clear(), []);
   useEffect(() => { try { localStorage.setItem('asa.reaction.mode', mode); } catch { /* ok */ } }, [mode]);
 
+  useEffect(()=>{
+    const stop=()=>{if(phaseRef.current==='wait'||phaseRef.current==='lit'){clear();setPhase('idle')}};
+    const hide=()=>{if(document.hidden)stop()};
+    document.addEventListener('visibilitychange',hide); window.addEventListener('blur',stop);
+    return ()=>{document.removeEventListener('visibilitychange',hide); window.removeEventListener('blur',stop)};
+  },[]);
   function finish(r: Round) {
     clear(); setLast(r); setPhase('result');
     const next = [...roundsRef.current, r]; roundsRef.current = next; setRounds(next);
@@ -92,6 +100,9 @@ export default function Reaction() {
   const roundNo = Math.min(rounds.length + (phase === 'result' || phase === 'done' ? 0 : 1), ROUNDS);
   const sessionBest = rounds.reduce<number | null>((b, r) => r.winner === 'bottom' && r.ms != null ? (b == null ? r.ms : Math.min(b, r.ms)) : b, null);
   const sessionBest2 = rounds.reduce<number | null>((b, r) => r.winner === 'top' && r.ms != null ? (b == null ? r.ms : Math.min(b, r.ms)) : b, null);
+  const times=rounds.filter(r=>r.winner==='bottom'&&r.ms!==null).map(r=>r.ms!).sort((a,b)=>a-b);
+  const mid=Math.floor(times.length/2);
+  const median=times.length?Math.round((times[mid]+times[Math.floor((times.length-1)/2)])/2):null;
   const winnerLabel = s1 === s2 ? 'Ничья' : s1 > s2 ? 'Победил игрок 1' : duo ? 'Победил игрок 2' : 'Победил ИИ';
   const celebrate = duo ? s1 !== s2 : s1 > s2;
   const status = phase === 'wait' ? 'Внимание…' : phase === 'lit' ? 'Сигнал!' : showResult && last?.false_start ? 'Фальстарт' : `Раунд ${roundNo} из ${ROUNDS}`;
@@ -175,6 +186,7 @@ export default function Reaction() {
               {duo ? `Лучшая реакция игрока 1: ${sessionBest == null ? 'нет' : `${sessionBest} мс`}`
                 : `Лучшая реакция за матч: ${sessionBest == null ? 'нет' : `${sessionBest} мс`}${best ? `. Рекорд: ${best} мс` : ''}`}
             </span>
+            <span className="hmg-final-sub">{median!==null?'Медиана '+(duo?'игрока 1 ':'')+median+' мс · ':''}Фальстарты в матче — {rounds.filter(r=>r.false_start).length}</span>
             <button type="button" className="hmg-cta" onClick={reset}>Ещё матч</button>
           </div>}
         </div>

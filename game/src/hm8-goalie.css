@@ -121,3 +121,12 @@
   .g8-final { animation: none; }
   .g8-switch button, .g8-btn { transition: none; }
 }
+
+.g8-final:has(.g8-map){padding:12px;gap:4px;overflow:auto;justify-content:safe center}
+.g8-final:has(.g8-map) .g8-final-big{font-size:44px}
+.g8-final:has(.g8-map) .g8-final-actions{margin-top:4px}
+.g8-map{display:flex;align-items:center;gap:12px;max-width:310px;color:white;text-align:left;font:600 12px/1.4 Manrope,sans-serif}
+.g8-map b{display:block;color:#42ecf8}
+.g8-map svg{width:106px;flex:none}
+@media(prefers-reduced-motion:no-preference){.g8-map circle{animation:asa-mark .25s backwards;transform-origin:center;transform-box:fill-box}}
+@keyframes asa-mark{from{opacity:0;transform:scale(2.5)}}

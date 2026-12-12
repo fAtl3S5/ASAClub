@@ -1,3 +1,4 @@
+import { useDrill } from '../games/useDrill';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import type React from 'react';
 import { RotateCcw, Shield, Swords } from 'lucide-react';
@@ -49,6 +50,7 @@ function DurakTraining({ modeSwitch }: { modeSwitch: ReactNode }) {
   }
 
   const tone = view.result === 'win' ? 'win' : view.result === 'loss' ? 'loss' : view.result ? 'draw' : undefined;
+  useDrill('durak', !!tone);
   return <div className="durak-page asa-hut hut-game hg-durak">
     <HutGameHead kicker="Подкидной · 36 карт" title="Дурак">
       <button className="hg-icon sport-icon-button" title="Новая партия" aria-label="Новая партия" onClick={() => view.result ? newGame() : setResetOpen(!resetOpen)}><RotateCcw size={19} /></button>

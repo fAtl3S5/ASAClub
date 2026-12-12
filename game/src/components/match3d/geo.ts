@@ -158,6 +158,10 @@ ${crowd ? 'attribute float aPhase;\nuniform float uTime;\nuniform float uExcite;
   float e = aPhase > 0.9 ? uExciteAway : uExcite;
   float hop = abs(sin(uTime * (6.0 + fract(aPhase * 7.0) * 3.0) + aPhase * 40.0));
   float idle = step(0.985, fract(aPhase * 13.0 + uTime * 0.05)) * 0.18;
+  // The outer sleeve vertices rise on a goal. Keep feet close to the seat.
+  float sleeve = step(0.325,abs(position.x)) * (1.0-smoothstep(0.13,0.5,position.y));
+  transformed.y += sleeve * e * (0.85+hop*0.34);
+  transformed.x += sleeve * sign(position.x) * (e*0.09+0.028*sin(uTime*2.0+aPhase*20.0));
   transformed.y += (e * hop * 0.42 + idle) * step(0.3, position.y + 0.3);
   transformed.y *= 1.0 + e * 0.12;
 }`);

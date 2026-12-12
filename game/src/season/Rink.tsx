@@ -1,3 +1,5 @@
+import { IceStage } from './IceStage';
+import type { Venue } from './venue';
 import { instruction } from './brief';
 import { Rush } from './Rush';
 import { blade, glide, layout, puckEnd, slot, translate } from './iceMotion';
@@ -24,6 +26,8 @@ import {
   clubs,
   counter,
   respond,
+  benchPlan,
+  coachShift,
   extraSlots,
   extraAttacker,
   nominate,
@@ -437,7 +441,17 @@ export function Report({ s }: { s: State }) {
 }
 // Keep every layer on the same clock. A replay is a view of the stored
 // play and never re-runs the match or changes a player's stats.
-function Review({ clip, previous }: { clip: Play; previous?: Play }) {
+type TapeProps = { s: State; away: string; venue?: Venue };
+function Review({
+  clip,
+  previous,
+  s,
+  away,
+  venue,
+  us,
+  them,
+}: TapeProps & { clip: Play; previous?: Play; us: number; them: number }) {
+  const sync = useRef<{ position: number; seek?: () => void }>({ position: 0 });
   const surface = useRef<HTMLDivElement>(null);
   const scrub = useRef<HTMLInputElement>(null);
   const tape = useRef<Animation[]>([]);
@@ -447,6 +461,8 @@ function Review({ clip, previous }: { clip: Play; previous?: Play }) {
   const [moment, stage] = useState(0);
   const duration = 3200;
   const seek = (ms: number) => {
+    sync.current.position = ms / duration;
+    sync.current.seek?.();
     for (const a of tape.current) a.currentTime = ms;
     if (scrub.current) scrub.current.value = String(ms);
     stage(ms < duration * 0.29 ? 0 : ms < duration * 0.65 ? 1 : ms < duration * 0.87 ? 2 : 3);
@@ -501,9 +517,22 @@ function Review({ clip, previous }: { clip: Play; previous?: Play }) {
         </b>
         <span>{['Вход в зону', 'Передача', 'Бросок', 'Гол'][moment]}</span>
       </div>
-      <div ref={surface}>
-        <Ice p={clip} previous={previous} duration={duration} />
-      </div>
+      <IceStage
+        s={s}
+        away={away}
+        venue={venue}
+        us={us}
+        them={them}
+        p={clip}
+        pulled={!!clip.empty}
+        speed={rate}
+        paused={!rolling}
+        replay={sync}
+      >
+        <div ref={surface}>
+          <Ice p={clip} previous={previous} duration={duration} />
+        </div>
+      </IceStage>
       {motion && (
         <>
           <input
@@ -552,9 +581,11 @@ function Review({ clip, previous }: { clip: Play; previous?: Play }) {
     </div>
   );
 }
-export function Replay({ goals, events }: { goals: Play[]; events?: Play[] }) {
+export function Replay({ goals, events, ...props }: TapeProps & { goals: Play[]; events?: Play[] }) {
   const [clip, setClip] = useState<Play>();
   const [count, setCount] = useState(0);
+  const until = clip ? goals.filter((x) => x.tick <= clip.tick) : [];
+  const us = until.filter((x) => x.home).length;
   const player = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     if (count && player.current) {
@@ -566,7 +597,18 @@ export function Replay({ goals, events }: { goals: Play[]; events?: Play[] }) {
   return (
     <div className="zb-box zb-cinema">
       <strong>Голы и повторы</strong>
-      <div ref={player}>{clip && <Review key={count} clip={clip} previous={events?.[clip.tick - 2]} />}</div>
+      <div ref={player}>
+        {clip && (
+          <Review
+            key={count}
+            {...props}
+            us={us}
+            them={until.length - us}
+            clip={clip}
+            previous={events?.[clip.tick - 2]}
+          />
+        )}
+      </div>
       {goals.map((g, i) => {
         const us = goals.slice(0, i + 1).filter((x) => x.home).length;
         return (
@@ -611,6 +653,7 @@ export function Live({
   pause,
   speed,
   accelerate,
+  blocked,
 }: {
   s: State;
   commit: (fn: (v: State) => void) => void;
@@ -618,10 +661,46 @@ export function Live({
   pause: () => void;
   speed: number;
   accelerate: () => void;
+  blocked: boolean;
 }) {
   const m = s.match!,
     p = m.events[m.events.length - 1],
     phase = m.gate;
+  const [auto, enable] = useState(() => {
+    try {
+      return localStorage.getItem('asa.ice.auto') === '1';
+    } catch {
+      return false;
+    }
+  });
+  // Keep the broadcast score behind the play until the shot reaches the net.
+  const [announced, announce] = useState(-1);
+  const pending = p?.goal && announced !== m.tick && !phase;
+  useEffect(() => {
+    if (!pending || blocked) return;
+    if (paused) {
+      announce(m.tick);
+      return;
+    }
+    const timer = setTimeout(() => announce(m.tick), 2483 / speed);
+    return () => clearTimeout(timer);
+  }, [pending, m.tick, speed, blocked, paused]);
+  const us = m.us - Number(!!pending && p.home),
+    them = m.them - Number(!!pending && !p.home);
+  const thinking = auto && !!phase && phase !== 'over';
+  useEffect(() => {
+    if (!thinking || blocked || paused) return;
+    const timer = setInterval(
+      () => {
+        if (document.hidden) return;
+        commit((v) => {
+          if (v.match?.tick === m.tick && v.match?.gate === phase) coachShift(v);
+        });
+      },
+      Math.max(1050, 3000 / speed),
+    );
+    return () => clearInterval(timer);
+  }, [thinking, phase, blocked, paused, m.tick, speed, commit]);
   const away = (s.career?.names || clubs)[m.face];
   const line = [
     [0, 1, 2],
@@ -648,8 +727,8 @@ export function Live({
           {s.club}
           <small>{m.shots} броск.</small>
         </span>
-        <b key={m.us + '-' + m.them}>
-          {m.us} : {m.them}
+        <b key={us + '-' + them}>
+          {us} : {them}
         </b>
         <span>
           <Crest name={away} />
@@ -681,17 +760,48 @@ export function Live({
           · {Math.abs(m.penalty)} мин
         </div>
       )}
-      {phase === 'rush' ? (
+      {phase !== 'over' && (
+        <div className="ice-coach">
+          <button
+            aria-pressed={auto}
+            onClick={() => {
+              const next = !auto;
+              enable(next);
+              if (next && paused) pause();
+              try {
+                localStorage.setItem('asa.ice.auto', next ? '1' : '0');
+              } catch {}
+            }}
+          >
+            Автотренер <i />
+          </button>
+          <span aria-live="polite">
+            {thinking ? benchPlan(m).caption : auto ? 'Штаб ведёт матч' : 'Ты ведёшь матч'}
+          </span>
+        </div>
+      )}
+      {phase === 'rush' && !auto ? (
         <Rush key={m.tick} s={s} commit={commit} />
       ) : (
         <>
           <div className="zb-rink">
-            <Ice
+            <IceStage
+              s={s}
+              away={away}
+              us={m.us}
+              them={m.them}
               p={p}
-              previous={m.events[m.events.length - 2]}
-              duration={3000 / speed}
+              paused={paused || blocked}
+              speed={speed}
               pulled={m.pulled || !!(p?.empty && p.goal)}
-            />
+            >
+              <Ice
+                p={p}
+                previous={m.events[m.events.length - 2]}
+                duration={3000 / speed}
+                pulled={m.pulled || !!(p?.empty && p.goal)}
+              />
+            </IceStage>
             {p?.goal && (
               <div
                 key={m.tick}
@@ -732,15 +842,15 @@ export function Live({
               <i style={{ width: m.energy + '%', backgroundColor: m.energy < 25 ? '#ff7a79' : undefined }} />
             </em>
           </div>
-          <div className={'zb-call ' + (p?.goal ? 'is-goal' : '')} key={m.tick}>
-            {p?.note || 'Вбрасывание · твои слева'}
+          <div className={'zb-call ' + (!pending && p?.goal ? 'is-goal' : '')} key={m.tick}>
+            {pending ? 'Выход на бросок…' : p?.note || 'Вбрасывание · твои слева'}
           </div>
           {!phase && <Pressure events={m.events} />}
           {phase === 'over' ? (
             <button className="zb-main" onClick={() => commit(settle)}>
               К итогам матча <Goal />
             </button>
-          ) : phase ? (
+          ) : phase && !thinking ? (
             <div className="zb-box">
               <strong>{prompt[0]}</strong>
               {phase === 'last' && (

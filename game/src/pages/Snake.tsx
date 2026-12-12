@@ -1,3 +1,4 @@
+import { useDrill } from '../games/useDrill';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Pause, Play, RotateCcw, Trophy } from 'lucide-react';
 import HutGameHead, { HutResult } from '../components/HutGameHead';
@@ -58,6 +59,7 @@ export default function Snake() {
   const [ROWS] = useState(() => window.innerHeight >= 700 ? 26 : 20);
   const [running, setRunning] = useState(false);
   const [dead, setDead] = useState(false);
+  useDrill('snake', dead);
   const [showResult, setShowResult] = useState(false);
   const [score, setScore] = useState(0);
   const [dir, setDirUI] = useState<Dir>('up');

@@ -1,0 +1,69 @@
+.asa-daily {
+  background: linear-gradient(120deg, #071a32 38%, #123958);
+  border: 1px solid #244b64;
+  border-radius: 19px;
+  padding: 14px;
+  color: #fff;
+  display: grid;
+  gap: 12px;
+  margin: 18px 0;
+  overflow: hidden;
+}
+.asa-daily header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.asa-daily header strong {
+  font:
+    600 20px/1.15 Oswald,
+    sans-serif;
+}
+.asa-daily header b {
+  font:
+    800 15px Manrope,
+    sans-serif;
+  color: #4be6ff;
+}
+.asa-daily div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.asa-daily div a {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 7px;
+  padding: 9px 6px;
+  border-radius: 12px;
+  background: #01112699;
+  border: 1px solid #305070;
+  color: #fff;
+  text-decoration: none;
+  font:
+    700 clamp(10px, 2.78vw, 13px)/1.25 Manrope,
+    sans-serif;
+  overflow-wrap: anywhere;
+  transition: transform 0.2s;
+}
+.asa-daily a:active {
+  transform: scale(0.95);
+}
+.asa-daily a span {
+  color: #40daef;
+  font:
+    600 16px Oswald,
+    sans-serif;
+}
+.asa-daily a[data-done='true'] {
+  background: #00565e;
+  border-color: #1ccad3;
+}
+.asa-daily small {
+  font:
+    600 11px/1.5 Manrope,
+    sans-serif;
+  color: #bbd1ea;
+}

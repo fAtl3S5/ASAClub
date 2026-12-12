@@ -82,7 +82,7 @@ export function teamColours(home: TeamLook, away: TeamLook): { c1: V3; c2: V3; c
   return [fix(h1, h2), fix(a1, a2), { c1: lin('#f2f2f0'), c2: lin('#15171c'), c3: lin('#15171c'), text: '#000000' }];
 }
 
-export function buildFigures(home: TeamLook, away: TeamLook): Figures {
+export function buildFigures(home: TeamLook, away: TeamLook, sizes?:Float32Array): Figures {
   const group = new THREE.Group();
   const P0 = parts();
   const cols = teamColours(home, away);
@@ -207,6 +207,12 @@ export function buildFigures(home: TeamLook, away: TeamLook): Figures {
 
       const c = Math.cos(yaw), s = Math.sin(yaw);
       root.set(c * PS, 0, s * PS, x, 0, PS, 0, yOff * PS, -s * PS, 0, c * PS, z, 0, 0, 0, 1);
+      if(sizes){const w=sizes[2*i]||1,h=sizes[2*i+1]||1;root.scale(vS.set(w,h,w))}
+      if(act===S.A_HITTAKE){
+        const fall=sm(Math.min(1,Math.max(0,(ap-.2)*2)))*sm(Math.max(0,(1-ap)*5))
+        root.multiply(tmp.makeRotationX(-fall*.94))
+      }
+      if(celeb>0 && (i%3===1))root.multiply(tmp.makeRotationY(celeb*.6))
       // the trunk
       trunk.makeTranslation(0, pelvisY, 0);
       if (twist) trunk.multiply(tmp.makeRotationY(twist));

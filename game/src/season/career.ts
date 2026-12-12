@@ -88,6 +88,9 @@ export const buildings = [
   ['Школа', 'Качество проспектов и летнего драфта'],
   ['Клиника', 'Ниже риск травм и быстрее восстановление'],
   ['Ложи', 'Ещё 28 тыс. ₽ с матча за уровень'],
+  ['Бросковая зона', '+1 к атаке за уровень. Тренируем бросок в одно касание.'],
+  ['Видеозал', '+1 к защите за уровень. Разбираем выходы соперников.'],
+  ['Центр вратарей', '+1 вратарю за уровень. Тренируем реакцию на добивания.'],
 ];
 export const titles = ['Попасть в четвёрку', 'Сыграть в финале', 'Выиграть кубок'];
 const first = [
@@ -295,7 +298,7 @@ export function startSummer(s: State) {
     captain: prev?.captain || s.crew[0].id,
     names: [],
     decision: -1,
-    facilities: prev?.facilities || [0, 0, 0],
+    facilities: prev?.facilities || [0, 0, 0, 0, 0, 0],
     draft: [],
     summer: true,
     training: '',
@@ -467,9 +470,11 @@ export function approach(s: State, id: string, low = false) {
 }
 export function improve(s: State, i: number) {
   const c = s.career,
-    n = c?.facilities[i] ?? 3,
+    n = c?.facilities[i] ?? 0,
     cost = (n + 1) * 220;
-  if (!c || n >= 3 || s.stats.cash < cost || s.phase !== 'office') return;
+  if (!c || !Number.isInteger(i) || !buildings[i] || n >= 3 || s.stats.cash < cost || s.phase !== 'office')
+    return;
+  while (c.facilities.length < buildings.length) c.facilities.push(0);
   c.facilities[i]++;
   book(s, -cost, buildings[i][0] + ' · уровень ' + (n + 1));
 }

@@ -1,3 +1,4 @@
+import { useDrill } from '../games/useDrill';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Chess } from 'chess.js';
@@ -26,6 +27,7 @@ export default function ChessBot() {
   const [lastMove, setLastMove] = useState<{ from: string; to: string } | null>(null);
   const [thinking, setThinking] = useState(false);
   const [over, setOver] = useState<{ text: string; win: boolean | null } | null>(null);
+  useDrill('chess', !!over);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const colorRef = useRef<Color | null>(null);
   const reported = useRef(false);

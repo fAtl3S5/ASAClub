@@ -17,6 +17,7 @@ import { createPortal } from 'react-dom';
 import { sfx } from '../components/HockeySound';
 import {
   blank,
+  clubs,
   dates,
   fixture,
   has,
@@ -46,6 +47,7 @@ import './season.css';
 import './film.css';
 
 export type Host = {
+  venue?: () => Promise<import('./venue').Venue>;
   uid: string;
   initial?: State | null;
   enqueue?: (s: State) => void;
@@ -120,6 +122,7 @@ function Roster({ get, start }: { get?: Host['squad']; start: (r: Skater[]) => v
 }
 export default function Season({
   initial,
+  venue,
   enqueue,
   syncStatus,
   uid,
@@ -294,11 +297,18 @@ export default function Season({
       commit(shift);
       const m = latest.current?.match,
         p = m?.events[m.events.length - 1];
-      if (sound && p)
-        sfx.arena(p.goal ? 'horn' : m?.gate ? 'whistle' : p.shot ? 'save' : p.hit ? 'hit' : 'puck');
+      if (sound && p && !p.goal) sfx.arena(m?.gate ? 'whistle' : p.shot ? 'save' : p.hit ? 'hit' : 'puck');
     }, 3000 / speed);
     return () => clearInterval(t);
   }, [phase, gate, paused, panel, commit, speed, sound, storage]);
+  const goalTick = s?.match?.events[s.match.events.length - 1]?.goal ? s.match.tick : 0;
+  useEffect(() => {
+    if (!sound || phase !== 'live' || !goalTick || paused || panel) return;
+    const timer = setTimeout(() => {
+      if (!document.hidden) sfx.arena('horn');
+    }, 2483 / speed);
+    return () => clearTimeout(timer);
+  }, [phase, goalTick, speed, paused, panel, sound]);
   useEffect(() => {
     if (phase === 'live' && gate === 'over' && sound) sfx.arena('crowd');
   }, [phase, gate, sound]);
@@ -551,11 +561,12 @@ export default function Season({
               <Roster get={squad} start={(r) => commit((v) => roster(v, r))} />
             </>
           ) : phase === 'office' ? (
-            <Desk s={s} commit={commit} clubLink={clubLink} />
+            <Desk venue={venue} s={s} commit={commit} clubLink={clubLink} />
           ) : phase === 'live' ? (
             <Live
               s={s}
               commit={commit}
+              blocked={!!panel || storage === 'stale'}
               paused={paused}
               pause={() => pause(!paused)}
               speed={speed}
@@ -627,7 +638,13 @@ export default function Season({
                 <ArrowRight />
               </button>
               <Report s={s} />
-              <Replay goals={result.clips} events={s.match?.events} />
+              <Replay
+                s={s}
+                away={(s.career?.names || clubs)[result.vs]}
+                venue={result.venue}
+                goals={result.clips}
+                events={s.match?.events}
+              />
               <Dossier s={s} />
               <Academy s={s} clubLink={clubLink} />
             </>
