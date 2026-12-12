@@ -12,11 +12,23 @@ import {
   settle,
 } from './league';
 
-function Ice({ p, duration, pulled = false }: { p?: Play; duration: number; pulled?: boolean }) {
+function Ice({
+  p,
+  duration,
+  pulled = false,
+  shots,
+}: {
+  p?: Play;
+  duration: number;
+  pulled?: boolean;
+  shots?: Play[];
+}) {
   const dir = p?.home ? 1 : -1,
     t = p?.tick || 0,
     mid = 300 + dir * (p?.shot ? 132 : 45);
   function coords(team: number, i: number) {
+    if (p?.shot && team === dir && p.to === i && p.x != null && p.y != null)
+      return [300 + p.x * 2.7, 145 + p.y * 2.45];
     const sign = team === 1 ? 1 : -1;
     if (i === 5) return [300 + sign * -245, 145 + Math.sin(t * 0.71) * 13];
     const front = i < 3;
@@ -92,34 +104,56 @@ function Ice({ p, duration, pulled = false }: { p?: Play; duration: number; pull
           ))}
         </g>
       ))}
-      {[1, -1].map((team) =>
-        Array.from({ length: 6 }, (_, i) => {
-          const [x, y] = coords(team, i);
-          return (
-            <g
-              key={team + '-' + i}
-              style={{
-                transform: 'translate(' + x + 'px,' + y + 'px)',
-                transition: 'transform ' + duration * 0.58 + 'ms ease',
-              }}
+      {shots
+        ? shots.map((e) => (
+            <circle
+              key={e.tick}
+              cx={300 + (e.x ?? 0) * 2.7}
+              cy={145 + (e.y ?? 0) * 2.45}
+              r={e.goal ? 11 : 6}
+              fill={e.home ? '#00578e' : '#ae1232'}
+              stroke={e.goal ? '#ffcb34' : '#fff'}
+              strokeWidth={e.goal ? 4 : 1.5}
             >
-              {!(i === 5 && team === 1 && pulled) && (
-                <>
-                  <path
-                    d={'M0 4l' + team * 14 + ' 10h' + team * 9}
-                    stroke="#133149"
-                    strokeWidth="3"
-                    fill="none"
-                  />
-                  <circle cy="3" r="12" fill="#102b43" opacity=".16" />
-                  <circle r="11" stroke="white" strokeWidth="2" fill={team === 1 ? '#00649e' : '#cc274c'} />
-                  <circle r="5" fill={team === 1 ? '#2ffaff' : '#ffb299'} />
-                </>
-              )}
-            </g>
-          );
-        }),
-      )}
+              <title>
+                {e.tick}′ · {e.note}
+              </title>
+            </circle>
+          ))
+        : [1, -1].map((team) =>
+            Array.from({ length: 6 }, (_, i) => {
+              if (i === 4 && p?.advantage && p.advantage === -team) return null;
+              const [x, y] = coords(team, i);
+              return (
+                <g
+                  key={team + '-' + i}
+                  style={{
+                    transform: 'translate(' + x + 'px,' + y + 'px)',
+                    transition: 'transform ' + duration * 0.58 + 'ms ease',
+                  }}
+                >
+                  {!(i === 5 && team === 1 && pulled) && (
+                    <>
+                      <path
+                        d={'M0 4l' + team * 14 + ' 10h' + team * 9}
+                        stroke="#133149"
+                        strokeWidth="3"
+                        fill="none"
+                      />
+                      <circle cy="3" r="12" fill="#102b43" opacity=".16" />
+                      <circle
+                        r="11"
+                        stroke="white"
+                        strokeWidth="2"
+                        fill={team === 1 ? '#00649e' : '#cc274c'}
+                      />
+                      <circle r="5" fill={team === 1 ? '#2ffaff' : '#ffb299'} />
+                    </>
+                  )}
+                </g>
+              );
+            }),
+          )}
       {p && (
         <g key={t}>
           <path
@@ -140,6 +174,73 @@ function Ice({ p, duration, pulled = false }: { p?: Play; duration: number; pull
         </g>
       )}
     </svg>
+  );
+}
+export function Report({ s }: { s: State }) {
+  const [period, setPeriod] = useState(0);
+  const m = s.match!;
+  const events = m.events.filter((e) => !period || Math.ceil(e.tick / 20) === period);
+  const shots = events.filter((e) => e.shot);
+  const stats = (list: Play[]) =>
+    list.filter((e) => e.home).length + ' : ' + list.filter((e) => !e.home).length;
+  const lines = [1, 2, 3, 4].map((i) => events.filter((e) => e.unit === i));
+  const close = shots.filter((e) => Math.abs(e.x || 0) > 75 && Math.abs(e.y || 0) < 23);
+  return (
+    <details className="zb-box">
+      <summary>Карта бросков и разбор звеньев</summary>
+      <div className="zb-group">
+        {['Матч', 'I', 'II', 'III', 'ОТ'].slice(0, m.tick > 60 ? 5 : 4).map((x, i) => (
+          <button key={x} aria-pressed={i === period} onClick={() => setPeriod(i)}>
+            {x}
+          </button>
+        ))}
+      </div>
+      {shots.every((e) => e.x !== undefined) && (
+        <>
+          <Ice shots={shots.slice().sort((a, b) => Number(a.goal) - Number(b.goal))} duration={0} />
+          <small>Синие — твои броски, красные — соперника. Золотая обводка отмечает голы.</small>
+          <div className="zb-ledger">
+            Из-под ворот<b>{stats(close)}</b>
+          </div>
+        </>
+      )}
+      <div className="zb-ledger">
+        Броски в створ<b>{stats(shots)}</b>
+      </div>
+      <div className="zb-ledger">
+        Голы<b>{stats(shots.filter((e) => e.goal))}</b>
+      </div>
+      {s.career && (
+        <div className="zb-ledger">
+          Голы в большинстве<b>{stats(shots.filter((e) => e.goal && e.advantage === (e.home ? 1 : -1)))}</b>
+        </div>
+      )}
+      {lines.map(
+        (line, i) =>
+          line.length > 0 && (
+            <div key={i} className="zb-ledger">
+              <span>
+                Звено {i + 1}
+                <small>
+                  Смены · {line.length} / Броски · {stats(line.filter((e) => e.shot))}
+                </small>
+              </span>
+              <b>{stats(line.filter((e) => e.goal))}</b>
+            </div>
+          ),
+      )}
+      <p>
+        {m.energy < 25
+          ? 'К сирене силы почти закончились. В следующем матче попробуй сменить прессинг на откат и дать звеньям отдохнуть в перерыве.'
+          : m.against > m.shots
+            ? 'Соперник чаще бросал в створ. Посмотри, в каком периоде просели по броскам, и перед следующей встречей загляни в видеозал.'
+            : 'Сравни звенья по броскам и голам. Для усиления пятёрки можно поменять местами игроков одной позиции.'}
+      </p>
+      <small>
+        Силы к финальной сирене · {Math.round(m.energy)}%
+        {m.penalties && s.career ? ' / Штрафные минуты · ' + m.penalties.join(' : ') : ''}
+      </small>
+    </details>
   );
 }
 export function Replay({ goals }: { goals: Play[] }) {
@@ -220,7 +321,7 @@ export function Live({
           {m.us} : {m.them}
         </b>
         <span>
-          {clubs[m.face]}
+          {(s.career?.names || clubs)[m.face]}
           <small>{m.against} броск.</small>
         </span>
       </div>
@@ -236,6 +337,11 @@ export function Live({
         <span>{m.pulled ? 'Пустые ворота' : 'Силы ' + Math.round(m.energy) + '%'}</span>
         <span>Их схема · {tactics[m.rival]}</span>
       </div>
+      {!!m.penalty && (
+        <div className="zb-penalty">
+          {m.penalty > 0 ? 'Большинство 5 × 4' : 'Меньшинство 4 × 5'} · {Math.abs(m.penalty)} мин
+        </div>
+      )}
       <Ice p={p} duration={3000 / speed} pulled={m.pulled} />
       <div className={'zb-call ' + (p?.goal ? 'is-goal' : '')} key={m.tick}>
         {p?.note || 'Вбрасывание · твои слева'}
@@ -299,6 +405,44 @@ export function Live({
             </button>
           )}
         </div>
+      )}
+      {s.career && !phase && (
+        <details className="zb-box">
+          <summary>Скамейка · звено {m.line || 1}</summary>
+          <p>Чем короче скамейка, тем больше смен у лидеров и выше расход сил.</p>
+          <div className="zb-group">
+            {(['short', 'rotate', 'deep'] as const).map((x, i) => (
+              <button
+                key={x}
+                aria-pressed={m.mode === x}
+                onClick={() =>
+                  commit((v) => {
+                    v.match!.mode = x;
+                    v.match!.wave = 0;
+                  })
+                }
+              >
+                {['Лидеры', 'Две пятёрки', 'Все звенья'][i]}
+              </button>
+            ))}
+          </div>
+          <p>Под воротами меньше бросков, но выше шанс добивания. От синей можно чаще бросать.</p>
+          <div className="zb-group">
+            {(['quick', 'screen', 'point'] as const).map((x, i) => (
+              <button
+                key={x}
+                aria-pressed={m.plan === x}
+                onClick={() =>
+                  commit((v) => {
+                    v.match!.plan = x;
+                  })
+                }
+              >
+                {['С ходу', 'На пятак', 'От синей'][i]}
+              </button>
+            ))}
+          </div>
+        </details>
       )}
       <details className="zb-box">
         <summary>Хроника встречи · {m.events.length}</summary>

@@ -1,3 +1,5 @@
+import type { Career } from './career';
+import { careerRevenue } from './economics';
 // Pure, reproducible season. No inventory writes, payments or server rewards here.
 export const clubs = ['Мой клуб', 'Рубин', 'Нефтяник', 'Зауралье', 'Ижсталь', 'Сокол', 'Молот', 'Торос'];
 export const dates = [
@@ -45,6 +47,10 @@ export type Play = {
   to: number;
   name: string;
   helper?: string;
+  unit?: number;
+  advantage?: number;
+  x?: number;
+  y?: number;
   note: string;
 };
 export type Match = {
@@ -64,6 +70,12 @@ export type Match = {
   wave: number;
   rival: Strategy;
   face: number;
+  penalty?: number;
+  units?: number;
+  line?: number;
+  mode?: 'short' | 'rotate' | 'deep';
+  plan?: 'quick' | 'screen' | 'point';
+  penalties?: [number, number];
 };
 export type Result = {
   vs: number;
@@ -76,6 +88,7 @@ export type Result = {
 };
 export type Phase = 'intro' | 'club' | 'team' | 'scene' | 'office' | 'live' | 'result' | 'end';
 export type State = {
+  career?: Career;
   version: 1;
   phase: Phase;
   hero: string;
@@ -110,8 +123,8 @@ export function honours(s: State) {
   if (s.history.some((r) => r.ot && r.us > r.them)) badges.push('До сирены');
   if (s.stats.fans >= 90) badges.push('Аншлаг');
   if (s.stats.bond >= 90) badges.push('Сыгранность');
-  if (s.flags.includes('truth')) badges.push('Дело № 17');
-  if (s.flags.includes('firedCoach') && won(s.history[12])) badges.push('Ученик обошёл учителя');
+  if (!s.career && s.flags.includes('truth')) badges.push('Дело № 17');
+  if (!s.career && s.flags.includes('firedCoach') && won(s.history[12])) badges.push('Ученик обошёл учителя');
   if (s.history.length === 16 && place(s) === 1) badges.push('Обладатель кубка');
   return badges;
 }
@@ -274,15 +287,16 @@ export const place = (s: State) =>
       (s.history[15] && !won(s.history[15]) ? 1 : 0);
 export function fixture(s: State, week = s.week) {
   const team = week < 14 ? schedule(week)[0][1] : s.playoff[week - 14];
-  return clubs[team] || 'По итогам туров';
+  return (s.career?.names || clubs)[team] || 'По итогам туров';
 }
 export const plan = (s: State): Strategy =>
-  has(s, 'firedCoach') && s.week === 12
+  !s.career && has(s, 'firedCoach') && s.week === 12
     ? 'press'
-    : (['even', 'press', 'counter'] as const)[(opponent(s) + s.week) % 3];
+    : (['even', 'press', 'counter'] as const)[(opponent(s) + s.week + (s.career?.year || 0)) % 3];
 export const counter: Record<Strategy, Strategy> = { press: 'counter', counter: 'even', even: 'press' };
 export const skill = (s: State, id: string) => s.skills.includes(id);
 export function faceoff(s: State, tactic: Strategy) {
+  if (s.phase !== 'office' || s.career?.summer) return;
   s.phase = 'live';
   s.match = {
     tick: 0,
@@ -301,6 +315,11 @@ export function faceoff(s: State, tactic: Strategy) {
     wave: 0,
     rival: plan(s),
     face: opponent(s),
+    mode: s.career ? 'deep' : 'rotate',
+    plan: 'quick',
+    penalties: [0, 0],
+    penalty: 0,
+    line: 1,
   };
 }
 export function timeout(m: Match) {
@@ -329,6 +348,9 @@ export function respond(s: State, id: number) {
   m.gate = '';
 }
 // One simulated minute per shift, sudden death after 60. The decisive shootout is capped.
+function lineHasCaptain(s: State, line: number[]) {
+  return line.some((i) => s.crew[i].id === s.career?.captain) || s.crew[5].id === s.career?.captain;
+}
 export function shift(s: State) {
   const m = s.match!;
   if (m.gate || s.phase !== 'live') return;
@@ -337,20 +359,49 @@ export function shift(s: State) {
     a = s.stats,
     press = m.tactic === 'press',
     defend = m.tactic === 'counter';
-  const second = t % 2 === 0 && m.wave === 0;
-  const indices = second ? [6, 7, 8, 9, 10] : [0, 1, 2, 3, 4];
+  const c = s.career;
+  const deep = c && m.mode === 'deep';
+  const size = m.wave || m.mode === 'short' ? 1 : deep ? 4 : 2;
+  const unit = (t - 1) % size;
+  m.line = unit + 1;
+  const indices = [
+    [0, 1, 2, 3, 4],
+    [6, 7, 8, 9, 10],
+    [12, 13, 14, 15, 16],
+    [17, 18, 19, 3, 4],
+  ][unit];
+  let call = '';
+  if (c && !m.penalty && t < 58 && random(s) < (press ? 0.093 : 0.064)) {
+    m.penalty = random(s) < (press ? 0.56 : 0.46) ? -2 : 2;
+    m.penalties ??= [0, 0];
+    m.penalties[m.penalty < 0 ? 0 : 1] += 2;
+    call = m.penalty > 0 ? 'Большинство · ' : 'Меньшинство · ';
+  }
+  const advantage = Math.sign(m.penalty || 0);
+  const inForm = c && lineHasCaptain(s, indices);
+  const coaching =
+    c && ((c.coach === 0 && press) || (c.coach === 1 && m.tactic === 'even') || (c.coach === 2 && defend))
+      ? 3
+      : 0;
   const goalie = s.crew[5],
-    line = indices.map((i) => s.crew[i]);
+    line = indices.slice(0, advantage < 0 ? 4 : 5).map((i) => s.crew[i]);
   line.forEach((p) => p.shifts++);
-  const strength = line.reduce((a, p) => a + p.power, 0) / 5;
+  const strength = line.reduce((a, p) => a + p.power, 0) / line.length;
   const tilt = counter[m.rival] === m.tactic ? 5 : m.rival === m.tactic ? 0 : -4;
   const foe =
     73 +
     (m.face % 4) * 1.5 +
     s.difficulty * 1.5 +
     (s.week >= 14 ? 5 : 0) +
-    (s.week === 12 && has(s, 'firedCoach') ? 4 : 0);
+    (c
+      ? (c.division === 'КХЛ' ? 10 : 3) + Math.min(6, c.year - 2)
+      : s.week === 12 && has(s, 'firedCoach')
+        ? 4
+        : 0);
   const edge =
+    advantage * 15 +
+    coaching +
+    (inForm ? 2 : 0) +
     (strength - foe) * 0.65 +
     (a.bond - 50) * 0.06 +
     (a.spirit - 50) * 0.06 +
@@ -361,28 +412,38 @@ export function shift(s: State) {
     m.edge +
     (skill(s, 'video') ? 1 : 0) +
     (m.pulled ? 9 : 0) +
-    (has(s, 'firedCoach') ? 0 : (a.coach - 48) * 0.06) +
+    (has(s, 'firedCoach') && !c ? 0 : (a.coach - 48) * 0.06) +
     (s.keys.includes('video') ? 3 : 0);
   const home = random(s) < limit(50 + edge, 24, 77) / 100;
+  const attack = m.plan === 'screen' ? (defend ? -0.01 : 0.018) : m.plan === 'point' ? -0.014 : 0;
   const shot =
     t === 66 ||
-    random(s) < (home ? (press ? 0.79 : defend ? 0.54 : 0.65) : press ? 0.71 : defend ? 0.49 : 0.63);
+    random(s) <
+      (home
+        ? (m.plan === 'point' ? 0.15 : m.plan === 'screen' ? -0.09 : 0) +
+          (press ? 0.79 : defend ? 0.54 : 0.65)
+        : press
+          ? 0.71
+          : defend
+            ? 0.49
+            : 0.63);
   const hit = !shot && random(s) < 0.46;
   const rate = home
-    ? 0.061 + (strength - 68) * 0.0016 + a.bond / 3500
+    ? attack + Math.max(0, advantage) * 0.055 + 0.061 + (strength - 68) * 0.0016 + a.bond / 3500
     : m.pulled
       ? 0.62
-      : 0.098 - (goalie.power - 70) * 0.0014;
+      : Math.max(0, -advantage) * 0.055 + 0.098 - (goalie.power - 70) * 0.0014;
   const goal =
     shot && (t === 66 || random(s) < limit(rate + (press ? 0.014 : 0) + (t > 60 ? 0.14 : 0), 0.035, 0.85));
-  const from = Math.floor(random(s) * 5),
-    to = (from + 1 + Math.floor(random(s) * 4)) % 5;
-  const name = home ? last(line[to].name) : clubs[m.face];
+  const onIce = (home ? advantage < 0 : advantage > 0) ? 4 : 5;
+  const from = Math.floor(random(s) * onIce),
+    to = (from + 1 + Math.floor(random(s) * (onIce - 1))) % onIce;
+  const name = home ? last(line[to].name) : (s.career?.names || clubs)[m.face];
   if (shot) {
     if (home) m.shots++;
     else {
       m.against++;
-      if (!goal) goalie.saves++;
+      if (!goal && !m.pulled) goalie.saves++;
     }
   }
   if (goal) {
@@ -411,12 +472,26 @@ export function shift(s: State) {
     home,
     hit,
     name,
-    note,
+    note: call + note,
+    unit: unit + 1,
+    advantage,
+    x:
+      (home ? 1 : -1) *
+      (m.plan === 'point' && home ? 42 + from * 3 : m.plan === 'screen' && home ? 82 + to : 58 + to * 7),
+    y: (((t * 41 + from * 13) % 80) - 40) * (home && m.plan === 'screen' ? 0.4 : 1),
     shot,
     helper: home && goal && t !== 66 ? last(line[from].name) : undefined,
   });
+  if (m.penalty) m.penalty = goal && advantage > 0 === home ? 0 : m.penalty - advantage;
   if (goal) m.pulled = false;
-  m.energy = limit(m.energy - (press ? 1.3 : defend ? 0.57 : 0.85) - (m.wave ? 0.38 : 0));
+  m.energy = limit(
+    m.energy +
+      (deep ? 0.23 : 0) -
+      (m.mode === 'short' ? 0.36 : 0) -
+      (c?.coach === 0 && press ? 0.12 : 0) -
+      (press ? 1.3 : defend ? 0.57 : 0.85) -
+      (m.wave ? 0.38 : 0),
+  );
   m.surge *= 0.78;
   m.edge *= 0.9;
   if (t >= 60 && m.us !== m.them) {
@@ -482,10 +557,11 @@ export function settle(s: State) {
       .filter((t) => t.id !== 0 && t.id !== m.face);
     s.playoff.push(others[random(s) < 0.62 ? (win ? 0 : 1) : win ? 1 : 0].id);
   }
-  const net =
-    Math.round(1.4 * s.stats.fans + s.stats.rink + (win ? 95 : 20) - 240) +
-    (has(s, 'sponsor') && (!has(s, 'promise') || s.week < 6) ? 55 : 0) +
-    (skill(s, 'money') ? 35 : 0);
+  const net = s.career
+    ? careerRevenue(s, win)
+    : Math.round(1.4 * s.stats.fans + s.stats.rink + (win ? 95 : 20) - 240) +
+      (has(s, 'sponsor') && (!has(s, 'promise') || s.week < 6) ? 55 : 0) +
+      (skill(s, 'money') ? 35 : 0);
   change(s, {
     cash: net,
     spirit: win ? 6 : -5,
@@ -495,7 +571,7 @@ export function settle(s: State) {
     nerve: win ? 2 : -6,
     bond: 2,
   });
-  if (has(s, 'promise') && s.week === 5) change(s, { cash: rank(s) <= 4 ? 300 : -200 });
+  if (!s.career && has(s, 'promise') && s.week === 5) change(s, { cash: rank(s) <= 4 ? 300 : -200 });
   s.news.unshift(
     (win ? 'Победа' : 'Поражение') +
       ' · ' +
@@ -505,9 +581,30 @@ export function settle(s: State) {
       ' : ' +
       m.them +
       ' ' +
-      clubs[m.face] +
+      (s.career?.names || clubs)[m.face] +
       ' · ' +
       money(net),
   );
   s.phase = 'result';
+}
+
+export function simulate(s: State, tactic: Strategy) {
+  if (s.phase !== 'office' || s.career?.summer) return;
+  faceoff(s, tactic);
+  const m = s.match!;
+  for (let n = 0; n < 70 && m.gate !== 'over'; n++) {
+    if (m.gate)
+      respond(
+        s,
+        m.gate === 'last' && m.us < m.them
+          ? 1
+          : m.gate === 'break' && m.energy < 55
+            ? 0
+            : m.gate === 'break'
+              ? 2
+              : 0,
+      );
+    shift(s);
+  }
+  settle(s);
 }

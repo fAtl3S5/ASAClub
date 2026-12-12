@@ -117,6 +117,7 @@ const close = (server) =>
     const gameServer = createServer({
       dist,
       telegram: { token },
+      season: { dir: dist },
       game: { upstream: upstreamUrl, clubToken: token, gameToken, botUrl: 'https://t.me/ASAGAMETEST4_bot' },
     });
     const gameBase = await listen(gameServer);
@@ -164,15 +165,85 @@ const close = (server) =>
       await click('Состав');
       await frame.getByText('Тестовый игрок').waitFor();
       assert.equal(writes, 1);
+      const sync = () =>
+        page.waitForFunction(() => {
+          const key = 'asa.hm.board.v1:999000001';
+          const local = JSON.parse(localStorage.getItem(key));
+          const remote = JSON.parse(localStorage.getItem(key + ':sync'));
+          return local?.stamp && local.stamp === remote?.stamp;
+        });
+      await sync();
       await page.reload();
       await frame.getByText('Выйти на лёд').waitFor();
       await snap('hostoffice');
+      // A second browser with the same signed identity but no local saves.
+      const second = await chromium.launch({
+        headless: true,
+        executablePath: process.env.CHROMIUM_EXECUTABLE,
+        args: ['--no-sandbox', '--disable-dev-shm-usage', '--no-zygote', '--single-process'],
+      });
+      try {
+        const clean = await second.newPage({ viewport: { width: 1280, height: 800 } });
+        clean.setDefaultTimeout(8000);
+        clean.on('pageerror', (e) => errors.push(e.message));
+        await clean.route('https://telegram.org/**', (r) => r.fulfill({ body: '' }));
+        await clean.addInitScript(() =>
+          localStorage.setItem(
+            'asa-club-telegram-v1:999000001',
+            JSON.stringify({ productVersion: 1, access: { plan: 'none' } }),
+          ),
+        );
+        await clean.goto(gameBase + '/#16');
+        const f = clean.frameLocator('#asa-game-frame');
+        await f.locator('a[href*="career=1"]').click();
+        await f.getByText('Выйти на лёд').waitFor();
+        const other = await clean.evaluate(() =>
+          JSON.parse(localStorage.getItem('asa.hm.board.v1:999000001')),
+        );
+        assert.equal(other.club, 'Снежные волки');
+        assert.equal(other.crew[0].id, 'card:42');
+        await f
+          .getByRole('button', { name: /Видеозал/ })
+          .first()
+          .click();
+        await clean.waitForFunction(() => {
+          const key = 'asa.hm.board.v1:999000001';
+          const local = JSON.parse(localStorage.getItem(key));
+          return (
+            local.keys.includes('video') &&
+            local.stamp === JSON.parse(localStorage.getItem(key + ':sync')).stamp
+          );
+        });
+        await frame
+          .getByRole('button', { name: /Скаутская сеть/ })
+          .first()
+          .click();
+        await frame
+          .getByText(/На другом устройстве есть изменения/)
+          .first()
+          .waitFor();
+        await page.reload();
+        await frame.getByText('Две версии карьеры').waitFor();
+        await frame
+          .getByRole('button', { name: /Сервер ASA Club/ })
+          .first()
+          .click();
+        await frame.getByText('Выйти на лёд').waitFor();
+        assert.deepEqual(
+          await page.evaluate(() => JSON.parse(localStorage.getItem('asa.hm.board.v1:999000001')).keys),
+          ['video'],
+        );
+        console.log('PASS · cross-browser transfer, divergent saves and explicit conflict resolution');
+      } finally {
+        await second.close();
+      }
       const data = await page.evaluate(() => JSON.parse(localStorage.getItem('asa.hm.board.v1:999000001')));
       assert.equal(data.crew[0].power, 86);
       assert.equal(data.club, 'Снежные волки');
       await frame.getByRole('button', { name: 'Меню сезона' }).click();
       await click('К команде');
       await frame.locator('a[href*="career=1"]').waitFor();
+      await sync();
       await frame.locator('a[href*="career=1"]').click();
       await frame.getByText('Выйти на лёд').waitFor();
       await frame.getByText('ASA Club · разбор тренировки').click();

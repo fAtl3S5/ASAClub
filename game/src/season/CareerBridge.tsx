@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { hockeyApi, type ClubSettings } from '../api/hockey';
 import { ClubEditor } from '../components/HockeyClub';
-import Season from './Season';
+import CloudSeason from './CloudSeason';
 import type { Skater } from './league';
 
 async function squad(): Promise<Skater[]> {
@@ -13,7 +13,7 @@ async function squad(): Promise<Skater[]> {
   return [...slots.map((t) => t.player), ...owned.items].map((p) => ({
     id: 'card:' + p.id,
     name: p.full_name_ru || p.latin_name,
-    power: p.ovr ?? 70,
+    power: Math.min(99, Math.max(1, Math.round(p.ovr ?? 70))),
     role: p.position === 'D' || p.position === 'G' ? p.position : 'F',
   }));
 }
@@ -29,7 +29,8 @@ export default function CareerBridge({
   const [club, setClub] = useState(initial);
   const navigate = useNavigate();
   return (
-    <Season
+    <CloudSeason
+      key={uid}
       uid={uid}
       name={club.created ? club.name : undefined}
       city={club.city}

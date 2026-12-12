@@ -1,3 +1,5 @@
+import { Dilemma, Market, Finances, Training, Museum, Summer, OfficeView } from './Clubhouse';
+import { division, medical, titles, coaches } from './career';
 import { useState } from 'react';
 import {
   Activity,
@@ -16,6 +18,7 @@ import {
   dates,
   describe,
   faceoff,
+  simulate,
   fixture,
   has,
   honours,
@@ -36,17 +39,28 @@ type Props = { s: State; commit: (fn: (v: State) => void) => void; clubLink?: ()
 export function Dossier({ s }: { s: State }) {
   return (
     <div className="zb-box">
-      <strong>Заявка в КХЛ</strong>
-      <p>
-        По сюжету совет рассматривает финалистов. Сначала нужно попасть в четвёрку по итогам 14 туров. На
-        каждый матч уходит 240 тыс. ₽. Доход зависит от арены, трибун, спонсоров и результата.
-      </p>
+      <strong>{s.career ? 'Совет клуба · ' + titles[s.career.goal] : 'Заявка в КХЛ'}</strong>
+      {s.career ? (
+        <p>
+          Тренер · {coaches[s.career.coach].name}.{' '}
+          {division(s) === 'ВХЛ'
+            ? 'Совет лиги рассматривает заявки финалистов при арене от 60, поддержке от 55 и бюджете без долгов.'
+            : 'Первые четыре места дают право сыграть за Кубок Гагарина.'}
+        </p>
+      ) : (
+        <>
+          <p>
+            По сюжету совет рассматривает финалистов. Сначала нужно попасть в четвёрку по итогам 14 туров. На
+            каждый матч уходит 240 тыс. ₽. Доход зависит от арены, трибун, спонсоров и результата.
+          </p>
+        </>
+      )}
       <div className="zb-meters">
         {Object.entries(s.stats).map(([k, v]) =>
           k === 'cash' ? null : (
             <div key={k}>
               <small>
-                {labels[k as keyof typeof labels]}{' '}
+                {k === 'coach' && s.career ? 'Штаб' : labels[k as keyof typeof labels]}{' '}
                 <b>
                   {v}
                   {k === 'rink' ? ' / 60' : k === 'fans' ? ' / 55' : ''}
@@ -60,7 +74,8 @@ export function Dossier({ s }: { s: State }) {
         )}
       </div>
       <p>
-        {money(s.stats.cash)} · {rank(s)} место {has(s, 'dismissed') ? '· Есть приказ об увольнении' : ''}
+        {money(s.stats.cash)} · {rank(s)} место{' '}
+        {!s.career && has(s, 'dismissed') ? '· Есть приказ об увольнении' : ''}
       </p>
     </div>
   );
@@ -85,7 +100,7 @@ export function TrophyRoom({ s }: { s: State }) {
     </div>
   );
 }
-function Portrait({ id }: { id: string }) {
+export function Portrait({ id }: { id: string }) {
   if (id.startsWith('card:')) return null;
   const scout = id.startsWith('academy-');
   const side = scout ? 4 : 5;
@@ -113,17 +128,35 @@ function Lineup({ s, commit }: Props) {
     <div className="zb-box">
       <strong>Заявка на матч</strong>
       <p>
-        Выбери игрока, затем второго той же позиции для обмена. Играют две пятёрки и первый вратарь. Изменения
-        действуют только в сезоне.
+        Выбери игрока, затем второго той же позиции для обмена.{' '}
+        {s.career
+          ? 'На лёд выходят четыре тройки, три пары защитников и основной вратарь. Во время матча можно сократить ротацию.'
+          : 'Играют две пятёрки и первый вратарь. Изменения действуют только в карьере.'}
       </p>
       {s.crew.map((p, i) => (
         <div key={p.id}>
-          {[0, 6, 11].includes(i) && (
-            <div className="zb-label">{i === 0 ? 'Старт' : i === 6 ? 'Вторая пятёрка' : 'Резерв'}</div>
+          {s.career && [0, 6, 11, 12, 17, 20].includes(i) ? (
+            <div className="zb-label">
+              {
+                {
+                  0: 'Старт',
+                  6: 'Вторая пятёрка',
+                  11: 'Второй вратарь',
+                  12: 'Третья пятёрка',
+                  17: 'Четвёртая тройка',
+                  20: 'Резерв',
+                }[i]
+              }
+            </div>
+          ) : (
+            !s.career &&
+            [0, 6, 11].includes(i) && (
+              <div className="zb-label">{i === 0 ? 'Старт' : i === 6 ? 'Вторая пятёрка' : 'Резерв'}</div>
+            )
           )}
           <button
             className="zb-row"
-            disabled={pick !== -1 && s.crew[pick].role !== p.role}
+            disabled={!!medical(s, p) || (pick !== -1 && s.crew[pick].role !== p.role)}
             aria-pressed={pick === i}
             onClick={() => {
               if (pick === -1) setPick(i);
@@ -137,6 +170,8 @@ function Lineup({ s, commit }: Props) {
             <b>{p.power}</b>
             <span>
               {p.name}
+              {s.career?.captain === p.id ? ' ©' : ''}
+              {!!medical(s, p) && <small>Лазарет · матчей {medical(s, p)}</small>}
               <small>
                 {position[p.role]} · {p.id.startsWith('card:') ? 'ASA Game' : 'Сезон'}
               </small>
@@ -154,7 +189,7 @@ export function Table({ s }: { s: State }) {
   return (
     <>
       <div className="zb-box">
-        <strong>ВХЛ · регулярный сезон</strong>
+        <strong>{division(s)} · регулярный сезон</strong>
         <div className="zb-table">
           <span>Клуб</span>
           <span>В</span>
@@ -164,7 +199,7 @@ export function Table({ s }: { s: State }) {
         {s.table.map(({ id, wins, diff, pts }, i) => (
           <div key={id} className={'zb-table ' + (!id ? 'zb-mine' : '') + (i === 3 ? ' zb-cut' : '')}>
             <span>
-              {i + 1}. {id ? clubs[id] : s.club}
+              {i + 1}. {id ? (s.career?.names || clubs)[id] : s.club}
             </span>
             <span>{wins}</span>
             <span>{diff}</span>
@@ -183,7 +218,7 @@ export function Table({ s }: { s: State }) {
           return g ? (
             <details key={i}>
               <summary>
-                {d} · {clubs[g.vs]} · {g.us} : {g.them} {g.ot ? 'ОТ' : ''}
+                {d} · {(s.career?.names || clubs)[g.vs]} · {g.us} : {g.them} {g.ot ? 'ОТ' : ''}
               </summary>
               <Replay goals={g.clips} />
             </details>
@@ -197,14 +232,22 @@ export function Table({ s }: { s: State }) {
     </>
   );
 }
-export function Academy({ clubLink }: { clubLink?: () => void }) {
+export function Academy({ clubLink, s }: { clubLink?: () => void; s: State }) {
   if (!clubLink) return null;
   return (
     <details className="zb-box">
       <summary>ASA Club · разбор тренировки</summary>
       <p>
-        Хочешь разобрать нагрузку на своём льду? В Club есть дневник самочувствия и материалы по
-        восстановлению. Весь сюжет и свободный менеджер бесплатны. Подписка не меняет счёт и состав.
+        {s.match
+          ? 'В конце матча у команды осталось ' +
+            Math.round(s.match.energy) +
+            '% сил. ' +
+            (s.match.energy < 30
+              ? 'Попробуй дать звеньям больше отдыха в перерыве. '
+              : 'Сравни расход сил при разных схемах игры. ')
+          : 'На следующий матч у команды ' + Math.round(s.stats.legs) + '% сил. '}
+        В дневнике ASA Club можно отмечать своё самочувствие после настоящих тренировок. Менеджер бесплатный.
+        Подписка не меняет счёт и состав.
       </p>
       <button className="zb-row" onClick={clubLink}>
         Узнать об ASA Club <ArrowRight size={18} />
@@ -216,35 +259,69 @@ export default function Desk({ s, commit, clubLink }: Props) {
   const [tab, setTab] = useState(0),
     [tactic, setTactic] = useState<Strategy>('even');
   const [confirm, setConfirm] = useState(false);
+  const [auto, askAuto] = useState(false);
+  const c = s.career;
+  function select(i: number) {
+    setTab(i);
+    askAuto(false);
+    setConfirm(false);
+  }
   const reveal = skill(s, 'video') || s.keys.includes('video');
   const title = ['Штаб', 'Состав', 'Турниры', 'Навыки', 'Лента'];
   return (
     <>
-      <section className="zb-fixture">
-        <div className="zb-label">
-          {dates[s.week]} · {rank(s)} место
+      {c && <OfficeView s={s} select={select} />}
+      {c ? (
+        <div className="zb-clubline">
+          <span>{c.summer ? 'Летнее окно' : dates[s.week] + ' · ' + fixture(s)}</span>
+          <b>{money(s.stats.cash)}</b>
         </div>
-        <h2>
-          {s.club} <span>×</span> {fixture(s)}
-        </h2>
-        <small>
-          {money(s.stats.cash)} · Силы {s.stats.legs}% · Дух {s.stats.spirit}%
-        </small>
-      </section>
+      ) : (
+        <section className="zb-fixture">
+          <div className="zb-label">
+            {dates[s.week]} · {rank(s)} место
+          </div>
+          <h2>
+            {s.club} <span>×</span> {fixture(s)}
+          </h2>
+          <small>
+            {money(s.stats.cash)} · Силы {s.stats.legs}% · Дух {s.stats.spirit}%
+          </small>
+        </section>
+      )}
       <nav>
         {[Building2, Users, CalendarDays, Activity, MessageCircle].map((Icon, i) => (
-          <button key={i} aria-pressed={tab === i} onClick={() => setTab(i)}>
+          <button key={i} aria-pressed={tab === i} onClick={() => select(i)}>
             <Icon size={18} />
             {title[i]}
             {i === 3 && points(s) > 0 && <i />}
           </button>
         ))}
       </nav>
-      {tab === 0 && (
+      {c && s.news[0] && (
+        <div role="status" className="zb-flash">
+          {s.news[0]}
+        </div>
+      )}
+      {c && tab === 5 && <Market s={s} commit={commit} />}
+      {c && tab === 6 && <Finances s={s} commit={commit} />}
+      {tab === 0 && c?.summer && <Summer s={s} commit={commit} />}
+      {tab === 0 && !c?.summer && (
         <>
-          {s.news[0] && <div className="zb-flash">{s.news[0]}</div>}
+          {c && <Dilemma s={s} commit={commit} />}
+          {!c && s.news[0] && <div className="zb-flash">{s.news[0]}</div>}
           <div className="zb-box">
             <div className="zb-label">План на матч</div>
+            {c && (
+              <>
+                <h2>
+                  {s.club} × {fixture(s)}
+                </h2>
+                <small>
+                  {rank(s)} место · Силы {s.stats.legs}% · Дух {s.stats.spirit}%
+                </small>
+              </>
+            )}
             <p>
               {reveal
                 ? 'Их схема — ' + tactics[plan(s)] + '. Подойдёт «' + tactics[counter[plan(s)]] + '».'
@@ -274,9 +351,32 @@ export default function Desk({ s, commit, clubLink }: Props) {
             ) : (
               <button
                 className="zb-main"
-                onClick={() => (s.keys.length < 2 ? setConfirm(true) : commit((v) => faceoff(v, tactic)))}
+                onClick={() => {
+                  askAuto(false);
+                  if (s.keys.length < 2) setConfirm(true);
+                  else commit((v) => faceoff(v, tactic));
+                }}
               >
                 Выйти на лёд <Goal size={20} />
+              </button>
+            )}
+            {auto ? (
+              <>
+                <p>Штаб сам выберет решения на льду. Результат сразу войдёт в таблицу.</p>
+                <div className="zb-group">
+                  <button onClick={() => askAuto(false)}>Назад</button>
+                  <button onClick={() => commit((v) => simulate(v, tactic))}>Рассчитать матч</button>
+                </div>
+              </>
+            ) : (
+              <button
+                className="zb-row"
+                onClick={() => {
+                  setConfirm(false);
+                  askAuto(true);
+                }}
+              >
+                Доверить игру штабу <ChevronRight />
               </button>
             )}
           </div>
@@ -291,6 +391,7 @@ export default function Desk({ s, commit, clubLink }: Props) {
                 key={t.id}
                 className="zb-row"
                 disabled={
+                  (t.id === 'scout' && s.crew.length >= 40) ||
                   s.keys.includes(t.id) ||
                   s.keys.length === 2 ||
                   (!!t.d.cash && t.d.cash < 0 && s.stats.cash + t.d.cash < 0)
@@ -312,16 +413,29 @@ export default function Desk({ s, commit, clubLink }: Props) {
             ))}
           </div>
           <Dossier s={s} />
-          <Academy clubLink={clubLink} />
+          <Academy s={s} clubLink={clubLink} />
         </>
       )}
-      {tab === 1 && <Lineup s={s} commit={commit} />}
-      {tab === 2 && <Table s={s} />}
+      {tab === 1 && (
+        <>
+          {c && <Training s={s} commit={commit} />}
+          <Lineup s={s} commit={commit} />
+        </>
+      )}
+      {tab === 2 && (
+        <>
+          {!c?.summer && <Table s={s} />}
+          <Museum s={s} />
+        </>
+      )}
       {tab === 3 && (
         <>
           <div className="zb-box">
             <strong>Карьера · {s.hero}</strong>
-            <p>Доступно навыков — {points(s)}. Новый выбор после каждых четырёх матчей.</p>
+            <p>
+              Доступно навыков — {points(s)}.{' '}
+              {s.career ? 'Все специализации доступны.' : 'Новый выбор после каждых четырёх матчей.'}
+            </p>
             {perks.map(([id, name, desc]) => (
               <button
                 key={id}
