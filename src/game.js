@@ -33,6 +33,10 @@ window.asaGameBack = () => {
 };
 window.addEventListener('message',event=>{
   if (event.origin !== location.origin || event.source !== $('#asa-game-frame')?.contentWindow) return;
+  if (event.data?.type === 'asa-club-season-access' && current === '16') {
+    navigate('subscription');
+    return;
+  }
   if (event.data?.type === 'asa-game-back') {
     clubGameBackVisible = !!event.data.visible;
     if (asaTelegram.user && current === '16') telegramWebApp.BackButton[clubGameBackVisible?'show':'hide']();

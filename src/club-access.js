@@ -22,13 +22,13 @@ function accessIsFull() {
   return accessPlan() === 'full';
 }
 function accessIsGameOnly() {
-  return accessPlan() === 'game_only';
+  return !accessIsFull();
 }
 function accessAllowsClub() {
   return accessIsFull();
 }
 function accessAllowsGame() {
-  return accessPlan() === 'full' || accessPlan() === 'game_only';
+  return ['none', 'game_only', 'full'].includes(accessPlan());
 }
 function accessGamePath() {
   return accessIsGameOnly() ? '/game/cardgame' : '/game/play';
@@ -168,27 +168,27 @@ function accessPaywall(screenLabel = 'этот раздел') {
   return page(`${title('Нужен полный Club', 'Сейчас у вас доступ только к ASA Game · Хоккейный менеджер.')}<div class="card access-paywall"><p class="subtitle"><b>${esc(screenLabel)}</b> входит в полную подписку: мониторинг, материалы, диагностика, рутины и полный ASA Game.</p>${goBtn('Смотреть тарифы', 'subscription')}${goBtn('Остаться в ASA Game', '16', 'secondary wide')}</div>`);
 }
 function accessSubscriptionView() {
-  const plan = accessPlan();
+  const plan = accessIsGameOnly() ? 'game_only' : 'full';
   const labels = { none: 'Нет доступа', game_only: 'Только ASA Game', full: 'Полный Club + Game' };
-  return page(`${title('Доступ и подписка', 'Два продукта: игра-менеджер отдельно, полноценный Club — отдельно.')}
-    <div class="card result-card"><div class="eyebrow">СЕЙЧАС</div><h2>${labels[plan] || plan}</h2><p class="subtitle">${plan === 'game_only' ? 'Открыт Хоккейный менеджер. Академия, материалы и полный Game — после полной подписки.' : plan === 'full' ? 'Открыты Club и полный ASA Game. XP из мониторинга уходит в игру.' : 'Выберите тариф, чтобы начать.'}</p>${pill(plan === 'full' ? 'Полный доступ' : plan === 'game_only' ? 'Только игра' : 'Нет доступа', 'blue')}</div>
+  return page(`${title('Доступ и подписка', 'Хоккейный менеджер бесплатный. Подписка открывает материалы и инструменты для твоих тренировок.')}
+    <div class="card result-card"><div class="eyebrow">СЕЙЧАС</div><h2>${labels[plan] || plan}</h2><p class="subtitle">${plan === 'game_only' ? 'Открыт Хоккейный менеджер. Академия, материалы и полный Game — после полной подписки.' : plan === 'full' ? 'Открыты Club и полный ASA Game.' : 'Выберите тариф, чтобы начать.'}</p>${pill(plan === 'full' ? 'Полный доступ' : plan === 'game_only' ? 'Только игра' : 'Нет доступа', 'blue')}</div>
     <div class="access-plans">
       <article class="access-plan ${plan === 'game_only' ? 'is-current' : ''}">
         <div class="eyebrow">ИГРА</div>
-        <h3>ASA Game · Менеджер</h3>
+        <h3>Хоккейный менеджер · Бесплатно</h3>
         <p>Хоккейный менеджер, состав и матчи. Без мониторинга, материалов и остальных разделов Club.</p>
-        <ul><li>Сразу в хоккейный менеджер</li><li>Отдельный продукт для геймеров</li><li>Апгрейд до полного Club в любой момент</li></ul>
+        <ul><li>Сразу в хоккейный менеджер</li><li>Весь сюжет и свободная игра</li><li>Подписка не влияет на результат матчей</li></ul>
         ${plan === 'game_only' ? '<span class="pill blue">Ваш тариф</span>' : actionBtn('Выбрать менеджер', 'access-set-game', 'secondary wide')}
       </article>
       <article class="access-plan access-plan--full ${plan === 'full' ? 'is-current' : ''}">
         <div class="eyebrow">CLUB</div>
         <h3>Полный Club + ASA Game</h3>
-        <p>Сегодня, диагностика, материалы, рутины и полный ASA Game. XP и чек-ины из Club переносятся в игру.</p>
+        <p>Следи за самочувствием, изучай материалы по восстановлению и планируй тренировочную неделю.</p>
         <ul><li>Мониторинг → игровой чек-ин</li><li>Все вкладки Club</li><li>Полный хаб ASA Game</li></ul>
-        ${plan === 'full' ? '<span class="pill blue">Ваш тариф</span>' : actionBtn('Открыть полный доступ', 'access-set-full', 'primary wide')}
+        ${plan === 'full' ? '<span class="pill blue">Ваш тариф</span>' : actionBtn('Проверить полный доступ', 'access-set-full', 'primary wide')}
       </article>
     </div>
-    <p class="privacy-note">Оплата через Telegram-бота подключится отдельно. Сейчас тариф можно переключить для проверки доступа и синхронизации наград.</p>
+    <p class="privacy-note">Оплата ещё не подключена. Переключение доступа работает в тестовом режиме без списаний.</p>
     ${plan === 'game_only' ? goBtn('К ASA Game', '16', 'secondary wide') : goBtn('К Сегодня', '4', 'secondary wide')}
   `);
 }
@@ -243,7 +243,7 @@ handleAction = async function (action, value, element) {
   if (action === 'access-set-game') {
     accessSetPlan('game_only', 'picker');
     accessApplyTabs();
-    toast('Доступ: только ASA Game · Менеджер');
+    toast('Доступ: только Хоккейный менеджер · Бесплатно');
     navigate('16');
     return;
   }

@@ -12,6 +12,7 @@ import { useHockeyClub } from './hockeyClubContext';
 import '../hockey-club-editor.css';
 import { SQUAD_LINE } from './HockeyLineup';
 import { isLowEndDevice, isLowPower } from '../lib/devicePerf';
+import { read as readSeason } from '../season/office';
 import { loadStory, storyUidFromTelegram } from '../story/storage';
 import { KHL_CODE, buildLineup, clubAbbr, clubLogo, monogramOf, placeTitle, shortName, usePhoto, type NavigateFn } from './HockeyUi';
 
@@ -190,6 +191,13 @@ export default function HockeyPlaySection({ onNavigate }: { onChanged?: () => vo
         </button>
       </section>
 
+      {loadStory(storyUidFromTelegram()).status !== 'mission' && (
+        <Link className="hm-club-settings-entry" to="/cardgame?career=1">
+          <span className="hm-club-settings-entry-art"><BookOpen size={24} aria-hidden="true" /></span>
+          <span><b>За бортом</b><small>{readSeason(storyUidFromTelegram()) ? 'Открыть мой сезон' : 'Новый сюжет · 16 матчей · бесплатно'}</small></span>
+          <ChevronRight size={18} aria-hidden="true" />
+        </Link>
+      )}
       <HockeyTeamNav onNavigate={go} prestige={base?.prestige} achievements={ach} />
       <button type="button" className="hm-club-settings-entry" onClick={() => go('club')}>
         <span className="hm-club-settings-entry-art"><Crest emblem={club.emblem} crest={club.crest} color1={club.color1_hex} color2={club.color2_hex} size={40} /><SlidersHorizontal size={15} aria-hidden="true" /></span>

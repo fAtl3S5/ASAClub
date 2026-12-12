@@ -1,0 +1,513 @@
+// Pure, reproducible season. No inventory writes, payments or server rewards here.
+export const clubs = ['Мой клуб', 'Рубин', 'Нефтяник', 'Зауралье', 'Ижсталь', 'Сокол', 'Молот', 'Торос'];
+export const dates = [
+  '5 сентября',
+  '19 сентября',
+  '3 октября',
+  '17 октября',
+  '1 ноября',
+  '15 ноября',
+  '29 ноября',
+  '13 декабря',
+  '27 декабря',
+  '10 января',
+  '24 января',
+  '7 февраля',
+  '21 февраля',
+  '7 марта',
+  '21 марта',
+  '4 апреля',
+];
+export const labels = {
+  cash: 'Бюджет',
+  trust: 'Михаил',
+  coach: 'Усатый',
+  spirit: 'Дух',
+  legs: 'Силы',
+  bond: 'Связки',
+  fans: 'Трибуны',
+  rink: 'Арена',
+  nerve: 'Ресурс',
+};
+export type Metrics = Record<keyof typeof labels, number>;
+export type Changes = Partial<Metrics>;
+export type Skater = { name: string; power: number; role: 'F' | 'D' | 'G'; id: string };
+export type Member = Skater & { goals: number; assists: number; saves: number; shifts: number; plus: number };
+export type Strategy = 'press' | 'even' | 'counter';
+export const tactics = { press: 'Прессинг', even: 'Баланс', counter: 'Откат' };
+export type Play = {
+  tick: number;
+  home: boolean;
+  goal: boolean;
+  shot: boolean;
+  hit: boolean;
+  from: number;
+  to: number;
+  name: string;
+  helper?: string;
+  note: string;
+};
+export type Match = {
+  tick: number;
+  us: number;
+  them: number;
+  shots: number;
+  against: number;
+  energy: number;
+  edge: number;
+  tactic: Strategy;
+  pulled: boolean;
+  timeout: boolean;
+  gate: '' | 'rush' | 'break' | 'last' | 'over';
+  events: Play[];
+  surge: number;
+  wave: number;
+  rival: Strategy;
+  face: number;
+};
+export type Result = {
+  vs: number;
+  us: number;
+  them: number;
+  ot: boolean;
+  shots: number;
+  against: number;
+  clips: Play[];
+};
+export type Phase = 'intro' | 'club' | 'team' | 'scene' | 'office' | 'live' | 'result' | 'end';
+export type State = {
+  version: 1;
+  phase: Phase;
+  hero: string;
+  club: string;
+  city: string;
+  hints: boolean;
+  week: number;
+  beat: number;
+  seed: number;
+  stats: Metrics;
+  flags: string[];
+  skills: string[];
+  crew: Member[];
+  news: string[];
+  keys: string[];
+  log: string[];
+  history: Result[];
+  table: { id: number; pts: number; diff: number; wins: number }[];
+  playoff: number[];
+  match: Match | null;
+  deadline: number;
+  receipt: string;
+  resume: boolean;
+  stamp: number;
+  difficulty: number;
+  scouting: number;
+  timers: boolean;
+};
+export function honours(s: State) {
+  const badges: string[] = [];
+  if (s.history.some((r) => r.them === 0)) badges.push('Сухарь');
+  if (s.history.some((r) => r.ot && r.us > r.them)) badges.push('До сирены');
+  if (s.stats.fans >= 90) badges.push('Аншлаг');
+  if (s.stats.bond >= 90) badges.push('Сыгранность');
+  if (s.flags.includes('truth')) badges.push('Дело № 17');
+  if (s.flags.includes('firedCoach') && won(s.history[12])) badges.push('Ученик обошёл учителя');
+  if (s.history.length === 16 && place(s) === 1) badges.push('Обладатель кубка');
+  return badges;
+}
+export const limit = (v: number, min = 0, max = 100) => Math.max(min, Math.min(max, v));
+export function random(s: State) {
+  s.seed = (Math.imul(s.seed, 1664525) + 1013904223) >>> 0;
+  return s.seed / 4294967296;
+}
+export function blank(hero: string, hints: boolean, seed: number, difficulty = 0, timers = true): State {
+  return {
+    version: 1,
+    hero,
+    club: '',
+    city: '',
+    hints,
+    timers,
+    seed,
+    difficulty,
+    phase: 'intro',
+    week: 0,
+    beat: 0,
+    stats: {
+      cash: 1650,
+      trust: 48,
+      coach: 48,
+      spirit: 55,
+      legs: 88,
+      bond: 38,
+      fans: 25,
+      rink: 24,
+      nerve: 76,
+    },
+    flags: [],
+    skills: [],
+    crew: [],
+    news: [],
+    keys: [],
+    log: [],
+    history: [],
+    match: null,
+    playoff: [],
+    deadline: 0,
+    receipt: '',
+    resume: true,
+    stamp: 0,
+    scouting: 0,
+    table: clubs.map((_, id) => ({ id, pts: 0, diff: 0, wins: 0 })),
+  };
+}
+export const money = (v: number) => v.toLocaleString('ru-RU') + ' тыс. ₽';
+export const has = (s: State, k: string) => s.flags.includes(k);
+export function mark(s: State, k: string) {
+  if (!has(s, k)) s.flags.push(k);
+}
+export function change(s: State, delta: Changes) {
+  for (const k of Object.keys(delta) as (keyof Metrics)[]) {
+    const n = s.stats[k] + (delta[k] || 0);
+    s.stats[k] = k === 'cash' ? n : limit(n);
+  }
+}
+export function describe(d: Changes) {
+  return (Object.keys(d) as (keyof Metrics)[])
+    .filter((k) => d[k])
+    .map((k) => labels[k] + ' ' + (d[k]! > 0 ? '+' : '') + d[k] + (k === 'cash' ? ' тыс. ₽' : ''))
+    .join('  ·  ');
+}
+export const position = { F: 'Нападающий', D: 'Защитник', G: 'Вратарь' };
+export function member(p: Skater): Member {
+  return {
+    ...p,
+    power: limit(Math.round(p.power || 71), 55, 99),
+    goals: 0,
+    assists: 0,
+    saves: 0,
+    shifts: 0,
+    plus: 0,
+  };
+}
+const juniors = [
+  'Илья Седов',
+  'Антон Игнатов',
+  'Максим Ким',
+  'Семён Юдин',
+  'Марат Яшин',
+  'Иван Белов',
+  'Фёдор Камов',
+  'Лев Кравцов',
+  'Егор Серов',
+  'Данил Шахов',
+  'Денис Панов',
+  'Ян Чижов',
+  'Савва Рыбин',
+  'Кирилл Маков',
+  'Павел Окунев',
+  'Давид Гай',
+  'Пётр Соловьёв',
+  'Никита Букин',
+  'Вадим Зимин',
+  'Артур Котов',
+];
+export const roles: Skater['role'][] = [
+  'F',
+  'F',
+  'F',
+  'D',
+  'D',
+  'G',
+  'F',
+  'F',
+  'F',
+  'D',
+  'D',
+  'G',
+  'F',
+  'F',
+  'F',
+  'D',
+  'D',
+  'F',
+  'F',
+  'F',
+];
+export function roster(s: State, cards: Skater[]) {
+  const pool = cards.filter((p, i) => cards.findIndex((t) => t.id === p.id) === i);
+  s.crew = roles.map((role, i) => {
+    const k = pool.findIndex((p) => p.role === role);
+    return member(
+      k >= 0
+        ? pool.splice(k, 1)[0]
+        : { role, name: juniors[i], id: 'youth-' + i, power: 65 + Math.floor(random(s) * 10) },
+    );
+  });
+  s.phase = 'scene';
+}
+export function schedule(round: number) {
+  const rot = [1, 2, 3, 4, 5, 6, 7].map((n) => ((n - 1 + round) % 7) + 1);
+  return [
+    [0, rot[0]],
+    [rot[1], rot[6]],
+    [rot[2], rot[5]],
+    [rot[3], rot[4]],
+  ];
+}
+export const opponent = (s: State) => (s.week < 14 ? schedule(s.week)[0][1] : s.playoff[s.week - 14]);
+export const roundName = (s: State) =>
+  s.week < 14
+    ? 'Тур ' + (s.week + 1)
+    : s.week === 14
+      ? rank(s) <= 4
+        ? 'Полуфинал'
+        : 'Малый полуфинал'
+      : 'За ' + ((rank(s) <= 4 ? 1 : 5) + (won(s.history[14]) ? 0 : 2)) + ' место';
+export const rank = (s: State) => s.table.findIndex((t) => t.id === 0) + 1;
+export const won = (r?: Result) => !!r && r.us > r.them;
+export const place = (s: State) =>
+  s.week < 14
+    ? rank(s)
+    : (rank(s) > 4 ? 5 : 1) +
+      (s.history[14] && !won(s.history[14]) ? 2 : 0) +
+      (s.history[15] && !won(s.history[15]) ? 1 : 0);
+export function fixture(s: State, week = s.week) {
+  const team = week < 14 ? schedule(week)[0][1] : s.playoff[week - 14];
+  return clubs[team] || 'По итогам туров';
+}
+export const plan = (s: State): Strategy =>
+  has(s, 'firedCoach') && s.week === 12
+    ? 'press'
+    : (['even', 'press', 'counter'] as const)[(opponent(s) + s.week) % 3];
+export const counter: Record<Strategy, Strategy> = { press: 'counter', counter: 'even', even: 'press' };
+export const skill = (s: State, id: string) => s.skills.includes(id);
+export function faceoff(s: State, tactic: Strategy) {
+  s.phase = 'live';
+  s.match = {
+    tick: 0,
+    us: 0,
+    them: 0,
+    shots: 0,
+    against: 0,
+    energy: s.stats.legs,
+    edge: s.week === 12 && has(s, 'flank') ? 8 : s.week === 5 && has(s, 'work') ? 5 : 0,
+    tactic,
+    pulled: false,
+    timeout: false,
+    gate: '',
+    events: [],
+    surge: 0,
+    wave: 0,
+    rival: plan(s),
+    face: opponent(s),
+  };
+}
+export function timeout(m: Match) {
+  if (m.timeout || m.gate) return;
+  m.timeout = true;
+  m.energy = limit(m.energy + 16);
+  m.edge += 3;
+}
+const last = (name: string) => name.trim().split(' ').slice(-1)[0];
+export function respond(s: State, id: number) {
+  const m = s.match!;
+  if (m.gate === 'break') {
+    m.energy = limit(m.energy + [14, 6, 9][id]);
+    m.surge = [0, 7, 3][id];
+    if (id === 2) m.tactic = counter[m.rival];
+    if (id === 1) m.wave = 1;
+  } else if (m.gate === 'rush') {
+    m.edge += [2, 5, 0][id];
+    m.energy = limit(m.energy + [2, -9, 7][id]);
+    m.surge = [3, 8, -2][id];
+  } else if (m.gate === 'last') {
+    m.pulled = id === 1;
+    m.surge = [1, 5, 8][id];
+    if (id === 2) m.energy = limit(m.energy - 8);
+  } else return;
+  m.gate = '';
+}
+// One simulated minute per shift, sudden death after 60. The decisive shootout is capped.
+export function shift(s: State) {
+  const m = s.match!;
+  if (m.gate || s.phase !== 'live') return;
+  m.tick++;
+  const t = m.tick,
+    a = s.stats,
+    press = m.tactic === 'press',
+    defend = m.tactic === 'counter';
+  const second = t % 2 === 0 && m.wave === 0;
+  const indices = second ? [6, 7, 8, 9, 10] : [0, 1, 2, 3, 4];
+  const goalie = s.crew[5],
+    line = indices.map((i) => s.crew[i]);
+  line.forEach((p) => p.shifts++);
+  const strength = line.reduce((a, p) => a + p.power, 0) / 5;
+  const tilt = counter[m.rival] === m.tactic ? 5 : m.rival === m.tactic ? 0 : -4;
+  const foe =
+    73 +
+    (m.face % 4) * 1.5 +
+    s.difficulty * 1.5 +
+    (s.week >= 14 ? 5 : 0) +
+    (s.week === 12 && has(s, 'firedCoach') ? 4 : 0);
+  const edge =
+    (strength - foe) * 0.65 +
+    (a.bond - 50) * 0.06 +
+    (a.spirit - 50) * 0.06 +
+    (m.energy - 50) * 0.11 +
+    (a.nerve < 25 ? -4 : 0) +
+    tilt +
+    m.surge +
+    m.edge +
+    (skill(s, 'video') ? 1 : 0) +
+    (m.pulled ? 9 : 0) +
+    (has(s, 'firedCoach') ? 0 : (a.coach - 48) * 0.06) +
+    (s.keys.includes('video') ? 3 : 0);
+  const home = random(s) < limit(50 + edge, 24, 77) / 100;
+  const shot =
+    t === 66 ||
+    random(s) < (home ? (press ? 0.79 : defend ? 0.54 : 0.65) : press ? 0.71 : defend ? 0.49 : 0.63);
+  const hit = !shot && random(s) < 0.46;
+  const rate = home
+    ? 0.061 + (strength - 68) * 0.0016 + a.bond / 3500
+    : m.pulled
+      ? 0.62
+      : 0.098 - (goalie.power - 70) * 0.0014;
+  const goal =
+    shot && (t === 66 || random(s) < limit(rate + (press ? 0.014 : 0) + (t > 60 ? 0.14 : 0), 0.035, 0.85));
+  const from = Math.floor(random(s) * 5),
+    to = (from + 1 + Math.floor(random(s) * 4)) % 5;
+  const name = home ? last(line[to].name) : clubs[m.face];
+  if (shot) {
+    if (home) m.shots++;
+    else {
+      m.against++;
+      if (!goal) goalie.saves++;
+    }
+  }
+  if (goal) {
+    if (home) {
+      m.us++;
+      line[to].goals++;
+      if (t !== 66) line[from].assists++;
+    } else m.them++;
+    for (const p of line) p.plus += home ? 1 : -1;
+  }
+  const note = goal
+    ? (t === 66 ? 'Решающий буллит' : m.pulled && !home ? 'Гол в пустые ворота' : 'Гол') + ' · ' + name
+    : shot
+      ? home
+        ? name + ' бросает с ходу. Вратарь на месте!'
+        : last(goalie.name) + ' закрывает ближний угол'
+      : hit
+        ? 'Силовой у борта · ' + name
+        : ['Перевод на дальнюю · ', 'Вход в зону · ', 'Отбор в центре · ', 'Игра за воротами · '][t % 4] +
+          name;
+  m.events.push({
+    tick: t,
+    from,
+    to,
+    goal,
+    home,
+    hit,
+    name,
+    note,
+    shot,
+    helper: home && goal && t !== 66 ? last(line[from].name) : undefined,
+  });
+  if (goal) m.pulled = false;
+  m.energy = limit(m.energy - (press ? 1.3 : defend ? 0.57 : 0.85) - (m.wave ? 0.38 : 0));
+  m.surge *= 0.78;
+  m.edge *= 0.9;
+  if (t >= 60 && m.us !== m.them) {
+    m.gate = 'over';
+    return;
+  }
+  if (t === 20 || t === 40) {
+    if (m.us > m.them) m.rival = 'press';
+    else if (m.us < m.them) m.rival = 'counter';
+    else m.rival = counter[m.tactic];
+    m.wave = 0;
+    m.gate = 'break';
+  }
+  if (t === 12 || t === 48) m.gate = 'rush';
+  if (t === 57) m.gate = 'last';
+  if (t === 60) m.pulled = false;
+}
+function points(s: State, i: number, j: number, a: number, b: number, ot: boolean) {
+  const x = s.table.find((t) => t.id === i)!,
+    y = s.table.find((t) => t.id === j)!;
+  x.diff += a - b;
+  y.diff += b - a;
+  if (a > b) {
+    x.wins++;
+    x.pts += 2;
+    if (ot) y.pts++;
+  } else {
+    y.wins++;
+    y.pts += 2;
+    if (ot) x.pts++;
+  }
+}
+export function settle(s: State) {
+  const m = s.match!;
+  if (s.phase !== 'live' || m.gate !== 'over' || s.week !== s.history.length) return;
+  const win = m.us > m.them;
+  s.history.push({
+    vs: m.face,
+    us: m.us,
+    them: m.them,
+    shots: m.shots,
+    against: m.against,
+    ot: m.tick > 60,
+    clips: m.events.filter((x) => x.goal),
+  });
+  if (s.week < 14) {
+    points(s, 0, m.face, m.us, m.them, m.tick > 60);
+    for (const [i, j] of schedule(s.week).slice(1)) {
+      let a = Math.floor(random(s) * 6),
+        b = Math.floor(random(s) * 6);
+      const ot = a === b;
+      if (ot) {
+        if (random(s) < 0.5) a++;
+        else b++;
+      }
+      points(s, i, j, a, b, ot);
+    }
+    s.table.sort((a, b) => b.pts - a.pts || b.wins - a.wins || b.diff - a.diff || a.id - b.id);
+    if (s.week === 13) s.playoff.push(s.table[(rank(s) <= 4 ? 4 : 12) - rank(s)].id);
+  } else if (s.week === 14) {
+    const others = s.table
+      .slice(rank(s) <= 4 ? 0 : 4, rank(s) <= 4 ? 4 : 8)
+      .filter((t) => t.id !== 0 && t.id !== m.face);
+    s.playoff.push(others[random(s) < 0.62 ? (win ? 0 : 1) : win ? 1 : 0].id);
+  }
+  const net =
+    Math.round(1.4 * s.stats.fans + s.stats.rink + (win ? 95 : 20) - 240) +
+    (has(s, 'sponsor') && (!has(s, 'promise') || s.week < 6) ? 55 : 0) +
+    (skill(s, 'money') ? 35 : 0);
+  change(s, {
+    cash: net,
+    spirit: win ? 6 : -5,
+    fans: win ? 5 : -2,
+    trust: win ? 3 : -4,
+    legs: Math.round(m.energy) - s.stats.legs + 32,
+    nerve: win ? 2 : -6,
+    bond: 2,
+  });
+  if (has(s, 'promise') && s.week === 5) change(s, { cash: rank(s) <= 4 ? 300 : -200 });
+  s.news.unshift(
+    (win ? 'Победа' : 'Поражение') +
+      ' · ' +
+      s.club +
+      ' ' +
+      m.us +
+      ' : ' +
+      m.them +
+      ' ' +
+      clubs[m.face] +
+      ' · ' +
+      money(net),
+  );
+  s.phase = 'result';
+}
