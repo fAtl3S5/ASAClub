@@ -7,11 +7,13 @@ const { createTelegramHandler, telegramConfig } = require('./telegram.cjs');
 const { createLockerHandler, lockerConfig } = require('./locker.cjs');
 const { createMaterialsHandler, materialsConfig } = require('./materials.cjs');
 const { gameConfig, createGameBridge, attachGameUpgrade } = require('./game-bridge.cjs');
+const { createSeasonStore } = require('./season-store.cjs');
 const { createGameAssets } = require('./game-assets.cjs');
 
-function createServer({ dist = path.join(__dirname, 'dist'), telegram, game = gameConfig(), gameDist = path.join(__dirname,'game','dist'), locker } = {}) {
+function createServer({ dist = path.join(__dirname, 'dist'), telegram, game = gameConfig(), gameDist = path.join(__dirname,'game','dist'), locker, season } = {}) {
   const handleTelegram = createTelegramHandler(telegram);
   const tgToken = (telegram || telegramConfig()).token;
+  const saves = createSeasonStore({ token: tgToken, ...season });
   const handleLocker = createLockerHandler({ token: tgToken, ...lockerConfig(), ...locker });
   const handleMaterials = createMaterialsHandler({ token: tgToken, ...materialsConfig() });
   const handleGame = createGameBridge(game);
@@ -20,6 +22,10 @@ function createServer({ dist = path.join(__dirname, 'dist'), telegram, game = ga
   const html = fs.readFileSync(path.join(dist, 'index.html'));
   const compressed = gzipSync(html);
   const hash = createHash('sha256').update(html).digest('hex').slice(0, 16);
+  const hockeyPath = path.join(dist, 'hockey.html');
+  const hockey = fs.existsSync(hockeyPath) ? fs.readFileSync(hockeyPath) : null;
+  const hockeyCompressed = hockey && gzipSync(hockey);
+  const hockeyHash = hockey && createHash('sha256').update(hockey).digest('hex').slice(0,16);
   const preview = fs.readFileSync(path.join(dist, 'preview.html'));
   const previewCompressed = gzipSync(preview);
   const previewHash = createHash('sha256').update(preview).digest('hex').slice(0, 16);
@@ -42,6 +48,10 @@ function createServer({ dist = path.join(__dirname, 'dist'), telegram, game = ga
       handleMaterials(req, res, pathname).catch(() => { if (!res.headersSent) res.writeHead(500); res.end(); });
       return;
     }
+    if (pathname === '/api/club/season') {
+      saves.handle(req, res).catch(() => { if (!res.headersSent) res.writeHead(500); res.end(); });
+      return;
+    }
     if (pathname === '/api/club/game-status' && req.method === 'GET') {
       res.writeHead(200,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});
       res.end(JSON.stringify({available:!!(game.upstream && game.clubToken && game.gameToken && fs.existsSync(path.join(gameDist,'index.html'))),botUrl:game.botUrl})); return;
@@ -56,23 +66,25 @@ function createServer({ dist = path.join(__dirname, 'dist'), telegram, game = ga
       res.end(req.method === 'HEAD' ? undefined : health); return;
     }
     if (pathname === '/favicon.ico') { res.writeHead(204); res.end(); return; }
-    if (!['/', '/index.html', '/preview', '/preview/', '/download/ASA-Club.html'].includes(pathname)) {
+    const isHockey = hockey && ['/hockey', '/hockey/', '/download/ASA-Hockey.html'].includes(pathname);
+    if (!isHockey && !['/', '/index.html', '/preview', '/preview/', '/download/ASA-Club.html'].includes(pathname)) {
       res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end('Not found'); return;
     }
     const download = pathname.startsWith('/download/');
     const isPreview = pathname === '/preview' || pathname === '/preview/';
     const gzip = !download && /(?:^|,)\s*gzip(?:\s*;\s*q=(?!0(?:\.0*)?\s*(?:,|$))[\d.]+)?\s*(?:,|$)/i.test(req.headers['accept-encoding'] || '');
-    const etag = '"' + (isPreview ? previewHash : hash) + (gzip ? '-gz' : '') + '"';
+    const etag = '"' + (isHockey ? hockeyHash : isPreview ? previewHash : hash) + (gzip ? '-gz' : '') + '"';
     res.setHeader('Cache-Control', 'no-cache');
     res.setHeader('Vary', 'Accept-Encoding');
     res.setHeader('ETag', etag);
     if (req.headers['if-none-match'] === etag && !download) { res.writeHead(304); res.end(); return; }
-    if (download) res.setHeader('Content-Disposition', 'attachment; filename="ASA-Club.html"');
+    if (download) res.setHeader('Content-Disposition', isHockey ? 'attachment; filename="ASA-Hockey.html"' : 'attachment; filename="ASA-Club.html"');
     if (gzip) res.setHeader('Content-Encoding', 'gzip');
-    const body = isPreview ? (gzip ? previewCompressed : preview) : (gzip ? compressed : html);
+    const body = isHockey ? (gzip ? hockeyCompressed : hockey) : isPreview ? (gzip ? previewCompressed : preview) : (gzip ? compressed : html);
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': body.length });
     res.end(req.method === 'HEAD' ? undefined : body);
   });
+  server.on('close', () => saves.close());
   attachGameUpgrade(server,game);
   return server;
 }

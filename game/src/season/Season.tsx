@@ -28,15 +28,22 @@ import {
   type Skater,
   type State,
 } from './league';
-import { advance, choose, current, ending, people, type Art } from './story';
+import { startSummer, finale, coaches, division, year } from './career';
+import { Museum } from './Clubhouse';
+import { advance, choose, current, people, type Art } from './story';
+import { validState } from './schema.mjs';
 import { nextWeek, read, save } from './office';
-import { Live, Replay } from './Rink';
+import { Live, Replay, Report } from './Rink';
 import Phone from './Phone';
 import Desk, { Academy, Dossier, Table, TrophyRoom } from './Desk';
 import './season.css';
 
 export type Host = {
   uid: string;
+  initial?: State | null;
+  enqueue?: (s: State) => void;
+  syncStatus?: 'ready' | 'saved' | 'local' | 'conflict' | 'saving';
+
   name?: string;
   city?: string;
   onExit?: () => void;
@@ -94,7 +101,7 @@ function Roster({ get, start }: { get?: Host['squad']; start: (r: Skater[]) => v
           {cards.length
             ? 'Сначала берём игроков из заявки и коллекции ASA Game. Пустые позиции закроют воспитанники.'
             : 'Для первого сезона наберём команду из воспитанников местной школы.'}{' '}
-          Перестановки и трансферы останутся в этой истории. Карточки ASA Game не изменятся.
+          Перестановки и трансферы останутся в этой карьере. Карточки ASA Game не изменятся.
         </p>
       )}
       {(fail || cards) && (
@@ -105,9 +112,46 @@ function Roster({ get, start }: { get?: Host['squad']; start: (r: Skater[]) => v
     </>
   );
 }
-export default function Season({ uid, name, city, onExit, register, squad, clubLink }: Host) {
-  const [state, setState] = useState<State | null>(() => read(uid));
+export default function Season({
+  initial,
+  enqueue,
+  syncStatus,
+  uid,
+  name,
+  city,
+  onExit,
+  register,
+  squad,
+  clubLink,
+}: Host) {
+  const [state, setState] = useState<State | null>(() => (initial === undefined ? read(uid) : initial));
   const latest = useRef(state);
+  const [backup, offer] = useState<State | null>(null);
+  const [backupError, failBackup] = useState('');
+  const file = useRef<HTMLInputElement>(null);
+  const exportSave = () => {
+    const a = document.createElement('a');
+    a.download = 'ASA-Season-' + (state?.career?.year || 1) + '-' + Date.now() + '.json';
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(state)], { type: 'application/json' }));
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 15000);
+  };
+  const loadSave = async (f?: File) => {
+    if (!f) return;
+    offer(null);
+    failBackup('');
+    try {
+      if (f.size > 384 * 1024) throw Error();
+      const v = JSON.parse(await f.text());
+      if (!validState(v)) throw Error();
+      offer(v);
+    } catch {
+      failBackup('Этот файл не подходит. Выбери сохранение «За бортом» в формате JSON.');
+    }
+  };
+
   const [storage, status] = useState<'ok' | 'stale' | 'blocked'>('ok');
   const [hero, setHero] = useState(state?.hero || ''),
     [team, setTeam] = useState('Северный лёд');
@@ -127,10 +171,11 @@ export default function Season({ uid, name, city, onExit, register, squad, clubL
       const result = save(uid, v);
       status(result);
       if (result === 'stale') return;
+      enqueue?.(v);
       latest.current = v;
       setState(v);
     },
-    [uid],
+    [uid, enqueue],
   );
   const commit = useCallback(
     (fn: (v: State) => void) => {
@@ -237,11 +282,15 @@ export default function Season({ uid, name, city, onExit, register, squad, clubL
     phase === 'intro'
       ? 'Пролог'
       : phase === 'end'
-        ? 'Эпилог'
+        ? s?.career
+          ? 'Итоги сезона'
+          : 'Эпилог'
         : phase === 'team' || phase === 'club'
           ? 'Предсезонка'
           : s
-            ? roundName(s)
+            ? s.career?.summer
+              ? 'Межсезонье'
+              : roundName(s)
             : 'Хоккейный менеджер';
   const visual: Art | 'cover' | undefined = !s
     ? 'cover'
@@ -256,6 +305,19 @@ export default function Season({ uid, name, city, onExit, register, squad, clubL
             ? 'founder'
             : undefined);
   const standalone = !register;
+  const syncText =
+    syncStatus === 'saved'
+      ? 'Карьера сохранена в ASA Club.'
+      : syncStatus === 'saving'
+        ? 'Сохраняем в ASA Club…'
+        : syncStatus === 'conflict'
+          ? 'На другом устройстве есть изменения. Здесь прогресс сохранён отдельно. Открой карьеру заново, чтобы выбрать версию.'
+          : syncStatus === 'local'
+            ? 'Сервер недоступен. Игра сохраняется на устройстве. Открой мини-приложение заново для синхронизации.'
+            : standalone
+              ? 'Карьера хранится в этом браузере. Скачай копию для переноса на другое устройство.'
+              : 'Синхронизация с ASA Club включена.';
+
   const result = s?.history[s.week];
   return createPortal(
     <div
@@ -291,9 +353,14 @@ export default function Season({ uid, name, city, onExit, register, squad, clubL
         </header>
         {visual && <Picture art={visual} />}
         <main className="zb-content" key={phase + '-' + s?.week + '-' + s?.beat}>
+          {syncStatus === 'conflict' && (
+            <div className="zb-flash" role="alert">
+              {syncText}
+            </div>
+          )}
           {storage === 'blocked' && (
             <div className="zb-flash" role="alert">
-              <TriangleAlert size={18} /> Сохранение недоступно. При закрытии прогресс потеряется.
+              <TriangleAlert size={18} /> Браузер блокирует запись. Скачай копию в меню перед выходом.
             </div>
           )}
           {!s ? (
@@ -344,7 +411,7 @@ export default function Season({ uid, name, city, onExit, register, squad, clubL
                 </button>
               )}
               <small>
-                {restart ? 'Заменится только история этого сезона. ' : ''}
+                {restart ? 'Заменится вся карьера, включая прошлые сезоны. ' : ''}
                 {standalone ? 'Автономная игра · ' : ''}Автосохранение на этом устройстве
               </small>
             </form>
@@ -456,8 +523,23 @@ export default function Season({ uid, name, city, onExit, register, squad, clubL
                 <br />
                 {s.news[0]}
               </p>
-              <Phone s={s} commit={commit} />
-              {has(s, 'promise') && s.week === 5 && (
+              {!s.career ? (
+                <Phone s={s} commit={commit} />
+              ) : (
+                <div className="zb-flash">
+                  {coaches[s.career.coach].name} ·{' '}
+                  {result.us > result.them
+                    ? result.them === 0
+                      ? 'Сыграли на ноль. Шайба вратарю.'
+                      : result.against > result.shots
+                        ? 'Выручил вратарь. На разборе посмотрим выход из зоны.'
+                        : 'Хороший темп. Теперь бы его удержать.'
+                    : result.shots > result.against
+                      ? 'Выиграли по броскам, а перед воротами никого. Пора перекрыть обзор.'
+                      : 'На следующей тренировке начнём с первого паса.'}
+                </div>
+              )}
+              {!s.career && has(s, 'promise') && s.week === 5 && (
                 <p>Контракт Громова · {rank(s) <= 4 ? 'премия 300 тыс. ₽' : 'возврат 200 тыс. ₽'}</p>
               )}
               <button
@@ -467,34 +549,45 @@ export default function Season({ uid, name, city, onExit, register, squad, clubL
                   commit((v) => nextWeek(v, Date.now()));
                 }}
               >
-                {s.week === 15 ? 'Решение совета' : 'Следующая глава'} <ArrowRight />
+                {s.week === 15 ? 'Решение совета' : s.career ? 'Следующий тур' : 'Следующая глава'}{' '}
+                <ArrowRight />
               </button>
+              <Report s={s} />
               <Replay goals={result.clips} />
               <Dossier s={s} />
-              <Academy clubLink={clubLink} />
+              <Academy s={s} clubLink={clubLink} />
             </>
           ) : phase === 'end' ? (
             <>
               <div className="zb-label">
                 Итоги · {place(s)} место · Победы · {s.history.filter(won).length}
               </div>
-              <h1>{ending(s)[0]}</h1>
-              <p>{ending(s)[1]}</p>
+              <h1>{finale(s)[0]}</h1>
+              <p>{finale(s)[1]}</p>
               <p>
                 {s.club} · {money(s.stats.cash)}
                 <br />
-                {has(s, 'firedCoach')
-                  ? has(s, 'call')
-                    ? 'Усатый зовёт на рыбалку.'
-                    : 'Усатый теперь по другую сторону борта.'
-                  : 'Усатый уже назначил сбор на шесть утра.'}
+                {s.career
+                  ? division(s) + ' · Сезон ' + year(s)
+                  : has(s, 'firedCoach')
+                    ? has(s, 'call')
+                      ? 'Усатый зовёт на рыбалку.'
+                      : 'Усатый теперь по другую сторону борта.'
+                    : 'Усатый уже назначил сбор на шесть утра.'}
               </p>
+              <button className="zb-main" onClick={() => commit(startSummer)}>
+                Продолжить карьеру <ArrowRight />
+              </button>
+              <small>
+                Сезон {year(s) + 1} начнётся с летнего драфта. Бюджет, состав и история перейдут с тобой.
+              </small>
               {onExit && (
-                <button className="zb-main" onClick={leave}>
+                <button className="zb-row" onClick={leave}>
                   В свободный менеджер <ArrowRight />
                 </button>
               )}
               <TrophyRoom s={s} />
+              <Museum s={s} />
               <details className="zb-box">
                 <summary>Архив сезона</summary>
                 <Table s={s} />
@@ -502,11 +595,13 @@ export default function Season({ uid, name, city, onExit, register, squad, clubL
                   <p key={i}>{l}</p>
                 ))}
               </details>
-              <Academy clubLink={clubLink} />
+              <Academy s={s} clubLink={clubLink} />
               <button className="zb-row" onClick={() => again(true)}>
                 Пройти заново <ChevronRight />
               </button>
-              {standalone && <small>Это автономная версия. Свободный менеджер доступен в ASA Game.</small>}
+              {standalone && (
+                <small>Это автономная версия. Карьера и межсезонье доступны без входа в ASA Game.</small>
+              )}
             </>
           ) : null}
         </main>
@@ -542,10 +637,56 @@ export default function Season({ uid, name, city, onExit, register, squad, clubL
                     {name || s?.club ? 'К команде' : 'К списку игр'} <ChevronRight />
                   </button>
                 )}
+                {state && (
+                  <button className="zb-row" onClick={exportSave}>
+                    Скачать сохранение
+                  </button>
+                )}
+                {standalone && (
+                  <>
+                    <input
+                      hidden
+                      ref={file}
+                      type="file"
+                      accept=".json,application/json"
+                      onChange={(e) => {
+                        void loadSave(e.target.files?.[0]);
+                        e.target.value = '';
+                      }}
+                    />
+                    <button className="zb-row" onClick={() => file.current?.click()}>
+                      Загрузить из файла
+                    </button>
+                    {!!backupError && <p role="alert">{backupError}</p>}
+                    {backup && (
+                      <div className="zb-box">
+                        <p>
+                          {backup.club || backup.hero} · Сезон {year(backup)} · Сыграно матчей{' '}
+                          {backup.history.length}
+                        </p>
+                        <p>Заменить текущую карьеру этой копией?</p>
+                        <button
+                          className="zb-main"
+                          onClick={() => {
+                            backup.stamp = latest.current?.stamp || 0;
+                            update(backup);
+                            pause(backup.phase === 'live');
+                            again(false);
+                            offer(null);
+                            open(false);
+                          }}
+                        >
+                          Восстановить карьеру
+                        </button>
+                        <button className="zb-row" onClick={() => offer(null)}>
+                          Отмена
+                        </button>
+                      </div>
+                    )}
+                  </>
+                )}
                 {s && <Dossier s={s} />}
-                <small>
-                  Сезон хранится на этом устройстве. Сюжетный бюджет и результаты действуют только здесь.
-                </small>
+                <small>{syncText} Бюджет карьеры не влияет на валюту ASA Game.</small>
               </>
             )}
           </div>

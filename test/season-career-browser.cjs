@@ -1,0 +1,145 @@
+// Run with the standalone build path. No backend, no injected progress.
+const assert = require('node:assert/strict');
+const { pathToFileURL } = require('node:url');
+const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+(async () => {
+  const b = await chromium.launch({
+    headless: true,
+    executablePath: process.env.CHROMIUM_EXECUTABLE,
+    args: ['--no-sandbox', '--disable-dev-shm-usage', '--no-zygote', '--single-process'],
+  });
+  try {
+    const p = await b.newPage({ reducedMotion: 'reduce', viewport: { width: 375, height: 690 } }),
+      errors = [];
+    const snap = async (key) => {
+      if (process.env.SCREENSHOTS)
+        await p.screenshot({ path: process.env.SCREENSHOTS + '/hm-' + key + '.png' });
+    };
+    p.setDefaultTimeout(3800);
+    p.on('pageerror', (e) => {
+      errors.push(e.message);
+      console.error(e.message);
+    });
+    await p.goto(pathToFileURL(process.argv[2]).href);
+    const fit = async () =>
+      assert.deepEqual(
+        await p.evaluate(() =>
+          document.querySelector('.zb').scrollWidth <= innerWidth
+            ? []
+            : [...document.querySelectorAll('.zb *')]
+                .filter((el) => el.getBoundingClientRect().right > innerWidth + 1)
+                .slice(0, 7)
+                .map((el) => el.className + ' ' + el.getBoundingClientRect().right),
+        ),
+        [],
+      );
+    const click = async (t) => p.getByRole('button', { name: t, exact: true }).first().click();
+    const act = async (sel) => p.locator(sel).first().click();
+    const season = async (n) => {
+      for (let i = 0; i < 16; i++) {
+        if (n === 1)
+          for (let k = 0; k < 2; k++) {
+            await act('.zb-choice');
+            await click('Дальше');
+          }
+        await click('Доверить игру штабу');
+        await click('Рассчитать матч');
+        if (n === 1) {
+          await act('.zb-phone>button');
+          await act('.zb-phone>div button');
+        }
+        if (i === 6) {
+          await p.reload();
+          await fit();
+        }
+        if (i === 2) {
+          await p.getByText('Карта бросков и разбор звеньев').click();
+          await click('II');
+          await fit();
+          if (n === 2) {
+            await p
+              .getByText('Карта бросков и разбор звеньев')
+              .evaluate((el) => el.scrollIntoView({ block: 'start' }));
+            await snap('shots');
+          }
+        }
+        await click(i === 15 ? 'Решение совета' : n === 1 ? 'Следующая глава' : 'Следующий тур');
+      }
+      await p.getByText('Продолжить карьеру').waitFor();
+      await fit();
+    };
+    try {
+      await click('Начать сезон');
+      for (let i = 0; i < 3; i++) {
+        await act('.zb-choice');
+        await click('Дальше');
+      }
+      await click('Заявить клуб');
+      await click('Вызвать воспитанников');
+      await season(1);
+      await click('Продолжить карьеру');
+      await snap('summer');
+      for (const width of [320, 390, 768, 1440]) {
+        await p.setViewportSize({ width, height: width === 320 ? 610 : 880 });
+        for (const section of ['Состав', 'Турниры', 'Переговоры', 'Финансы', 'Штаб']) {
+          await click(section);
+          await fit();
+        }
+      }
+      await p.setViewportSize({ width: 390, height: 844 });
+      await click('Переговоры');
+      await snap('market');
+      await act('.zb-group button:first-child');
+      await p.getByRole('button', { name: 'Подписать' }).first().click();
+      await click('Финансы');
+      await snap('ledger');
+      await click('Штаб');
+      await act('.zb-box .zb-row');
+      await click('Начать чемпионат');
+      await p.reload();
+      await snap('club');
+      await act('.zb-box .zb-row');
+      await season(2);
+      await snap('final');
+      await click('Продолжить карьеру');
+      await click('Турниры');
+      await snap('museum');
+      const state = await p.evaluate(() => JSON.parse(localStorage.getItem('asa.hm.board.v1:offline')));
+      assert.equal(state.career.year, 3);
+      assert.equal(state.career.archive.length, 2);
+      assert.equal(state.career.archive[0].records.length, 16);
+      assert.ok(state.career.firstChoices.length >= 35);
+      await p.getByRole('button', { name: 'Меню сезона' }).click();
+      const download = p.waitForEvent('download');
+      await click('Скачать сохранение');
+      const file = await (await download).path();
+      await p
+        .locator('input[type=file]')
+        .setInputFiles({ name: 'wrong.json', mimeType: 'application/json', buffer: Buffer.from('{}') });
+      await p.getByText(/Этот файл не подходит/).waitFor();
+      await p.evaluate(() => localStorage.removeItem('asa.hm.board.v1:offline'));
+      await p.reload();
+      await p.locator('.zb-title').waitFor();
+      await p.getByRole('button', { name: 'Меню сезона' }).click();
+      await p.locator('input[type=file]').setInputFiles(file);
+      await click('Восстановить карьеру');
+      await p.reload();
+      await p.getByText('Начать чемпионат').waitFor();
+      assert.equal(
+        await p.evaluate(() => JSON.parse(localStorage.getItem('asa.hm.board.v1:offline')).career.year),
+        3,
+      );
+      assert.deepEqual(errors, []);
+      console.log('PASS · two complete seasons, summer, market, archive, reload and mobile widths');
+    } catch (e) {
+      await snap('error');
+      console.error((await p.locator('body').innerText()).slice(0, 460));
+      throw e;
+    }
+  } finally {
+    await b.close();
+  }
+})().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

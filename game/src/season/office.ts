@@ -1,4 +1,6 @@
 import { change, has, random, skill, member, type State, type Changes } from './league';
+import { advanceLeague, book, medical, summon } from './career';
+import { validState } from './schema.mjs';
 import { arm } from './story';
 
 export const perks = [
@@ -7,7 +9,8 @@ export const perks = [
   ['care', 'Режим', 'Каждый тур команда дополнительно восстанавливает 8 сил.'],
   ['school', 'Наставник', 'Воспитанники приходят в состав с бонусом +5 к уровню.'],
 ];
-export const points = (s: State) => Math.min(4, Math.floor(s.history.length / 4) + 1) - s.skills.length;
+export const points = (s: State) =>
+  (s.career ? 4 : Math.min(4, Math.floor(s.history.length / 4) + 1)) - s.skills.length;
 type Task = { id: string; title: string; text: string; d: Changes };
 export function tasks(s: State): Task[] {
   return [
@@ -51,9 +54,9 @@ export function tasks(s: State): Task[] {
     },
     {
       id: 'staff',
-      title: has(s, 'firedCoach') ? 'Штаб' : 'Разговор с Усатым',
+      title: (s.career ? s.career.coach !== 0 : has(s, 'firedCoach')) ? 'Штаб' : 'Разговор с Усатым',
       text: 'Согласовать нагрузку на выезд',
-      d: { spirit: 7, coach: has(s, 'firedCoach') ? 0 : 8, trust: 4 },
+      d: { spirit: 7, coach: !s.career && has(s, 'firedCoach') ? 0 : 8, trust: 4 },
     },
   ];
 }
@@ -61,6 +64,8 @@ export function work(s: State, id: string) {
   const task = tasks(s).find((t) => t.id === id);
   if (
     !task ||
+    s.career?.summer ||
+    (id === 'scout' && s.crew.length >= 40) ||
     s.phase !== 'office' ||
     s.keys.length >= 2 ||
     s.keys.includes(id) ||
@@ -68,9 +73,18 @@ export function work(s: State, id: string) {
   )
     return;
   s.keys.push(id);
-  change(s, task.d);
+  const { cash, ...other } = task.d;
+  if (s.career && cash) {
+    book(s, cash, task.title);
+    change(s, other);
+  } else change(s, task.d);
   if (id === 'scout') {
     s.scouting++;
+    if (s.career) {
+      summon(s);
+      s.log.unshift('Скаутская сеть · ' + s.news[0]);
+      return;
+    }
     const names = [
       'Женя Волков',
       'Ваня Рудой',
@@ -126,13 +140,25 @@ export function nextWeek(s: State, now: number) {
   ];
   if (random(s) < 0.55) {
     const [msg, d] = events[Math.floor(random(s) * events.length)];
-    change(s, d);
+    const { cash, ...other } = d;
+    if (s.career && cash) {
+      book(s, cash, msg);
+      change(s, other);
+    } else change(s, d);
     s.news.unshift('Вне плана · ' + msg);
   }
-  arm(s, now);
+  if (s.career) advanceLeague(s);
+  else arm(s, now);
 }
 export function swap(s: State, a: number, b: number) {
-  if (s.phase === 'office' && s.crew[a] && s.crew[b] && s.crew[a].role === s.crew[b].role) {
+  if (
+    s.phase === 'office' &&
+    s.crew[a] &&
+    s.crew[b] &&
+    !medical(s, s.crew[a]) &&
+    !medical(s, s.crew[b]) &&
+    s.crew[a].role === s.crew[b].role
+  ) {
     const p = s.crew[b];
     s.crew[b] = s.crew[a];
     s.crew[a] = p;
@@ -142,25 +168,7 @@ export const key = (uid: string) => 'asa.hm.board.v1:' + uid;
 export function read(uid: string): State | null {
   try {
     const s = JSON.parse(localStorage.getItem(key(uid)) || 'null') as State | null;
-    if (
-      !s ||
-      s.version !== 1 ||
-      !Number.isInteger(s.week) ||
-      s.week < 0 ||
-      s.week > 15 ||
-      !s.stats ||
-      !s.hero ||
-      !['intro', 'club', 'team', 'scene', 'office', 'live', 'result', 'end'].includes(s.phase) ||
-      ![s.crew, s.history, s.keys, s.flags, s.skills, s.news, s.log, s.table, s.playoff].every(
-        Array.isArray,
-      ) ||
-      ((s.phase === 'live' || s.phase === 'result') && !s.match) ||
-      (!['intro', 'club', 'team'].includes(s.phase) && s.crew.length < 20) ||
-      s.beat < 0 ||
-      s.beat > (s.phase === 'intro' ? 2 : 1)
-    )
-      return null;
-    return s;
+    return validState(s) ? s : null;
   } catch {
     return null;
   }

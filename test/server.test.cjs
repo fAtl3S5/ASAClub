@@ -56,3 +56,16 @@ test('HEAD, gzip and conditional cache responses', async () => {
   assert.equal(plain.headers.get('content-encoding'), null);
   await plain.text();
 });
+
+test('free hockey standalone and download have no Telegram or Game dependency', async () => {
+  const response = await fetch(base + '/hockey');
+  assert.equal(response.status, 200);
+  const web = await response.text();
+  assert.match(web, /За бортом/);
+  assert.doesNotMatch(web, /<script[^>]+src=|\/api\/club\/season|\/api\/hockey\//i);
+  const file = await fetch(base + '/download/ASA-Hockey.html');
+  assert.match(file.headers.get('content-disposition'), /attachment.*ASA-Hockey.html/);
+  assert.equal(await file.text(), web);
+  const cached = await fetch(base + '/hockey/', { headers: { 'If-None-Match': response.headers.get('etag') } });
+  assert.equal(cached.status, 304);
+});

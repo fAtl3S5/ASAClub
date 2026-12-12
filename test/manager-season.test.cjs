@@ -9,7 +9,7 @@ new Function(
   buildSync({
     stdin: {
       contents:
-        "export * from './src/season/league'; export * from './src/season/story'; export * from './src/season/office';",
+        "export * from './src/season/league'; export * from './src/season/story'; export * from './src/season/office'; export * from './src/season/career'; export * from './src/season/schema.mjs';",
       resolveDir: dir,
     },
     absWorkingDir: dir,
@@ -168,6 +168,7 @@ function run(seed, diff = 0) {
     s.table.reduce((sum, t) => sum + t.wins, 0),
     56,
   );
+  assert.ok(g.validState(s), 'invalid save after seed ' + seed);
   return s;
 }
 test('full deterministic seasons include the secret route, refusal, firing, victory and failure', () => {
@@ -185,4 +186,91 @@ test('full deterministic seasons include the secret route, refusal, firing, vict
   console.log('Season outcomes', ends, places);
   assert.equal(ranks.size, 8);
   assert.equal(Object.keys(ends).length, 9);
+});
+
+test('multi-year roster, budgets, contracts, injuries, transfers and the 30-season archive', () => {
+  let injuries = 0;
+  const divisions = new Set();
+  for (const seed of [4, 8, 92, 55, 32, 319, 59]) {
+    const s = run(seed),
+      first = g.ending(s)[0],
+      choices = s.log.slice();
+    s.crew[2].id = 'card:99';
+    for (let year = 2; year <= 34; year++) {
+      const up = g.promoted(s);
+      g.startSummer(s);
+      g.startSummer(s);
+      const c = s.career;
+      assert.equal(c.year, year);
+      assert.equal(c.firstEnding, first);
+      assert.deepEqual(c.firstChoices, choices);
+      assert.equal(c.division, up ? 'КХЛ' : 'ВХЛ');
+      divisions.add(c.division);
+      assert.equal(c.archive.length, Math.min(30, year - 1));
+      assert.equal(c.archive[0].records.length, 16);
+      assert.ok(g.validState(s), 'summer ' + year);
+      assert.ok(Buffer.byteLength(JSON.stringify(s)) < 350000);
+      if (c.draft.length && s.crew.length < 40) {
+        g.startLeague(s);
+        assert.ok(c.summer);
+        g.draftPick(s, 0);
+        const len = s.crew.length;
+        g.draftPick(s, 1);
+        assert.equal(s.crew.length, len);
+      }
+      if (year === 2) {
+        const p = c.market[0];
+        const old = s.stats.cash;
+        g.approach(s, p.id);
+        if (old >= p.fee) {
+          assert.equal(s.stats.cash, old - p.fee);
+          g.approach(s, p.id);
+          assert.equal(s.stats.cash, old - p.fee);
+          g.release(s, p.id);
+          assert.ok(!c.contracts[p.id]);
+        }
+        g.improve(s, 1);
+      }
+      const firstExpired = s.crew.find((p) => !c.contracts[p.id].term);
+      if (firstExpired && s.stats.cash >= 6 * c.contracts[firstExpired.id].pay) {
+        g.renew(s, firstExpired.id);
+        assert.equal(c.contracts[firstExpired.id].term, 2);
+      }
+      g.startLeague(s);
+      assert.equal(c.summer, false);
+      assert.ok(c.contracts['card:99'].term > 0);
+      assert.equal(Object.keys(c.contracts).length, s.crew.length);
+      for (let i = 0; i < 16; i++) {
+        if (i === 2) assert.equal(c.market.length, 5);
+        if (i >= 10) assert.equal(c.market.length, 0);
+        assert.equal(s.phase, 'office');
+        assert.deepEqual(
+          s.crew.slice(0, 20).map((p) => p.role),
+          g.roles,
+        );
+        assert.ok(g.validState(s), 'before game ' + i);
+        const out = s.crew.filter((p) => g.medical(s, p)).map((p) => [p, p.shifts, p.saves]);
+        injuries += out.length;
+        g.decide(s, 0);
+        g.work(s, s.stats.rink < 70 ? 'rink' : 'city');
+        g.work(s, 'cash');
+        g.train(s, s.crew[0].id);
+        g.simulate(s, g.counter[g.plan(s)]);
+        g.simulate(s, 'even');
+        assert.equal(s.phase, 'result');
+        assert.equal(s.history.length, i + 1);
+        assert.ok(g.validState(s), 'after game ' + i);
+        for (const [p, shifts, saves] of out) {
+          assert.equal(shifts, p.shifts);
+          assert.equal(saves, p.saves);
+        }
+        assert.equal(s.stats.cash, c.archive[0].budget + c.income - c.outlay);
+        g.nextWeek(s, 0);
+      }
+      assert.equal(s.phase, 'end');
+      assert.ok(g.validState(s));
+    }
+  }
+  assert.ok(injuries > 100);
+  assert.equal(divisions.size, 2);
 });

@@ -835,3 +835,147 @@ html:has(.zb) #asa-club-progress-banner {
     font-size: 13px;
   }
 }
+
+.zb-suite {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1.77;
+  border-radius: 20px;
+  background:
+    linear-gradient(180deg, transparent 46%, rgb(1 0 42 / 0.88)),
+    url(./office.webp) center/cover;
+  box-shadow: inset 0 0 0 1px var(--hair);
+  min-height: 210px;
+}
+.zb .zb-suite button:not(.hk-root *) {
+  position: absolute;
+  font-size: 12px;
+  padding: 7px 10px;
+  border: 1px solid rgb(134 222 255/0.5);
+  background: rgb(2 15 41/0.8);
+  border-radius: 20px;
+  box-shadow: 0 5px 10px #01002a55;
+  backdrop-filter: blur(7px);
+  min-height: 41px;
+  gap: 5px;
+}
+.zb-suite button:nth-child(1) {
+  left: 4%;
+  top: 10%;
+}
+.zb-suite button:nth-child(2) {
+  right: 4%;
+  top: 10%;
+}
+.zb-suite button:nth-child(3) {
+  left: 8%;
+  top: 40%;
+}
+.zb-suite button:nth-child(4) {
+  right: 7%;
+  top: 40%;
+}
+.zb-suite button svg {
+  color: var(--aqua);
+  height: 16px;
+}
+.zb-suite > div {
+  position: absolute;
+  bottom: 6%;
+  left: 5%;
+  right: 3%;
+  pointer-events: none;
+}
+.zb-suite > div h2 {
+  margin: 3px 0 0;
+  font-size: clamp(20px, 5vw, 38px);
+  text-wrap: balance;
+  line-height: 1.1;
+}
+.zb-suite > div small {
+  color: var(--aqua);
+  text-shadow: 0 1px 4px black;
+}
+.zb-clubline,
+.zb-ledger,
+.zb-person {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--hair);
+}
+.zb .zb-person > span {
+  flex: 1;
+}
+.zb-clubline b,
+.zb-ledger b,
+.zb-person b {
+  color: var(--aqua);
+  white-space: nowrap;
+}
+.zb .zb-person button:not(.hk-root *) {
+  font-size: 12px;
+  border: 1px solid var(--hair);
+  background: rgb(32 64 98/0.52);
+}
+.zb .zb-person button[aria-pressed='true']:not(.hk-root *) {
+  color: var(--aqua);
+}
+.zb .zb-penalty {
+  text-align: center;
+  background: rgb(225 162 72/0.15);
+  padding: 6px 10px;
+  color: rgb(255 210 143);
+  border-radius: 10px;
+  font-size: 13px;
+}
+.zb nav button:not(.hk-root *) {
+  min-height: 54px;
+}
+@media (max-width: 380px) {
+  .zb .zb-suite button:not(.hk-root *) {
+    padding: 5px 7px;
+    font-size: 11px;
+  }
+  .zb-suite button:nth-child(3) {
+    left: 4%;
+  }
+  .zb-suite button:nth-child(4) {
+    right: 4%;
+  }
+  .zb-suite > div h2 {
+    font-size: 18px;
+  }
+  .zb .zb-person button:not(.hk-root *) {
+    font-size: 11px;
+    max-width: 94px;
+    overflow-wrap: anywhere;
+  }
+}
+
+.zb-wrap {
+  overflow-wrap: anywhere;
+}
+.zb-overlay {
+  padding-top: max(16px, env(safe-area-inset-top), var(--tg-content-safe-area-inset-top, 0px));
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
+}
+.zb-suite > div h2 {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.zb input[type='file'][hidden] {
+  display: none;
+}
+.zb .zb-ice {
+  max-width: 100%;
+}

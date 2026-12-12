@@ -8,7 +8,7 @@ COPY scripts ./scripts
 COPY src ./src
 COPY test ./test
 COPY game ./game
-COPY server.cjs telegram.cjs locker.cjs locker-chat.cjs materials.cjs game-bridge.cjs game-assets.cjs ./
+COPY season-store.cjs server.cjs telegram.cjs locker.cjs locker-chat.cjs materials.cjs game-bridge.cjs game-assets.cjs ./
 RUN npm run build --prefix game
 RUN npm run check
 
@@ -16,7 +16,8 @@ FROM node:24-bookworm-slim AS runtime
 ENV NODE_ENV=production
 WORKDIR /app
 COPY --from=build --chown=node:node /app/dist ./dist
-COPY --from=build --chown=node:node /app/server.cjs ./server.cjs
+COPY --from=build --chown=node:node /app/server.cjs /app/season-store.cjs ./
+COPY --from=build --chown=node:node /app/game/src/season/schema.mjs ./game/src/season/schema.mjs
 COPY --from=build --chown=node:node /app/telegram.cjs ./telegram.cjs
 COPY --from=build --chown=node:node /app/locker.cjs ./locker.cjs
 COPY --from=build --chown=node:node /app/materials.cjs ./materials.cjs
