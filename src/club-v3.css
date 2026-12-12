@@ -150,7 +150,14 @@ body.onboarding .product .bottom-nav { display: none !important }
 .product .cv3-rows { margin-top: 22px }
 
 /* Material viewer */
-.product .cv3-mat__cover, .product .cv3-mat__video { width: 100%; aspect-ratio: 16/9; border-radius: 16px; background: #01002a var(--cover, var(--hero)) center/cover; display: grid; place-items: center; margin-bottom: 16px; position: relative; overflow: hidden }
+.product .cv3-mat__cover, .product .cv3-mat__video, .product .cv3-mat__media { width: 100%; border-radius: 16px; background: #01002a var(--cover, var(--hero)) center/cover; display: grid; place-items: center; margin-bottom: 16px; position: relative; overflow: hidden }
+.product .cv3-mat__cover, .product .cv3-mat__video { aspect-ratio: 16/9 }
+.product .cv3-mat__media { background: #01002a; place-items: stretch }
+.product .cv3-mat__media .academy-video,
+.product .cv3-mat__media .academy-audio,
+.product .cv3-mat__media .academy-image,
+.product .cv3-mat__media .academy-pdf { width: 100%; margin: 0; border-radius: 16px; max-height: 420px }
+.product .cv3-mat__media .academy-pdf { min-height: 360px; border: 0; background: #fff }
 .product .cv3-mat__cover:before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(1,0,42,.1), rgba(1,0,42,.55)) }
 .product .cv3-mat__cover span { position: relative; width: 58px; height: 58px; border-radius: 50%; background: rgba(255,255,255,.92); color: var(--asa-navy); display: grid; place-items: center; box-shadow: 0 10px 30px rgba(0,0,0,.35) }
 .product .cv3-mat h2 { margin: 4px 0 8px; font-size: 22px; line-height: 1.2 }

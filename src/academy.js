@@ -147,9 +147,40 @@ function academyMonthProgress() {
   const done = academyDayOrder.filter(day => academyTaskDone(day)).length;
   return { done, total, pct: Math.round(done / total * 100) };
 }
+function academyMediaUrl(mediaPath) {
+  return '/media/' + String(mediaPath || '').split('/').filter(Boolean).map(encodeURIComponent).join('/');
+}
+function academyMediaKind(card) {
+  const name = String(card.fileName || card.mediaPath || '').toLowerCase();
+  if (/\.(mp4|m4v|mov|webm)$/.test(name) || card.mediaType === 'video_file') return 'video';
+  if (/\.(mp3|m4a|ogg|wav)$/.test(name) || card.mediaType === 'audio_file' || card.format === 'подкаст') return 'audio';
+  if (/\.(jpe?g|png|webp|gif)$/.test(name) || card.mediaType === 'photo') return 'image';
+  if (/\.pdf$/.test(name)) return 'pdf';
+  if (card.mediaPath) return 'file';
+  return '';
+}
+function academyMediaEmbed(card) {
+  if (!card?.mediaPath) {
+    return `<div class="banner warn">${icon('info', 17)} Файл материала ещё не подключён в Club. Можно открыть исходный пост в Telegram.</div>`;
+  }
+  const url = academyMediaUrl(card.mediaPath);
+  const kind = academyMediaKind(card);
+  if (kind === 'video') return `<video class="academy-video" controls playsinline preload="metadata" src="${esc(url)}"></video>`;
+  if (kind === 'audio') return `<audio class="academy-audio" controls preload="metadata" src="${esc(url)}"></audio>`;
+  if (kind === 'image') return `<img class="academy-image" src="${esc(url)}" alt="${esc(card.title || '')}">`;
+  if (kind === 'pdf') return `<iframe class="academy-pdf" title="${esc(card.title || 'PDF')}" src="${esc(url)}"></iframe><p class="subtitle"><a class="link-inline" href="${esc(url)}" target="_blank" rel="noopener">Открыть PDF</a></p>`;
+  return `<a class="btn secondary wide" href="${esc(url)}" download="${esc(card.fileName || '')}">${icon('upload', 16)} <span>Скачать ${esc(card.fileName || 'файл')}</span></a>`;
+}
 function academyMediaBadge(card) {
-  if (card.mediaPath) return 'Видео в Club';
-  if (card.mediaType === 'video_file' || card.format === 'видео') return 'Видео · ждёт выгрузку';
+  if (card.mediaPath) {
+    const kind = academyMediaKind(card);
+    if (kind === 'video') return 'Видео в Club';
+    if (kind === 'audio') return 'Аудио в Club';
+    if (kind === 'image') return 'Фото в Club';
+    if (kind === 'pdf') return 'PDF в Club';
+    return 'Файл в Club';
+  }
+  if (card.mediaType === 'video_file' || card.format === 'видео') return 'Видео · ждёт файл';
   if (card.format === 'эфир') return 'Эфир';
   return card.format || 'Материал';
 }
@@ -253,7 +284,7 @@ function academyMaterialView(id) {
     <div class="card"><p class="subtitle">${esc(card.summary || 'Материал академии ASA.')}</p>
       <div class="stat-line"><div><b>Формат</b><small>${esc(academyMediaBadge(card))}</small></div><span>${esc(card.level)} · ${esc(card.use || '—')}</span></div>
       <div class="stat-line"><div><b>Амплуа</b><small>${esc(card.position || 'все')}</small></div><span>${esc(card.sourceSection || card.catalogType || '')}</span></div>
-      ${card.mediaPath ? `<video class="academy-video" controls playsinline src="/media/${esc(card.mediaPath)}"></video>` : `<div class="banner warn">${icon('info', 17)} Текст и метаданные уже в Club. Видеофайл появится после выгрузки медиа из Telegram (сейчас в JSON только ссылки).</div>`}
+      ${academyMediaEmbed(card)}
       ${canComplete ? (academyTaskDone(day) ? `<div class="banner">${icon('check', 17)} Задание дня выполнено</div>` : actionBtn('Отметить выполнение · +10 XP', 'academy-complete', '', day)) : ''}
       ${actionBtn(a.saved.includes(card.id) ? 'Убрать из сохранённых' : 'Сохранить материал', 'academy-save-card', 'secondary wide', String(card.id))}
       ${card.telegram ? `<a class="link-inline" href="${esc(card.telegram)}" target="_blank" rel="noopener">Открыть исходный пост в Telegram</a>` : ''}
@@ -274,7 +305,7 @@ function academyLibrary(saved = false) {
       <select class="field" id="academy-section" data-action-change="academy-filter"><option value="">Все разделы</option>${['Тело', 'Физика', 'Хоккей', 'Видео / Игра', 'Голова', 'Экипировка by Bauer', 'Эфиры'].map(v => `<option value="${esc(v)}" ${section === v ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>
       <select class="field" id="academy-day" data-action-change="academy-filter"><option value="">Вся неделя</option>${academyDayOrder.map(d => `<option value="${d}" ${day === d ? 'selected' : ''}>${academyDayMeta[d].label}</option>`).join('')}</select>
     </div>
-    <p class="library-note">${icon('info', 17)}<span>Подбор: профиль <b>${esc(a.profile)}</b>${a.problem ? ' · проблема месяца «' + esc(a.problem.label) + '»' : ''}. Видеофайлы подключатся после медиа-выгрузки.</span></p>
+    <p class="library-note">${icon('info', 17)}<span>Подбор: профиль <b>${esc(a.profile)}</b>${a.problem ? ' · проблема месяца «' + esc(a.problem.label) + '»' : ''}. Файлы открываются внутри Club по маршруту недели и из каталога.</span></p>
     <div id="material-results" class="academy-catalog-grid">${list.length ? list.slice(0, 60).map(card => academyCardButton(card)).join('') + (list.length > 60 ? `<p class="subtitle">Показаны 60 из ${list.length}. Уточни поиск.</p>` : '') : `<div class="empty-state"><span class="empty-symbol">${icon(saved ? 'book' : 'search', 30)}</span><h3>${q ? 'Ничего не найдено' : saved ? 'Пока пусто' : 'Нет карточек для фильтра'}</h3><p>${saved ? 'Сохраняй материалы из каталога.' : 'Смени фильтр или профиль в диагностике.'}</p></div>`}</div>
   </section>`;
 }

@@ -14,7 +14,10 @@
 .academy-filters { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:12px 0 4px }
 .academy-filters .field { margin:0; min-height:48px }
 .academy-hero-cover { margin:0 0 18px }
-.academy-video { width:100%; border-radius:16px; background:#01002a; margin:14px 0; max-height:360px }
+.academy-video, .academy-audio, .academy-image, .academy-pdf { width:100%; border-radius:16px; background:#01002a; margin:14px 0; max-height:420px }
+.academy-audio { background:transparent; max-height:none }
+.academy-image { object-fit:contain; background:#0b1020 }
+.academy-pdf { min-height:420px; border:0; background:#fff }
 .academy-library #material-results { display:grid }
 .product .bottom-nav { grid-template-columns:repeat(4,1fr) }
 .telegram .bottom-nav { grid-template-columns:repeat(4,1fr) }

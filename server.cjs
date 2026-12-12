@@ -6,16 +6,18 @@ const { gzipSync } = require('node:zlib');
 const { createTelegramHandler, telegramConfig } = require('./telegram.cjs');
 const { createLockerHandler, lockerConfig } = require('./locker.cjs');
 const { createMaterialsHandler, materialsConfig } = require('./materials.cjs');
+const { createMediaHandler, mediaConfig } = require('./media.cjs');
 const { gameConfig, createGameBridge, attachGameUpgrade } = require('./game-bridge.cjs');
 const { createSeasonStore } = require('./season-store.cjs');
 const { createGameAssets } = require('./game-assets.cjs');
 
-function createServer({ dist = path.join(__dirname, 'dist'), telegram, game = gameConfig(), gameDist = path.join(__dirname,'game','dist'), locker, season } = {}) {
+function createServer({ dist = path.join(__dirname, 'dist'), telegram, game = gameConfig(), gameDist = path.join(__dirname,'game','dist'), locker, season, media } = {}) {
   const handleTelegram = createTelegramHandler(telegram);
   const tgToken = (telegram || telegramConfig()).token;
   const saves = createSeasonStore({ token: tgToken, ...season });
   const handleLocker = createLockerHandler({ token: tgToken, ...lockerConfig(), ...locker });
   const handleMaterials = createMaterialsHandler({ token: tgToken, ...materialsConfig() });
+  const serveMedia = createMediaHandler({ ...mediaConfig(), ...media });
   const handleGame = createGameBridge(game);
   const serveGame = createGameAssets(gameDist);
   // Serve an explicit allowlist, never arbitrary filesystem paths.
@@ -72,6 +74,7 @@ function createServer({ dist = path.join(__dirname, 'dist'), telegram, game = ga
     if (!['GET', 'HEAD'].includes(req.method)) {
       res.writeHead(405, { Allow: 'GET, HEAD' }); res.end('Method not allowed'); return;
     }
+    if (serveMedia(req, res, pathname)) return;
     const still = stills.get(pathname);
     if (still) {
       res.setHeader('Cache-Control','public, max-age=31536000, immutable');

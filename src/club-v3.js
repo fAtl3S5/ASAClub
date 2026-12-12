@@ -127,9 +127,11 @@ function cv3MaterialFor(type) {
 }
 function cv3MaterialSheet(card, inline = false) {
   const a = ensureAcademy(), day = card.day, canComplete = day && a.plan?.days?.[day] === card.id;
-  const video = card.mediaPath ? `<video class="cv3-mat__video" controls playsinline preload="metadata" src="/media/${esc(card.mediaPath)}"></video>` : '';
+  const media = card.mediaPath
+    ? `<div class="cv3-mat__media">${academyMediaEmbed(card)}</div>`
+    : `<div class="cv3-mat__cover" style="--cover:var(--cover-${cv3Cover(card)})"><span>${icon(card.format === 'видео' ? 'play' : 'book', 26)}</span></div>`;
   return `<div class="cv3-mat ${inline ? 'is-page' : ''}">
-    ${video || `<div class="cv3-mat__cover" style="--cover:var(--cover-${cv3Cover(card)})"><span>${icon(card.format === 'видео' ? 'play' : 'book', 26)}</span></div>`}
+    ${media}
     <div class="eyebrow">${esc([card.section, card.format, card.duration].filter(x => x && x !== '—').join(' · '))}</div>
     <h2>${esc(card.title)}</h2>
     <p class="cv3-mat__summary">${esc(card.summary || 'Материал академии ASA.')}</p>
@@ -167,7 +169,7 @@ async function cv3SendToTelegram(card) {
 }
 function cv3Download(card) {
   if (card.mediaPath) {
-    const url = location.origin + '/media/' + card.mediaPath;
+    const url = location.origin + academyMediaUrl(card.mediaPath);
     if (telegramWebApp?.downloadFile) { telegramWebApp.downloadFile({ url, file_name: card.fileName || card.title + '.mp4' }); return; }
     const link = document.createElement('a'); link.href = url; link.download = card.fileName || ''; link.click(); return;
   }
