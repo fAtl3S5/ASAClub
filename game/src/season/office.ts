@@ -1,3 +1,4 @@
+import { assignment, duties, totalIntro } from './serial';
 import { beginNight } from './after';
 import { change, has, random, skill, member, type State, type Changes } from './league';
 import { advanceLeague, book, medical, summon } from './career';
@@ -14,7 +15,7 @@ export const points = (s: State) =>
   (s.career ? 4 : Math.min(4, Math.floor(s.history.length / 4) + 1)) - s.skills.length;
 type Task = { id: string; title: string; text: string; d: Changes };
 export function tasks(s: State): Task[] {
-  return [
+  const list: Task[] = [
     {
       id: 'video',
       title: 'Видеозал',
@@ -60,6 +61,22 @@ export function tasks(s: State): Task[] {
       d: { spirit: 7, coach: !s.career && has(s, 'firedCoach') ? 0 : 8, trust: 4 },
     },
   ];
+  if (!s.career && s.week === 0 && s.origin?.length === totalIntro) {
+    const job = assignment(s);
+    const [target, bonus, note]: [string, Changes, string] = (
+      [
+        ['care', { cash: 25 }, 'Сергеич сократил дорогу. Восстановление обойдётся дешевле.'],
+        ['cash', { cash: 35 }, 'Проверенные счета помогают поднять цену рекламы.'],
+        ['video', { bond: 4 }, 'Илья прислал второй ракурс. Звено быстрее поймёт разбор.'],
+        ['staff', { coach: 4 }, 'Знакомство с водителем поможет договориться с тренером.'],
+        ['scout', { cash: 25 }, 'Личные контакты сэкономят часть расходов на просмотр.'],
+      ] as [string, Changes, string][]
+    )[job];
+    const task = list.find((t) => t.id === target)!;
+    task.text += ' · ' + duties[job] + '. ' + note;
+    for (const k of Object.keys(bonus) as (keyof Changes)[]) task.d[k] = (task.d[k] || 0) + bonus[k]!;
+  }
+  return list;
 }
 export function work(s: State, id: string) {
   const task = tasks(s).find((t) => t.id === id);

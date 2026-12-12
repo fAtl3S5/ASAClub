@@ -1,3 +1,4 @@
+import { serial, totalIntro } from './serial';
 import { change, describe, has, mark, place, rank, won, type Changes, type State } from './league';
 export const people = {
   ice: 'Служебный вход',
@@ -86,7 +87,7 @@ const intro = [
   ),
 ];
 export function current(s: State): Scene {
-  if (s.phase === 'intro') return intro[s.beat];
+  if (s.phase === 'intro') return s.origin ? serial(s) : intro[s.beat];
   const b = s.beat > 0,
     f = (k: string) => has(s, k),
     a = s.stats,
@@ -98,8 +99,14 @@ export function current(s: State): Scene {
             'captain',
             'Бирка на бауле',
             f('cab')
-              ? 'Я Саня. Ты за нас отдал последние деньги, а теперь мне тебя учить экономить?'
-              : 'Саня, капитан. Самое ценное в этой раздевалке — стиралка. Её хотели забрать за долги. На моём бауле до сих пор бирка комиссионки.',
+              ? s.origin
+                ? 'Ну что, начальник. В ту ночь ты отдал за нас последние деньги. Теперь решай, из каких платить долги. Первым за стиралкой придут.'
+                : 'Я Саня. Ты за нас отдал последние деньги, а теперь мне тебя учить экономить?'
+              : s.origin
+                ? s.origin[44] === 0
+                  ? 'Ты спрашивал, кому я отдал деньги за маску. Стиралку мы выкупали у того же человека. Вот тебе ещё один чек.'
+                  : 'Помнишь нашу расписку за маску? Мы так за полраздевалки расписались. За стиралкой уже едут.'
+                : 'Саня, капитан. Самое ценное в этой раздевалке — стиралка. Её хотели забрать за долги. На моём бауле до сих пор бирка комиссионки.',
             [
               c(
                 'Закрыть долги перед командой',
@@ -873,6 +880,7 @@ export function choose(s: State, i: number, now: number) {
   const option = item.options[late ? 0 : i];
   if (!option) return;
   const { id, delta, title, reply } = option;
+  if (s.phase === 'intro' && s.origin) s.origin.push(late ? 0 : i);
   mark(s, id);
   change(s, delta);
   s.receipt = (late ? 'Время вышло. ' : '') + reply;
@@ -908,9 +916,9 @@ export function choose(s: State, i: number, now: number) {
   s.deadline = 0;
 }
 export function advance(s: State, now: number) {
-  if (!s.receipt) return;
+  if (!s.receipt || !['intro', 'scene'].includes(s.phase)) return;
   s.receipt = '';
-  if (++s.beat === (s.phase === 'intro' ? intro.length : 2)) {
+  if (++s.beat === (s.phase === 'intro' ? (s.origin ? totalIntro : intro.length) : 2)) {
     s.phase = s.phase === 'intro' ? 'club' : 'office';
     s.beat = 0;
   }

@@ -45,7 +45,7 @@ export function validState(s) {
     !int(s.seed, 0, 4294967295) ||
     !int(s.stamp, 0, Number.MAX_SAFE_INTEGER) ||
     !int(s.week, 0, 15) ||
-    !int(s.beat, 0, s.phase === 'intro' ? 2 : 1) ||
+    !int(s.beat, 0, s.phase === 'intro' ? (s.origin === undefined ? 2 : 47) : 1) ||
     !int(s.deadline, 0, Number.MAX_SAFE_INTEGER) ||
     !text(s.receipt, 2000) ||
     !num(s.difficulty, 0, 10)
@@ -85,6 +85,16 @@ export function validState(s) {
     !s.playoff.every((i) => int(i, 1, 7))
   )
     return false;
+  if (s.origin !== undefined) {
+    const choices = s.origin;
+    if (
+      !list(choices, 48) ||
+      choices.length !== (s.phase === 'intro' ? s.beat + Number(!!s.receipt) : 48) ||
+      !choices.every((v, i) => int(v, 0, [10, 22, 23, 31, 34, 35].includes(i) ? 2 : 1))
+    )
+      return false;
+    if (s.phase === 'intro' && s.deadline !== 0) return false;
+  }
   const started = !['intro', 'club', 'team'].includes(s.phase);
   if (
     !list(s.crew, 40) ||

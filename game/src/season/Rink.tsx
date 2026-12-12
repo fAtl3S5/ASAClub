@@ -71,60 +71,103 @@ function Pressure({ events }: { events: Play[] }) {
   );
 }
 
-// Player coordinates stay in rink space. Only the skates and hands move in local space.
+// Overhead view. The runner sits under a fixed boot, inside the hips' footprint.
+// The compact silhouette stays readable when a player is only 13 CSS pixels tall.
 function Skater({ side, index, shooter }: { side: number; index: number; shooter: boolean }) {
   const home = side === 1,
-    shirt = home ? '#006595' : '#e92849',
-    trim = home ? '#27faff' : '#fff3dc';
-  const helmet = home ? '#032344' : '#fff4ee',
     goalie = index === 5;
+  const shirt = home ? '#006393' : '#db2240',
+    trim = home ? '#44efff' : '#fff4d8',
+    ink = '#0b1b31';
   return (
-    <g transform={side < 0 ? 'rotate(180)' : undefined}>
-      <ellipse cx="-2" cy={side * 3} rx="15" ry="12" fill="#122842" opacity=".21" />
-      {shooter && <circle r="17" stroke={shirt} strokeWidth="2" fill="none" opacity=".55" />}
+    <g transform={side < 0 ? 'rotate(180)' : undefined} className={goalie ? 'zb-goalie' : 'zb-player'}>
+      <ellipse cx="-1" cy={side * 1.6} rx="12.2" ry={goalie ? 16 : 11.5} fill="#071b32" opacity=".19" />
+      {shooter && <circle r="16.5" stroke={shirt} strokeWidth="1.8" fill="none" opacity=".7" />}
+      <rect x="-10" y="-7.6" width="12" height="15.2" rx="5" fill={ink} />
       {[-1, 1].map((leg) => (
         <g key={leg} transform={'scale(1 ' + leg + ')'}>
           {goalie ? (
-            <path d="M1 3L7 6L5 19H-3Z" stroke="#1b3555" fill="#effbff" strokeWidth="2" />
+            <g>
+              <rect
+                x="-3.5"
+                y="1"
+                width="9"
+                height="16"
+                rx="2.4"
+                fill="#ecf7ff"
+                stroke={ink}
+                strokeWidth="1.7"
+              />
+              <path d="M-2 7h6m-6 3h6m-6 3h6" stroke="#8aa7bb" strokeWidth="1.1" />
+            </g>
           ) : (
-            <g className="zb-stride" style={{ animationDelay: -0.14 * index + (leg < 0 ? -0.38 : 0) + 's' }}>
-              <path d="M-9 5l-23 4m15-3l-10 6" stroke="white" opacity=".85" strokeWidth="1.8" />
-              <path d="M-3 3L-9 5L-13 9" stroke="#122038" strokeWidth="6" strokeLinecap="round" fill="none" />
-              <path d="M-8 3l3 5" stroke={trim} strokeWidth="3" />
-              <path d="M-17 9l8 1" stroke="#071526" strokeWidth="3.6" strokeLinecap="round" />
+            <g className="zb-skate">
+              <path d="M-4 4 L-8 7" stroke={ink} strokeWidth="5.6" strokeLinecap="round" />
+              <rect
+                x="-11.7"
+                y="5.7"
+                width="8.2"
+                height="4.3"
+                rx="2.1"
+                fill="#0b1628"
+                stroke="#031025"
+                strokeWidth=".7"
+              />
+              <path d="M-10.2 9h5.3" stroke="#b1d0dd" strokeWidth=".85" strokeLinecap="round" />
+              <path d="M-6.7 5.6v2" stroke={trim} strokeWidth="1.5" />
             </g>
           )}
         </g>
       ))}
-      <path d="M-7 -9Q0 -15 7 -10L8 9Q0 15 -7 9Z" fill={shirt} stroke="#112440" strokeWidth="1.5" />
-      <path d="M-5 -9V9" stroke={trim} strokeWidth="2" />
+      <path
+        d="M-6.8 -7.3Q3 -13 7 -8L7 8Q3 13 -6.8 7.3Q-9 0 -6.8 -7.3Z"
+        fill={shirt}
+        stroke={ink}
+        strokeWidth="1.3"
+      />
+      <path d="M-5.3 -7Q-7 0 -5.3 7" stroke={trim} strokeWidth="2" fill="none" />
+      <path d="M-2 -6L-2 6" stroke="#fff" opacity=".25" strokeWidth="2.3" />
       <g className={shooter ? 'zb-wrist' : ''}>
         <path
-          d={goalie ? 'M7 -13L13 14h6' : 'M1 -10L17 13l9 -2'}
+          d={goalie ? 'M9 -11L13 14h6' : 'M5 -10L17 12l8 -1'}
           fill="none"
-          stroke="#152336"
-          strokeWidth="2.6"
+          stroke="#132336"
+          strokeWidth="2.4"
           strokeLinejoin="round"
           strokeLinecap="round"
         />
         {[-1, 1].map((arm) => (
           <g key={arm} transform={'scale(1 ' + arm + ')'}>
-            <path d="M-1 9L5 11L10 8" stroke={shirt} strokeWidth="6.8" strokeLinecap="round" fill="none" />
-            <path d="M5 8L7 13" stroke={trim} strokeWidth="2.4" />
+            <path
+              d={'M0 8Q4 11 ' + (arm === 1 ? 10 : 6) + ' 8'}
+              stroke={shirt}
+              strokeWidth="6.3"
+              strokeLinecap="round"
+              fill="none"
+            />
+            <path d="M4 7l1.5 4.7" stroke={trim} strokeWidth="2.3" />
             <circle
-              cx={arm === 1 ? 10 : 4}
-              cy="9"
-              r={goalie ? 5.5 : 3.6}
-              fill={goalie ? '#f4fcff' : '#112340'}
-              stroke="#1c3559"
-              strokeWidth="1.3"
+              cx={arm === 1 ? 11 : 6}
+              cy="8"
+              r={goalie ? 5 : 3.3}
+              fill={goalie ? '#f4fcff' : ink}
+              stroke="#1b3045"
+              strokeWidth="1"
             />
           </g>
         ))}
       </g>
-      <circle cx="4" r="7.5" fill={helmet} stroke="#162b47" strokeWidth="1.5" />
-      <path d="M8 -5Q12 0 8 5" stroke={home ? '#85f2ff' : '#b22640'} strokeWidth="2.4" fill="none" />
-      <path d="M0 -3L5 -4" stroke={home ? '#73b3cf' : '#f18f7a'} strokeLinecap="round" strokeWidth="2" />
+      <ellipse
+        cx="4.5"
+        cy="0"
+        rx="7.4"
+        ry="6.8"
+        fill={home ? '#072b4c' : '#fff9f0'}
+        stroke="#10253c"
+        strokeWidth="1.5"
+      />
+      <path d="M8 -4.7Q12.7 0 8 4.7" fill="none" stroke={home ? '#67edff' : '#b32340'} strokeWidth="2.2" />
+      <path d="M1 -3L5 -3.5" stroke={home ? '#6cadd0' : '#edafa5'} strokeLinecap="round" strokeWidth="1.8" />
     </g>
   );
 }

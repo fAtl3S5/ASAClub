@@ -89,6 +89,8 @@ export type Result = {
 };
 export type Phase = 'intro' | 'club' | 'team' | 'scene' | 'office' | 'live' | 'result' | 'after' | 'end';
 export type State = {
+  // The original three-step prologue has no origin field.
+  origin?: number[];
   after?: Night;
   career?: Career;
   version: 1;
@@ -146,6 +148,7 @@ export function blank(hero: string, hints: boolean, seed: number, difficulty = 0
     seed,
     difficulty,
     phase: 'intro',
+    origin: [],
     week: 0,
     beat: 0,
     stats: {

@@ -35,6 +35,7 @@ export default function CareerBridge({
       name={club.created ? club.name : undefined}
       city={club.city}
       onExit={() => (club.created ? done(club) : navigate('/play', { replace: true }))}
+      toGames={() => navigate('/play', { replace: true })}
       squad={squad}
       register={(ready) => (
         <div className="hm-club-gate">

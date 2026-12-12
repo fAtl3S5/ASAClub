@@ -693,24 +693,11 @@
 .zb-rink .zb-ice {
   display: block;
 }
-.zb .zb-stride {
-  animation: zb-push 0.76s infinite ease-in-out;
-}
-.zb .zb-whistle .zb-stride,
 .zb .zb-whistle .zb-wrist {
   animation-play-state: paused;
 }
 .zb .zb-wrist {
   animation: zb-windup 1.17s alternate infinite ease-in-out;
-}
-@keyframes zb-push {
-  0%,
-  100% {
-    transform: translate(1px, -1px) rotate(14deg);
-  }
-  45% {
-    transform: translate(-3px, 1px) rotate(-17deg);
-  }
 }
 @keyframes zb-windup {
   from {
@@ -858,7 +845,6 @@
   .zb .zb-resting {
     display: block;
   }
-  .zb .zb-stride,
   .zb .zb-wrist,
   .zb .zb-goal-light,
   .zb .zb-puckline {
@@ -1289,5 +1275,194 @@
   }
   .zb .zb-frame:has(.zb-prop) {
     min-height: 281px;
+  }
+}
+
+.zb .zb-exposure.f5 {
+  background-image: url(./shot5.webp);
+}
+.zb .zb-exposure.f6 {
+  background-image: url(./shot6.webp);
+}
+.zb .zb-exposure.f7 {
+  background-image: url(./shot7.webp);
+}
+.zb .zb-exposure.f8 {
+  background-image: url(./shot8.webp);
+}
+.zb .zb-exposure.f9 {
+  background-image: url(./shot9.webp);
+}
+.zb .zb-serial-title {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  background: linear-gradient(135deg, #01051ae8, #081b37d6);
+  pointer-events: none;
+  animation: zb-opening-scene 2.45s both;
+}
+.zb-serial-title span {
+  font:
+    800 clamp(10px, 2.6vw, 13px) ZText,
+    sans-serif;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: #66eeff;
+  animation: zb-slide 0.5s 0.14s both;
+}
+.zb-serial-title b {
+  position: relative;
+  font:
+    700 clamp(24px, 6.7vw, 50px) / 1.32 ZScore,
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  color: white;
+  margin-top: 8px;
+  animation: zb-opening-name 0.8s cubic-bezier(0.15, 0.83, 0.21, 1) 0.18s both;
+}
+.zb-serial-title b:after {
+  content: '';
+  position: absolute;
+  bottom: -13px;
+  left: 25%;
+  width: 50%;
+  height: 2px;
+  background: #29d4ee;
+  transform-origin: left;
+  animation: zb-rule 1.15s 0.42s both;
+}
+@keyframes zb-rule {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes zb-opening-name {
+  from {
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 -18px 0);
+    transform: translateY(0);
+  }
+}
+@keyframes zb-opening-scene {
+  0%,
+  62% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+.zb.zb-still .zb-serial-title {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .zb .zb-serial-title {
+    display: none;
+  }
+}
+.zb .zb-bag {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  margin: -1px 0 16px;
+}
+.zb-bag > svg,
+.zb-evidence > svg {
+  color: #52e0fa;
+  flex-shrink: 0;
+}
+.zb .zb-bag b,
+.zb .zb-bag small {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 9px;
+  border-radius: 7px;
+  border: 1px solid #769cc452;
+  font:
+    700 12px/1.26 ZText,
+    sans-serif;
+  text-align: center;
+  margin: 0;
+}
+.zb .zb-bag b {
+  color: #ddfaff;
+  background: #132c42;
+  animation: zb-slide 0.4s both;
+}
+.zb .zb-bag b.active {
+  background: #063c52;
+  border-color: #42edff;
+  color: #7cefff;
+}
+.zb .zb-bag b svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+.zb .zb-bag small {
+  border-style: dashed;
+  font-weight: 600;
+}
+.zb .zb-gear .zb-choice i {
+  width: 33px;
+  display: grid;
+  place-items: center;
+}
+.zb .zb-gear .zb-choice i svg {
+  width: 23px;
+}
+.zb .zb-gear .zb-choice small {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+.zb .zb-evidence {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin: 12px auto;
+  font-size: 14px;
+}
+.zb .zb-evidence small {
+  line-height: 1.5;
+  margin: 4px 0;
+  color: #a8bbd3;
+}
+.zb .zb-file {
+  margin-bottom: 14px;
+}
+.zb .zb-file .zb-label {
+  margin-top: 16px;
+}
+.zb .zb-file p {
+  font-size: 14px;
+}
+@media (max-width: 365px) {
+  .zb .zb-bag b,
+  .zb .zb-bag small {
+    font-size: 11px;
+    padding: 6px;
+  }
+  .zb .zb-bag b svg {
+    display: none;
+  }
+}
+@media (min-width: 850px) {
+  .zb .zb-serial-title b {
+    font-size: clamp(28px, 3.55vw, 52px);
   }
 }

@@ -733,6 +733,14 @@
   background: radial-gradient(60% 50% at 50% 60%, rgba(47, 105, 229, 0.22), transparent 70%), #0b0c0d; }
 .hut-campus-canvas.fallback p { max-width: 28ch; margin: 0; }
 .hut-campus-canvas.fallback button { min-height: 44px; padding: 10px 16px; }
+/* Keep both the city launcher and its management controls above a failed WebGL canvas. */
+.hcity .hut-campus-canvas.fallback { z-index: 1; gap: 12px; padding: 68px 16px 84px;
+  background: radial-gradient(ellipse at 50% 45%, #10334f, #060d20 72%); color: #d6e8f4; }
+.hcity .hut-campus-canvas.fallback button { border: 1px solid #29d4ee70; border-radius: 12px;
+  background: #0e2540; color: #b6f4ff; font-weight: 700; cursor: pointer; }
+.hcity.full .hut-campus-canvas.fallback { padding-top: 134px; padding-bottom: 90px; }
+.hcity .hut-campus-canvas.fallback ~ .hcity-cam { display: none; }
+.hcity .hut-campus-canvas.fallback ~ .hcity-dock .hb9-city-hint { display: none; }
 .hut-campus-labels { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .hut-campus-label { position: absolute; left: 0; top: 0; display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 4px 11px; border: 0; border-radius: 999px;
   color: #1d2430; background: rgba(255, 255, 255, 0.94); box-shadow: 0 1px 2px rgba(22, 36, 70, 0.14), 0 4px 12px rgba(22, 36, 70, 0.18), inset 0 0 0 1px rgba(255, 255, 255, 0.8);
